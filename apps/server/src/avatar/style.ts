@@ -25,13 +25,13 @@ export class AvatarStyle {
     private readonly uploads: Uploads,
   ) {}
 
-  url(): string | null {
-    const stored = Stored.parse(kvGet(this.db, KEY));
+  url(roomId: string): string | null {
+    const stored = Stored.parse(kvGet(this.db, roomId, KEY));
     return stored ? `/uploads/${stored.path}` : null;
   }
 
-  async reference(): Promise<Image | null> {
-    const stored = Stored.parse(kvGet(this.db, KEY));
+  async reference(roomId: string): Promise<Image | null> {
+    const stored = Stored.parse(kvGet(this.db, roomId, KEY));
     if (!stored) return null;
     try {
       return { bytes: await this.uploads.read(stored.path), mime: 'image/png' };
@@ -41,20 +41,20 @@ export class AvatarStyle {
   }
 
   /** Freezes the first frame of an avatar (GIF or still) as the reference for everyone. */
-  async adopt(avatar: Buffer): Promise<void> {
+  async adopt(roomId: string, avatar: Buffer): Promise<void> {
     const still = await sharp(avatar).resize(512, 512, { fit: 'cover' }).png().toBuffer();
     const path = await this.uploads.save('avatar', still, 'image/png');
-    await this.replace(path);
+    await this.replace(roomId, path);
   }
 
-  async clear(): Promise<void> {
-    await this.replace(null);
+  async clear(roomId: string): Promise<void> {
+    await this.replace(roomId, null);
   }
 
-  private async replace(path: string | null): Promise<void> {
-    const previous = Stored.parse(kvGet(this.db, KEY));
-    if (path) kvSet(this.db, KEY, { path });
-    else kvDelete(this.db, KEY);
+  private async replace(roomId: string, path: string | null): Promise<void> {
+    const previous = Stored.parse(kvGet(this.db, roomId, KEY));
+    if (path) kvSet(this.db, roomId, KEY, { path });
+    else kvDelete(this.db, roomId, KEY);
     if (previous) await this.uploads.remove(previous.path);
   }
 }

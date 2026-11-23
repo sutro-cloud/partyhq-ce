@@ -30,24 +30,28 @@ export function ytDlpDownloader(bin: string): DownloadVideo {
 /** Runs yt-dlp to completion; on failure, rejects with its last ERROR line made readable. */
 export function runYtDlp(bin: string, args: string[], readable: (line: string) => string): Promise<void> {
   return new Promise((resolve, reject) => {
-      const child = spawn(bin, ['--no-progress', '--no-playlist', ...args], {
-        stdio: ['ignore', 'ignore', 'pipe'],
-      });
-      let stderr = '';
-      child.stderr.on('data', (chunk) => (stderr += chunk));
-      const timer = setTimeout(() => child.kill('SIGKILL'), TIMEOUT_MS);
-      child.on('error', (error) => {
-        clearTimeout(timer);
-        reject(new Error(`Could not run yt-dlp: ${error.message}`));
-      });
-      child.on('close', (code) => {
-        clearTimeout(timer);
-        if (code === 0) return resolve();
-        // yt-dlp's last ERROR line says why (private post, login required, removed).
-        const reason = stderr.split('\n').reverse().find((line) => line.startsWith('ERROR:')) ?? `yt-dlp stopped (exit ${code ?? 'killed'})`;
-        reject(new Error(readable(reason)));
-      });
+    const child = spawn(bin, ['--no-progress', '--no-playlist', ...args], {
+      stdio: ['ignore', 'ignore', 'pipe'],
     });
+    let stderr = '';
+    child.stderr.on('data', (chunk) => (stderr += chunk));
+    const timer = setTimeout(() => child.kill('SIGKILL'), TIMEOUT_MS);
+    child.on('error', (error) => {
+      clearTimeout(timer);
+      reject(new Error(`Could not run yt-dlp: ${error.message}`));
+    });
+    child.on('close', (code) => {
+      clearTimeout(timer);
+      if (code === 0) return resolve();
+      // yt-dlp's last ERROR line says why (private post, login required, removed).
+      const reason =
+        stderr
+          .split('\n')
+          .reverse()
+          .find((line) => line.startsWith('ERROR:')) ?? `yt-dlp stopped (exit ${code ?? 'killed'})`;
+      reject(new Error(readable(reason)));
+    });
+  });
 }
 
 /** yt-dlp explains failures for developers (cookies, wiki links); the host needs the gist. */
@@ -58,7 +62,6 @@ function readableReason(line: string): string {
   if (/404|not found|does not exist/i.test(line)) return 'That Instagram post was not found. It may have been removed.';
   return line.replace(/^ERROR:\s*(\[\w+\]\s*)?/, '').slice(0, 300);
 }
-
 
 /**
  * Turns an Instagram link into a video file on the server, so the remote can play, pause, and
@@ -81,17 +84,19 @@ export class VideoDownloads {
     }
   }
 
-  private stillWants(gameId: string, instagramId: string) {
+  /** The game's room while it still wants this post, else null. */
+  private stillWants(gameId: string, instagramId: string): string | null {
     const row = this.deps.db.select().from(games).where(eq(games.id, gameId)).get();
-    return row?.videoKind === 'instagram' && row.videoRef === instagramId;
+    return row?.videoKind === 'instagram' && row.videoRef === instagramId ? row.roomId : null;
   }
 
   private async run(gameId: string, instagramId: string): Promise<void> {
     const { db, uploads, realtime, download } = this.deps;
     const fail = (error: string) => {
-      if (!this.stillWants(gameId, instagramId)) return;
+      const roomId = this.stillWants(gameId, instagramId);
+      if (!roomId) return;
       db.update(games).set({ videoJob: 'failed', videoJobError: error }).where(eq(games.id, gameId)).run();
-      realtime.changed('games');
+      realtime.changed(roomId, 'games');
     };
     if (!download) return fail('Instagram downloads are off: run `just bootstrap` to install yt-dlp, then save the link again.');
 
@@ -100,12 +105,13 @@ export class VideoDownloads {
     try {
       await download(source, absPath);
       if ((await stat(absPath)).size === 0) throw new Error('The download came back empty.');
-      if (!this.stillWants(gameId, instagramId)) {
+      const roomId = this.stillWants(gameId, instagramId);
+      if (!roomId) {
         await rm(absPath, { force: true });
         return;
       }
       db.update(games).set({ videoKind: 'file', videoRef: relPath, videoSource: source, videoJob: 'idle', videoJobError: null }).where(eq(games.id, gameId)).run();
-      realtime.changed('games');
+      realtime.changed(roomId, 'games');
     } catch (error) {
       await rm(absPath, { force: true });
       fail(error instanceof Error ? error.message : String(error));

@@ -3,7 +3,9 @@ import sharp from 'sharp';
 import { z } from 'zod';
 import type { DrawLogo } from '../avatar/providers.ts';
 import type { Db } from '../db/client.ts';
+import { eq } from 'drizzle-orm';
 import { kvGet, kvSet } from '../db/kv.ts';
+import { kv } from '../db/schema.ts';
 import { uploadUrl } from '../db/mappers.ts';
 import { HttpError } from '../http-error.ts';
 import type { Uploads } from '../media/uploads.ts';
@@ -74,69 +76,69 @@ export async function prepareLogo(bytes: Buffer) {
  * and switches the party to it when it is ready.
  */
 export class ThemeService {
-  constructor(
-    private readonly deps: { db: Db; uploads: Uploads; realtime: Realtime; drawLogo: DrawLogo | null },
-  ) {}
+  constructor(private readonly deps: { db: Db; uploads: Uploads; realtime: Realtime; drawLogo: DrawLogo | null }) {}
 
-  private active(): ThemeKind {
-    const parsed = ThemeKind.safeParse((kvGet(this.deps.db, ACTIVE_KEY) as { active?: unknown } | null)?.active);
+  private active(roomId: string): ThemeKind {
+    const parsed = ThemeKind.safeParse((kvGet(this.deps.db, roomId, ACTIVE_KEY) as { active?: unknown } | null)?.active);
     return parsed.success ? parsed.data : 'thanksgiving';
   }
 
-  private custom(): StoredCustom {
-    const parsed = StoredCustom.safeParse(kvGet(this.deps.db, CUSTOM_KEY));
+  private custom(roomId: string): StoredCustom {
+    const parsed = StoredCustom.safeParse(kvGet(this.deps.db, roomId, CUSTOM_KEY));
     return parsed.success ? parsed.data : EMPTY;
   }
 
-  private saveCustom(next: StoredCustom): void {
-    kvSet(this.deps.db, CUSTOM_KEY, next);
-    this.deps.realtime.changed('theme');
+  private saveCustom(roomId: string, next: StoredCustom): void {
+    kvSet(this.deps.db, roomId, CUSTOM_KEY, next);
+    this.deps.realtime.changed(roomId, 'theme');
   }
 
-  state(): ThemeState {
-    const { logoPath, ...custom } = this.custom();
-    return { active: this.active(), custom: { ...custom, logoUrl: uploadUrl(logoPath) }, title: readSettings(this.deps.db).eventTitle };
+  state(roomId: string): ThemeState {
+    const { logoPath, ...custom } = this.custom(roomId);
+    return { active: this.active(roomId), custom: { ...custom, logoUrl: uploadUrl(logoPath) }, title: readSettings(this.deps.db, roomId).eventTitle };
   }
 
-  setActive(active: ThemeKind): ThemeState {
-    if (active === 'custom' && !this.custom().palette) throw new HttpError(409, 'Generate a custom theme first.');
-    kvSet(this.deps.db, ACTIVE_KEY, { active });
-    this.deps.realtime.changed('theme');
-    return this.state();
+  setActive(roomId: string, active: ThemeKind): ThemeState {
+    if (active === 'custom' && !this.custom(roomId).palette) throw new HttpError(409, 'Generate a custom theme first.');
+    kvSet(this.deps.db, roomId, ACTIVE_KEY, { active });
+    this.deps.realtime.changed(roomId, 'theme');
+    return this.state(roomId);
   }
 
   /** A restart kills the AI call, so a theme left generating would spin forever. */
   failInterrupted(): void {
-    const custom = this.custom();
-    if (custom.status === 'generating') kvSet(this.deps.db, CUSTOM_KEY, { ...custom, status: 'failed', error: 'Interrupted by a server restart' });
+    for (const { roomId } of this.deps.db.select({ roomId: kv.roomId }).from(kv).where(eq(kv.key, CUSTOM_KEY)).all()) {
+      const custom = this.custom(roomId);
+      if (custom.status === 'generating') kvSet(this.deps.db, roomId, CUSTOM_KEY, { ...custom, status: 'failed', error: 'Interrupted by a server restart' });
+    }
   }
 
-  generate(prompt: string): ThemeState['custom'] {
+  generate(roomId: string, prompt: string): ThemeState['custom'] {
     const { drawLogo } = this.deps;
     if (!drawLogo) throw new HttpError(409, 'No AI provider is set up. Add OPENAI_API_KEY or GEMINI_API_KEY to .env to make custom themes.');
-    const current = this.custom();
+    const current = this.custom(roomId);
     if (current.status === 'generating') throw new HttpError(409, 'A theme is already being made. Give it a minute.');
-    this.saveCustom({ ...current, prompt, status: 'generating', error: null });
-    void this.run(prompt, drawLogo);
-    return this.state().custom;
+    this.saveCustom(roomId, { ...current, prompt, status: 'generating', error: null });
+    void this.run(roomId, prompt, drawLogo);
+    return this.state(roomId).custom;
   }
 
-  private async run(prompt: string, drawLogo: DrawLogo): Promise<void> {
+  private async run(roomId: string, prompt: string, drawLogo: DrawLogo): Promise<void> {
     const { uploads } = this.deps;
     let saved: string | null = null;
     try {
       const { logo, palette } = await prepareLogo((await drawLogo(prompt)).bytes);
       saved = await uploads.save('theme', logo, 'image/webp');
-      const previous = this.custom();
-      this.saveCustom({ prompt, status: 'idle', error: null, palette, logoPath: saved });
+      const previous = this.custom(roomId);
+      this.saveCustom(roomId, { prompt, status: 'idle', error: null, palette, logoPath: saved });
       saved = null;
       await uploads.remove(previous.logoPath);
-      kvSet(this.deps.db, ACTIVE_KEY, { active: 'custom' });
-      this.deps.realtime.changed('theme');
+      kvSet(this.deps.db, roomId, ACTIVE_KEY, { active: 'custom' });
+      this.deps.realtime.changed(roomId, 'theme');
     } catch (error) {
       await uploads.remove(saved);
       const message = (error instanceof Error ? error.message : String(error)).slice(0, 300);
-      this.saveCustom({ ...this.custom(), status: 'failed', error: message });
+      this.saveCustom(roomId, { ...this.custom(roomId), status: 'failed', error: message });
     }
   }
 }

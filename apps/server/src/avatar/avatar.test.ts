@@ -154,7 +154,7 @@ describe('avatar generation', () => {
   it("lets a player make their own character but not touch anyone else's", async () => {
     const { t, cookie, player, settled } = await setup(pngAvatar);
     const other = (await t.call(routes.createPlayer, { cookie, body: { name: 'Bo', username: 'bo', pin: '1234' } })).body;
-    const own = String((await t.call(routes.login, { body: { username: 'dee', pin: '1234' } })).headers['set-cookie']).split(';')[0]!;
+    const own = String((await t.call(routes.login, { body: { room: 'rc2026', username: 'dee', pin: '1234' } })).headers['set-cookie']).split(';')[0]!;
     const photo = () => file('me.jpg', 'image/jpeg', 'jpg');
     const mine = { cookie: own, params: { id: player.id } };
     const theirs = { cookie: own, params: { id: other.id } };

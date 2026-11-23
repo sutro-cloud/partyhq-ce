@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { defaultPlayMode, parseVideoLink, parseYouTubeId, routes, type GameId } from '@playgiving/shared';
-import { asc, eq, inArray, max } from 'drizzle-orm';
+import { and, asc, eq, inArray, max } from 'drizzle-orm';
 import type { Db } from '../db/client.ts';
 import { toGame, type GameRow } from '../db/mappers.ts';
 import { games, players } from '../db/schema.ts';
@@ -9,10 +9,16 @@ import { OK } from '../http.ts';
 import { HttpError, notFound } from '../http-error.ts';
 import { applyOrder } from '../order.ts';
 
-/** Every listed player must exist; duplicates collapse. */
-function requirePlayers(db: Db, ids: readonly string[]): string[] {
+/** Every listed player must exist in the room; duplicates collapse. */
+function requirePlayers(db: Db, roomId: string, ids: readonly string[]): string[] {
   const unique = [...new Set(ids)];
-  const found = unique.length ? db.select({ id: players.id }).from(players).where(inArray(players.id, unique)).all() : [];
+  const found = unique.length
+    ? db
+        .select({ id: players.id })
+        .from(players)
+        .where(and(eq(players.roomId, roomId), inArray(players.id, unique)))
+        .all()
+    : [];
   if (found.length !== unique.length) throw new HttpError(400, 'One of those players no longer exists.');
   return unique;
 }
@@ -41,10 +47,10 @@ export function registerGameRoutes({ db, uploads, handle, realtime, live, downlo
   const voice = (row: GameRow) => {
     if (row.gameType === 'randomaction') speech.ensure(row.words);
   };
-  const listGames = () => db.select().from(games).orderBy(asc(games.sortOrder), asc(games.createdAt)).all();
+  const listGames = (roomId: string) => db.select().from(games).where(eq(games.roomId, roomId)).orderBy(asc(games.sortOrder), asc(games.createdAt)).all();
   const update = (id: GameId, patch: Partial<typeof games.$inferInsert>) => {
     const row = db.update(games).set(patch).where(eq(games.id, id)).returning().get();
-    realtime.changed('games');
+    realtime.changed(row.roomId, 'games');
     voice(row);
     return toGame(row, media);
   };
@@ -62,21 +68,23 @@ export function registerGameRoutes({ db, uploads, handle, realtime, live, downlo
     if (row.videoKind === 'instagram' && row.videoRef) downloads.start(row.id, row.videoRef);
   };
 
-  handle(routes.listGames, () => listGames().map((row) => toGame(row, media)));
+  handle(routes.listGames, ({ roomId }) => listGames(roomId).map((row) => toGame(row, media)));
 
   handle(routes.getGame, ({ id }) => toGame(requireGame(db, id), media));
 
-  handle(routes.createGame, ({ body }) => {
+  handle(routes.createGame, ({ body, roomId }) => {
     const video = body.videoUrl === null ? { videoKind: 'none' as const, videoRef: null, ...NO_DOWNLOAD } : linkedVideo(body.videoUrl);
     const top =
       db
         .select({ value: max(games.sortOrder) })
         .from(games)
+        .where(eq(games.roomId, roomId))
         .get()?.value ?? -1;
     const row = db
       .insert(games)
       .values({
         id: randomUUID(),
+        roomId,
         name: body.name,
         emoji: body.emoji,
         tagline: body.tagline,
@@ -92,13 +100,13 @@ export function registerGameRoutes({ db, uploads, handle, realtime, live, downlo
       })
       .returning()
       .get();
-    realtime.changed('games');
+    realtime.changed(roomId, 'games');
     downloadIfInstagram(row);
     voice(row);
     return toGame(row, media);
   });
 
-  handle(routes.updateGame, async ({ id, body }) => {
+  handle(routes.updateGame, async ({ id, body, roomId }) => {
     const current = requireGame(db, id);
     const patch: Partial<typeof games.$inferInsert> = {
       ...(body.name !== undefined && { name: body.name }),
@@ -113,7 +121,7 @@ export function registerGameRoutes({ db, uploads, handle, realtime, live, downlo
       ...(body.words !== undefined && { words: body.words }),
       ...(body.scene !== undefined && { scene: body.scene }),
       ...(body.completed !== undefined && { completed: body.completed }),
-      ...(body.participants !== undefined && { participants: body.participants && requirePlayers(db, body.participants) }),
+      ...(body.participants !== undefined && { participants: body.participants && requirePlayers(db, roomId, body.participants) }),
     };
 
     let staleVideo: string | null = null;
@@ -133,26 +141,26 @@ export function registerGameRoutes({ db, uploads, handle, realtime, live, downlo
     return game;
   });
 
-  handle(routes.deleteGame, async ({ id }) => {
+  handle(routes.deleteGame, async ({ id, roomId }) => {
     const current = requireGame(db, id);
     db.delete(games).where(eq(games.id, id)).run();
-    live.dropGame(id);
+    live.of(roomId).dropGame(id);
     await Promise.all([uploads.remove(uploadedVideo(current)), uploads.remove(current.musicPath)]);
-    realtime.changed('games');
-    realtime.changed('results');
+    realtime.changed(roomId, 'games');
+    realtime.changed(roomId, 'results');
     return OK;
   });
 
-  handle(routes.reorderGames, ({ body }) => {
+  handle(routes.reorderGames, ({ body, roomId }) => {
     const order = applyOrder(
-      listGames().map((g) => g.id),
+      listGames(roomId).map((g) => g.id),
       body.ids,
     );
     db.transaction((tx) => {
       order.forEach((gameId, index) => tx.update(games).set({ sortOrder: index }).where(eq(games.id, gameId)).run());
     });
-    realtime.changed('games');
-    return listGames().map((row) => toGame(row, media));
+    realtime.changed(roomId, 'games');
+    return listGames(roomId).map((row) => toGame(row, media));
   });
 
   handle(routes.uploadGameVideo, async ({ id, body }) => {

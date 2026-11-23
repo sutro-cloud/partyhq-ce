@@ -1,38 +1,24 @@
-import {
-  GameId,
-  PlayerId,
-  TeamId,
-  type Player,
-  type RouteDef,
-  type RouteResponse,
-  type UploadKind,
-} from '@playgiving/shared';
+import { GameId, PlayerId, TeamId, type Player, type RouteDef, type RouteResponse, type UploadKind } from '@playgiving/shared';
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
+import { eq } from 'drizzle-orm';
 import type { z } from 'zod';
 import { playerForSession, SESSION_COOKIE } from './auth/sessions.ts';
 import type { Db } from './db/client.ts';
 import { toPlayer } from './db/mappers.ts';
-import { HttpError } from './http-error.ts';
+import { games, players, teams } from './db/schema.ts';
+import { HttpError, notFound } from './http-error.ts';
 import { uploadKindOfRoute, type StoredUpload, type Uploads } from './media/uploads.ts';
 
-type IdFor<P extends string> = P extends `/api/players/${string}`
-  ? PlayerId
-  : P extends `/api/teams/${string}`
-    ? TeamId
-    : P extends `/api/games/${string}`
-      ? GameId
-      : never;
+type IdFor<P extends string> = P extends `/api/players/${string}` ? PlayerId : P extends `/api/teams/${string}` ? TeamId : P extends `/api/games/${string}` ? GameId : never;
 
-type BodyOf<R extends RouteDef> = R['body'] extends z.ZodType
-  ? z.output<R['body']>
-  : R['body'] extends 'multipart'
-    ? StoredUpload
-    : undefined;
+type BodyOf<R extends RouteDef> = R['body'] extends z.ZodType ? z.output<R['body']> : R['body'] extends 'multipart' ? StoredUpload : undefined;
 
 export type Ctx<R extends RouteDef> = {
   req: FastifyRequest;
   reply: FastifyReply;
   user: R['auth'] extends 'public' ? Player | null : Player;
+  /** The signed-in player's room. Before login, on a public route, the .env host's room. */
+  roomId: string;
   id: R['path'] extends `${string}:id${string}` ? IdFor<R['path']> : undefined;
   body: BodyOf<R>;
 };
@@ -43,17 +29,20 @@ export type Handler<R extends RouteDef> = (ctx: Ctx<R>) => RouteResponse<R> | Pr
 export type HandleOptions = { rateLimit?: { max: number; timeWindow: string } };
 export type Handle = <const R extends RouteDef>(route: R, handler: Handler<R>, options?: HandleOptions) => void;
 
-const idSchemaFor = (path: string): z.ZodType =>
-  path.startsWith('/api/players/') ? PlayerId : path.startsWith('/api/teams/') ? TeamId : GameId;
+/** What an `:id` in a path names: its id format, the table it lives in, and what to call it when it is missing. */
+function entityOf(path: string) {
+  if (path.startsWith('/api/players/')) return { schema: PlayerId, table: players, name: 'Player' };
+  if (path.startsWith('/api/teams/')) return { schema: TeamId, table: teams, name: 'Team' };
+  return { schema: GameId, table: games, name: 'Game' };
+}
 
 /**
  * The HTTP boundary. Every route goes through here, so auth, input parsing, upload
  * handling and response shaping are decided in one place and handlers only see typed data.
  */
-export function createHandle(app: FastifyInstance, { db, uploads }: { db: Db; uploads: Uploads }): Handle {
+export function createHandle(app: FastifyInstance, { db, uploads, defaultRoomId }: { db: Db; uploads: Uploads; defaultRoomId: string }): Handle {
   return (route, handler, options) => {
-    const hasId = route.path.includes(':id');
-    const idSchema = hasId ? idSchemaFor(route.path) : null;
+    const entity = route.path.includes(':id') ? entityOf(route.path) : null;
     const uploadKind: UploadKind | null = route.body === 'multipart' ? uploadKindOfRoute(route.path) : null;
     const bodySchema = route.body && route.body !== 'multipart' ? route.body : null;
 
@@ -66,10 +55,14 @@ export function createHandle(app: FastifyInstance, { db, uploads }: { db: Db; up
         if (route.auth !== 'public' && !playerRow) throw new HttpError(401, 'Please log in first.');
         if (route.auth === 'admin' && playerRow?.role !== 'admin') throw new HttpError(403, 'Only the host can do that.');
 
+        const roomId = playerRow?.roomId ?? defaultRoomId;
         let id: unknown;
-        if (idSchema) {
-          const parsed = idSchema.safeParse((req.params as { id?: string }).id);
+        if (entity) {
+          const parsed = entity.schema.safeParse((req.params as { id?: string }).id);
           if (!parsed.success) throw new HttpError(400, 'Invalid id.');
+          // Another room's player, team, or game is as good as missing.
+          const owner = db.select({ roomId: entity.table.roomId }).from(entity.table).where(eq(entity.table.id, parsed.data)).get();
+          if (owner?.roomId !== roomId) throw notFound(entity.name);
           id = parsed.data;
         }
 
@@ -90,6 +83,7 @@ export function createHandle(app: FastifyInstance, { db, uploads }: { db: Db; up
             req,
             reply,
             user: playerRow ? toPlayer(playerRow) : null,
+            roomId,
             id,
             body,
           } as Ctx<typeof route>);

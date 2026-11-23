@@ -39,7 +39,9 @@ describe('theme palette', () => {
   });
 
   it('builds a full scheme even from a one-colour logo', async () => {
-    const grey = await sharp({ create: { width: 64, height: 64, channels: 4, background: '#3366ff' } }).raw().toBuffer();
+    const grey = await sharp({ create: { width: 64, height: 64, channels: 4, background: '#3366ff' } })
+      .raw()
+      .toBuffer();
     const palette = paletteFromHues(dominantHues(grey));
     expect(palette.sky).toHaveLength(4);
     expect(new Set([palette.primary, palette.highlight, palette.pop]).size).toBe(3);
@@ -89,7 +91,7 @@ describe('/api/theme', () => {
     apps.push(t);
     const cookie = t.hostCookie();
     await t.call(routes.createPlayer, { cookie, body: { name: 'Gaby', username: 'gaby', pin: '1234' } });
-    const player = String((await t.call(routes.login, { body: { username: 'gaby', pin: '1234' } })).headers['set-cookie']).split(';')[0]!;
+    const player = String((await t.call(routes.login, { body: { room: 'rc2026', username: 'gaby', pin: '1234' } })).headers['set-cookie']).split(';')[0]!;
     expect((await t.call(routes.setTheme, { cookie: player, body: { active: 'xmas' } })).status).toBe(403);
     expect((await t.call(routes.generateTheme, { cookie: player, body: { prompt: 'Pirates' } })).status).toBe(403);
 

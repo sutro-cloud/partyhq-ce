@@ -1,10 +1,27 @@
 import type { ReactionKind } from '@playgiving/shared';
-import { integer, primaryKey, sqliteTable, text } from 'drizzle-orm/sqlite-core';
+import { integer, primaryKey, sqliteTable, text, uniqueIndex } from 'drizzle-orm/sqlite-core';
 
-const createdAt = () => integer('created_at').notNull().$defaultFn(() => Date.now());
+const createdAt = () =>
+  integer('created_at')
+    .notNull()
+    .$defaultFn(() => Date.now());
+
+/** A party. Everything else (players, teams, games, scores, settings, the live show) belongs to one. */
+export const rooms = sqliteTable('rooms', {
+  id: text('id').primaryKey(),
+  /** What people type at login, lowercase. */
+  name: text('name').notNull().unique(),
+  createdAt: createdAt(),
+});
+
+const roomId = () =>
+  text('room_id')
+    .notNull()
+    .references(() => rooms.id, { onDelete: 'cascade' });
 
 export const teams = sqliteTable('teams', {
   id: text('id').primaryKey(),
+  roomId: roomId(),
   name: text('name').notNull(),
   color: text('color').notNull(),
   emoji: text('emoji').notNull(),
@@ -12,26 +29,33 @@ export const teams = sqliteTable('teams', {
   createdAt: createdAt(),
 });
 
-export const players = sqliteTable('players', {
-  id: text('id').primaryKey(),
-  name: text('name').notNull(),
-  username: text('username').notNull().unique(),
-  pinHash: text('pin_hash').notNull(),
-  role: text('role', { enum: ['admin', 'player'] }).notNull(),
-  teamId: text('team_id').references(() => teams.id, { onDelete: 'set null' }),
-  photoPath: text('photo_path'),
-  avatarPath: text('avatar_path'),
-  avatarJobStatus: text('avatar_job_status', { enum: ['idle', 'generating', 'failed'] })
-    .notNull()
-    .default('idle'),
-  avatarJobError: text('avatar_job_error'),
-  /** Upload paths of the player's reaction GIFs, by reaction. */
-  reactionFaces: text('reaction_faces', { mode: 'json' }).$type<Partial<Record<ReactionKind, string>>>().notNull().default({}),
-  createdAt: createdAt(),
-});
+export const players = sqliteTable(
+  'players',
+  {
+    id: text('id').primaryKey(),
+    roomId: roomId(),
+    name: text('name').notNull(),
+    /** Unique within the room: two parties can each have a "gaby". */
+    username: text('username').notNull(),
+    pinHash: text('pin_hash').notNull(),
+    role: text('role', { enum: ['admin', 'player'] }).notNull(),
+    teamId: text('team_id').references(() => teams.id, { onDelete: 'set null' }),
+    photoPath: text('photo_path'),
+    avatarPath: text('avatar_path'),
+    avatarJobStatus: text('avatar_job_status', { enum: ['idle', 'generating', 'failed'] })
+      .notNull()
+      .default('idle'),
+    avatarJobError: text('avatar_job_error'),
+    /** Upload paths of the player's reaction GIFs, by reaction. */
+    reactionFaces: text('reaction_faces', { mode: 'json' }).$type<Partial<Record<ReactionKind, string>>>().notNull().default({}),
+    createdAt: createdAt(),
+  },
+  (table) => [uniqueIndex('players_room_username_unique').on(table.roomId, table.username)],
+);
 
 export const games = sqliteTable('games', {
   id: text('id').primaryKey(),
+  roomId: roomId(),
   name: text('name').notNull(),
   emoji: text('emoji').notNull().default('🏆'),
   tagline: text('tagline').notNull(),
@@ -93,7 +117,13 @@ export const sessions = sqliteTable('sessions', {
   expiresAt: integer('expires_at').notNull(),
 });
 
-export const kv = sqliteTable('kv', {
-  key: text('key').primaryKey(),
-  value: text('value', { mode: 'json' }).notNull(),
-});
+/** A room's loose state: its settings, theme, avatar style, and live show. */
+export const kv = sqliteTable(
+  'kv',
+  {
+    roomId: roomId(),
+    key: text('key').notNull(),
+    value: text('value', { mode: 'json' }).notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.roomId, table.key] })],
+);

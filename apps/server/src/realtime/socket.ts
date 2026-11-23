@@ -5,51 +5,60 @@ import { Server } from 'socket.io';
 import { playerForSession, SESSION_COOKIE } from '../auth/sessions.ts';
 import type { Db } from '../db/client.ts';
 
+/** Every event goes to one room's screens; only shared media (song audio, voice clips) tells them all. */
 export type Realtime = {
-  changed: (entity: DataEntity) => void;
-  live: (snapshot: LiveSnapshot) => void;
-  reaction: (reaction: Reaction) => void;
+  changed: (roomId: string, entity: DataEntity) => void;
+  changedEverywhere: (entity: DataEntity) => void;
+  live: (roomId: string, snapshot: LiveSnapshot) => void;
+  reaction: (roomId: string, reaction: Reaction) => void;
   close: () => Promise<void>;
 };
 
-export function createRealtime(httpServer: HttpServer, { db, currentLive }: { db: Db; currentLive: () => LiveSnapshot }): Realtime {
-  const io = new Server<ClientToServerEvents, ServerToClientEvents, Record<string, never>, { isHost: boolean }>(httpServer, { serveClient: false });
+export function createRealtime(httpServer: HttpServer, { db, currentLive }: { db: Db; currentLive: (roomId: string) => LiveSnapshot }): Realtime {
+  const io = new Server<ClientToServerEvents, ServerToClientEvents, Record<string, never>, { isHost: boolean; roomId: string }>(httpServer, { serveClient: false });
 
   io.use((socket, next) => {
     const cookies = fastifyCookie.parse(socket.handshake.headers.cookie ?? '');
     const player = playerForSession(db, cookies[SESSION_COOKIE]);
     if (!player) return next(new Error('Please log in first.'));
     socket.data.isHost = player.role === 'admin';
+    socket.data.roomId = player.roomId;
     next();
   });
 
-  // The connections with the remote open. The TV is logged in as the host too, so being the host
-  // is not enough: the remote page says when it opens and closes.
-  const remotes = new Set<string>();
-  const hostHere = () => remotes.size > 0;
-  const setRemote = (socketId: string, open: boolean) => {
-    const before = hostHere();
-    if (open) remotes.add(socketId);
-    else remotes.delete(socketId);
-    if (hostHere() !== before) io.emit('host:presence', hostHere());
+  // Each room's connections with the remote open. The TV is logged in as the host too, so being
+  // the host is not enough: the remote page says when it opens and closes.
+  const remotes = new Map<string, Set<string>>();
+  const hostHere = (roomId: string) => (remotes.get(roomId)?.size ?? 0) > 0;
+  const setRemote = (roomId: string, socketId: string, open: boolean) => {
+    const before = hostHere(roomId);
+    const sockets = remotes.get(roomId) ?? new Set<string>();
+    if (open) sockets.add(socketId);
+    else sockets.delete(socketId);
+    if (sockets.size > 0) remotes.set(roomId, sockets);
+    else remotes.delete(roomId);
+    if (hostHere(roomId) !== before) io.to(roomId).emit('host:presence', hostHere(roomId));
   };
 
   io.on('connection', (socket) => {
-    socket.emit('live:state', currentLive());
-    socket.emit('host:presence', hostHere());
+    const { roomId } = socket.data;
+    void socket.join(roomId);
+    socket.emit('live:state', currentLive(roomId));
+    socket.emit('host:presence', hostHere(roomId));
     socket.on('time:ping', (ack) => {
       if (typeof ack === 'function') ack(Date.now());
     });
     socket.on('remote:presence', (open) => {
-      if (socket.data.isHost) setRemote(socket.id, open === true);
+      if (socket.data.isHost) setRemote(roomId, socket.id, open === true);
     });
-    socket.on('disconnect', () => setRemote(socket.id, false));
+    socket.on('disconnect', () => setRemote(roomId, socket.id, false));
   });
 
   return {
-    changed: (entity) => void io.emit('data:changed', { entity }),
-    live: (snapshot) => void io.emit('live:state', snapshot),
-    reaction: (reaction) => void io.emit('reaction', reaction),
+    changed: (roomId, entity) => void io.to(roomId).emit('data:changed', { entity }),
+    changedEverywhere: (entity) => void io.emit('data:changed', { entity }),
+    live: (roomId, snapshot) => void io.to(roomId).emit('live:state', snapshot),
+    reaction: (roomId, reaction) => void io.to(roomId).emit('reaction', reaction),
     close: async () => {
       await io.close();
     },

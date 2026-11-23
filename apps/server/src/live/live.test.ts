@@ -62,7 +62,7 @@ describe('live show', () => {
     expect(done.checkpoints.map((c: { teamId: string }) => c.teamId)).toEqual([blue.id, red.id]);
   }, 10_000);
 
-  it('plays Guess the word one team at a time, drawing from the game\'s own word pool', async () => {
+  it("plays Guess the word one team at a time, drawing from the game's own word pool", async () => {
     const command = (body: Record<string, unknown>) => t.call(routes.liveCommand, { cookie, body });
     const empty = (await t.call(routes.createGame, { cookie, body: { name: 'No Words', type: 'guess' } })).body;
     await command({ type: 'overview', gameId: empty.id });
@@ -155,6 +155,6 @@ describe('live show', () => {
   it('resumes on the same screen after a restart', async () => {
     const game = (await t.call(routes.createGame, { cookie, body: { name: 'Persist' } })).body;
     await t.call(routes.liveCommand, { cookie, body: { type: 'overview', gameId: game.id } });
-    expect(new LiveStore(t.db).snapshot().state).toEqual({ phase: 'overview', gameId: game.id, video: INITIAL_VIDEO_CONTROL });
+    expect(new LiveStore(t.db, t.roomId).snapshot().state).toEqual({ phase: 'overview', gameId: game.id, video: INITIAL_VIDEO_CONTROL });
   });
 });

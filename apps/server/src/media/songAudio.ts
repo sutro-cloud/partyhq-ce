@@ -67,8 +67,9 @@ export class SongAudioDownloads {
     } finally {
       this.running.delete(youtubeId);
       // Both carry songs: games their own, settings the default and podium songs.
-      this.deps.realtime.changed('games');
-      this.deps.realtime.changed('settings');
+      // A song can be in any room's games or settings.
+      this.deps.realtime.changedEverywhere('games');
+      this.deps.realtime.changedEverywhere('settings');
     }
   }
 }

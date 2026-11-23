@@ -3,24 +3,16 @@
 // name or, for a renamed team, by the players already on it. Games end up in the file's order.
 // Usage: tsx src/seed.ts <file.json>
 import { readFileSync } from 'node:fs';
-import {
-  buildPath,
-  CreateGameBody,
-  HexColor,
-  Pin,
-  routes,
-  TEAM_COLORS,
-  Username,
-  type PathParams,
-  type RouteBody,
-  type RouteDef,
-  type RouteResponse,
-} from '@playgiving/shared';
+import { buildPath, CreateGameBody, HexColor, Pin, routes, TEAM_COLORS, Username, type PathParams, type RouteBody, type RouteDef, type RouteResponse } from '@playgiving/shared';
 import { z } from 'zod';
 import { loadConfig } from './config.ts';
 
 const SeedPlayer = z.union([
-  z.string().trim().min(1).transform((name) => ({ name, username: undefined, pin: undefined })),
+  z
+    .string()
+    .trim()
+    .min(1)
+    .transform((name) => ({ name, username: undefined, pin: undefined })),
   z.object({ name: z.string().trim().min(1), username: Username.optional(), pin: Pin.optional() }),
 ]);
 
@@ -28,9 +20,7 @@ const SeedFile = z.object({
   eventTitle: z.string().optional(),
   prizeText: z.string().optional(),
   pin: Pin.default('1234'),
-  teams: z
-    .array(z.object({ name: z.string().trim().min(1), color: HexColor.optional(), emoji: z.string().optional(), players: z.array(SeedPlayer).default([]) }))
-    .default([]),
+  teams: z.array(z.object({ name: z.string().trim().min(1), color: HexColor.optional(), emoji: z.string().optional(), players: z.array(SeedPlayer).default([]) })).default([]),
   games: z
     .array(
       CreateGameBody.extend({
@@ -84,7 +74,7 @@ try {
   console.error(`PlayGiving is not running on port ${config.port}. Start it with "just dev" or "just start", then run "just seed" again.`);
   process.exit(1);
 }
-await call(routes.login, { body: { username: config.admin.username, pin: config.admin.pin } });
+await call(routes.login, { body: { room: config.admin.room, username: config.admin.username, pin: config.admin.pin } });
 
 const tally = { teams: [0, 0], players: [0, 0], games: [0, 0] };
 const count = (kind: keyof typeof tally, created: boolean) => tally[kind][created ? 0 : 1]!++;

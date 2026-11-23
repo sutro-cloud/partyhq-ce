@@ -67,9 +67,15 @@ The providers live in `apps/server/src/avatar/providers.ts`, and each one is a s
 
 If the server restarts during a job, it marks the job `failed` on the next boot so the host can retry.
 
+## Rooms
+
+Every party lives in a room, and a login is a room name, a username, and a PIN. Players, teams, and games each carry a `room_id`; results and sessions belong to a room through their game and player; the `kv` table is keyed by room and key, so settings, the theme, the avatar style, and the live state are each a room's own. Usernames are unique within a room, so two rooms can each have a "gaby". The `.env` host belongs to `ADMIN_ROOM`, which `ensureAdmin` makes on start; there is no screen for making other rooms yet.
+
+A request's room is its session player's (`Ctx.roomId` in `http.ts`), or the host's room on a public route before login, which is how the login screen shows the main party's theme. The handler boundary also checks every `:id` in a path against that room, so another room's player, team, or game answers 404 exactly like a missing one, before the handler runs. Ids that arrive in a body (team assignments, lineups, results, the avatar style) are looked up with the room in the query. `LiveRooms` keeps one `LiveStore` per room, made on first use. Each socket joins a socket.io room named by its room id, and `Realtime` sends data changes, live state, reactions, and host presence to that room only; the downloaded song audio and voice clips are shared files, so they announce to every room.
+
 ## Where data lives
 
-The server stores everything in `DATA_DIR`. The SQLite database holds players, teams, games, results, sessions, and the `kv` table for the settings and the live state. Uploaded photos, avatars, videos, and songs go in `DATA_DIR/uploads/<kind>/` under random file names, and the server serves them at `/uploads/`. Drizzle migrations in `apps/server/drizzle/` run at every start, so an empty `DATA_DIR` becomes a working database.
+The server stores everything in `DATA_DIR`. The SQLite database holds rooms, players, teams, games, results, sessions, and the `kv` table for each room's settings and live state. Migrations run with foreign keys off, then `openDb` checks every reference and turns them back on, so a migration can rebuild a table without its drop cascading. Uploaded photos, avatars, videos, and songs go in `DATA_DIR/uploads/<kind>/` under random file names, and the server serves them at `/uploads/`. Drizzle migrations in `apps/server/drizzle/` run at every start, so an empty `DATA_DIR` becomes a working database.
 
 ## Themes
 

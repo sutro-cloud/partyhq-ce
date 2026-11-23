@@ -2,9 +2,27 @@ import { routes, type Player } from '@playgiving/shared';
 import { call } from './client.ts';
 import { meQuery, queryClient, useMe, usePlayers } from './queries.ts';
 
-export async function login(username: string, pin: string): Promise<Player> {
-  const { player } = await call(routes.login, { body: { username, pin } });
+const ROOM_KEY = 'playgiving.room';
+
+/** The room this phone last logged into, so the next login only needs a username and PIN. */
+export function lastRoom(): string {
+  try {
+    return localStorage.getItem(ROOM_KEY) ?? '';
+  } catch {
+    return '';
+  }
+}
+
+export async function login(room: string, username: string, pin: string): Promise<Player> {
+  const { player } = await call(routes.login, { body: { room, username, pin } });
+  try {
+    localStorage.setItem(ROOM_KEY, room.trim().toLowerCase());
+  } catch {
+    // Private browsing: the room is simply typed again next time.
+  }
   queryClient.setQueryData(meQuery.queryKey, player);
+  // The login screen showed the main party's theme; now the room's own.
+  await queryClient.invalidateQueries({ predicate: (query) => query.queryKey[0] !== 'me' });
   return player;
 }
 

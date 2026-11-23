@@ -1,7 +1,9 @@
 import { DEFAULT_SETTINGS, Settings, type Song } from '@playgiving/shared';
 import { z } from 'zod';
 import type { Db } from '../db/client.ts';
+import { inArray } from 'drizzle-orm';
 import { kvDelete, kvGet, kvSet } from '../db/kv.ts';
+import { kv } from '../db/schema.ts';
 import { uploadUrl, type AudioStatus } from '../db/mappers.ts';
 
 const KEY = 'settings';
@@ -17,14 +19,14 @@ const StoredSong = z.discriminatedUnion('kind', [
 ]);
 export type StoredSong = z.infer<typeof StoredSong>;
 
-export function getSong(db: Db, slot: SongSlot): StoredSong | null {
-  const parsed = StoredSong.safeParse(kvGet(db, slot));
+export function getSong(db: Db, roomId: string, slot: SongSlot): StoredSong | null {
+  const parsed = StoredSong.safeParse(kvGet(db, roomId, slot));
   return parsed.success ? parsed.data : null;
 }
 
-export function setSong(db: Db, slot: SongSlot, song: StoredSong | null): void {
-  if (song) kvSet(db, slot, song);
-  else kvDelete(db, slot);
+export function setSong(db: Db, roomId: string, slot: SongSlot, song: StoredSong | null): void {
+  if (song) kvSet(db, roomId, slot, song);
+  else kvDelete(db, roomId, slot);
 }
 
 function toSong(stored: StoredSong | null, audio: AudioStatus): Song | null {
@@ -32,25 +34,34 @@ function toSong(stored: StoredSong | null, audio: AudioStatus): Song | null {
   return stored.kind === 'file' ? { kind: 'file', url: uploadUrl(stored.relPath)!, name: stored.name } : { ...stored, audio: audio(stored.youtubeId) };
 }
 
-/** The YouTube songs Settings holds, so their audio can be downloaded. */
-export const settingsYoutubeIds = (db: Db): string[] => SLOTS.flatMap((slot) => getSong(db, slot)).flatMap((song) => (song?.kind === 'youtube' ? [song.youtubeId] : []));
+/** The YouTube songs every room's Settings hold, so their audio can be downloaded. */
+export const settingsYoutubeIds = (db: Db): string[] =>
+  db
+    .select({ key: kv.key, value: kv.value })
+    .from(kv)
+    .where(inArray(kv.key, [...SLOTS]))
+    .all()
+    .flatMap(({ value }) => {
+      const song = StoredSong.safeParse(value);
+      return song.success && song.data.kind === 'youtube' ? [song.data.youtubeId] : [];
+    });
 
 type Plain = Omit<Settings, SongSlot>;
 const { defaultMusic: _default, podiumMusic: _podium, ...PLAIN_DEFAULTS } = DEFAULT_SETTINGS;
 
 /** Settings without the songs: everything a server feature reads (the title, the reaction cooldown). */
-export function readSettings(db: Db): Plain {
-  const stored = kvGet(db, KEY);
+export function readSettings(db: Db, roomId: string): Plain {
+  const stored = kvGet(db, roomId, KEY);
   const merged = Settings.omit({ defaultMusic: true, podiumMusic: true }).safeParse({ ...PLAIN_DEFAULTS, ...(typeof stored === 'object' && stored ? stored : {}) });
   return merged.success ? merged.data : PLAIN_DEFAULTS;
 }
 
 /** Settings as the app sees them, songs included. */
-export function getSettings(db: Db, audio: AudioStatus): Settings {
-  const songs = Object.fromEntries(SLOTS.map((slot) => [slot, toSong(getSong(db, slot), audio)])) as Pick<Settings, SongSlot>;
-  return { ...readSettings(db), ...songs };
+export function getSettings(db: Db, roomId: string, audio: AudioStatus): Settings {
+  const songs = Object.fromEntries(SLOTS.map((slot) => [slot, toSong(getSong(db, roomId, slot), audio)])) as Pick<Settings, SongSlot>;
+  return { ...readSettings(db, roomId), ...songs };
 }
 
-export function saveSettings(db: Db, patch: Partial<Plain>): void {
-  kvSet(db, KEY, { ...readSettings(db), ...patch });
+export function saveSettings(db: Db, roomId: string, patch: Partial<Plain>): void {
+  kvSet(db, roomId, KEY, { ...readSettings(db, roomId), ...patch });
 }

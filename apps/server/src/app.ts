@@ -19,7 +19,7 @@ import { registerGameRoutes } from './games/routes.ts';
 import { createHandle, OK } from './http.ts';
 import { HttpError } from './http-error.ts';
 import { registerLiveRoutes } from './live/routes.ts';
-import { LiveStore } from './live/store.ts';
+import { LiveRooms } from './live/store.ts';
 import { Uploads } from './media/uploads.ts';
 import { createRealtime } from './realtime/socket.ts';
 import { registerPlayerRoutes } from './players/routes.ts';
@@ -116,9 +116,10 @@ export async function buildApp({ config, db, avatarProvider, drawLogo = null, do
     });
   }
 
-  const live = new LiveStore(db);
-  const realtime = createRealtime(app.server, { db, currentLive: () => live.snapshot() });
-  live.onChange((snapshot) => realtime.live(snapshot));
+  const defaultRoomId = await ensureAdmin(db, config.admin);
+  const live = new LiveRooms(db);
+  const realtime = createRealtime(app.server, { db, currentLive: (roomId) => live.of(roomId).snapshot() });
+  live.onChange((roomId, snapshot) => realtime.live(roomId, snapshot));
   app.addHook('onClose', () => realtime.close());
 
   const avatars = new AvatarService({ db, uploads, realtime, provider: avatarProvider, prompt: config.avatar.prompt });
@@ -126,7 +127,20 @@ export async function buildApp({ config, db, avatarProvider, drawLogo = null, do
   const downloads = new VideoDownloads({ db, uploads, realtime, download: downloadVideo });
   const songAudio = new SongAudioDownloads({ uploads, realtime, download: downloadAudio });
   const speech = new SpeechClips({ uploads, realtime, speak, voice: `${config.speech.model}/${config.speech.voice}` });
-  const deps: Deps = { config, db, uploads, live, realtime, avatars, themes, downloads, songAudio, speech, handle: createHandle(app, { db, uploads }) };
+  const deps: Deps = {
+    config,
+    db,
+    uploads,
+    live,
+    defaultRoomId,
+    realtime,
+    avatars,
+    themes,
+    downloads,
+    songAudio,
+    speech,
+    handle: createHandle(app, { db, uploads, defaultRoomId }),
+  };
 
   deps.handle(routes.health, () => ({ ...OK, aiAvatars: avatars.providerName }));
   registerAuthRoutes(deps);
@@ -171,6 +185,5 @@ export async function buildApp({ config, db, avatarProvider, drawLogo = null, do
       .all()
       .flatMap((p) => [p.avatarPath, p.photoPath, ...Object.values(p.reactionFaces)].filter((path): path is string => Boolean(path))),
   );
-  await ensureAdmin(db, config.admin);
   return app;
 }

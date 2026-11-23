@@ -1,10 +1,10 @@
-import { Pin, Username } from '@playgiving/shared';
+import { Pin, RoomName, Username } from '@playgiving/shared';
 import { useMutation } from '@tanstack/react-query';
 import { motion } from 'motion/react';
 import { useState, type FormEvent } from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router';
 import { useMe } from '../api/queries.ts';
-import { login } from '../api/session.ts';
+import { lastRoom, login } from '../api/session.ts';
 import { Button } from '../ui/Button.tsx';
 import { ErrorNote, Field, TextInput } from '../ui/fields.tsx';
 import { Panel } from '../ui/Panel.tsx';
@@ -15,17 +15,18 @@ export function LoginPage() {
   const me = useMe();
   const navigate = useNavigate();
   const from = (useLocation().state as { from?: string } | null)?.from ?? '/';
+  const [room, setRoom] = useState(lastRoom);
   const [username, setUsername] = useState('');
   const [pin, setPin] = useState('');
   const attempt = useMutation({
-    mutationFn: () => login(username, pin),
+    mutationFn: () => login(room, username, pin),
     onSuccess: () => navigate(from, { replace: true }),
     onError: () => setPin(''),
   });
 
   if (me.data) return <Navigate to={from} replace />;
 
-  const ready = Username.safeParse(username).success && Pin.safeParse(pin).success;
+  const ready = RoomName.safeParse(room).success && Username.safeParse(username).success && Pin.safeParse(pin).success;
   const submit = (event: FormEvent) => {
     event.preventDefault();
     if (ready && !attempt.isPending) attempt.mutate();
@@ -43,6 +44,18 @@ export function LoginPage() {
         <Panel className="p-5">
           <form onSubmit={submit} className="flex flex-col gap-4">
             <h2 className="text-center text-3xl">Who's playing?</h2>
+            <Field label="Room">
+              <TextInput
+                name="room"
+                value={room}
+                onChange={(e) => setRoom(e.target.value)}
+                autoCapitalize="none"
+                autoCorrect="off"
+                spellCheck={false}
+                placeholder="rc2026"
+                enterKeyHint="next"
+              />
+            </Field>
             <Field label="Username">
               <TextInput
                 name="username"
@@ -67,7 +80,7 @@ export function LoginPage() {
           </form>
         </Panel>
       </motion.div>
-      <p className="rounded-full bg-ink/80 px-4 py-1.5 text-center font-semibold text-cream">Ask the host for your username and PIN</p>
+      <p className="rounded-full bg-ink/80 px-4 py-1.5 text-center font-semibold text-cream">Ask the host for the room, your username, and PIN</p>
     </div>
   );
 }

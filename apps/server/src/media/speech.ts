@@ -81,7 +81,7 @@ export class SpeechClips {
     try {
       await writeFile(partial, await this.deps.speak!(text));
       await rename(partial, target);
-      this.deps.realtime.changed('games');
+      this.deps.realtime.changedEverywhere('games');
     } catch (error) {
       await rm(partial, { force: true });
       console.warn(`Could not make the voice clip for "${text}": ${error instanceof Error ? error.message : error}`);

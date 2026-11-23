@@ -27,10 +27,20 @@ describe('teams and players', () => {
 
     const assigned = await t.call(routes.assignTeams, {
       cookie,
-      body: { assignments: [{ playerId: ann.id, teamId: reds.id }, { playerId: bo.id, teamId: reds.id }] },
+      body: {
+        assignments: [
+          { playerId: ann.id, teamId: reds.id },
+          { playerId: bo.id, teamId: reds.id },
+        ],
+      },
     });
     expect(assigned.status).toBe(200);
-    expect(assigned.body.filter((p: any) => p.teamId === reds.id).map((p: any) => p.username).sort()).toEqual(['ann', 'bo']);
+    expect(
+      assigned.body
+        .filter((p: any) => p.teamId === reds.id)
+        .map((p: any) => p.username)
+        .sort(),
+    ).toEqual(['ann', 'bo']);
 
     const listed = await t.call(routes.listPlayers, { cookie });
     expect(listed.body.find((p: any) => p.username === 'ann').teamId).toBe(reds.id);
@@ -67,8 +77,8 @@ describe('teams and players', () => {
   it('lets a player change PIN, then only the new PIN logs in', async () => {
     const person = await newPlayer('pin-person');
     await t.call(routes.updatePlayer, { cookie, params: { id: person.id }, body: { pin: '777777' } });
-    const oldPin = await t.call(routes.login, { body: { username: 'pin-person', pin: '1111' } });
-    const newPin = await t.call(routes.login, { body: { username: 'pin-person', pin: '777777' } });
+    const oldPin = await t.call(routes.login, { body: { room: 'rc2026', username: 'pin-person', pin: '1111' } });
+    const newPin = await t.call(routes.login, { body: { room: 'rc2026', username: 'pin-person', pin: '777777' } });
     expect([oldPin.status, newPin.status]).toEqual([401, 200]);
   });
 

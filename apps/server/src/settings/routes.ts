@@ -4,32 +4,32 @@ import { songYoutubeId } from '../games/routes.ts';
 import { getSettings, getSong, saveSettings, setSong, type SongSlot, type StoredSong } from './store.ts';
 
 export function registerSettingsRoutes({ db, handle, realtime, uploads, songAudio }: Deps): void {
-  const current = () => getSettings(db, songAudio.status);
-  handle(routes.getSettings, current);
+  const current = (roomId: string) => getSettings(db, roomId, songAudio.status);
+  handle(routes.getSettings, ({ roomId }) => current(roomId));
 
-  handle(routes.updateSettings, ({ body }) => {
-    saveSettings(db, body);
-    realtime.changed('settings');
+  handle(routes.updateSettings, ({ body, roomId }) => {
+    saveSettings(db, roomId, body);
+    realtime.changed(roomId, 'settings');
     // The event title is part of the public theme too, so screens before login show it.
-    if (body.eventTitle !== undefined) realtime.changed('theme');
-    return current();
+    if (body.eventTitle !== undefined) realtime.changed(roomId, 'theme');
+    return current(roomId);
   });
 
   /** Swaps one of the Settings songs, and removes the old file once nothing points at it. */
-  const replaceSong = async (slot: SongSlot, song: StoredSong | null) => {
-    const previous = getSong(db, slot);
-    setSong(db, slot, song);
+  const replaceSong = async (roomId: string, slot: SongSlot, song: StoredSong | null) => {
+    const previous = getSong(db, roomId, slot);
+    setSong(db, roomId, slot, song);
     if (previous?.kind === 'file') await uploads.remove(previous.relPath);
     if (song?.kind === 'youtube') songAudio.ensure(song.youtubeId);
-    realtime.changed('settings');
-    return current();
+    realtime.changed(roomId, 'settings');
+    return current(roomId);
   };
 
-  handle(routes.uploadDefaultMusic, ({ body }) => replaceSong('defaultMusic', { kind: 'file', relPath: body.relPath, name: body.originalName }));
-  handle(routes.setDefaultMusicLink, ({ body }) => replaceSong('defaultMusic', { kind: 'youtube', youtubeId: songYoutubeId(body.url) }));
-  handle(routes.deleteDefaultMusic, () => replaceSong('defaultMusic', null));
+  handle(routes.uploadDefaultMusic, ({ body, roomId }) => replaceSong(roomId, 'defaultMusic', { kind: 'file', relPath: body.relPath, name: body.originalName }));
+  handle(routes.setDefaultMusicLink, ({ body, roomId }) => replaceSong(roomId, 'defaultMusic', { kind: 'youtube', youtubeId: songYoutubeId(body.url) }));
+  handle(routes.deleteDefaultMusic, ({ roomId }) => replaceSong(roomId, 'defaultMusic', null));
 
-  handle(routes.uploadPodiumMusic, ({ body }) => replaceSong('podiumMusic', { kind: 'file', relPath: body.relPath, name: body.originalName }));
-  handle(routes.setPodiumMusicLink, ({ body }) => replaceSong('podiumMusic', { kind: 'youtube', youtubeId: songYoutubeId(body.url) }));
-  handle(routes.deletePodiumMusic, () => replaceSong('podiumMusic', null));
+  handle(routes.uploadPodiumMusic, ({ body, roomId }) => replaceSong(roomId, 'podiumMusic', { kind: 'file', relPath: body.relPath, name: body.originalName }));
+  handle(routes.setPodiumMusicLink, ({ body, roomId }) => replaceSong(roomId, 'podiumMusic', { kind: 'youtube', youtubeId: songYoutubeId(body.url) }));
+  handle(routes.deletePodiumMusic, ({ roomId }) => replaceSong(roomId, 'podiumMusic', null));
 }

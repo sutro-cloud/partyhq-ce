@@ -11,7 +11,7 @@ afterAll(() => t.stop());
 
 describe('auth', () => {
   it('logs the host in with a session cookie and returns them from /api/auth/me', async () => {
-    const login = await t.call(routes.login, { body: { username: 'host', pin: '1234' } });
+    const login = await t.call(routes.login, { body: { room: 'rc2026', username: 'host', pin: '1234' } });
     expect(login.status).toBe(200);
     expect(login.body.player).toMatchObject({ username: 'host', role: 'admin' });
 
@@ -27,21 +27,21 @@ describe('auth', () => {
   });
 
   it('never exposes the PIN hash in any response', async () => {
-    const login = await t.call(routes.login, { body: { username: 'host', pin: '1234' } });
+    const login = await t.call(routes.login, { body: { room: 'rc2026', username: 'host', pin: '1234' } });
     const list = await t.call(routes.listPlayers, { cookie: t.hostCookie() });
     for (const body of [login.body, list.body]) expect(JSON.stringify(body)).not.toMatch(/pinHash|pin_hash|scrypt/);
   });
 
   it('rejects a wrong PIN and an unknown user with the same message', async () => {
-    const wrongPin = await t.call(routes.login, { body: { username: 'host', pin: '9999' } });
-    const unknown = await t.call(routes.login, { body: { username: 'nobody', pin: '1234' } });
+    const wrongPin = await t.call(routes.login, { body: { room: 'rc2026', username: 'host', pin: '9999' } });
+    const unknown = await t.call(routes.login, { body: { room: 'rc2026', username: 'nobody', pin: '1234' } });
     expect(wrongPin.status).toBe(401);
     expect(unknown.status).toBe(401);
     expect(wrongPin.body).toEqual(unknown.body);
   });
 
   it('returns the first validation message for a malformed login', async () => {
-    const response = await t.call(routes.login, { body: { username: 'host', pin: 'abc' } });
+    const response = await t.call(routes.login, { body: { room: 'rc2026', username: 'host', pin: 'abc' } });
     expect(response.status).toBe(400);
     expect(response.body).toEqual({ error: 'PIN must be 4–6 digits' });
   });
@@ -89,11 +89,11 @@ describe('auth', () => {
     try {
       const statuses: number[] = [];
       for (let attempt = 0; attempt < 12; attempt++) {
-        statuses.push((await limited.call(routes.login, { body: { username: 'host', pin: '0000' } })).status);
+        statuses.push((await limited.call(routes.login, { body: { room: 'rc2026', username: 'host', pin: '0000' } })).status);
       }
       expect(statuses.slice(0, 10).every((s) => s === 401)).toBe(true);
       expect(statuses.slice(10)).toEqual([429, 429]);
-      const blocked = await limited.call(routes.login, { body: { username: 'host', pin: '0000' } });
+      const blocked = await limited.call(routes.login, { body: { room: 'rc2026', username: 'host', pin: '0000' } });
       expect(blocked.body).toEqual({ error: expect.stringMatching(/too many/i) });
     } finally {
       await limited.stop();

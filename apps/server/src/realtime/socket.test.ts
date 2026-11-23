@@ -59,7 +59,7 @@ describe('realtime', () => {
     const socket = connect({ cookie });
     await once(socket, 'live:state');
     const player = (await t.call(routes.createPlayer, { cookie, body: { name: 'Gaby', username: 'gaby', pin: '1234' } })).body;
-    const playerCookie = String((await t.call(routes.login, { body: { username: 'gaby', pin: '1234' } })).headers['set-cookie']).split(';')[0]!;
+    const playerCookie = String((await t.call(routes.login, { body: { room: 'rc2026', username: 'gaby', pin: '1234' } })).headers['set-cookie']).split(';')[0]!;
 
     const seen = once<Record<string, unknown>>(socket, 'reaction');
     expect((await t.call(routes.react, { cookie: playerCookie, body: { kind: 'sad', text: '  Get rekt  ' } })).status).toBe(200);
@@ -79,7 +79,7 @@ describe('realtime', () => {
     const tv = connect({ cookie });
     expect(await once<boolean>(tv, 'host:presence')).toBe(false);
     await t.call(routes.createPlayer, { cookie, body: { name: 'Bo', username: 'bo', pin: '1234' } });
-    const playerCookie = String((await t.call(routes.login, { body: { username: 'bo', pin: '1234' } })).headers['set-cookie']).split(';')[0]!;
+    const playerCookie = String((await t.call(routes.login, { body: { room: 'rc2026', username: 'bo', pin: '1234' } })).headers['set-cookie']).split(';')[0]!;
     const phone = connect({ cookie: playerCookie });
     await once(phone, 'host:presence');
 

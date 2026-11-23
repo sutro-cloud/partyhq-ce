@@ -13,6 +13,12 @@ export const Username = z
   .trim()
   .toLowerCase()
   .regex(/^[a-z0-9._-]{2,24}$/, 'Usernames are 2–24 letters, numbers, dots, dashes or underscores');
+/** A party's room, typed at login next to the username. Like a username, case does not matter. */
+export const RoomName = z
+  .string()
+  .trim()
+  .toLowerCase()
+  .regex(/^[a-z0-9._-]{2,32}$/, 'Room names are 2–32 letters, numbers, dots, dashes or underscores');
 export const Pin = z.string().regex(/^\d{4,6}$/, 'PIN must be 4–6 digits');
 const Name = z.string().trim().min(1).max(40);
 const VideoUrl = z
@@ -20,7 +26,7 @@ const VideoUrl = z
   .trim()
   .refine((url) => parseVideoLink(url) !== null, 'Use a YouTube or Instagram video link');
 
-export const LoginBody = z.object({ username: Username, pin: Pin });
+export const LoginBody = z.object({ room: RoomName, username: Username, pin: Pin });
 
 export const CreatePlayerBody = z.object({
   name: Name,
@@ -207,11 +213,7 @@ export type PathParams<P extends string> = P extends `${string}:${infer Param}/$
     ? { [K in Param]: string }
     : Record<never, never>;
 
-export type RouteBody<R extends RouteDef> = R['body'] extends z.ZodType
-  ? z.input<R['body']>
-  : R['body'] extends 'multipart'
-    ? File | Blob
-    : undefined;
+export type RouteBody<R extends RouteDef> = R['body'] extends z.ZodType ? z.input<R['body']> : R['body'] extends 'multipart' ? File | Blob : undefined;
 export type RouteResponse<R extends RouteDef> = z.infer<R['response']>;
 
 export function buildPath<P extends string>(path: P, params: PathParams<P>): string {

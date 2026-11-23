@@ -2,7 +2,7 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { buildPath, type PathParams, type RouteBody, type RouteDef } from '@playgiving/shared';
-import { eq } from 'drizzle-orm';
+import { and, eq } from 'drizzle-orm';
 import { buildApp } from './app.ts';
 import type { AvatarProvider, DrawLogo } from './avatar/providers.ts';
 import type { DownloadVideo } from './games/downloads.ts';
@@ -12,6 +12,7 @@ import { createSession, SESSION_COOKIE } from './auth/sessions.ts';
 import { parseConfig } from './config.ts';
 import { openDb } from './db/client.ts';
 import { players } from './db/schema.ts';
+import { ensureRoom } from './rooms/store.ts';
 
 type RequestOptions<R extends RouteDef> = {
   cookie?: string;
@@ -74,8 +75,15 @@ export async function startTestApp(
     };
   }
 
-  const cookieFor = (username: string) => {
-    const row = db.select().from(players).where(eq(players.username, username)).get();
+  const roomId = ensureRoom(db, config.admin.room);
+
+  /** Logs in a player of the .env host's room, or of `room` when given. */
+  const cookieFor = (username: string, room = roomId) => {
+    const row = db
+      .select()
+      .from(players)
+      .where(and(eq(players.roomId, room), eq(players.username, username)))
+      .get();
     if (!row) throw new Error(`No such player: ${username}`);
     return `${SESSION_COOKIE}=${createSession(db, row.id)}`;
   };
@@ -84,6 +92,8 @@ export async function startTestApp(
     app,
     db,
     config,
+    /** The .env host's room. */
+    roomId,
     call,
     hostCookie: () => cookieFor(config.admin.username),
     cookieFor,

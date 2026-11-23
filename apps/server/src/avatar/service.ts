@@ -47,20 +47,33 @@ export class AvatarService {
       .all()
       .flatMap((p) => [p.avatarPath ?? p.photoPath, ...Object.values(p.reactionFaces)])
       .filter((source): source is string => Boolean(source && HeadSheets.sourceOf(`/uploads/${source}`)));
-    void sources.reduce<Promise<void>>((done, source) => done.then(() => this.heads.get(source).then(() => {}, () => {})), this.heads.removeStale());
+    void sources.reduce<Promise<void>>(
+      (done, source) =>
+        done.then(() =>
+          this.heads.get(source).then(
+            () => {},
+            () => {},
+          ),
+        ),
+      this.heads.removeStale(),
+    );
   }
 
   /** Makes a player's current avatar the style every later avatar copies, or clears it with null. */
-  async useStyleOf(playerId: string | null): Promise<void> {
+  async useStyleOf(roomId: string, playerId: string | null): Promise<void> {
     if (playerId === null) {
-      await this.style.clear();
+      await this.style.clear(roomId);
     } else {
-      const player = this.deps.db.select().from(players).where(eq(players.id, playerId)).get();
+      const player = this.deps.db
+        .select()
+        .from(players)
+        .where(and(eq(players.id, playerId), eq(players.roomId, roomId)))
+        .get();
       if (!player) throw notFound('Player');
       if (!player.avatarPath) throw new HttpError(409, 'This player has no avatar yet.');
-      await this.style.adopt(await this.deps.uploads.read(player.avatarPath));
+      await this.style.adopt(roomId, await this.deps.uploads.read(player.avatarPath));
     }
-    this.deps.realtime.changed('avatarStyle');
+    this.deps.realtime.changed(roomId, 'avatarStyle');
   }
 
   get providerName() {
@@ -69,11 +82,7 @@ export class AvatarService {
 
   /** A restart kills in-flight provider calls, so their jobs would otherwise spin forever. */
   failInterruptedJobs(): void {
-    this.deps.db
-      .update(players)
-      .set({ avatarJobStatus: 'failed', avatarJobError: 'Interrupted by a server restart' })
-      .where(eq(players.avatarJobStatus, 'generating'))
-      .run();
+    this.deps.db.update(players).set({ avatarJobStatus: 'failed', avatarJobError: 'Interrupted by a server restart' }).where(eq(players.avatarJobStatus, 'generating')).run();
   }
 
   /** Marks the job as generating and returns at once. The provider call finishes in the background. */
@@ -87,14 +96,9 @@ export class AvatarService {
     }
     if (player.avatarJobStatus === 'generating') throw new HttpError(409, 'An avatar is already being generated for this player.');
 
-    const updated = db
-      .update(players)
-      .set({ avatarJobStatus: 'generating', avatarJobError: null })
-      .where(eq(players.id, playerId))
-      .returning()
-      .get();
-    realtime.changed('players');
-    void this.run(playerId, player.photoPath, provider);
+    const updated = db.update(players).set({ avatarJobStatus: 'generating', avatarJobError: null }).where(eq(players.id, playerId)).returning().get();
+    realtime.changed(player.roomId, 'players');
+    void this.run(player.roomId, playerId, player.photoPath, provider);
     return updated;
   }
 
@@ -153,7 +157,10 @@ export class AvatarService {
     if (!provider) return;
     let saved: string | null = null;
     try {
-      const still = await sharp(await uploads.read(job.avatarPath)).resize(512, 512, { fit: 'cover' }).png().toBuffer();
+      const still = await sharp(await uploads.read(job.avatarPath))
+        .resize(512, 512, { fit: 'cover' })
+        .png()
+        .toBuffer();
       const image = await provider.generate({ photo: { bytes: still, mime: 'image/png' }, reference: null, style: '', reaction: job.kind });
       if (!isAcceptedUpload('avatar', image.mime)) throw new Error(`The provider returned an unsupported image type (${image.mime}).`);
       saved = await uploads.save('avatar', image.bytes, image.mime);
@@ -168,7 +175,7 @@ export class AvatarService {
       this.heads.warm(saved);
       saved = null;
       await uploads.remove(previous);
-      realtime.changed('players');
+      realtime.changed(current.roomId, 'players');
     } catch (error) {
       console.warn(`Reaction face "${job.kind}" for player ${job.playerId} failed:`, error instanceof Error ? error.message : error);
     } finally {
@@ -176,18 +183,18 @@ export class AvatarService {
     }
   }
 
-  private async run(playerId: string, photoPath: string, provider: AvatarProvider): Promise<void> {
+  private async run(roomId: string, playerId: string, photoPath: string, provider: AvatarProvider): Promise<void> {
     const { db, uploads, realtime } = this.deps;
     let avatarPath: string | null = null;
     try {
       const photo = await preparePhoto(await uploads.read(photoPath));
-      const reference = await this.style.reference();
+      const reference = await this.style.reference(roomId);
       const image = await provider.generate({ photo, reference, style: this.deps.prompt ?? DEFAULT_AVATAR_STYLE });
       if (!isAcceptedUpload('avatar', image.mime)) throw new Error(`The provider returned an unsupported image type (${image.mime}).`);
       avatarPath = await uploads.save('avatar', image.bytes, image.mime);
-      if (!reference && !(await this.style.reference())) {
-        await this.style.adopt(image.bytes);
-        realtime.changed('avatarStyle');
+      if (!reference && !(await this.style.reference(roomId))) {
+        await this.style.adopt(roomId, image.bytes);
+        realtime.changed(roomId, 'avatarStyle');
       }
 
       const current = db.select().from(players).where(eq(players.id, playerId)).get();
@@ -210,7 +217,7 @@ export class AvatarService {
         .where(and(eq(players.id, playerId), eq(players.avatarJobStatus, 'generating')))
         .run();
     } finally {
-      realtime.changed('players');
+      realtime.changed(roomId, 'players');
     }
   }
 }

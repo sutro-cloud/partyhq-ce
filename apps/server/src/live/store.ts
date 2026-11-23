@@ -12,7 +12,7 @@ import {
   type LiveSnapshot,
   type Roster,
 } from '@playgiving/shared';
-import { asc, eq } from 'drizzle-orm';
+import { and, asc, eq } from 'drizzle-orm';
 import type { Db } from '../db/client.ts';
 import { kvGet, kvSet } from '../db/kv.ts';
 import { games, players, teams } from '../db/schema.ts';
@@ -20,13 +20,39 @@ import { getSong } from '../settings/store.ts';
 
 const KEY = 'live';
 
-/** The live show state: in memory for speed, mirrored to kv so a restart resumes on the same screen. */
+/** Each room's live show, made the first time anyone in the room asks for it. */
+export class LiveRooms {
+  private readonly stores = new Map<string, LiveStore>();
+  private listeners: Array<(roomId: string, snapshot: LiveSnapshot) => void> = [];
+
+  constructor(
+    private readonly db: Db,
+    private readonly now: () => number = Date.now,
+  ) {}
+
+  of(roomId: string): LiveStore {
+    let store = this.stores.get(roomId);
+    if (!store) {
+      store = new LiveStore(this.db, roomId, this.now);
+      store.onChange((snapshot) => this.listeners.forEach((listener) => listener(roomId, snapshot)));
+      this.stores.set(roomId, store);
+    }
+    return store;
+  }
+
+  onChange(listener: (roomId: string, snapshot: LiveSnapshot) => void): void {
+    this.listeners.push(listener);
+  }
+}
+
+/** A room's live show state: in memory for speed, mirrored to kv so a restart resumes on the same screen. */
 export class LiveStore {
   private state: LiveState;
   private listeners: Array<(snapshot: LiveSnapshot) => void> = [];
 
   constructor(
     private readonly db: Db,
+    private readonly roomId: string,
     private readonly now: () => number = Date.now,
   ) {
     this.state = this.load();
@@ -53,13 +79,17 @@ export class LiveStore {
 
   private set(state: LiveState): void {
     this.state = state;
-    kvSet(this.db, KEY, state);
+    kvSet(this.db, this.roomId, KEY, state);
     const snapshot = this.snapshot();
     for (const listener of this.listeners) listener(snapshot);
   }
 
   private game(gameId: GameId): LiveGame | null {
-    const row = this.db.select().from(games).where(eq(games.id, gameId)).get();
+    const row = this.db
+      .select()
+      .from(games)
+      .where(and(eq(games.id, gameId), eq(games.roomId, this.roomId)))
+      .get();
     if (!row) return null;
     const rosters = this.rosters(row.participants);
     // In an elimination game a team with nobody playing would never go out, and so would win.
@@ -69,14 +99,14 @@ export class LiveStore {
 
   /** Whether the game plays a song: its own, or the default one, unless it is set to no music. */
   private hasMusic(row: typeof games.$inferSelect): boolean {
-    return !row.noMusic && (row.musicPath !== null || row.musicYoutubeId !== null || getSong(this.db, 'defaultMusic') !== null);
+    return !row.noMusic && (row.musicPath !== null || row.musicYoutubeId !== null || getSong(this.db, this.roomId, 'defaultMusic') !== null);
   }
 
   /** Every team, in order, with its players: all of them, or only the ones the host picked. */
   private rosters(participants: string[] | null): Roster[] {
-    const all = this.db.select({ id: teams.id }).from(teams).orderBy(asc(teams.sortOrder)).all();
+    const all = this.db.select({ id: teams.id }).from(teams).where(eq(teams.roomId, this.roomId)).orderBy(asc(teams.sortOrder)).all();
     const picked = participants && new Set(participants);
-    const members = this.db.select({ id: players.id, teamId: players.teamId }).from(players).all();
+    const members = this.db.select({ id: players.id, teamId: players.teamId }).from(players).where(eq(players.roomId, this.roomId)).all();
     return all.map((team) => ({
       teamId: TeamId.parse(team.id),
       playerIds: members.filter((p) => p.teamId === team.id && (!picked || picked.has(p.id))).map((p) => PlayerId.parse(p.id)),
@@ -89,7 +119,7 @@ export class LiveStore {
   }
 
   private load(): LiveState {
-    const parsed = LiveState.safeParse(kvGet(this.db, KEY));
+    const parsed = LiveState.safeParse(kvGet(this.db, this.roomId, KEY));
     if (!parsed.success) return INITIAL_LIVE_STATE;
     const state = parsed.data;
     return 'gameId' in state && this.game(state.gameId) === null ? INITIAL_LIVE_STATE : state;
