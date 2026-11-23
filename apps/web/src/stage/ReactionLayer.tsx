@@ -11,7 +11,7 @@ const LANES = [12, 31, 50, 69, 88];
 
 type Shown = { reaction: Reaction; player: Player; team: Team | undefined; lane: number };
 
-const MOVES: Record<ReactionMove, TargetAndTransition> = {
+export const MOVES: Record<ReactionMove, TargetAndTransition> = {
   hop: { y: ['0vmin', '-7vmin', '0vmin', '-7vmin', '0vmin', '-4vmin', '0vmin'], transition: { duration: 1.6, delay: 0.35 } },
   spin: { rotateY: [0, 360, 720], transition: { duration: 1.4, delay: 0.35, ease: 'easeInOut' } },
   shake: { rotate: [0, -14, 14, -14, 14, -8, 8, 0], transition: { duration: 1.2, delay: 0.35 } },

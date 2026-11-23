@@ -1,7 +1,9 @@
 import { motion } from 'motion/react';
+import { useRef } from 'react';
+import { REACTIONS } from '@playgiving/shared';
 import { useLive } from '../../api/live.ts';
 import type { Game } from '@playgiving/shared';
-import type { Roster } from '../../api/queries.ts';
+import type { Roster, Show } from '../../api/queries.ts';
 import { textOn } from '../../lib/color.ts';
 import { MEDALS, ordinal } from '../../lib/text.ts';
 import { Avatar } from '../../ui/Avatar.tsx';
@@ -10,7 +12,9 @@ import { cn } from '../../ui/cn.ts';
 import { Empty } from '../../ui/misc.tsx';
 import { Panel } from '../../ui/Panel.tsx';
 import { Wordmark } from '../../ui/Wordmark.tsx';
-import { moodForPlace, wearingMood } from '../moods.ts';
+import { ChatterBubbles, useLobbyChatter, type Chat } from '../LobbyChatter.tsx';
+import { faceFor, moodForPlace, wearingMood, type Mood } from '../moods.ts';
+import { MOVES } from '../ReactionLayer.tsx';
 import type { StateOf, ViewProps } from '../Stage.tsx';
 
 function WaitingDots() {
@@ -59,11 +63,24 @@ function fitRoster(players: number, longestName: number, bodyW: number, bodyH: n
   return { avatar: 4.5, font: 1.9, lines: 1, cell: 8 };
 }
 
-function TvRosterCard({ roster, standing, wins, index, fit }: { roster: Roster; standing?: { place: number; points: number }; wins: Game[]; index: number; fit: RosterFit }) {
+type CardProps = {
+  roster: Roster;
+  standing?: { place: number; points: number };
+  wins: Game[];
+  index: number;
+  fit: RosterFit;
+  chats: Chat[];
+  faceRef: (playerId: string) => (el: HTMLElement | null) => void;
+};
+
+function TvRosterCard({ roster, standing, wins, index, fit, chats, faceRef }: CardProps) {
   const { team } = roster;
   // Once a game is scored (`standing` is set), each face matches the team's place.
   const mood = standing ? moodForPlace(standing.place, true) : 'happy';
-  const players = roster.players.map((player) => wearingMood(player, mood));
+  const players = roster.players.map((player) => {
+    const chat = chats.find((c) => c.playerId === player.id);
+    return { chat, player: chat ? { ...player, avatarUrl: player.reactionFaces[chat.kind] ?? faceFor(player, mood) } : wearingMood(player, mood) };
+  });
   return (
     <motion.div
       initial={{ opacity: 0, y: 60, rotate: index % 2 === 0 ? -3 : 3 }}
@@ -83,9 +100,18 @@ function TvRosterCard({ roster, standing, wins, index, fit }: { roster: Roster; 
         style={{ columnGap: `${ROSTER_GAP.x}vmin`, rowGap: `${ROSTER_GAP.y}vmin` }}
       >
         {players.length === 0 && <p className="text-[2.6vmin] text-ink-soft">No players yet</p>}
-        {players.map((player) => (
+        {players.map(({ player, chat }) => (
           <div key={player.id} className="flex flex-col items-center gap-[0.4vmin]" style={{ width: `${fit.cell}vmin` }}>
-            <Avatar player={player} color={team.color} size={`${fit.avatar}vmin`} />
+            {/* A chatting player acts out their reaction; the key restarts the move for each new one. */}
+            <motion.span
+              key={chat?.id ?? 'still'}
+              ref={faceRef(player.id)}
+              className="block"
+              style={{ transformPerspective: 600 }}
+              animate={chat ? MOVES[REACTIONS[chat.kind].move] : undefined}
+            >
+              <Avatar player={player} color={team.color} size={`${fit.avatar}vmin`} />
+            </motion.span>
             <span className={cn('w-full text-center leading-[1.12] font-semibold', fit.lines === 2 ? 'line-clamp-2' : 'truncate')} style={{ fontSize: `${fit.font}vmin` }}>
               {player.name}
             </span>
@@ -128,7 +154,7 @@ export function LobbyView({ show, tv }: ViewProps<StateOf<'lobby'>>) {
   // With the remote open, the host is here and choosing; otherwise the room is waiting for them.
   const waiting = useLive().hostHere ? 'The host is picking the next game' : 'Waiting for the host';
   const address = joinAddress();
-  const moodOf = (teamId: string) => {
+  const moodOf = (teamId: string): Mood => {
     const standing = standings.find((s) => s.team.id === teamId);
     return standing ? moodForPlace(standing.place, results.length > 0) : 'happy';
   };
@@ -165,6 +191,13 @@ export function LobbyView({ show, tv }: ViewProps<StateOf<'lobby'>>) {
     );
   }
 
+  return <TvLobby show={show} waiting={waiting} address={address} moodOf={moodOf} />;
+}
+
+function TvLobby({ show, waiting, address, moodOf }: { show: Show; waiting: string; address: string | null; moodOf: (teamId: string) => Mood }) {
+  const { settings, rosters, standings, results } = show;
+  const root = useRef<HTMLDivElement>(null);
+  const { chats, faceRef } = useLobbyChatter(rosters, moodOf, root);
   const scored = results.length > 0;
   const columns = rosters.length <= 4 ? Math.max(1, rosters.length) : Math.ceil(rosters.length / 2);
   const cardRows = Math.max(1, Math.ceil(rosters.length / columns));
@@ -174,7 +207,7 @@ export function LobbyView({ show, tv }: ViewProps<StateOf<'lobby'>>) {
   const longestName = Math.max(0, ...rosters.flatMap((r) => r.players.map((p) => p.name.length)));
   const fit = fitRoster(Math.max(0, ...rosters.map((r) => r.players.length)), longestName, body.w, body.h);
   return (
-    <div className="absolute inset-0 flex flex-col items-center gap-[2.5vmin] px-[5vmin] pt-[3vmin] pb-[3.5vmin]">
+    <div ref={root} className="absolute inset-0 flex flex-col items-center gap-[2.5vmin] px-[5vmin] pt-[3vmin] pb-[3.5vmin]">
       <Sunburst className="opacity-70" />
       <Wordmark className={cn('relative shrink-0', compactTitle ? 'text-[10vmin]' : 'text-[14vmin]')} />
       <div className="relative grid min-h-0 w-full flex-1 auto-rows-fr gap-[2.5vmin]" style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }}>
@@ -185,7 +218,18 @@ export function LobbyView({ show, tv }: ViewProps<StateOf<'lobby'>>) {
         )}
         {rosters.map((roster, i) => {
           const standing = scored ? standings.find((s) => s.team.id === roster.team.id) : undefined;
-          return <TvRosterCard key={roster.team.id} roster={roster} standing={standing} wins={show.winsByTeam.get(roster.team.id) ?? []} index={i} fit={fit} />;
+          return (
+            <TvRosterCard
+              key={roster.team.id}
+              roster={roster}
+              standing={standing}
+              wins={show.winsByTeam.get(roster.team.id) ?? []}
+              index={i}
+              fit={fit}
+              chats={chats}
+              faceRef={faceRef}
+            />
+          );
         })}
       </div>
       <footer className="relative flex shrink-0 items-center gap-[3vmin]">
@@ -199,6 +243,7 @@ export function LobbyView({ show, tv }: ViewProps<StateOf<'lobby'>>) {
           </p>
         )}
       </footer>
+      <ChatterBubbles chats={chats} />
     </div>
   );
 }
