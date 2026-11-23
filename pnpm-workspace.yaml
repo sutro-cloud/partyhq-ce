@@ -1,0 +1,10 @@
+packages:
+  - apps/*
+  - packages/*
+
+onlyBuiltDependencies:
+  - esbuild
+
+# better-sqlite3 ships prebuilt binaries; its binding.gyp would otherwise trigger a needless node-gyp compile.
+ignoredBuiltDependencies:
+  - better-sqlite3

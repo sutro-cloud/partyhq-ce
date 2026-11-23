@@ -1,0 +1,10 @@
+import { z } from 'zod';
+
+export const PlayerId = z.string().min(1).brand<'PlayerId'>();
+export type PlayerId = z.infer<typeof PlayerId>;
+
+export const TeamId = z.string().min(1).brand<'TeamId'>();
+export type TeamId = z.infer<typeof TeamId>;
+
+export const GameId = z.string().min(1).brand<'GameId'>();
+export type GameId = z.infer<typeof GameId>;

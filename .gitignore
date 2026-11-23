@@ -1,0 +1,45 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Secrets and local config
+.env
+.env.*
+!.env.example
+
+# Runtime data: SQLite database and uploaded photos, avatars, videos, music
+data/
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+
+# Build output and caches
+dist/
+build/
+.vite/
+*.tsbuildinfo
+coverage/
+.eslintcache
+
+# Test and screenshot artifacts
+playwright-report/
+test-results/
+screenshots/
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+pnpm-debug.log*
+
+# Editors and OS
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.swp
+.DS_Store
+Thumbs.db
+
+# Project-local tools (yt-dlp), made by just bootstrap
+.tools/

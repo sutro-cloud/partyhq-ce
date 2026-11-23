@@ -1,0 +1,100 @@
+import { useEffect } from 'react';
+import { Navigate, Outlet, createBrowserRouter, useLocation } from 'react-router';
+import { connectLive, disconnectLive } from './api/live.ts';
+import { useMe } from './api/queries.ts';
+import { AdminLayout } from './pages/admin/AdminLayout.tsx';
+import { GameDetailPage, GamesPage } from './pages/Games.tsx';
+import { HomePage } from './pages/Home.tsx';
+import { LeaderboardPage } from './pages/Leaderboard.tsx';
+import { LoginPage } from './pages/Login.tsx';
+import { PhoneShell } from './pages/PhoneShell.tsx';
+import { TvPage } from './pages/Tv.tsx';
+import { Backdrop } from './ui/Backdrop.tsx';
+import { Button } from './ui/Button.tsx';
+import { ErrorNote } from './ui/fields.tsx';
+import { Loading } from './ui/misc.tsx';
+import { useApplyTheme, useThemeLook } from './ui/theme.ts';
+
+function Root() {
+  const look = useThemeLook();
+  useApplyTheme(look);
+  return (
+    <>
+      <Backdrop look={look} />
+      <Outlet />
+    </>
+  );
+}
+
+/** Everything behind login. Owns the socket: it opens once a session exists and closes on logout. */
+function Session() {
+  const me = useMe();
+  const location = useLocation();
+  const playerId = me.data?.id;
+
+  useEffect(() => {
+    if (!playerId) return;
+    connectLive();
+    return disconnectLive;
+  }, [playerId]);
+
+  if (me.isPending) return <Loading />;
+  if (me.isError) {
+    return (
+      <div className="mx-auto flex min-h-dvh max-w-sm flex-col items-center justify-center gap-4 p-6">
+        <ErrorNote error={me.error} />
+        <Button onClick={() => void me.refetch()}>Try again</Button>
+      </div>
+    );
+  }
+  if (!me.data) return <Navigate to="/login" replace state={{ from: location.pathname }} />;
+  return <Outlet />;
+}
+
+function AdminOnly() {
+  const me = useMe();
+  return me.data?.role === 'admin' ? <AdminLayout /> : <Navigate to="/" replace />;
+}
+
+type AdminPages = typeof import('./pages/admin/index.ts');
+
+/** Host pages (and their drag-and-drop code) are one chunk that guests' phones never download. */
+const adminPage = (name: keyof AdminPages) => async () => ({ Component: (await import('./pages/admin/index.ts'))[name] });
+
+export const router = createBrowserRouter([
+  {
+    element: <Root />,
+    hydrateFallbackElement: <Loading />,
+    children: [
+      { path: '/login', element: <LoginPage /> },
+      {
+        element: <Session />,
+        children: [
+          { path: '/tv', element: <TvPage /> },
+          {
+            element: <PhoneShell />,
+            children: [
+              { path: '/', element: <HomePage /> },
+              { path: '/games', element: <GamesPage /> },
+              { path: '/games/:id', element: <GameDetailPage /> },
+              { path: '/leaderboard', element: <LeaderboardPage /> },
+              {
+                path: '/admin',
+                element: <AdminOnly />,
+                children: [
+                  { index: true, lazy: adminPage('RemotePage') },
+                  { path: 'players', lazy: adminPage('PlayersPage') },
+                  { path: 'teams', lazy: adminPage('TeamsPage') },
+                  { path: 'games', lazy: adminPage('AdminGamesPage') },
+                  { path: 'games/:id', lazy: adminPage('GameEditorPage') },
+                  { path: 'settings', lazy: adminPage('SettingsPage') },
+                ],
+              },
+            ],
+          },
+        ],
+      },
+      { path: '*', element: <Navigate to="/" replace /> },
+    ],
+  },
+]);

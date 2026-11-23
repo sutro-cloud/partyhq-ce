@@ -1,0 +1,166 @@
+# PlayGiving
+
+PlayGiving is a party game show for Thanksgiving team mini-games. Guests open it on their phones, the host runs it from a phone, and a TV shows the big screen. Teams earn points for how they place in each mini game, and the team with the most points at the end wins the prize.
+
+## What you need
+
+- Node.js 22.12 or later.
+- An OpenAI or Google Gemini API key, if you want the app to turn photos into cartoon avatars. Without a key you can still upload finished avatar images by hand.
+
+The bootstrap script installs or offers to install the rest: pnpm 10 and [just](https://just.systems). Docker is optional. PlayGiving stores its data in SQLite, so it needs no database server.
+
+## Set it up
+
+1. Run the bootstrap script.
+
+	```sh
+	./scripts/bootstrap.sh
+	```
+
+	It checks Node.js, offers to install pnpm and just when they are missing, and installs the packages. Then it asks for the host PIN, a port, and an AI key, and writes them to `.env`. If another program already uses port 3000, it suggests a free port. API keys do not show on screen while you paste them.
+
+	The script is safe to run again. It keeps the answers in your existing `.env`. Run `just env` to answer the questions again, or pass `--yes` to accept every default without questions.
+
+2. Start the dev dashboard, or run the app the way you will at the party.
+
+	```sh
+	just dev     # the dashboard, with hot reload
+	just start   # build the web app and serve everything from one port
+	```
+
+	`just start` prints the addresses that phones and the TV can open, such as `http://192.168.1.23:3000`. Every device must be on the same Wi-Fi as the computer that runs the server.
+
+Run `just` with no arguments to list every recipe.
+
+## Use the dev dashboard
+
+`just dev` opens a terminal dashboard built on [mprocs](https://github.com/pvolok/mprocs). The left side lists the services and whether each one is up. The right side shows the logs of the selected service.
+
+| Pane | What it runs |
+| --- | --- |
+| `server` | The API with `tsx watch`. It restarts when you save a server file. |
+| `web` | The Vite dev server. Open its address on your computer or phone. |
+| `containers` | The services in `compose.yaml`, if that file exists. Their logs stream into the pane. |
+| `tests` | The test suites in watch mode. It does not start on its own. Select it and press `s`. |
+
+The keys work while the process list has focus.
+
+| Key | Action |
+| --- | --- |
+| `j`, `k` | Select the next or the previous service. |
+| `r` | Restart the selected service. |
+| `x` | Stop the selected service. |
+| `s` | Start the selected service. |
+| `Ctrl+a` | Move focus between the list and the logs, so you can type into a service. |
+| `z` | Zoom the logs to the full window. |
+| `q` | Stop every service and quit. |
+
+The dashboard also writes each service's output to `logs/<service>.log` and clears those files on every start.
+
+### Add a container
+
+PlayGiving needs no containers today. To run one next to the app, such as a database for a new feature, create `compose.yaml` at the repository root.
+
+```yaml
+services:
+  redis:
+    image: redis:7-alpine
+    ports: ["6379:6379"]
+```
+
+The `containers` pane runs `docker compose up` for that file on the next `just dev`, or right away when you select the pane and press `r`. Stopping the pane or quitting the dashboard stops the containers without removing them, so their data is still there on the next start.
+
+## Run the party
+
+### Before guests arrive
+
+To skip typing everyone in by hand, list your teams, players, and games in `seed/party.json` and run `just seed` while the app is running. Each player can be a name, which becomes a username such as `aunt.jo` with the file's default `pin`, or an object with its own `username` and `pin`. To put yourself on a team, list an object with your `ADMIN_USERNAME` as its `username`, and the seed renames your host account to that name. A game can list its lineup as `players`, by username; without it, everyone plays. The games end up in the file's order. The command creates what is missing and updates the rest, so it is safe to run again: it finds games by name, players by username, and teams by name or, after you rename a team in the file, by the players on it. A rerun keeps existing PINs unless the file gives that player one, so nobody gets logged out.
+
+1. On your phone, open the server address, log in as the host, and go to **Host**.
+2. In **Players**, add each guest with a name, a username, and a PIN. Upload a photo, then tap **Generate avatar with AI**. OpenAI draws an animated GIF of the person as a cartoon character, which takes 10 to 60 seconds, and the card updates when it is ready. The first avatar you generate becomes the style reference: every later avatar copies its look, so the whole cast matches. To pick a different look, open a player whose avatar you like and tap **Use this style for everyone**. If you made the avatar somewhere else, use **Upload a finished avatar** instead. Animated GIFs work there too. Guests can also do this themselves: on their phone, they tap their own picture or **Make your character**, take a selfie, and generate their avatar. Guests can change only their own character, and only the host can change the shared style.
+3. In **Teams**, create the teams. Drag players onto teams, or tap **Shuffle evenly**.
+4. In **Games**, add each mini game. Give it a **Badge**: a 🏆 to start with, one of the quick picks, or any emoji from **More emoji**, which searches the full set. The badge marks the game on every screen and on the leaderboard next to each team that wins it. Pick its type: a **Countdown** that ends at zero, a **Stopwatch** that counts up to a time limit, **Guess the word**, where teams take turns guessing words from a pool you type in, one per line, or **Round robin**, where every team plays every other team two at a time. For a round robin the editor shows an animation of the schedule with the teams actually playing. A **Hot potato** game is everybody at once, needs a song, and its time is the longest the music plays before it stops at random. A **Random action** game is also everybody at once, with no clock: instead of a time, list its actions, one per line. For every other type, **Teams play** sets whether all teams play **All at once** against one clock or **One at a time**, each with its own clock. Guess the word starts out one at a time; the others start out all at once. Played one at a time, a countdown or stopwatch game gives each team a turn: tap **Start {team}'s turn**, then **Finished!** when they are done, and the fastest time takes 1st. Guess the word played all at once shows one word on the TV after the 3, 2, 1; tap each team as it guesses. Under **Places**, keep **First to finish wins**, or pick **First to finish loses** for games where you track who drops out first. Give it instructions, a duration, an animation style, an optional video, and an optional song. A song is an uploaded file or a YouTube link. For a YouTube link the server downloads the audio with yt-dlp in a few seconds and the TV plays that, so YouTube's player never gets in the way; until the download is ready, or if YouTube refuses it, the song plays in a small YouTube player in the TV's corner, and the editor says which. A game without its own song plays the **Default song** from **Settings**, and **No music** turns music off for that game, default included. **Settings** also has a **Podium song** for the final podium; with none set, the podium plays no music. The song loops on the TV while the game runs. The video can be a YouTube link, an Instagram post or reel link, or an uploaded file, and the remote can play, pause, skip, and full-screen all of them. For an Instagram link, the server downloads the video in a few seconds so the remote can control it; until then, or if the post is private or needs a login, it plays as an embedded Instagram post that you start by clicking play on the TV, and the game's editor says why with a **Try again** button. Downloads use [yt-dlp](https://github.com/yt-dlp/yt-dlp), which `just bootstrap` installs into `.tools/` and updates on every run.
+5. In **Settings**, set the event title, the prize, and the points for each place. The default is 10, 6, 3, and 1 points for 1st to 4th place.
+
+### Themes
+
+In **Settings → Theme**, pick how every screen looks. The change shows up right away on the TV, every phone, and even the login screen:
+
+- **Thanksgiving**: a golden-hour sunset sky with falling leaves, and the angry turkey.
+- **Christmas**: a snowy winter night, and a mean Santa holding a candy cane like a club.
+- **Custom**: describe a theme in a sentence, such as "a spooky Halloween night with a grumpy vampire pumpkin", and tap **Generate custom theme**. The AI draws a mascot in about a minute, the colours are picked from the mascot, and the theme switches on by itself. Each new custom theme replaces the previous one and costs one AI call. Custom themes need `OPENAI_API_KEY` or `GEMINI_API_KEY`.
+
+Themes change the sky, the mascot, the title colours, and the accent colours. Red danger buttons and green go buttons stay the same in every theme.
+
+### During the party
+
+1. On the computer connected to the TV, open `/tv` on the server address (or tap **Open the TV screen** at the bottom of the host remote), log in, and click **Tap to start the show**. The click lets the browser play sound and puts the page in full screen.
+2. Guests open the server address on their phones and log in with their username and PIN. To switch accounts on a phone, tap **Log out** at the end of the bottom bar; on the TV, it is in the corner of the start screen.
+3. From the host remote on your phone, pick a game. The TV shows its overview with the instructions and the video. If the instructions are too long to fit, they scroll slowly to the end, scroll back to the top, and start again. The video starts paused. Use **Video on the TV** on the remote to play or pause it, jump back or forward 10 seconds, and switch it between **Full screen** and the side panel.
+4. To choose who plays, tap **Who's playing** and pick players team by team, or leave **Everyone plays** on. Only the chosen players appear in the game's animation, and their phones say they are up. You can also set this ahead of time in each game's editor.
+5. Tap **Start the game**. Every screen counts down 3, 2, 1, the characters start their animation, the timer runs, and the song loops on the TV. A **countdown** game's timer counts down to zero; a **stopwatch** game's timer counts up to its time limit. **Pause** and **Resume** keep the time. **Finish** ends the game early.
+   While it runs, tap a team on the remote the moment it finishes. Its finish time (pauses don't count) and the place it earns show on the TV, and tapping it again undoes it. Once every team has finished, the game moves to results by itself.
+   In a **Guess the word** game, teams go one at a time. Tap **Draw a word**: it shows big on the TV for the team's clue-givers, while the guesser faces away, and the team's stopwatch starts. Phones never show the word, so the guesser can't peek, but your remote does. Tap **Guessed!** when they get it: their time is their checkpoint and the turn passes to the next team. **Re-draw word** swaps in a new word after you confirm, and the stopwatch keeps running. **Skip team**, or **Next team** once time is up, moves on without a time. After the last team, the game moves to results, fastest guess first.
+   In **Hot potato**, the TV shows the game's own badge and name while the song plays, and asks **Who's still in?** when it stops. The song plays on the TV and stops on its own at a random moment (a third of the game's time to all of it), or when you tap **Stop the music now**. Tap everyone who is out (tap again to undo, until you resume), then **Resume the music**: it picks up where it stopped, and starts over if it ends. A team is out when all its players are; when one team is left, tap **See the results**. The last team standing takes 1st, then the team that went out most recently.
+   In **Random action**, tap **Show an action** as often as you like: each tap puts an action from the list on the TV at random, and the same one can come up again. The TV reads each action out loud, so players can listen instead of watching the screen: the server makes a voice clip of every action with OpenAI when you save the game (the editor lets you hear them), and the music dips while it speaks. Tap anyone who is out at any time (tap again to undo, until the next action). Teams go out and are placed the same way as in hot potato.
+   In a **Round robin**, the matches run in order (with three teams: A vs B, B vs C, A vs C, and with more teams the order keeps anyone from playing three in a row). Tap **Start the match** to run its stopwatch, then tap the team that won; **No winner** (after you confirm) or running out of time moves on without a win. The TV shows the match, the schedule with each winner, and a table of wins. Most wins takes 1st; teams with the same number of wins are split by their total winning time, faster first.
+   The TV cheers (a crowd yelling "yay!" with clapping, plus confetti) at the end of each moment: the last team to finish or a countdown running out, a stopwatch stopping at its limit or on **Finished!**, a round robin match won, a word guessed, and the last team standing in hot potato and random action.
+6. When time is up, tap **Results**. If the game recorded checkpoints, the results screen shows each team's time under its name (or a round robin's wins, or when a team went out) so you can check the places before saving. If you tapped finishes, the places are already filled in from them: by default the first team to finish is 1st, and teams that never finished share the last place. Otherwise tap the teams in the order they finished, and tap **Tie** on a team that tied with the team above it. Tap **Save results**, and the TV reveals the ranking and the points. **Redo** lets you fix a mistake.
+7. Repeat for each game. Saving results marks a game completed. To change that by hand, tap the circle or checkmark next to the game in the remote's list and confirm. Points come only from results, so this changes the checkmark and nothing else.
+8. At the end, tap **Podium** and confirm to show the winner and the prize. The confirmation warns you if any game is not completed yet. Every player stands on their team's step and acts out the result: first place cheers, second flexes, and third sulks.
+
+To start a game's scoring over, open **Settings → Reset scores** and tap **Reset** next to it; the game loses its points and is marked not completed. **Reset all scores** wipes every game's results after you type RESET to confirm. Deleting a game also deletes its scores.
+
+The **Scores** tab on every phone shows the same moods once the first game is scored, using each player's reaction faces, and a gold badge for every game a team won.
+
+Throughout the show, guests can tap one of nine reactions on their phone (sad, crying, cheer, LOL, flex, taunt, dance, shook, or love), with an optional line to shout. Their character pops up on the TV with their own animated face for that reaction. If they are playing the current game, their character in the animation does it instead. Each phone waits 4 seconds between reactions and shows a countdown. To change the wait, set **Reaction cooldown** in **Settings**. A setting of 0 removes the wait.
+
+Each guest's reaction faces are drawn from their avatar: after a new avatar finishes, the server draws all nine faces in the background, four at a time, which costs nine more AI calls per guest. The **Reaction faces** panel in a guest's editor shows which faces are ready, and its button draws any that are missing. Uploading a finished avatar by hand clears the old faces, so they never mismatch.
+
+## Configuration
+
+All settings live in `.env` at the repository root.
+
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| `PORT` | `3000` | The HTTP port. |
+| `HOST` | `0.0.0.0` | The interface to listen on. `0.0.0.0` lets other devices on the network connect. |
+| `ADMIN_USERNAME` | `host` | The host's username. |
+| `ADMIN_NAME` | `Host` | The host's display name when the account is first created. After that, `just seed` or the app can rename it. |
+| `ADMIN_PIN` | none, required | The host's PIN, 4 to 6 digits. |
+| `DATA_DIR` | `./data` | The folder for the SQLite database and uploaded files. |
+| `AVATAR_PROVIDER` | empty | `openai`, `gemini`, or `none`. Empty picks whichever key is set. |
+| `OPENAI_API_KEY` | empty | The OpenAI key for avatar generation. |
+| `OPENAI_IMAGE_MODEL` | `gpt-image-2.6-flare` | The OpenAI image model. Avatars are animated GIFs when the model and your account support GIF output, and still PNGs otherwise. |
+| `OPENAI_SPEECH_MODEL` | `gpt-4o-mini-tts` | The OpenAI voice model that makes random action's voice clips. Needs `OPENAI_API_KEY`; without it the TV reads actions in the browser's own voice. |
+| `OPENAI_SPEECH_VOICE` | `ash` | The OpenAI voice for those clips. Changing it makes new clips. |
+| `GEMINI_API_KEY` | empty | The Google Gemini key for avatar generation. |
+| `GEMINI_IMAGE_MODEL` | `gemini-2.5-flash-image` | The Gemini image model. |
+| `AVATAR_PROMPT` | built in | Replaces the art direction sent with each photo. |
+
+## Data and backups
+
+The server keeps everything in `DATA_DIR`: the database file and the `uploads` folder with photos, avatars, videos, and songs. To back up the party, copy that folder. To start over, stop the server and delete it.
+
+## Project layout
+
+This repository is a pnpm workspace with three packages.
+
+| Package | Contents |
+| --- | --- |
+| `packages/shared` | The contract that the server and the web app share: entity schemas, the HTTP route table, the live show state machine, scoring, and socket event types. |
+| `apps/server` | The Fastify API, the SQLite database through Drizzle, Socket.IO for live updates, uploads, and the avatar providers. |
+| `apps/web` | The React app: the TV screen, the player pages, the host pages, and the PixiJS animations. |
+
+These scripts run from the repository root.
+
+| Script | What it does |
+| --- | --- |
+| `pnpm dev` | Opens the dev dashboard, the same as `just dev`. |
+| `pnpm build` | Builds the web app into `apps/web/dist`. |
+| `pnpm start` | Starts the server. It serves the built web app too. |
+| `pnpm test` | Runs every package's tests. |
+| `pnpm typecheck` | Type-checks every package. |
+| `pnpm db:generate` | Generates a database migration after you change `apps/server/src/db/schema.ts`. |
+
+For how the pieces fit together, read [docs/architecture.md](docs/architecture.md).

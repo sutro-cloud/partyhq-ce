@@ -1,0 +1,142 @@
+import { CustomTheme, ThemeKind, type ThemeState } from '@playgiving/shared';
+import sharp from 'sharp';
+import { z } from 'zod';
+import type { DrawLogo } from '../avatar/providers.ts';
+import type { Db } from '../db/client.ts';
+import { kvGet, kvSet } from '../db/kv.ts';
+import { uploadUrl } from '../db/mappers.ts';
+import { HttpError } from '../http-error.ts';
+import type { Uploads } from '../media/uploads.ts';
+import type { Realtime } from '../realtime/socket.ts';
+import { readSettings } from '../settings/store.ts';
+import { paletteFromLogo } from './palette.ts';
+
+const ACTIVE_KEY = 'theme';
+const CUSTOM_KEY = 'customTheme';
+
+/** The custom theme as stored: like the public shape, but with the logo's upload path. */
+const StoredCustom = CustomTheme.omit({ logoUrl: true }).extend({ logoPath: z.string().nullable() });
+type StoredCustom = z.infer<typeof StoredCustom>;
+const EMPTY: StoredCustom = { prompt: '', status: 'idle', error: null, palette: null, logoPath: null };
+
+/** How close to the corner colour still counts as a flat background, when the AI did not leave it transparent. */
+const FLAT = 34;
+const LOGO_PX = 512;
+
+/** Clears a flat background reachable from the edges, in place, if the corners agree on one. */
+function clearFlatBackground(rgba: Buffer, width: number, height: number): void {
+  const at = (x: number, y: number) => (y * width + x) * 4;
+  const corner = at(0, 0);
+  if (rgba[corner + 3]! < 128) return;
+  const [r, g, b] = [rgba[corner]!, rgba[corner + 1]!, rgba[corner + 2]!];
+  const near = (i: number) => rgba[i + 3]! > 0 && Math.hypot(rgba[i]! - r, rgba[i + 1]! - g, rgba[i + 2]! - b) < FLAT;
+  if (![at(width - 1, 0), at(0, height - 1), at(width - 1, height - 1)].every(near)) return;
+  const seen = new Uint8Array(width * height);
+  const stack: number[] = [];
+  const visit = (p: number) => {
+    if (seen[p] || !near(p * 4)) return;
+    seen[p] = 1;
+    stack.push(p);
+  };
+  for (let x = 0; x < width; x++) {
+    visit(x);
+    visit((height - 1) * width + x);
+  }
+  for (let y = 0; y < height; y++) {
+    visit(y * width);
+    visit(y * width + width - 1);
+  }
+  while (stack.length) {
+    const p = stack.pop()!;
+    rgba[p * 4 + 3] = 0;
+    const x = p % width;
+    if (x > 0) visit(p - 1);
+    if (x < width - 1) visit(p + 1);
+    if (p >= width) visit(p - width);
+    if (p < width * (height - 1)) visit(p + width);
+  }
+}
+
+/** Turns whatever the AI returned into a trimmed, transparent logo, and reads the theme's colours off it. */
+export async function prepareLogo(bytes: Buffer) {
+  const { data, info } = await sharp(bytes).ensureAlpha().resize(LOGO_PX, LOGO_PX, { fit: 'inside' }).raw().toBuffer({ resolveWithObject: true });
+  clearFlatBackground(data, info.width, info.height);
+  const raw = { raw: { width: info.width, height: info.height, channels: 4 as const } };
+  const trimmed = await sharp(data, raw).trim().png().toBuffer();
+  const logo = await sharp(trimmed).resize(LOGO_PX, LOGO_PX, { fit: 'inside' }).webp({ quality: 90, alphaQuality: 95 }).toBuffer();
+  const sample = await sharp(trimmed).resize(96, 96, { fit: 'inside' }).ensureAlpha().raw().toBuffer();
+  return { logo, palette: paletteFromLogo(sample) };
+}
+
+/**
+ * The look of every screen. Which theme is on lives in the kv table; the custom theme's prompt,
+ * colours, and logo too. Generating a custom theme runs in the background like an avatar does,
+ * and switches the party to it when it is ready.
+ */
+export class ThemeService {
+  constructor(
+    private readonly deps: { db: Db; uploads: Uploads; realtime: Realtime; drawLogo: DrawLogo | null },
+  ) {}
+
+  private active(): ThemeKind {
+    const parsed = ThemeKind.safeParse((kvGet(this.deps.db, ACTIVE_KEY) as { active?: unknown } | null)?.active);
+    return parsed.success ? parsed.data : 'thanksgiving';
+  }
+
+  private custom(): StoredCustom {
+    const parsed = StoredCustom.safeParse(kvGet(this.deps.db, CUSTOM_KEY));
+    return parsed.success ? parsed.data : EMPTY;
+  }
+
+  private saveCustom(next: StoredCustom): void {
+    kvSet(this.deps.db, CUSTOM_KEY, next);
+    this.deps.realtime.changed('theme');
+  }
+
+  state(): ThemeState {
+    const { logoPath, ...custom } = this.custom();
+    return { active: this.active(), custom: { ...custom, logoUrl: uploadUrl(logoPath) }, title: readSettings(this.deps.db).eventTitle };
+  }
+
+  setActive(active: ThemeKind): ThemeState {
+    if (active === 'custom' && !this.custom().palette) throw new HttpError(409, 'Generate a custom theme first.');
+    kvSet(this.deps.db, ACTIVE_KEY, { active });
+    this.deps.realtime.changed('theme');
+    return this.state();
+  }
+
+  /** A restart kills the AI call, so a theme left generating would spin forever. */
+  failInterrupted(): void {
+    const custom = this.custom();
+    if (custom.status === 'generating') kvSet(this.deps.db, CUSTOM_KEY, { ...custom, status: 'failed', error: 'Interrupted by a server restart' });
+  }
+
+  generate(prompt: string): ThemeState['custom'] {
+    const { drawLogo } = this.deps;
+    if (!drawLogo) throw new HttpError(409, 'No AI provider is set up. Add OPENAI_API_KEY or GEMINI_API_KEY to .env to make custom themes.');
+    const current = this.custom();
+    if (current.status === 'generating') throw new HttpError(409, 'A theme is already being made. Give it a minute.');
+    this.saveCustom({ ...current, prompt, status: 'generating', error: null });
+    void this.run(prompt, drawLogo);
+    return this.state().custom;
+  }
+
+  private async run(prompt: string, drawLogo: DrawLogo): Promise<void> {
+    const { uploads } = this.deps;
+    let saved: string | null = null;
+    try {
+      const { logo, palette } = await prepareLogo((await drawLogo(prompt)).bytes);
+      saved = await uploads.save('theme', logo, 'image/webp');
+      const previous = this.custom();
+      this.saveCustom({ prompt, status: 'idle', error: null, palette, logoPath: saved });
+      saved = null;
+      await uploads.remove(previous.logoPath);
+      kvSet(this.deps.db, ACTIVE_KEY, { active: 'custom' });
+      this.deps.realtime.changed('theme');
+    } catch (error) {
+      await uploads.remove(saved);
+      const message = (error instanceof Error ? error.message : String(error)).slice(0, 300);
+      this.saveCustom({ ...this.custom(), status: 'failed', error: message });
+    }
+  }
+}

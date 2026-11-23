@@ -1,0 +1,17 @@
+# The `just dev` dashboard. Each pane runs its program directly (exec), so stopping or
+# restarting a pane signals the real process and frees its port.
+proc_list_width: 22
+procs:
+  server:
+    shell: exec ./node_modules/.bin/tsx watch src/index.ts
+    cwd: <CONFIG_DIR>/apps/server
+  web:
+    shell: exec ./node_modules/.bin/vite
+    cwd: <CONFIG_DIR>/apps/web
+  containers:
+    shell: exec ./scripts/dev-containers.sh
+    cwd: <CONFIG_DIR>
+  tests:
+    shell: exec pnpm --parallel --filter @playgiving/shared --filter @playgiving/server exec vitest --watch
+    cwd: <CONFIG_DIR>
+    autostart: false

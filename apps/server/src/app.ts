@@ -1,0 +1,156 @@
+import { existsSync } from 'node:fs';
+import { readFile } from 'node:fs/promises';
+import path from 'node:path';
+import fastifyCookie from '@fastify/cookie';
+import fastifyMultipart from '@fastify/multipart';
+import fastifyRateLimit from '@fastify/rate-limit';
+import fastifyStatic from '@fastify/static';
+import { routes, UPLOAD_KINDS } from '@playgiving/shared';
+import Fastify from 'fastify';
+import { ensureAdmin } from './auth/admin.ts';
+import { registerAuthRoutes } from './auth/routes.ts';
+import { pruneExpiredSessions } from './auth/sessions.ts';
+import { AvatarService } from './avatar/service.ts';
+import type { AvatarProvider, DrawLogo } from './avatar/providers.ts';
+import { REPO_ROOT, type Config } from './config.ts';
+import type { Db } from './db/client.ts';
+import type { Deps } from './deps.ts';
+import { registerGameRoutes } from './games/routes.ts';
+import { createHandle, OK } from './http.ts';
+import { HttpError } from './http-error.ts';
+import { registerLiveRoutes } from './live/routes.ts';
+import { LiveStore } from './live/store.ts';
+import { Uploads } from './media/uploads.ts';
+import { createRealtime } from './realtime/socket.ts';
+import { registerPlayerRoutes } from './players/routes.ts';
+import { registerReactionRoutes } from './reactions/routes.ts';
+import { registerResultRoutes } from './results/routes.ts';
+import { registerSettingsRoutes } from './settings/routes.ts';
+import { VideoDownloads, type DownloadVideo } from './games/downloads.ts';
+import { SongAudioDownloads, type DownloadAudio } from './media/songAudio.ts';
+import { SpeechClips, type Speak } from './media/speech.ts';
+import { settingsYoutubeIds } from './settings/store.ts';
+import { games } from './db/schema.ts';
+import { registerThemeRoutes } from './theme/routes.ts';
+import { ThemeService } from './theme/service.ts';
+import { registerTeamRoutes } from './teams/routes.ts';
+
+export type BuildAppOptions = {
+  config: Config;
+  db: Db;
+  avatarProvider: AvatarProvider | null;
+  /** Draws custom theme logos; null leaves custom themes off. */
+  drawLogo?: DrawLogo | null;
+  /** Downloads Instagram videos so the remote can control them; null keeps them embedded. */
+  downloadVideo?: DownloadVideo | null;
+  /** Downloads a YouTube song's audio; null leaves YouTube songs on YouTube's player. */
+  downloadAudio?: DownloadAudio | null;
+  /** Voices random action's actions; null leaves the TV to its own voice. */
+  speak?: Speak | null;
+  /** The built web app to serve at `/`. Defaults to apps/web/dist when it exists. */
+  webDist?: string | null;
+  logger?: boolean;
+};
+
+const BACKEND_PREFIXES = ['/api', '/uploads', '/socket.io'];
+const isBackendPath = (url: string) => BACKEND_PREFIXES.some((prefix) => url === prefix || url.startsWith(`${prefix}/`) || url.startsWith(`${prefix}?`));
+
+export async function buildApp({ config, db, avatarProvider, drawLogo = null, downloadVideo = null, downloadAudio = null, speak = null, webDist, logger = true }: BuildAppOptions) {
+  const app = Fastify({ logger: logger ? { level: 'warn' } : false });
+  const defaultDist = path.join(REPO_ROOT, 'apps/web/dist');
+  const webRoot = webDist === undefined ? (existsSync(defaultDist) ? defaultDist : null) : webDist;
+
+  // Bodiless POST/DELETE calls still arrive with a JSON content type from fetch clients.
+  app.addContentTypeParser('application/json', { parseAs: 'string' }, (_req, body, done) => {
+    try {
+      done(null, body === '' ? undefined : JSON.parse(body as string));
+    } catch {
+      done(new HttpError(400, 'Request body is not valid JSON.'), undefined);
+    }
+  });
+
+  app.setErrorHandler((error: Error & { statusCode?: number }, req, reply) => {
+    if (error instanceof HttpError) return reply.code(error.status).send({ error: error.message });
+    const status = error.statusCode ?? 500;
+    if (status >= 400 && status < 500) return reply.code(status).send({ error: error.message });
+    req.log.error(error);
+    return reply.code(500).send({ error: 'Something went wrong on the server.' });
+  });
+
+  await app.register(fastifyCookie);
+  await app.register(fastifyRateLimit, {
+    global: false,
+    errorResponseBuilder: (_req, context) => ({
+      statusCode: 429,
+      error: 'Too Many Requests',
+      message: `Too many attempts. Try again in ${context.after}.`,
+    }),
+  });
+  await app.register(fastifyMultipart, { limits: { fileSize: UPLOAD_KINDS.video.maxBytes, files: 1 } });
+
+  const uploads = new Uploads(path.join(config.dataDir, 'uploads'));
+  await app.register(fastifyStatic, { root: uploads.dir, prefix: '/uploads/', index: false, immutable: true, maxAge: '365d' });
+  if (webRoot) {
+    await app.register(fastifyStatic, {
+      root: webRoot,
+      prefix: '/',
+      decorateReply: false,
+      cacheControl: false,
+      setHeaders: (res, filePath) => {
+        const hashed = filePath.includes(`${path.sep}assets${path.sep}`);
+        res.header('cache-control', hashed ? 'public, max-age=31536000, immutable' : 'no-cache');
+      },
+    });
+  }
+
+  const live = new LiveStore(db);
+  const realtime = createRealtime(app.server, { db, currentLive: () => live.snapshot() });
+  live.onChange((snapshot) => realtime.live(snapshot));
+  app.addHook('onClose', () => realtime.close());
+
+  const avatars = new AvatarService({ db, uploads, realtime, provider: avatarProvider, prompt: config.avatar.prompt });
+  const themes = new ThemeService({ db, uploads, realtime, drawLogo });
+  const downloads = new VideoDownloads({ db, uploads, realtime, download: downloadVideo });
+  const songAudio = new SongAudioDownloads({ uploads, realtime, download: downloadAudio });
+  const speech = new SpeechClips({ uploads, realtime, speak, voice: `${config.speech.model}/${config.speech.voice}` });
+  const deps: Deps = { config, db, uploads, live, realtime, avatars, themes, downloads, songAudio, speech, handle: createHandle(app, { db, uploads }) };
+
+  deps.handle(routes.health, () => ({ ...OK, aiAvatars: avatars.providerName }));
+  registerAuthRoutes(deps);
+  registerPlayerRoutes(deps);
+  registerTeamRoutes(deps);
+  registerGameRoutes(deps);
+  registerResultRoutes(deps);
+  registerSettingsRoutes(deps);
+  registerLiveRoutes(deps);
+  registerReactionRoutes(deps);
+  registerThemeRoutes(deps);
+
+  app.setNotFoundHandler(async (req, reply) => {
+    const wantsPage = webRoot && req.method === 'GET' && !isBackendPath(req.url);
+    if (!wantsPage) return reply.code(404).send({ error: 'Not found.' });
+    return reply
+      .type('text/html')
+      .header('cache-control', 'no-cache')
+      .send(await readFile(path.join(webRoot, 'index.html')));
+  });
+
+  pruneExpiredSessions(db);
+  avatars.failInterruptedJobs();
+  themes.failInterrupted();
+  downloads.resumeInterrupted();
+  // Every random action game gets its voice clips, and every YouTube song its audio, including ones set before either existed.
+  for (const row of db.select({ type: games.gameType, words: games.words }).from(games).all()) if (row.type === 'randomaction') speech.ensure(row.words);
+  for (const id of [
+    ...db
+      .select({ id: games.musicYoutubeId })
+      .from(games)
+      .all()
+      .flatMap((g) => (g.id ? [g.id] : [])),
+    ...settingsYoutubeIds(db),
+  ])
+    songAudio.ensure(id);
+  avatars.warmAllHeads();
+  await ensureAdmin(db, config.admin);
+  return app;
+}

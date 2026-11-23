@@ -1,0 +1,118 @@
+# How PlayGiving fits together
+
+PlayGiving has one server and one web app, and both build against a shared contract package. This page explains the three ideas that hold it together: the route table, the live show state, and the scene registry. Read it before you add a feature.
+
+## One contract, two consumers
+
+`packages/shared` owns every shape that crosses the network. The server and the web app import it as TypeScript source, so a change there shows up as a type error on both sides.
+
+The center of it is the `routes` table in `packages/shared/src/api.ts`. Each entry names a method, a path, who may call it (`public`, `user`, or `admin`), the body schema, and the response schema.
+
+- The server registers every route from this table through `createHandle` in `apps/server/src/http.ts`. That one function checks the session cookie, enforces the auth level, parses the body and the `:id` parameter, receives uploads, and parses the handler's return value through the response schema. Parsing the response strips fields the schema does not list, so a database column such as `pin_hash` cannot reach a client.
+- The web app calls the server through the same table, and it parses each response with the same schema. If the server and the client drift apart, the client throws at the call site instead of rendering bad data.
+
+To add an endpoint, add an entry to `routes`, then register a handler for it on the server and call it from the web app. You never write a path string twice.
+
+## The live show is a state machine
+
+Every screen shows the same thing at the same moment because the server owns one `LiveState` value, defined in `packages/shared/src/live.ts`. Its `phase` is one of `lobby`, `overview`, `playing`, `paused`, `results`, or `podium`.
+
+The host changes it by sending a `LiveCommand` to `POST /api/live/command`. The pure function `applyLiveCommand` decides the next state or returns an error. For example, it refuses `start` in the lobby because no game is selected. The server saves the new state to the `kv` table, so a restart comes back on the same screen, and broadcasts it over Socket.IO as `live:state`.
+
+The server runs no timers. A `playing` state stores absolute server timestamps: `goAt`, when the countdown ends, and `endsAt`, when time runs out. Each client calls `liveClock(state, serverNow)` to work out whether it is in the countdown, running, paused, or out of time. Clients keep an estimate of the server clock by sending `time:ping` over the socket. A phone that joins halfway through a game therefore shows the same second as the TV.
+
+The overview phase also carries `video`, which says how the host wants the explainer video on the main screen. `playing` and `fullscreen` are plain state, so a reloaded TV comes back the same. A seek is relative to wherever the TV's player is, so `seek` holds a numbered event: `ControlledVideo` in `apps/web/src/stage/ControlledVideo.tsx` applies each new `id` once, through the YouTube IFrame Player API or the `<video>` element. Fullscreen is a layout change around the same player, never a new one, so the video keeps its position. Browser fullscreen needs a click on the TV page itself, so the TV's start splash requests it.
+
+Pausing turns the remaining time into `remainingMs`. Resuming plays the countdown again and sets new timestamps from the remaining time.
+
+## Data changes are announcements, not payloads
+
+When the host edits a player, a team, a game, a result, or the settings, the server broadcasts `data:changed` with the entity name. Each client refetches that one collection through React Query. The server never pushes entity data over the socket, so the HTTP routes stay the only way to read data.
+
+## Reactions are events, not data
+
+`POST /api/reactions` checks a per-player cooldown, which comes from `reactionCooldownSec` in the settings, and broadcasts a `reaction` socket event; the server stores nothing. `REACTIONS` in `packages/shared/src/reactions.ts` lists each reaction's emoji, catchphrase, and move (`hop`, `spin`, `shake`, or `dance`). On the TV, `ReactionLayer` in `apps/web/src/stage/ReactionLayer.tsx` pops the player's character up from the bottom of the screen. Players who are in the running game are left out of that layer, because `SceneCanvas` finds their rigs through `SceneCharacter.puppets` and calls `react`, which layers the move on top of the scene's own pose. To add a reaction, add an entry to `REACTIONS` and its key to `REACTION_KEYS`.
+
+## Lineups and completion live on the game
+
+`Game.participants` lists who plays; `null` means everyone on a team. `lineup(show, game)` in `apps/web/src/api/queries.ts` turns it into per-team rosters, and every screen that needs the players of a game goes through it: the scene cast, the overview footer, and the phone's "You're up" chip. `Game.completed` is the host's checkmark. Saving results sets it, and the host can flip it either way. It never affects points.
+
+## Points come from ranks
+
+The database stores each team's rank in each game, never points. `computeStandings` in `packages/shared/src/scoring.ts` turns ranks into points with the `pointsByRank` table from the settings. When you change the points table, every past game is scored again. Tied teams share a rank and get the same points.
+
+## Animations come from a scene registry
+
+A mini game names a scene: `race`, `hop`, `toss`, or `think`. `SCENES` in `packages/shared/src/scenes.ts` lists the keys with a label and an emoji for the editor. Each key has an implementation in `apps/web/src/stage/scenes/`, and the registry type requires one for every key.
+
+A scene is a PixiJS drawing function. It receives the characters grouped by team and a function that returns the current `liveClock`. It animates from the clock's `progress` and stage, so it stays in sync with the timer on every screen.
+
+To add a scene, add its key to `SCENE_KEYS` and `SCENES`. Then write its file in `apps/web/src/stage/scenes/` and add it to the `scenes` object in `index.ts` there. The type checker rejects that object until every key has a scene.
+
+## Avatars
+
+The photo, avatar, and generate routes accept the host for any player and a player for themselves only. Any other caller gets a 403. `POST /api/players/:id/avatar/generate` marks the player's avatar job as `generating` and returns at once. In the background, the server shrinks the stored photo to at most 1024 pixels and sends it to the configured provider, together with the style reference. When the image arrives, the server saves it and broadcasts `data:changed` for players.
+
+The OpenAI provider asks `gpt-image-2.6-flare` for an 8-frame looping GIF. GIF output is a preview that OpenAI enables per account, so when OpenAI refuses the GIF request, the provider asks once more for a still PNG. Gemini always returns a still image.
+
+The style reference keeps every character in one look. It is a frozen PNG of the first frame of an avatar, stored under the `avatarStyle` key in the `kv` table and owned by `AvatarStyle` in `apps/server/src/avatar/style.ts`. The first successful avatar becomes the reference automatically, and the host can replace it with another player's avatar or clear it. Every request sends the reference as the second input image, and `buildAvatarPrompt` in `apps/server/src/avatar/prompt.ts` tells the model to take only the likeness from the photo and only the art style from the reference. `AVATAR_PROMPT` replaces the shared art direction in that file.
+
+Heads are drawn once, on the server. `HeadSheets` in `apps/server/src/avatar/heads.ts` turns an avatar or reaction face into a WebP strip with one 192-pixel square per GIF frame. An AI avatar sits on a flat background, so it flood-fills that background away from the edges, trims the coat off along a rounded line through the scarf, and adds an ink outline; chins sit at different heights in different avatars, so the cut stays well below them. A picture without a flat background is kept whole and marked `cutout: false`, and screens frame it in the round badge with the team ring. Sheets are cached under `uploads/heads/` with a version in the name, drawn as soon as an avatar or reaction face is saved, backfilled at boot, and deleted with their upload. Screens ask for them with `POST /api/heads`, batched so a whole cast is one request; `bakeHead` in `apps/web/src/stage/heads.ts` decodes one image per head off the main thread, Pixi makes one texture per head with a rectangle per frame, and `HeadCanvas` draws the same strip in HTML. Every head is drawn in front of the body, so no face is ever hidden. Doing this in the browser used to freeze the TV for about two seconds, and a phone for longer, right when a game's countdown started; the overview also fetches the next game's heads ahead of time.
+
+Reaction faces are GIFs too. When an avatar finishes, `AvatarService` queues one provider call per reaction, at most four at a time, with the avatar's first frame as the only input image and the expression from `REACTIONS[kind].face`. Each finished face is kept only if the player still has the avatar it was drawn from, and lands in the `reaction_faces` JSON column. A new or hand-uploaded avatar clears the column and deletes the files. The scene loads a face the first time that player uses that reaction and swaps it onto the rig for the length of the reaction.
+
+The leaderboard and the podium reuse reaction faces as moods. `moodForPlace` in `apps/web/src/stage/moods.ts` maps a team's place to `cheer`, `flex`, or `sad` once any game is scored, and to the plain avatar before that. The podium draws each player as a `Character` (`apps/web/src/stage/Character.tsx`): an HTML figure with a `HeadCanvas` head, a body, and two-part arms that act out the mood with Motion.
+
+The providers live in `apps/server/src/avatar/providers.ts`, and each one is a single function that takes a photo, a reference, and the art direction, and returns an image. To add a provider, add a function there and an entry to its registry, then add its key to the config parser in `apps/server/src/config.ts`.
+
+If the server restarts during a job, it marks the job `failed` on the next boot so the host can retry.
+
+## Where data lives
+
+The server stores everything in `DATA_DIR`. The SQLite database holds players, teams, games, results, sessions, and the `kv` table for the settings and the live state. Uploaded photos, avatars, videos, and songs go in `DATA_DIR/uploads/<kind>/` under random file names, and the server serves them at `/uploads/`. Drizzle migrations in `apps/server/drizzle/` run at every start, so an empty `DATA_DIR` becomes a working database.
+
+## Themes
+
+The active theme and the custom theme live in the `kv` table, owned by `ThemeService` in `apps/server/src/theme/service.ts`, and `GET /api/theme` is public so the login screen is themed too. Thanksgiving and Christmas are defined in `apps/web/src/ui/theme.ts`: a palette, a mascot image from `apps/web/src/assets/`, the particles that fall across the backdrop, and a favicon. A custom theme is drawn from the host's description: the configured AI provider draws a mascot (`createLogoDrawer` in `apps/server/src/avatar/providers.ts`), `prepareLogo` clears any flat background and trims it, and `paletteFromLogo` in `apps/server/src/theme/palette.ts` reads the logo's three strongest hues and rebuilds every colour at a fixed saturation and lightness, so contrast holds whatever the AI drew.
+
+On every screen, `useApplyTheme` writes the palette onto `<html>` as CSS variables: the four `--sky-*` stops that the backdrop gradient uses, and the `--color-*` tokens for the accent colours. Inline variables on `<html>` override the stylesheet's defaults. `--color-cranberry` and `--color-leaf` are deliberately not themed, because they mean danger and go.
+
+## Instagram videos are downloaded
+
+Instagram's embed player cannot be controlled from the page around it, so an Instagram link is turned into an ordinary video file. Saving one stores the post's shortcode with `video_job = 'downloading'` and starts `VideoDownloads` (`apps/server/src/games/downloads.ts`), which runs yt-dlp from `.tools/ytdlp/` (or one on `PATH`) into a reserved upload path. When it finishes, the game becomes a `file` video with `video_source` set to the post's link, so the remote controls it like an upload and the editor still shows the link. The file only lands if the game still points at the same post, so changing the link mid-download is safe. Until then, or when a download fails, the game is an `instagram` video carrying the download status, and screens show Instagram's embed. Downloads still marked `downloading` when the server starts are run again. Tests pass a fake `downloadVideo` to `buildApp`, so they never reach Instagram.
+
+## Game types and checkpoints
+
+A game's `type` (`countdown` or `stopwatch`, listed in `GAME_TYPES` in `packages/shared/src/gameTypes.ts`) only changes how the timer reads: `timerMs` in `apps/web/src/stage/gameClock.ts` shows the time left or the time so far from the same `liveClock`, and `durationSec` is the countdown length or the time limit. The `checkpoint` live command stamps a team with game time (`elapsedMs`, so pauses and the 3, 2, 1 do not count) and is refused before GO or for a team outside the game's lineup; `LiveEnv.teamIds` supplies the lineup. When every lineup team has a checkpoint the reducer moves to `results`, and `playing`, `paused`, and `results` all carry the checkpoints. `ranksFromCheckpoints` turns them into places under the game's `ranking` (`first-wins` or `first-loses`); teams that finish at the same moment, or never finish, share a place. The remote suggests those places on the results screen, and the host still saves them, so a mis-tap never scores on its own.
+
+## Turn-based games: one team at a time, and round robin
+
+A `guess` game runs in its own `turn` phase instead of `playing`, because the clock is per team. The state holds the team order (the lineup), whose turn it is, the word on screen, every word drawn so far (so none repeats), and a `TurnTimer` that is `idle` until the host draws, `running` until `endsAt`, or `paused` with time left; `turnClock` reads it like `liveClock` reads a game. `draw` picks an unused word from the game's pool with `LiveEnv.random` and starts the timer, `redraw` swaps the word without touching the timer, `guessed` stamps the team's checkpoint with its elapsed time, and `nextTurn` moves on without one; after the last team the reducer goes to `results`, where the usual `ranksFromCheckpoints` places the fastest guess first. `LiveEnv.game` gives the reducer the game's type, time, lineup, and words. The TV shows the word; `TurnView` deliberately shows phones only that the word is on the TV, since the guesser's own phone would otherwise give it away.
+
+A `roundrobin` game uses the same `turn` phase. Its `rounds` are the matches from `roundRobinSchedule` (every pair once; it never makes a team play three matches in a row, and for three teams gives A–B, B–C, A–C). `startRound` runs a match's stopwatch, `won` records a checkpoint for the winner with the match's index in `round`, and `nextTurn` ends a match without one. `ranksFromWins` places teams by wins, then by total winning time; `suggestedRanks` picks it or `ranksFromCheckpoints` by game type, so the remote's results screen works for every type. `MatchView` and `MatchControls` are the round robin's TV and remote screens, and `RoundRobinExplainer` animates the real schedule in the game editor.
+
+Every game except a round robin has a `playMode`: `together` or `turns`. `start` picks the phase from the type and mode. Countdown and stopwatch games played `together` use the `playing` phase; Guess the word played `together` does too, with the shared `word` and `used` carried on `playing` and `paused` so `redraw` and resume keep them. Played `turns`, every type gets the `turn` phase with one team per round. Guess the word starts a turn with `draw`; countdown and stopwatch turns start with `startRound`, and `won` records the team's time. `TeamTurnView` and `TeamTurnControls` are their TV and remote screens. Migration `0006_game_play_mode` added the column, with existing Guess the word games set to `turns`.
+
+## Elimination games: hot potato and random action
+
+A `hotpotato` game uses its own `potato` phase. The music plays from `resumedAt` to `stopsAt`, a random moment between a third of the game's time and all of it (`pause` brings it forward to now); past `stopsAt` the music has stopped, with no server tick, the same way the other clocks run on absolute timestamps. `out` and `backIn` mark players while it is stopped, and only this round's outs can be undone. When a team's last player goes, it gets a checkpoint stamped with the music played so far; `resume` adds the stretch to `playedMs` and draws the next stop, and refuses once one team is left. The ranking is always first out loses, so the team still standing is 1st. `playsEveryone` makes the lineup every team with players, on the server (`LiveGame.rosters`) and the web (`lineup`). The TV's `PotatoView` pauses the looping song at the stop and plays it on resume; `PotatoControls` is the remote.
+
+A `randomaction` game uses the `action` phase: `showAction` picks any action from the game's list (`words`), repeats allowed, and starts a new round; players can go out at any time. Both elimination phases share `out`, `backIn`, `withOuts`, and `teamsLeft`. A team's checkpoint is stamped when its last player goes out: the music played so far in hot potato, the time since the start in random action. On the web, `stage/views/Elimination.tsx` holds the shared screen (`EliminationStage`, team cards) with `PotatoView` and `ActionView`, and `pages/admin/EliminationControls.tsx` holds the shared player list with `PotatoControls` and `ActionControls`.
+
+## Songs
+
+A `Song` is an uploaded file or a YouTube video. A game has its own song (`music`: `music_path` or `music_youtube_id`, set by `uploadGameMusic` or `setGameMusicLink`) and a `noMusic` switch; Settings has two songs, `defaultMusic` and `podiumMusic`, each kept under its own kv key (`settings/store.ts`) and changed only through its upload, link, and delete routes, so the settings form never carries them. The podium plays `podiumMusic` alone; it never falls back to the default song. `gameSong(game, settings)` decides what plays: nothing with `noMusic`, else the game's song, else the default. Hot potato's start check (`LiveGame.hasMusic`) uses the same rule on the server. On the TV, every game view hands its song to `SongPlayer` with `playing`, `paused` (resume continues), or `stopped` (back to the start); a file plays in an audio element and a YouTube song in a small corner player through the IFrame API, looping when it ends.
+
+A YouTube song's audio is downloaded once per video by `SongAudioDownloads` (`media/songAudio.ts`) with yt-dlp, to `music/youtube-<id>.m4a` (written as `.partial` and renamed when whole). Setting a link starts it, and boot starts it for every YouTube song already set. Each YouTube `Song` carries `audio` (`downloading`, `ready` with a URL, or `failed` with a reason); `SongPlayer` plays the file once it is ready and uses YouTube's corner player until then. `toGame` and `getSettings` take the status lookup as a parameter; `readSettings` is the song-free read for features that only need the title or the reaction cooldown.
+
+## Voice clips
+
+Random action reads each action aloud on the TV. `SpeechClips` (`media/speech.ts`) makes one MP3 per action with OpenAI's speech API (`OPENAI_SPEECH_MODEL`, `OPENAI_SPEECH_VOICE`), named by a hash of the voice and text (`speech/<hash>.mp3`), written as `.partial` and renamed when whole. Saving a random action game asks for any missing clips, and boot does too; each finished clip refreshes `games`. `Game.speech` maps each action to its clip. On the TV, `useAnnouncer` in `Elimination.tsx` plays the clip when the round changes, or the browser's `speechSynthesis` while the clip is still missing, and `SongPlayer` dips its `volume` while it speaks.
+
+## Celebrations
+
+`isCelebration(prev, next, type, rosters)` (`shared/src/celebrations.ts`) decides from two live states whether the TV cheers: the last team to finish (playing straight into results), a guess with everybody guessing, a new checkpoint in a turn (a match won, a word guessed, a turn finished), or an elimination game down to one team. `useCelebrations` in `stage/celebrate.ts` runs it on the TV only, and `celebrate()` plays `public/sounds/celebration.mp3` (made with ElevenLabs sound effects, loudness-normalized) with a burst of confetti. Time running out is the clock's moment, so the timed game view calls `celebrate()` itself for countdown and stopwatch games.
+
+## Host presence
+
+The TV is logged in as the host, so a host session alone does not mean the host is around. Every host page (`AdminLayout`) calls `useRemotePresence`, which sends `remote:presence` over the socket while it is mounted (and again after a reconnect). The server keeps the set of host connections that sent it, drops one when it disconnects, and broadcasts `host:presence` whenever that set goes from empty to not or back; new connections get the current value. The lobby reads it from `useLive().hostHere` to say "The host is picking the next game" or "Waiting for the host".

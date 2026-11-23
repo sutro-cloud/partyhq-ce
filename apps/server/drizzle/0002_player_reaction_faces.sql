@@ -1,0 +1,1 @@
+ALTER TABLE `players` ADD `reaction_faces` text DEFAULT '{}' NOT NULL;

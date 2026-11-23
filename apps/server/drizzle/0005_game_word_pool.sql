@@ -1,0 +1,1 @@
+ALTER TABLE `games` ADD `words` text DEFAULT '[]' NOT NULL;

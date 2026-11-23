@@ -1,0 +1,143 @@
+import { z } from 'zod';
+import { GameId, PlayerId, TeamId } from './ids.ts';
+import { CheckpointRanking, GameType, PlayMode, WordPool } from './gameTypes.ts';
+import { ReactionKind } from './reactions.ts';
+import { SceneKey } from './scenes.ts';
+
+export const Role = z.enum(['admin', 'player']);
+export type Role = z.infer<typeof Role>;
+
+export const AvatarJob = z.discriminatedUnion('status', [
+  z.object({ status: z.literal('idle') }),
+  z.object({ status: z.literal('generating') }),
+  z.object({ status: z.literal('failed'), error: z.string() }),
+]);
+export type AvatarJob = z.infer<typeof AvatarJob>;
+
+export const Player = z.object({
+  id: PlayerId,
+  name: z.string(),
+  username: z.string(),
+  role: Role,
+  teamId: TeamId.nullable(),
+  photoUrl: z.string().nullable(),
+  avatarUrl: z.string().nullable(),
+  avatarJob: AvatarJob,
+  /** The player's own animated face for each reaction, drawn from their avatar. Missing ones fall back to the avatar. */
+  reactionFaces: z.partialRecord(ReactionKind, z.string()),
+});
+export type Player = z.infer<typeof Player>;
+
+export const HexColor = z.string().regex(/^#[0-9a-fA-F]{6}$/, 'Use a #rrggbb color');
+
+export const Team = z.object({
+  id: TeamId,
+  name: z.string(),
+  color: HexColor,
+  emoji: z.string(),
+  sortOrder: z.number().int(),
+});
+export type Team = z.infer<typeof Team>;
+
+export const TEAM_COLORS = ['#ff4d4d', '#2fa8ff', '#ffc93c', '#4cd964', '#9b5de5', '#ff8c42', '#ff6fb5', '#2ec4b6'] as const;
+
+export const GameVideo = z.discriminatedUnion('kind', [
+  z.object({ kind: z.literal('youtube'), youtubeId: z.string() }),
+  /**
+   * An Instagram link the server is downloading (or failed to download). Until it is a file,
+   * Instagram's embed player shows it, and that player cannot be paused or seeked remotely.
+   */
+  z.object({
+    kind: z.literal('instagram'),
+    instagramId: z.string(),
+    download: z.discriminatedUnion('status', [z.object({ status: z.literal('downloading') }), z.object({ status: z.literal('failed'), error: z.string() })]),
+  }),
+  /** A video file on the server: uploaded, or downloaded from `source` (an Instagram link). */
+  z.object({ kind: z.literal('file'), url: z.string(), source: z.string().nullable() }),
+]);
+export type GameVideo = z.infer<typeof GameVideo>;
+
+/**
+ * A YouTube song's audio, which the server downloads so the TV can play it like a file. Until it
+ * is ready, or if YouTube refuses, the TV falls back to YouTube's own player in a corner.
+ */
+export const SongAudio = z.discriminatedUnion('state', [
+  z.object({ state: z.literal('downloading') }),
+  z.object({ state: z.literal('ready'), url: z.string() }),
+  z.object({ state: z.literal('failed'), error: z.string() }),
+]);
+export type SongAudio = z.infer<typeof SongAudio>;
+
+/** A song: an uploaded audio file, or a YouTube video played for its sound. */
+export const Song = z.discriminatedUnion('kind', [
+  z.object({ kind: z.literal('file'), url: z.string(), name: z.string() }),
+  z.object({ kind: z.literal('youtube'), youtubeId: z.string(), audio: SongAudio }),
+]);
+export type Song = z.infer<typeof Song>;
+
+export const DurationSec = z.number().int().min(5).max(3600);
+
+export const Game = z.object({
+  id: GameId,
+  name: z.string(),
+  /** The game's badge: on its cards, the TV, and the leaderboard's wins. */
+  emoji: z.string(),
+  tagline: z.string(),
+  instructions: z.string(),
+  type: GameType,
+  /** All teams at once, or one at a time. Round robin ignores it. */
+  playMode: PlayMode,
+  /** The countdown length, or for a stopwatch game, its time limit. */
+  durationSec: DurationSec,
+  /** How checkpoints turn into places. */
+  ranking: CheckpointRanking,
+  /** Words and phrases to draw from, for a Guess the word game. */
+  words: WordPool,
+  /** Random action: each action's voice clip, by action, once it is made. */
+  speech: z.record(z.string(), z.string()),
+  scene: SceneKey,
+  video: GameVideo.nullable(),
+  /** The game's own song; without one, it plays the default song from Settings. */
+  music: Song.nullable(),
+  /** No song at all for this game, not even the default. */
+  noMusic: z.boolean(),
+  sortOrder: z.number().int(),
+  /** Set by the host, and automatically when results are saved. Points never depend on it. */
+  completed: z.boolean(),
+  /** Who plays this game; null means everyone on a team. */
+  participants: z.array(PlayerId).nullable(),
+});
+export type Game = z.infer<typeof Game>;
+
+export const GameResult = z.object({
+  gameId: GameId,
+  teamId: TeamId,
+  rank: z.number().int().min(1),
+});
+export type GameResult = z.infer<typeof GameResult>;
+
+export const Settings = z.object({
+  eventTitle: z.string().min(1).max(60),
+  prizeText: z.string().max(200),
+  pointsByRank: z.array(z.number().int().min(0).max(1000)).min(1).max(12),
+  /** How long a phone waits between reactions. 0 lets players react as fast as they can tap. */
+  reactionCooldownSec: z.number().int().min(0).max(600),
+  /** The song for every game that has none of its own. */
+  defaultMusic: Song.nullable(),
+  /** The song for the podium; none means the podium plays no music. */
+  podiumMusic: Song.nullable(),
+});
+export type Settings = z.infer<typeof Settings>;
+
+/** What a game plays: nothing if it is set to no music, else its own song, else the default. */
+export const gameSong = (game: Pick<Game, 'music' | 'noMusic'>, settings: Pick<Settings, 'defaultMusic'>): Song | null =>
+  game.noMusic ? null : (game.music ?? settings.defaultMusic);
+
+export const DEFAULT_SETTINGS: Settings = {
+  eventTitle: 'The Hunger Games',
+  prizeText: '',
+  pointsByRank: [10, 6, 3, 1],
+  reactionCooldownSec: 4,
+  defaultMusic: null,
+  podiumMusic: null,
+};

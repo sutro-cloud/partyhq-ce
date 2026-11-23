@@ -1,0 +1,186 @@
+import type { Settings } from '@playgiving/shared';
+import { Minus, Music, Plus, Save } from 'lucide-react';
+import { useState, type FormEvent } from 'react';
+import { useApi, useSettings } from '../../api/queries.ts';
+import { ordinal } from '../../lib/text.ts';
+import { Button } from '../../ui/Button.tsx';
+import { ErrorNote, Field, TextArea, TextInput } from '../../ui/fields.tsx';
+import { Loading } from '../../ui/misc.tsx';
+import { Panel, SectionTitle } from '../../ui/Panel.tsx';
+import { SongPicker } from '../../ui/SongPicker.tsx';
+import { ResetScores } from './ResetScores.tsx';
+import { ThemePicker } from './ThemePicker.tsx';
+
+const MAX_PLACES = 12;
+const MAX_POINTS = 1000;
+
+/** Spells out what the table means with the host's own numbers, so it updates as they edit. */
+function PointsExample({ pointsByRank }: { pointsByRank: number[] }) {
+  const [first = 0, second = 0] = pointsByRank;
+  const pts = (n: number) => `${n} point${n === 1 ? '' : 's'}`;
+  return (
+    <ul className="flex flex-col gap-1.5 rounded-2xl border-2 border-dashed border-ink/40 bg-paper px-3 py-2 text-sm font-semibold text-ink-soft">
+      <li>
+        In every game, the 1st-place team gets <span className="text-ink">{pts(first)}</span>
+        {pointsByRank.length > 1 && (
+          <>
+            {' '}
+            and the 2nd-place team gets <span className="text-ink">{pts(second)}</span>
+          </>
+        )}
+        .
+      </li>
+      <li>Teams that tie share the place and both get its points. The next team skips a place (two teams tied for 1st, then 3rd).</li>
+      <li>Places below the last one listed get 0 points.</li>
+      <li>Changing these updates the scores of games already played.</li>
+    </ul>
+  );
+}
+
+/** The fields this form edits; the songs save on their own, right away. */
+type Draft = Omit<Settings, SongSlot>;
+const toDraft = ({ defaultMusic: _default, podiumMusic: _podium, ...rest }: Settings): Draft => rest;
+
+function SettingsForm({ settings }: { settings: Settings }) {
+  const update = useApi('updateSettings');
+  const [draft, setDraft] = useState(() => toDraft(settings));
+  const dirty = JSON.stringify(draft) !== JSON.stringify(toDraft(settings));
+  const setPoints = (pointsByRank: number[]) => setDraft({ ...draft, pointsByRank });
+
+  const submit = (event: FormEvent) => {
+    event.preventDefault();
+    update.mutate({ body: draft }, { onSuccess: (saved) => setDraft(toDraft(saved)) });
+  };
+
+  return (
+    <form onSubmit={submit} className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
+      <Panel className="flex flex-col gap-4">
+        <Field label="Event title" hint="The big wobbly title on the TV.">
+          <TextInput value={draft.eventTitle} onChange={(e) => setDraft({ ...draft, eventTitle: e.target.value })} maxLength={60} />
+        </Field>
+        <Field label="The prize" hint="Shown on the winner podium.">
+          <TextArea value={draft.prizeText} onChange={(e) => setDraft({ ...draft, prizeText: e.target.value })} maxLength={200} rows={3} placeholder="First pick of the pies" />
+        </Field>
+        <Field label="Reaction cooldown" hint="Seconds each phone waits between reactions on the TV. 0 means no wait.">
+          <div className="flex items-center gap-3">
+            <TextInput
+              type="number"
+              inputMode="numeric"
+              min={0}
+              max={600}
+              value={draft.reactionCooldownSec}
+              onChange={(e) => setDraft({ ...draft, reactionCooldownSec: Math.min(600, Math.max(0, Math.floor(Number(e.target.value) || 0))) })}
+              className="flex-1 text-center font-display text-2xl"
+            />
+            <span className="font-semibold text-ink-soft">sec</span>
+          </div>
+        </Field>
+      </Panel>
+
+      <Panel className="flex flex-col gap-3">
+        <div>
+          <h2 className="text-2xl">Points by place</h2>
+          <p className="text-ink-soft">
+            Every game hands out points the same way: each team gets the points for the place it finished in that game. Set how many points each place is worth here, and they add
+            up on the leaderboard.
+          </p>
+        </div>
+        <PointsExample pointsByRank={draft.pointsByRank} />
+        <ol className="flex flex-col gap-2">
+          {draft.pointsByRank.map((points, i) => (
+            <li key={i} className="flex items-center gap-3">
+              <span className="w-14 font-display text-2xl">{ordinal(i + 1)}</span>
+              <TextInput
+                type="number"
+                inputMode="numeric"
+                min={0}
+                max={MAX_POINTS}
+                value={points}
+                aria-label={`Points for ${ordinal(i + 1)} place`}
+                onChange={(e) => setPoints(draft.pointsByRank.map((p, k) => (k === i ? Math.min(MAX_POINTS, Math.max(0, Math.floor(Number(e.target.value) || 0))) : p)))}
+                className="flex-1 text-center font-display text-2xl"
+              />
+              <span className="font-semibold text-ink-soft">pts</span>
+            </li>
+          ))}
+        </ol>
+        <div className="grid grid-cols-2 gap-2.5">
+          <Button variant="plain" size="sm" disabled={draft.pointsByRank.length <= 1} onClick={() => setPoints(draft.pointsByRank.slice(0, -1))}>
+            <Minus className="size-4" strokeWidth={3.5} />
+            Remove place
+          </Button>
+          <Button variant="plain" size="sm" disabled={draft.pointsByRank.length >= MAX_PLACES} onClick={() => setPoints([...draft.pointsByRank, 0])}>
+            <Plus className="size-4" strokeWidth={3.5} />
+            Add place
+          </Button>
+        </div>
+      </Panel>
+
+      <div className="flex flex-col gap-3 lg:col-span-2">
+        <ErrorNote error={update.error} />
+        <Button type="submit" variant="go" size="lg" className="self-center" disabled={!dirty || update.isPending || !draft.eventTitle.trim()}>
+          <Save className="size-6" strokeWidth={2.75} />
+          {update.isPending ? 'Saving…' : dirty ? 'Save settings' : 'Saved'}
+        </Button>
+      </div>
+    </form>
+  );
+}
+
+type SongSlot = 'defaultMusic' | 'podiumMusic';
+
+/** The songs Settings holds, each with its own panel and routes. */
+const SONGS = {
+  defaultMusic: {
+    title: 'Default song',
+    blurb: 'Plays in every game that has no song of its own. A game can still pick its own song, or turn music off.',
+    remove: 'Remove the default song',
+    routes: { upload: 'uploadDefaultMusic', link: 'setDefaultMusicLink', remove: 'deleteDefaultMusic' },
+  },
+  podiumMusic: {
+    title: 'Podium song',
+    blurb: 'Plays on the TV while the podium shows the winners. With no song here, the podium plays no music.',
+    remove: 'Remove the podium song',
+    routes: { upload: 'uploadPodiumMusic', link: 'setPodiumMusicLink', remove: 'deletePodiumMusic' },
+  },
+} as const;
+
+function SettingsSong({ slot, settings }: { slot: SongSlot; settings: Settings }) {
+  const song = SONGS[slot];
+  const upload = useApi(song.routes.upload);
+  const link = useApi(song.routes.link);
+  const remove = useApi(song.routes.remove);
+  return (
+    <Panel className="flex flex-col gap-3">
+      <h2 className="flex items-center gap-2 text-2xl">
+        <Music className="size-6" strokeWidth={2.75} />
+        {song.title}
+      </h2>
+      <p className="text-ink-soft">{song.blurb}</p>
+      <SongPicker
+        song={settings[slot]}
+        busy={upload.isPending || link.isPending || remove.isPending}
+        error={upload.error ?? link.error ?? remove.error}
+        removeLabel={song.remove}
+        onFile={(file) => upload.mutate({ body: file })}
+        onLink={(url, done) => link.mutate({ body: { url } }, { onSuccess: done })}
+        onRemove={() => remove.mutate({})}
+      />
+    </Panel>
+  );
+}
+
+export function SettingsPage() {
+  const settings = useSettings().data;
+  if (!settings) return <Loading />;
+  return (
+    <div className="mx-auto flex w-full max-w-4xl flex-col gap-4">
+      <SectionTitle className="text-4xl">Settings</SectionTitle>
+      <ThemePicker />
+      <SettingsForm settings={settings} />
+      <SettingsSong slot="defaultMusic" settings={settings} />
+      <SettingsSong slot="podiumMusic" settings={settings} />
+      <ResetScores />
+    </div>
+  );
+}
