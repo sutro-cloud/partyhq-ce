@@ -3,6 +3,7 @@ import { readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import type { HeadSheet } from '@playgiving/shared';
 import sharp from 'sharp';
+import { originalOfSmall } from '../media/smallImages.ts';
 import type { Uploads } from '../media/uploads.ts';
 
 /**
@@ -219,7 +220,17 @@ export async function drawHeadSheet(bytes: Buffer): Promise<{ image: Buffer; fra
   const cutout = centers.every((c) => c !== null);
   const tiles = cutout
     ? await Promise.all(frames.map((f, i) => composeCutout(f.rgba, centers[i]!)))
-    : await Promise.all(plain.map(async (rgba) => new Uint8ClampedArray(await sharp(Buffer.from(rgba.buffer), { raw: { width: WORK, height: WORK, channels: 4 } }).resize(SIZE, SIZE).raw().toBuffer())));
+    : await Promise.all(
+        plain.map(
+          async (rgba) =>
+            new Uint8ClampedArray(
+              await sharp(Buffer.from(rgba.buffer), { raw: { width: WORK, height: WORK, channels: 4 } })
+                .resize(SIZE, SIZE)
+                .raw()
+                .toBuffer(),
+            ),
+        ),
+      );
 
   const sheet = Buffer.alloc(SIZE * tiles.length * SIZE * 4);
   tiles.forEach((tile, i) => {
@@ -247,7 +258,7 @@ export class HeadSheets {
 
   /** The upload path behind a screen URL like `/uploads/avatar/<id>.gif`, or null if it is not a head source. */
   static sourceOf(url: string): string | null {
-    return SOURCE.exec(url)?.[1] ?? null;
+    return SOURCE.exec(url)?.[1] ?? originalOfSmall(url);
   }
 
   get(relPath: string): Promise<HeadSheet> {
@@ -267,7 +278,8 @@ export class HeadSheets {
 
   /** Draws a sheet ahead of time, so the first screen to need it finds it ready. */
   warm(relPath: string | null | undefined): void {
-    if (relPath && SOURCE.test(`/uploads/${relPath}`)) void this.get(relPath).catch((error) => console.warn(`Head sheet for ${relPath} failed:`, error instanceof Error ? error.message : error));
+    if (relPath && SOURCE.test(`/uploads/${relPath}`))
+      void this.get(relPath).catch((error) => console.warn(`Head sheet for ${relPath} failed:`, error instanceof Error ? error.message : error));
   }
 
   private async load(relPath: string): Promise<HeadSheet> {

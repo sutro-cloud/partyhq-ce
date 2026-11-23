@@ -1,5 +1,6 @@
 import { Game, GameId, Player, PlayerId, ReactionKind, SceneKey, Team, TeamId, type SongAudio } from '@playgiving/shared';
 import type { games, players, teams } from './schema.ts';
+import { smallUrl } from '../media/smallImages.ts';
 
 export type PlayerRow = typeof players.$inferSelect;
 export type TeamRow = typeof teams.$inferSelect;
@@ -14,12 +15,10 @@ export function toPlayer(row: PlayerRow): Player {
     username: row.username,
     role: row.role,
     teamId: row.teamId === null ? null : TeamId.parse(row.teamId),
-    photoUrl: uploadUrl(row.photoPath),
-    avatarUrl: uploadUrl(row.avatarPath),
+    photoUrl: smallUrl(row.photoPath),
+    avatarUrl: smallUrl(row.avatarPath),
     avatarJob: row.avatarJobStatus === 'failed' ? { status: 'failed', error: row.avatarJobError ?? 'Avatar generation failed.' } : { status: row.avatarJobStatus },
-    reactionFaces: Object.fromEntries(
-      Object.entries(row.reactionFaces).flatMap(([kind, path]) => (ReactionKind.safeParse(kind).success && path ? [[kind, `/uploads/${path}`]] : [])),
-    ),
+    reactionFaces: Object.fromEntries(Object.entries(row.reactionFaces).flatMap(([kind, path]) => (ReactionKind.safeParse(kind).success && path ? [[kind, smallUrl(path)!]] : []))),
   };
 }
 

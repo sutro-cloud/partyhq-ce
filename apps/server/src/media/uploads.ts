@@ -7,6 +7,7 @@ import { isAcceptedUpload, UPLOAD_KINDS, type UploadKind } from '@playgiving/sha
 import type { FastifyRequest } from 'fastify';
 import { headSheetFiles } from '../avatar/heads.ts';
 import { HttpError } from '../http-error.ts';
+import { smallPath } from './smallImages.ts';
 
 export type StoredUpload = {
   kind: UploadKind;
@@ -104,10 +105,10 @@ export class Uploads {
     return readFile(path.join(this.dir, relPath));
   }
 
-  /** Deletes an upload, and the head sheet drawn from it if it is a picture. */
+  /** Deletes an upload, and the head sheet and small version made from it if it is a picture. */
   async remove(relPath: string | null | undefined): Promise<void> {
     if (!relPath) return;
-    const derived = /^(avatar|photo)\//.test(relPath) ? headSheetFiles(relPath) : [];
+    const derived = /^(avatar|photo)\//.test(relPath) ? [...headSheetFiles(relPath), smallPath(relPath)] : [];
     await Promise.all([relPath, ...derived].map((file) => rm(path.join(this.dir, file), { force: true })));
   }
 }

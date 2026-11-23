@@ -6,11 +6,14 @@ import sharp from 'sharp';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { buildApp } from '../app.ts';
 import { players } from '../db/schema.ts';
+import { originalOfSmall } from '../media/smallImages.ts';
 import { file, startTestApp, type TestApp } from '../test-helpers.ts';
 import type { AvatarProvider, AvatarRequest, GenerateAvatar } from './providers.ts';
 
 const image = (format: 'jpeg' | 'png' | 'gif', color = '#ff8c42', size = 64) =>
-  sharp({ create: { width: size, height: size, channels: 3, background: color } })[format]().toBuffer();
+  sharp({ create: { width: size, height: size, channels: 3, background: color } })
+    [format]()
+    .toBuffer();
 const pngAvatar = async () => ({ bytes: await image('png'), mime: 'image/png' });
 
 const apps: TestApp[] = [];
@@ -26,11 +29,12 @@ async function setup(generate: GenerateAvatar | null) {
   const player = (await t.call(routes.createPlayer, { cookie, body: { name: 'Dee', username: 'dee', pin: '1234' } })).body;
   const photo = await image('jpeg', '#88aaff', 2400);
   const upload = () => t.call(routes.uploadPlayerPhoto, { cookie, params: { id: player.id }, body: file('dee.jpg', 'image/jpeg', photo) });
-  const settled = () => vi.waitFor(async () => {
-    const current = (await t.call(routes.listPlayers, { cookie })).body.find((p: any) => p.id === player.id);
-    if (current.avatarJob.status === 'generating') throw new Error('still generating');
-    return current;
-  });
+  const settled = () =>
+    vi.waitFor(async () => {
+      const current = (await t.call(routes.listPlayers, { cookie })).body.find((p: any) => p.id === player.id);
+      if (current.avatarJob.status === 'generating') throw new Error('still generating');
+      return current;
+    });
   return { t, cookie, player, upload, settled };
 }
 
@@ -67,9 +71,10 @@ describe('avatar generation', () => {
     release();
     const done = await settled();
     expect(done.avatarJob).toEqual({ status: 'idle' });
-    expect(done.avatarUrl).toMatch(/^\/uploads\/avatar\/[0-9a-f-]+\.gif$/);
-    const served = await t.app.inject({ method: 'GET', url: done.avatarUrl });
-    expect(served.rawPayload.equals(gif)).toBe(true);
+    // Screens get the small version; the original is kept behind it.
+    expect(done.avatarUrl).toMatch(/^\/uploads\/small\/v1\/avatar\/[0-9a-f-]+\.gif\.webp$/);
+    const original = await t.app.inject({ method: 'GET', url: `/uploads/${originalOfSmall(done.avatarUrl)}` });
+    expect(original.rawPayload.equals(gif)).toBe(true);
 
     expect(seen).toHaveLength(1);
     expect(seen[0]!.photo.mime).toBe('image/jpeg');
@@ -140,10 +145,10 @@ describe('avatar generation', () => {
   it('accepts a hand-uploaded avatar, GIFs included, without any provider', async () => {
     const { t, cookie, player } = await setup(null);
     const uploaded = await t.call(routes.uploadPlayerAvatar, { cookie, params: { id: player.id }, body: file('a.png', 'image/png', 'png') });
-    expect(uploaded.body.avatarUrl).toMatch(/^\/uploads\/avatar\//);
+    expect(uploaded.body.avatarUrl).toMatch(/^\/uploads\/small\/v1\/avatar\//);
     expect(uploaded.body.avatarJob).toEqual({ status: 'idle' });
     const gif = await t.call(routes.uploadPlayerAvatar, { cookie, params: { id: player.id }, body: file('a.gif', 'image/gif', await image('gif')) });
-    expect(gif.body.avatarUrl).toMatch(/\.gif$/);
+    expect(gif.body.avatarUrl).toMatch(/\.gif\.webp$/);
   });
 
   it("lets a player make their own character but not touch anyone else's", async () => {
@@ -154,9 +159,9 @@ describe('avatar generation', () => {
     const mine = { cookie: own, params: { id: player.id } };
     const theirs = { cookie: own, params: { id: other.id } };
 
-    expect((await t.call(routes.uploadPlayerPhoto, { ...mine, body: file('me.jpg', 'image/jpeg', await image('jpeg')) })).body.photoUrl).toMatch(/^\/uploads\/photo\//);
+    expect((await t.call(routes.uploadPlayerPhoto, { ...mine, body: file('me.jpg', 'image/jpeg', await image('jpeg')) })).body.photoUrl).toMatch(/^\/uploads\/small\/v1\/photo\//);
     expect((await t.call(routes.generatePlayerAvatar, mine)).status).toBe(200);
-    expect((await settled()).avatarUrl).toMatch(/^\/uploads\/avatar\//);
+    expect((await settled()).avatarUrl).toMatch(/^\/uploads\/small\/v1\/avatar\//);
 
     expect((await t.call(routes.uploadPlayerPhoto, { ...theirs, body: photo() })).status).toBe(403);
     expect((await t.call(routes.uploadPlayerAvatar, { ...theirs, body: photo() })).status).toBe(403);
@@ -196,10 +201,25 @@ describe('avatar generation', () => {
     const { t, cookie, player, upload } = await setup(null);
     const withPhoto = (await upload()).body;
     const avatar = (await t.call(routes.uploadPlayerAvatar, { cookie, params: { id: player.id }, body: file('a.png', 'image/png', 'png') })).body;
-    const onDisk = (url: string) => existsSync(path.join(t.config.dataDir, url));
+    const onDisk = (url: string) => existsSync(path.join(t.config.dataDir, 'uploads', originalOfSmall(url)!));
     expect([onDisk(withPhoto.photoUrl), onDisk(avatar.avatarUrl)]).toEqual([true, true]);
     await t.call(routes.deletePlayer, { cookie, params: { id: player.id } });
     expect([onDisk(withPhoto.photoUrl), onDisk(avatar.avatarUrl)]).toEqual([false, false]);
+  });
+
+  it('serves a small animated version of an avatar, made on first request, and draws heads from the original', async () => {
+    const { t, cookie, player } = await setup(null);
+    const uploaded = (await t.call(routes.uploadPlayerAvatar, { cookie, params: { id: player.id }, body: file('big.gif', 'image/gif', await image('gif', '#3cb371', 512)) })).body;
+    const small = await t.app.inject({ method: 'GET', url: uploaded.avatarUrl });
+    expect(small.statusCode).toBe(200);
+    expect(small.headers['content-type']).toBe('image/webp');
+    expect(small.headers['cache-control']).toMatch(/immutable/);
+    expect(await sharp(small.rawPayload).metadata()).toMatchObject({ format: 'webp', width: 256, height: 256 });
+    // Asking for the head sheet by the small URL still draws from the original.
+    const heads = await t.call(routes.headSheets, { cookie, body: { sources: [uploaded.avatarUrl] } });
+    expect(heads.body[0]).not.toBeNull();
+    // A small URL that names no player picture is just not found.
+    expect((await t.app.inject({ method: 'GET', url: '/uploads/small/v1/avatar/../../playgiving.db.webp' })).statusCode).toBe(404);
   });
 
   it('fails jobs left generating by a previous run at boot', async () => {

@@ -27,10 +27,11 @@ import { registerReactionRoutes } from './reactions/routes.ts';
 import { registerResultRoutes } from './results/routes.ts';
 import { registerSettingsRoutes } from './settings/routes.ts';
 import { VideoDownloads, type DownloadVideo } from './games/downloads.ts';
+import { originalOfSmall, SmallImages, smallPath } from './media/smallImages.ts';
 import { SongAudioDownloads, type DownloadAudio } from './media/songAudio.ts';
 import { SpeechClips, type Speak } from './media/speech.ts';
 import { settingsYoutubeIds } from './settings/store.ts';
-import { games } from './db/schema.ts';
+import { games, players } from './db/schema.ts';
 import { registerThemeRoutes } from './theme/routes.ts';
 import { ThemeService } from './theme/service.ts';
 import { registerTeamRoutes } from './teams/routes.ts';
@@ -90,6 +91,18 @@ export async function buildApp({ config, db, avatarProvider, drawLogo = null, do
 
   const uploads = new Uploads(path.join(config.dataDir, 'uploads'));
   await app.register(fastifyStatic, { root: uploads.dir, prefix: '/uploads/', index: false, immutable: true, maxAge: '365d' });
+  const smallImages = new SmallImages(uploads);
+  // More specific than the static route above: a small picture is made on its first request.
+  app.get('/uploads/small/*', async (req, reply) => {
+    const original = originalOfSmall(req.url.split('?')[0]!);
+    if (!original) return reply.code(404).send({ error: 'Not found.' });
+    try {
+      await smallImages.ensure(original);
+    } catch {
+      return reply.code(404).send({ error: 'Not found.' });
+    }
+    return reply.header('cache-control', 'public, max-age=31536000, immutable').sendFile(smallPath(original));
+  });
   if (webRoot) {
     await app.register(fastifyStatic, {
       root: webRoot,
@@ -151,6 +164,13 @@ export async function buildApp({ config, db, avatarProvider, drawLogo = null, do
   ])
     songAudio.ensure(id);
   avatars.warmAllHeads();
+  smallImages.warm(
+    db
+      .select()
+      .from(players)
+      .all()
+      .flatMap((p) => [p.avatarPath, p.photoPath, ...Object.values(p.reactionFaces)].filter((path): path is string => Boolean(path))),
+  );
   await ensureAdmin(db, config.admin);
   return app;
 }

@@ -116,3 +116,7 @@ Random action reads each action aloud on the TV. `SpeechClips` (`media/speech.ts
 ## Host presence
 
 The TV is logged in as the host, so a host session alone does not mean the host is around. Every host page (`AdminLayout`) calls `useRemotePresence`, which sends `remote:presence` over the socket while it is mounted (and again after a reconnect). The server keeps the set of host connections that sent it, drops one when it disconnects, and broadcasts `host:presence` whenever that set goes from empty to not or back; new connections get the current value. The lobby reads it from `useLive().hostHere` to say "The host is picking the next game" or "Waiting for the host".
+
+## Small pictures
+
+Player pictures (avatars, reaction faces, photos) go to every screen as small versions: `SmallImages` (`media/smallImages.ts`) turns an original into a 256 px WebP, animated when the original is (an avatar GIF of about 1 MB becomes about 80 KB). A small picture's path is a pure function of its original's (`small/v1/<original path>.webp`), so `toPlayer` always hands out small URLs, and the `/uploads/small/*` route makes a missing one on its first request; boot makes them all in the background, and deleting an upload deletes its small version. Head sheets are still drawn from the original: `HeadSheets.sourceOf` maps a small URL back with `originalOfSmall`. Bumping `VERSION` remakes them all.
