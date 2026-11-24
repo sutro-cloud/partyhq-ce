@@ -1,14 +1,22 @@
-import { GameId, PlayerId, TeamId, type Player, type RouteDef, type RouteResponse, type UploadKind } from '@playgiving/shared';
+import { GameId, PlayerId, SuperCelebrationId, TeamId, type Player, type RouteDef, type RouteResponse, type UploadKind } from '@playgiving/shared';
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import { eq } from 'drizzle-orm';
 import type { z } from 'zod';
 import { playerForSession, SESSION_COOKIE } from './auth/sessions.ts';
-import { type Db, games, players, teams } from '@playgiving/db';
+import { type Db, games, players, superCelebrations, teams } from '@playgiving/db';
 import { toPlayer } from './db/mappers.ts';
 import { HttpError, notFound } from './http-error.ts';
 import { uploadKindOfRoute, type StoredUpload, type Uploads } from './media/uploads.ts';
 
-type IdFor<P extends string> = P extends `/api/players/${string}` ? PlayerId : P extends `/api/teams/${string}` ? TeamId : P extends `/api/games/${string}` ? GameId : never;
+type IdFor<P extends string> = P extends `/api/players/${string}`
+  ? PlayerId
+  : P extends `/api/teams/${string}`
+    ? TeamId
+    : P extends `/api/games/${string}`
+      ? GameId
+      : P extends `/api/super-celebrations/${string}`
+        ? SuperCelebrationId
+        : never;
 
 type BodyOf<R extends RouteDef> = R['body'] extends z.ZodType ? z.output<R['body']> : R['body'] extends 'multipart' ? StoredUpload : undefined;
 
@@ -33,7 +41,9 @@ export type Handle = <const R extends RouteDef>(route: R, handler: Handler<R>, o
 function entityOf(path: string) {
   if (path.startsWith('/api/players/')) return { schema: PlayerId, table: players, name: 'Player' };
   if (path.startsWith('/api/teams/')) return { schema: TeamId, table: teams, name: 'Team' };
-  return { schema: GameId, table: games, name: 'Game' };
+  if (path.startsWith('/api/super-celebrations/')) return { schema: SuperCelebrationId, table: superCelebrations, name: 'Celebration' };
+  if (path.startsWith('/api/games/')) return { schema: GameId, table: games, name: 'Game' };
+  throw new Error(`No table for the :id in ${path}`);
 }
 
 /**

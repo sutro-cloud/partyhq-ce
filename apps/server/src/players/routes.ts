@@ -50,7 +50,7 @@ function requireAnotherHost(db: Db, current: PlayerRow, action: string): void {
   if (!others) throw new HttpError(409, `The room's only host cannot be ${action}. Make someone else a host first.`);
 }
 
-export function registerPlayerRoutes({ db, uploads, handle, realtime, avatars }: Deps): void {
+export function registerPlayerRoutes({ db, uploads, handle, realtime, avatars, superCelebrations }: Deps): void {
   handle(routes.listPlayers, ({ roomId }) => db.select().from(players).where(eq(players.roomId, roomId)).orderBy(asc(players.createdAt), asc(players.name)).all().map(toPlayer));
 
   handle(routes.createPlayer, async ({ body, roomId }) => {
@@ -86,9 +86,11 @@ export function registerPlayerRoutes({ db, uploads, handle, realtime, avatars }:
   handle(routes.deletePlayer, async ({ id, roomId }) => {
     const current = requirePlayer(db, id);
     requireAnotherHost(db, current, 'deleted');
+    const videos = superCelebrations.filesOf(id);
     db.delete(players).where(eq(players.id, id)).run();
-    await Promise.all([uploads.remove(current.photoPath), uploads.remove(current.avatarPath), avatars.forgetReactions(current)]);
+    await Promise.all([uploads.remove(current.photoPath), uploads.remove(current.avatarPath), avatars.forgetReactions(current), ...videos.map((file) => uploads.remove(file))]);
     realtime.changed(roomId, 'players');
+    realtime.changed(roomId, 'superCelebrations');
     return OK;
   });
 

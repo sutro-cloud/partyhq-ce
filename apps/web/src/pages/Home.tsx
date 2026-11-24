@@ -13,6 +13,7 @@ import { Chip, Panel, SectionTitle } from '../ui/Panel.tsx';
 import { Sheet } from '../ui/Sheet.tsx';
 import { Wordmark } from '../ui/Wordmark.tsx';
 import { AvatarStudio } from './AvatarStudio.tsx';
+import { CelebrateCard } from './Celebrate.tsx';
 import { ReactionBar } from './ReactionBar.tsx';
 
 export function HomePage() {
@@ -42,17 +43,13 @@ export function HomePage() {
         </div>
       </header>
 
-      <Panel className="relative flex items-center gap-4 overflow-hidden">
-        <div className="absolute inset-y-0 left-0 w-24 border-r-[3px] border-ink" style={{ background: team?.color ?? '#f3e2c3' }} aria-hidden />
-        <button type="button" onClick={() => setEditing(true)} aria-label="Edit your character" className="relative shrink-0 rounded-full active:scale-95">
-          <Avatar player={self} color={team?.color} size="7rem" />
-          <span className="absolute -right-1 -bottom-1 flex size-9 items-center justify-center rounded-full border-[3px] border-ink bg-gold shadow-hard-sm">
-            <Sparkles className="size-5" strokeWidth={2.75} />
-          </span>
+      <section className="flex items-center gap-4">
+        <button type="button" onClick={() => setEditing(true)} aria-label="Edit your character" className="shrink-0 rounded-full active:scale-95">
+          <Avatar player={self} color={team?.color} size="6.5rem" className="shadow-hard" />
         </button>
-        <div className="relative flex min-w-0 flex-col items-start gap-1.5">
-          <h2 className="max-w-full truncate text-3xl">{self.name}</h2>
-          {team ? <TeamBadge team={team} /> : <Chip className="bg-oat">No team yet</Chip>}
+        <div className="flex min-w-0 flex-col items-start gap-2">
+          <h2 className="ink-outline max-w-full truncate text-4xl leading-tight text-cream">{self.name}</h2>
+          {team ? <TeamBadge team={team} className="shadow-hard-sm" /> : <Chip className="bg-oat">No team yet</Chip>}
           {!self.avatarUrl && (
             <Button variant="grape" size="sm" onClick={() => setEditing(true)}>
               <Sparkles className="size-4" strokeWidth={3} />
@@ -65,23 +62,20 @@ export function HomePage() {
             </Chip>
           )}
           {standing && scored && (
-            <p className="font-semibold text-ink-soft">
+            <Chip>
               {ordinal(standing.place)} place · {standing.points} pts
-            </p>
+            </Chip>
           )}
         </div>
-      </Panel>
+      </section>
 
       <Sheet open={editing} onClose={() => setEditing(false)} title="Your character">
         <AvatarStudio player={self} team={team} />
       </Sheet>
 
-      <section className="flex flex-col gap-2.5">
-        <SectionTitle>Happening now</SectionTitle>
-        <Stage />
-      </section>
-
       <ReactionBar />
+
+      <CelebrateCard />
 
       <section className="flex flex-col gap-2.5">
         <SectionTitle>Standings</SectionTitle>
@@ -94,6 +88,11 @@ export function HomePage() {
             The host is still picking teams.
           </Empty>
         )}
+      </section>
+
+      <section className="flex flex-col gap-2.5">
+        <SectionTitle>Happening now</SectionTitle>
+        <Stage />
       </section>
     </div>
   );

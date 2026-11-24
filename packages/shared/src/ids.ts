@@ -8,3 +8,6 @@ export type TeamId = z.infer<typeof TeamId>;
 
 export const GameId = z.string().min(1).brand<'GameId'>();
 export type GameId = z.infer<typeof GameId>;
+
+export const SuperCelebrationId = z.string().min(1).brand<'SuperCelebrationId'>();
+export type SuperCelebrationId = z.infer<typeof SuperCelebrationId>;

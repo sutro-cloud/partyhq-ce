@@ -22,6 +22,8 @@ export type Config = {
   };
   /** Voice clips for random action, read aloud on the TV. Off without an OpenAI key. */
   speech: { apiKey: string | null; model: string; voice: string };
+  /** Super celebration videos, made by Gemini Omni Flash with the Gemini API (AI Studio) key. Off without one. */
+  video: { apiKey: string | null; model: string; concurrency: number };
 };
 
 const Env = z.object({
@@ -43,6 +45,8 @@ const Env = z.object({
   AVATAR_PROMPT: z.string().optional(),
   OPENAI_SPEECH_MODEL: z.string().default('gpt-4o-mini-tts'),
   OPENAI_SPEECH_VOICE: z.string().default('coral'),
+  VIDEO_MODEL: z.string().default('gemini-omni-1.2-flash'),
+  VIDEO_CONCURRENCY: z.coerce.number().int().min(1).max(20).default(3),
 });
 
 function resolveProvider(choice: z.infer<typeof Env>['AVATAR_PROVIDER'], keys: Record<AvatarProviderName, string | undefined>): AvatarProviderName | null {
@@ -68,6 +72,7 @@ export function parseConfig(env: Record<string, string | undefined>): Config {
       gemini: { apiKey: keys.gemini ?? null, model: parsed.GEMINI_IMAGE_MODEL },
     },
     speech: { apiKey: keys.openai ?? null, model: parsed.OPENAI_SPEECH_MODEL, voice: parsed.OPENAI_SPEECH_VOICE },
+    video: { apiKey: keys.gemini ?? null, model: parsed.VIDEO_MODEL, concurrency: parsed.VIDEO_CONCURRENCY },
   };
 }
 

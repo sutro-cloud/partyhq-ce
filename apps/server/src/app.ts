@@ -36,6 +36,9 @@ import { settingsYoutubeIds } from './settings/store.ts';
 import { registerThemeRoutes } from './theme/routes.ts';
 import { ThemeService } from './theme/service.ts';
 import { registerTeamRoutes } from './teams/routes.ts';
+import { registerSuperCelebrationRoutes } from './superCelebrations/routes.ts';
+import { SuperCelebrationService } from './superCelebrations/service.ts';
+import type { VideoMaker } from './superCelebrations/omni.ts';
 
 export type BuildAppOptions = {
   config: Config;
@@ -49,6 +52,8 @@ export type BuildAppOptions = {
   downloadAudio?: DownloadAudio | null;
   /** Voices random action's actions; null leaves the TV to its own voice. */
   speak?: Speak | null;
+  /** Films super celebrations; null leaves them off. */
+  makeVideo?: VideoMaker | null;
   /** The built web app to serve at `/`. Defaults to apps/web/dist when it exists. */
   webDist?: string | null;
   /** The game library. Defaults to the files in apps/server/game-templates. */
@@ -68,6 +73,7 @@ export async function buildApp({
   downloadVideo = null,
   downloadAudio = null,
   speak = null,
+  makeVideo = null,
   webDist,
   gameTemplates = loadGameTemplates(),
   logger = true,
@@ -150,6 +156,8 @@ export async function buildApp({
   const downloads = new VideoDownloads({ db, uploads, realtime, download: downloadVideo });
   const songAudio = new SongAudioDownloads({ uploads, realtime, download: downloadAudio });
   const speech = new SpeechClips({ uploads, realtime, speak, voice: `${config.speech.model}/${config.speech.voice}` });
+  const superCelebrations = new SuperCelebrationService({ db, uploads, realtime, maker: makeVideo, concurrency: config.video.concurrency });
+  app.addHook('onClose', () => superCelebrations.stop());
   const deps: Deps = {
     config,
     db,
@@ -162,10 +170,11 @@ export async function buildApp({
     downloads,
     songAudio,
     speech,
+    superCelebrations,
     handle: createHandle(app, { db, uploads }),
   };
 
-  deps.handle(routes.health, () => ({ ...OK, aiAvatars: avatars.providerName }));
+  deps.handle(routes.health, () => ({ ...OK, aiAvatars: avatars.providerName, aiVideos: superCelebrations.available }));
   registerAuthRoutes(deps);
   registerPlayerRoutes(deps);
   registerTeamRoutes(deps);
@@ -175,6 +184,7 @@ export async function buildApp({
   registerLiveRoutes(deps);
   registerReactionRoutes(deps);
   registerThemeRoutes(deps);
+  registerSuperCelebrationRoutes(deps);
 
   app.setNotFoundHandler(async (req, reply) => {
     const wantsPage = webRoot && req.method === 'GET' && !isBackendPath(req.url);
@@ -189,6 +199,7 @@ export async function buildApp({
   avatars.failInterruptedJobs();
   themes.failInterrupted();
   downloads.resumeInterrupted();
+  superCelebrations.resume();
   // Every random action game gets its voice clips, and every YouTube song its audio, including ones set before either existed.
   for (const row of db.select({ type: games.gameType, words: games.words, decoys: games.decoys }).from(games).all()) {
     if (row.type === 'randomaction') speech.ensure([...row.words, ...row.decoys]);

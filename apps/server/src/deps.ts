@@ -8,6 +8,7 @@ import type { VideoDownloads } from './games/downloads.ts';
 import type { SongAudioDownloads } from './media/songAudio.ts';
 import type { SpeechClips } from './media/speech.ts';
 import type { Realtime } from './realtime/socket.ts';
+import type { SuperCelebrationService } from './superCelebrations/service.ts';
 import type { ThemeService } from './theme/service.ts';
 import type { GameTemplate } from '@playgiving/shared';
 
@@ -24,5 +25,6 @@ export type Deps = {
   downloads: VideoDownloads;
   songAudio: SongAudioDownloads;
   speech: SpeechClips;
+  superCelebrations: SuperCelebrationService;
   handle: Handle;
 };

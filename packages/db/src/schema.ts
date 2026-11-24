@@ -187,3 +187,27 @@ export const kv = sqliteTable(
   },
   (table) => [primaryKey({ columns: [table.roomId, table.key] })],
 );
+
+/**
+ * An AI celebration video starring one or two players' characters. The rows are the queue too: `queued` rows wait oldest first
+ * for a free slot, and a `generating` row keeps the video AI's operation name so a restarted server
+ * picks the job up where it was instead of paying for it twice.
+ */
+export const superCelebrations = sqliteTable('super_celebrations', {
+  id: text('id').primaryKey(),
+  roomId: roomId(),
+  /** Who asked for it: they can cancel it, delete it, and send it to the TV. */
+  playerId: text('player_id')
+    .notNull()
+    .references(() => players.id, { onDelete: 'cascade' }),
+  /** The one or two players whose characters star in it, whoever asked. */
+  cast: text('cast', { mode: 'json' }).$type<string[]>().notNull(),
+  prompt: text('prompt').notNull(),
+  status: text('status', { enum: ['queued', 'generating', 'ready', 'failed'] }).notNull(),
+  error: text('error'),
+  /** The video AI's long-running operation, once it has accepted the request. */
+  operation: text('operation'),
+  videoPath: text('video_path'),
+  durationMs: integer('duration_ms'),
+  createdAt: createdAt(),
+});

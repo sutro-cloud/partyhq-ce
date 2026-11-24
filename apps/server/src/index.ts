@@ -6,6 +6,7 @@ import { createAvatarProvider, createLogoDrawer } from './avatar/providers.ts';
 import { findYtDlp, ytDlpDownloader } from './games/downloads.ts';
 import { ytDlpAudioDownloader } from './media/songAudio.ts';
 import { openAiSpeaker } from './media/speech.ts';
+import { omniMaker } from './superCelebrations/omni.ts';
 import { loadConfig, REPO_ROOT, type Config } from './config.ts';
 import { openDb } from '@playgiving/db';
 
@@ -31,6 +32,11 @@ function printBanner(config: Config, web: WebMode): void {
   lines.push(
     config.avatar.provider ? `  AI avatars: ${config.avatar.provider}` : '  AI avatars: off (add OPENAI_API_KEY or GEMINI_API_KEY to .env, or upload avatar images by hand)',
   );
+  lines.push(
+    config.video.apiKey
+      ? `  Super celebrations: ${config.video.model}, ${config.video.concurrency} at a time`
+      : '  Super celebrations: off (add GEMINI_API_KEY, a Google AI Studio key, to .env)',
+  );
   lines.push(ytDlp ? '  Instagram videos: downloaded so the remote can control them' : '  Instagram videos: embedded only (run "just bootstrap" to install yt-dlp)');
   if (web === 'missing') lines.push('  The web app is not built. Run "just start", or "just dev" and open the Vite address.');
   console.log(lines.join('\n'));
@@ -49,6 +55,7 @@ const app = await buildApp({
   downloadVideo: ytDlp ? ytDlpDownloader(ytDlp) : null,
   downloadAudio: ytDlp ? ytDlpAudioDownloader(ytDlp) : null,
   speak: config.speech.apiKey ? openAiSpeaker({ ...config.speech, apiKey: config.speech.apiKey }) : null,
+  makeVideo: config.video.apiKey ? omniMaker({ apiKey: config.video.apiKey, model: config.video.model }) : null,
   webDist: production ? undefined : null,
 });
 

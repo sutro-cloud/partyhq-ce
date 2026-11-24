@@ -8,6 +8,7 @@ import type { AvatarProvider, DrawLogo } from './avatar/providers.ts';
 import type { DownloadVideo } from './games/downloads.ts';
 import type { DownloadAudio } from './media/songAudio.ts';
 import type { Speak } from './media/speech.ts';
+import type { VideoMaker } from './superCelebrations/omni.ts';
 import { createSession, SESSION_COOKIE } from './auth/sessions.ts';
 import { parseConfig } from './config.ts';
 import { ensureRoom, hashPin, openDb, players } from '@playgiving/db';
@@ -30,6 +31,7 @@ export async function startTestApp(
     downloadVideo?: DownloadVideo | null;
     downloadAudio?: DownloadAudio | null;
     speak?: Speak | null;
+    makeVideo?: VideoMaker | null;
     env?: Record<string, string>;
   } = {},
 ) {
@@ -44,6 +46,7 @@ export async function startTestApp(
     downloadVideo: options.downloadVideo ?? null,
     downloadAudio: options.downloadAudio ?? null,
     speak: options.speak ?? null,
+    makeVideo: options.makeVideo ?? null,
     webDist: null,
     logger: false,
   });

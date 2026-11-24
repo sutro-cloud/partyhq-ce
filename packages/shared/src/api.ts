@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { PlayerId, TeamId } from './ids.ts';
 import { LiveCommand, LiveSnapshot } from './live.ts';
 import { ReactionBody } from './reactions.ts';
+import { CreateSuperCelebrationBody, SuperCelebration, SuperCelebrationState } from './superCelebrations.ts';
 import { parseVideoLink } from './media.ts';
 import { DurationSec, Game, GameResult, HexColor, Player, Role, Settings, Team } from './models.ts';
 import { CheckpointRanking, GameType, PlayMode, WordPool } from './gameTypes.ts';
@@ -144,7 +145,7 @@ export const HeadSheetsBody = z.object({ sources: z.array(z.string()).min(1).max
 export const Ok = z.object({ ok: z.literal(true) });
 export const ApiError = z.object({ error: z.string() });
 export const MeResponse = z.object({ player: Player });
-export const Health = z.object({ ok: z.literal(true), aiAvatars: z.enum(['openai', 'gemini']).nullable() });
+export const Health = z.object({ ok: z.literal(true), aiAvatars: z.enum(['openai', 'gemini']).nullable(), aiVideos: z.boolean() });
 
 type Method = 'GET' | 'POST' | 'PATCH' | 'PUT' | 'DELETE';
 export type RouteAuth = 'public' | 'user' | 'admin';
@@ -239,6 +240,17 @@ export const routes = {
   liveCommand: route({ method: 'POST', path: '/api/live/command', auth: 'admin', body: LiveCommand, response: LiveSnapshot }),
 
   react: route({ method: 'POST', path: '/api/reactions', auth: 'user', body: ReactionBody, response: Ok }),
+
+  /** The caller's super celebrations (the host's: everyone's) and what the TV plays. */
+  getSuperCelebrations: route({ method: 'GET', path: '/api/super-celebrations', auth: 'user', response: SuperCelebrationState }),
+  /** Queues a video of the caller, and a teammate if they pick one. One at a time per player: queued or generating. */
+  createSuperCelebration: route({ method: 'POST', path: '/api/super-celebrations', auth: 'user', body: CreateSuperCelebrationBody, response: SuperCelebration }),
+  /** Cancels a queued one, or deletes a finished or failed one. One being generated can't be stopped. */
+  deleteSuperCelebration: route({ method: 'DELETE', path: '/api/super-celebrations/:id', auth: 'user', response: Ok }),
+  /** Books a ready video on the TV, after whatever is already booked. */
+  showSuperCelebration: route({ method: 'POST', path: '/api/super-celebrations/:id/show', auth: 'user', response: SuperCelebrationState }),
+  /** The host takes whatever is on the TV off it; anything booked after it moves up. */
+  skipSuperCelebration: route({ method: 'POST', path: '/api/super-celebrations/skip', auth: 'admin', response: SuperCelebrationState }),
 } as const;
 
 export type Routes = typeof routes;

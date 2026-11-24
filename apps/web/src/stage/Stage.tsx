@@ -8,6 +8,7 @@ import { Empty, Loading } from '../ui/misc.tsx';
 import { LobbyView } from './views/Lobby.tsx';
 import { OverviewView } from './views/Overview.tsx';
 import { ReactionLayer } from './ReactionLayer.tsx';
+import { SuperCelebrationTakeover } from './SuperCelebrationTakeover.tsx';
 import { useCelebrations } from './celebrate.ts';
 import { PlayingView } from './views/Playing.tsx';
 import { PodiumView } from './views/Podium.tsx';
@@ -84,6 +85,7 @@ export function Stage({ tv = false }: { tv?: boolean }) {
         </motion.div>
       </AnimatePresence>
       {tv && <ReactionLayer state={state} show={show} />}
+      {tv && <SuperCelebrationTakeover show={show} />}
     </div>
   );
 }

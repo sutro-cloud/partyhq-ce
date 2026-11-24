@@ -1,4 +1,4 @@
-import { games, kv, players, rooms, type Db } from '@playgiving/db';
+import { games, kv, players, rooms, superCelebrations, type Db } from '@playgiving/db';
 import { UPLOAD_KINDS } from '@playgiving/shared';
 import { eq, isNotNull } from 'drizzle-orm';
 import type { Uploads } from '../media/uploads.ts';
@@ -23,8 +23,8 @@ export async function purgeDeletedRooms(db: Db, uploads: Uploads): Promise<strin
   const doomed = db.select({ id: rooms.id }).from(rooms).where(isNotNull(rooms.deletedAt)).all();
   for (const { id } of doomed) {
     const files = new Set<string>();
-    // Players, games, and the room's settings, theme, and avatar style all name their files somewhere in their rows.
-    for (const table of [players, games, kv]) collectUploads(db.select().from(table).where(eq(table.roomId, id)).all(), files);
+    // Players, games, celebration videos, and the room's settings, theme, and avatar style all name their files somewhere in their rows.
+    for (const table of [players, games, superCelebrations, kv]) collectUploads(db.select().from(table).where(eq(table.roomId, id)).all(), files);
     await Promise.all([...files].map((file) => uploads.remove(file)));
     db.delete(rooms).where(eq(rooms.id, id)).run();
   }

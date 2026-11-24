@@ -43,6 +43,7 @@ export const entityQueries = {
   settings: queryOptions({ queryKey: ['settings'], queryFn: () => call(routes.getSettings) }),
   avatarStyle: queryOptions({ queryKey: ['avatarStyle'], queryFn: () => call(routes.getAvatarStyle) }),
   theme: queryOptions({ queryKey: ['theme'], queryFn: () => call(routes.getTheme) }),
+  superCelebrations: queryOptions({ queryKey: ['superCelebrations'], queryFn: () => call(routes.getSuperCelebrations) }),
 } satisfies Record<DataEntity, unknown>;
 
 export const meQuery = queryOptions({
@@ -108,7 +109,11 @@ const TOUCHES: Partial<Record<RouteName, readonly DataEntity[]>> = {
   submitResults: ['results', 'games'],
   clearResults: ['results', 'games'],
   clearAllResults: ['results', 'games'],
-  updateSettings: ['settings', 'theme'],
+  updateSettings: ['settings', 'theme', 'superCelebrations'],
+  createSuperCelebration: ['superCelebrations'],
+  deleteSuperCelebration: ['superCelebrations'],
+  showSuperCelebration: ['superCelebrations'],
+  skipSuperCelebration: ['superCelebrations'],
 };
 
 type LooseCall = (route: RouteDef, options?: unknown) => Promise<unknown>;
@@ -129,6 +134,7 @@ export const useGames = () => useQuery(entityQueries.games);
 export const useResults = () => useQuery(entityQueries.results);
 export const useSettings = () => useQuery(entityQueries.settings);
 export const useAvatarStyle = () => useQuery(entityQueries.avatarStyle);
+export const useSuperCelebrations = () => useQuery(entityQueries.superCelebrations);
 
 export type Roster = { team: Team; players: Player[] };
 

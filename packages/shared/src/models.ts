@@ -124,6 +124,8 @@ export const Settings = z.object({
   pointsByRank: z.array(z.number().int().min(0).max(1000)).min(1).max(12),
   /** How long a phone waits between reactions. 0 lets players react as fast as they can tap. */
   reactionCooldownSec: z.number().int().min(0).max(600),
+  /** Players may make AI celebration videos and play them on the TV. Experimental. */
+  superCelebrations: z.boolean(),
   /** The song for every game that has none of its own. */
   defaultMusic: Song.nullable(),
   /** The song for the podium; none means the podium plays no music. */
@@ -140,6 +142,7 @@ export const DEFAULT_SETTINGS: Settings = {
   prizeText: '',
   pointsByRank: [10, 6, 3, 1],
   reactionCooldownSec: 4,
+  superCelebrations: true,
   defaultMusic: null,
   podiumMusic: null,
 };

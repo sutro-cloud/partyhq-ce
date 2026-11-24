@@ -1,7 +1,7 @@
 import type { Settings } from '@playgiving/shared';
 import { Minus, Music, Plus, Save } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
-import { useApi, useSettings } from '../../api/queries.ts';
+import { useApi, useHealth, useSettings } from '../../api/queries.ts';
 import { ordinal } from '../../lib/text.ts';
 import { Button } from '../../ui/Button.tsx';
 import { ErrorNote, Field, TextArea, TextInput } from '../../ui/fields.tsx';
@@ -43,6 +43,7 @@ const toDraft = ({ defaultMusic: _default, podiumMusic: _podium, ...rest }: Sett
 
 function SettingsForm({ settings }: { settings: Settings }) {
   const update = useApi('updateSettings');
+  const videosOff = useHealth().data?.aiVideos === false;
   const [draft, setDraft] = useState(() => toDraft(settings));
   const dirty = JSON.stringify(draft) !== JSON.stringify(toDraft(settings));
   const setPoints = (pointsByRank: number[]) => setDraft({ ...draft, pointsByRank });
@@ -75,6 +76,22 @@ function SettingsForm({ settings }: { settings: Settings }) {
             <span className="font-semibold text-ink-soft">sec</span>
           </div>
         </Field>
+        <label className="flex cursor-pointer items-start gap-3 rounded-2xl border-[3px] border-ink bg-paper p-3">
+          <input
+            type="checkbox"
+            checked={draft.superCelebrations}
+            onChange={(e) => setDraft({ ...draft, superCelebrations: e.target.checked })}
+            className="mt-1 size-6 shrink-0 accent-pumpkin"
+          />
+          <span className="flex flex-col gap-0.5">
+            <span className="font-display text-xl">Super celebrations (experimental)</span>
+            <span className="text-sm font-semibold text-ink-soft">
+              Players can make a short AI video of their character celebrating, and send it to the TV, where it plays full screen. Each video is billed to the server's Google AI
+              Studio key.
+            </span>
+            {videosOff && <span className="text-sm font-semibold text-cranberry">The server has no GEMINI_API_KEY, so nobody can make one yet.</span>}
+          </span>
+        </label>
       </Panel>
 
       <Panel className="flex flex-col gap-3">

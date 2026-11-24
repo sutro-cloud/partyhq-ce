@@ -41,10 +41,10 @@ async function setup(generate: GenerateAvatar | null) {
 describe('avatar generation', () => {
   it('reports the configured provider on /api/health', async () => {
     const { t } = await setup(pngAvatar);
-    expect((await t.call(routes.health)).body).toEqual({ ok: true, aiAvatars: 'openai' });
+    expect((await t.call(routes.health)).body).toEqual({ ok: true, aiAvatars: 'openai', aiVideos: false });
     const none = await startTestApp();
     apps.push(none);
-    expect((await none.call(routes.health)).body).toEqual({ ok: true, aiAvatars: null });
+    expect((await none.call(routes.health)).body).toEqual({ ok: true, aiAvatars: null, aiVideos: false });
   });
 
   it('returns at once, then ends with an avatar url and an idle job', async () => {

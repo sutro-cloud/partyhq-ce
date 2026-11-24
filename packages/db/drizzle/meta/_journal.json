@@ -113,6 +113,20 @@
       "when": 1795500520007,
       "tag": "0015_game_decoys",
       "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "6",
+      "when": 1795539909839,
+      "tag": "0016_super_celebrations",
+      "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "6",
+      "when": 1795543256509,
+      "tag": "0017_super_celebration_cast",
+      "breakpoints": true
     }
   ]
 }

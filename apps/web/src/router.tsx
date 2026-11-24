@@ -3,6 +3,7 @@ import { Navigate, Outlet, createBrowserRouter, useLocation } from 'react-router
 import { connectLive, disconnectLive } from './api/live.ts';
 import { useMe } from './api/queries.ts';
 import { AdminLayout } from './pages/admin/AdminLayout.tsx';
+import { CelebratePage } from './pages/Celebrate.tsx';
 import { GameDetailPage, GamesPage } from './pages/Games.tsx';
 import { HomePage } from './pages/Home.tsx';
 import { LaunchPage } from './pages/Launch.tsx';
@@ -81,6 +82,7 @@ export const router = createBrowserRouter([
               { path: '/games', element: <GamesPage /> },
               { path: '/games/:id', element: <GameDetailPage /> },
               { path: '/leaderboard', element: <LeaderboardPage /> },
+              { path: '/celebrate', element: <CelebratePage /> },
               {
                 path: '/admin',
                 element: <AdminOnly />,

@@ -9,5 +9,6 @@ export * from './models.ts';
 export * from './reactions.ts';
 export * from './scenes.ts';
 export * from './scoring.ts';
+export * from './superCelebrations.ts';
 export * from './theme.ts';
 export type * from './socket.ts';

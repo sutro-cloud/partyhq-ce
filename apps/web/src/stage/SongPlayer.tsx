@@ -2,6 +2,7 @@ import type { Song } from '@playgiving/shared';
 import { useIsPresent } from 'motion/react';
 import { useEffect, useRef } from 'react';
 import { loadYouTubeApi, type YouTubePlayer } from './ControlledVideo.tsx';
+import { useTakeover } from './takeover.ts';
 
 /** Playing, paused where it is (a resume picks up there), or stopped back at the start. */
 export type SongState = 'playing' | 'paused' | 'stopped';
@@ -17,13 +18,11 @@ const YT_ENDED = 0;
 export function SongPlayer({ song, state, volume = 1 }: { song: Song; state: SongState; /** 0 to 1; dips under a voice. */ volume?: number }) {
   const present = useIsPresent();
   const wanted: SongState = present ? state : 'paused';
-  if (song.kind === 'file') return <FileSong url={song.url} state={wanted} volume={volume} />;
+  // A super celebration brings its own sound; the song goes quiet under it and comes back after.
+  const level = useTakeover() ? 0 : volume;
+  if (song.kind === 'file') return <FileSong url={song.url} state={wanted} volume={level} />;
   // A YouTube song plays from the server once its audio is downloaded; YouTube's player is the fallback.
-  return song.audio.state === 'ready' ? (
-    <FileSong url={song.audio.url} state={wanted} volume={volume} />
-  ) : (
-    <YouTubeSong youtubeId={song.youtubeId} state={wanted} volume={volume} />
-  );
+  return song.audio.state === 'ready' ? <FileSong url={song.audio.url} state={wanted} volume={level} /> : <YouTubeSong youtubeId={song.youtubeId} state={wanted} volume={level} />;
 }
 
 function FileSong({ url, state, volume }: { url: string; state: SongState; volume: number }) {

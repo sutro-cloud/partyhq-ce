@@ -131,7 +131,7 @@ Themes change the sky, the mascot, the title colours, and the accent colours. Re
 
 ### During the party
 
-1. On the computer connected to the TV, open `/tv` on the server address (or tap **Open the TV screen** at the bottom of the host remote), log in, and click **Tap to start the show**. The click lets the browser play sound and puts the page in full screen.
+1. On the computer connected to the TV, open `/tv` on the server address (or tap **Open the TV screen** at the top of the host remote, shown in the lobby while you pick a game), log in, and click **Tap to start the show**. The click lets the browser play sound and puts the page in full screen.
 2. Guests open the server address on their phones and log in with the room, their username, and PIN. The phone remembers the room for next time. To switch accounts on a phone, tap **Log out** at the end of the bottom bar; on the TV, it is in the corner of the start screen.
 3. From the host remote on your phone, pick a game. The TV shows its overview with the instructions and the video. If the instructions are too long to fit, they scroll slowly to the end, scroll back to the top, and start again. The video starts paused. Use **Video on the TV** on the remote to play or pause it, jump back or forward 10 seconds, and switch it between **Full screen** and the side panel.
 4. To choose who plays, tap **Who's playing** and pick players team by team, or leave **Everyone plays** on. Only the chosen players appear in the game's animation, and their phones say they are up. You can also set this ahead of time in each game's editor.
@@ -152,6 +152,8 @@ The **Scores** tab on every phone shows the same moods once the first game is sc
 
 Throughout the show, guests can tap one of nine reactions on their phone (sad, crying, cheer, LOL, flex, taunt, dance, shook, or love), with an optional line to shout. Their character pops up on the TV with their own animated face for that reaction. If they are playing the current game, their character in the animation does it instead. Each phone waits 4 seconds between reactions and shows a countdown. To change the wait, set **Reaction cooldown** in **Settings**. A setting of 0 removes the wait.
 
+**Super celebrations** (experimental) are short AI videos of the party's characters. On their phone, a guest taps **Super celebration** on the Home tab, describes a scene ("surfing a giant wave of gravy while the crowd goes wild"), and picks one or two characters to star in it: themselves, anyone else at the party with a character, from any team, or both. Gemini Omni Flash films them celebrating for 6 seconds, in the avatars' own art style. It takes a few minutes, and the phone can leave the page meanwhile. At most `VIDEO_CONCURRENCY` videos (3 by default) are made at once across all rooms; later requests wait in line, and the phone shows how many are ahead. Each guest can have one request waiting or being made, and can cancel it while it waits. Once a video is made it is paid for, so it can't be stopped, only deleted when it's done. When it's ready, the guest watches it on their phone and taps **Send to the TV**: it takes over the whole TV with its own sound, the song goes quiet, and the TV goes back to the show when it ends. Videos sent at the same time play one after another. While one plays, the host remote shows a **Skip** button. Turn the feature off with **Super celebrations** in **Settings**; it is on by default, and needs `GEMINI_API_KEY` on the server. Every video is billed to that key: 6 seconds at 720p, about $0.42 at Google's published price.
+
 Each guest's reaction faces are drawn from their avatar: after a new avatar finishes, the server draws all nine faces in the background, four at a time, which costs nine more AI calls per guest. The **Reaction faces** panel in a guest's editor shows which faces are ready, and its button draws any that are missing. Uploading a finished avatar by hand clears the old faces, so they never mismatch.
 
 ## Configuration
@@ -169,9 +171,11 @@ All settings live in `.env` at the repository root, or in `deploy/homelab/.env` 
 | `OPENAI_IMAGE_MODEL` | `gpt-image-2.6-flare` | The OpenAI image model. Avatars are animated GIFs when the model and your account support GIF output, and still PNGs otherwise. |
 | `OPENAI_SPEECH_MODEL` | `gpt-4o-mini-tts` | The OpenAI voice model that makes random action's voice clips. Needs `OPENAI_API_KEY`; without it the TV reads actions in the browser's own voice. |
 | `OPENAI_SPEECH_VOICE` | `coral` | The OpenAI voice for those clips, read with an excited game-show tone. Changing it makes new clips. |
-| `GEMINI_API_KEY` | empty | The Google Gemini key for avatar generation. |
+| `GEMINI_API_KEY` | empty | A Google AI Studio key. Makes avatars when `AVATAR_PROVIDER` picks Gemini, and turns on super celebrations. |
 | `GEMINI_IMAGE_MODEL` | `gemini-2.5-flash-image` | The Gemini image model. |
 | `AVATAR_PROMPT` | built in | Replaces the art direction sent with each photo. |
+| `VIDEO_MODEL` | `gemini-omni-1.2-flash` | The Gemini video model that makes super celebration videos, through the Interactions API. Needs `GEMINI_API_KEY`. |
+| `VIDEO_CONCURRENCY` | `3` | How many super celebration videos are made at once, across all rooms. The rest wait in line. |
 | `ADMIN_SERVICE_PORT` | `3100` | The admin service's HTTP port. |
 | `ADMIN_SERVICE_URL` | `http://localhost:5174` in dev, `http://localhost:3100` otherwise | The address people open the admin site at, such as `https://admin.example.com`. Google returns sign-ins to `<this>/api/auth/google/callback`. |
 | `PLAY_URL` | `http://localhost:5173` in dev, `http://localhost:<PORT>` otherwise | The game's address, such as `https://example.com`, for the admin site's **Open** buttons and invite line. In `just dev`, both Vite servers also accept the hostnames in this and `ADMIN_SERVICE_URL`, so they can sit behind a proxy on those domains. |

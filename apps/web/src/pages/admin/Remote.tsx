@@ -16,7 +16,8 @@ import { Check, Circle, Equal, Flag, Maximize, Minimize, Pause, Play, RotateCcw,
 import { AnimatePresence, motion } from 'motion/react';
 import { useState, type FC } from 'react';
 import { applySnapshot, useLive, useServerNow } from '../../api/live.ts';
-import { useApi, useShow, type Show } from '../../api/queries.ts';
+import { useApi, useShow, useSuperCelebrations, type Show } from '../../api/queries.ts';
+import { castNames } from '../../stage/SuperCelebrationTakeover.tsx';
 import { fromRanks, toRanks, type Placement } from '../../lib/ranking.ts';
 import { checkpointNotes, finishes, timerMs } from '../../stage/gameClock.ts';
 import type { StateOf } from '../../stage/Stage.tsx';
@@ -912,6 +913,33 @@ function GamePicker({ show, currentId, busy, onPick }: { show: Show; currentId: 
   );
 }
 
+/** While a player's super celebration fills the TV, or waits its turn, the host can take it off. */
+function SuperCelebrationOnTv() {
+  const onAir = useSuperCelebrations().data?.onAir ?? [];
+  const now = useServerNow(500);
+  const skip = useApi('skipSuperCelebration');
+  const show = useShow();
+  const playing = onAir.find((b) => b.startsAt <= now && now < b.endsAt);
+  if (!playing && onAir.length === 0) return null;
+  return (
+    <Panel className="flex items-center gap-3 bg-grape text-white">
+      <span className="text-3xl" aria-hidden>
+        🎬
+      </span>
+      <div className="min-w-0 flex-1">
+        <p className="font-display text-xl leading-tight">
+          {playing && show ? `${castNames(playing.cast, show)}'s super celebration is on the TV` : 'A super celebration is about to play'}
+        </p>
+        {onAir.length > 1 && <p className="text-sm font-semibold text-white/85">{onAir.length - 1} more lined up</p>}
+        <ErrorNote error={skip.error} />
+      </div>
+      <Button variant="gold" size="sm" disabled={skip.isPending || !playing} onClick={() => skip.mutate()}>
+        Skip
+      </Button>
+    </Panel>
+  );
+}
+
 export function RemotePage() {
   const { state } = useLive();
   const show = useShow();
@@ -927,8 +955,16 @@ export function RemotePage() {
 
   return (
     <div className={cn('mx-auto flex w-full flex-col gap-4', picking ? 'max-w-4xl' : 'max-w-md')}>
+      {/* Only in the lobby: once a game is on, the remote is all about running it. */}
+      {picking && (
+        <LinkButton to="/tv" target="_blank" rel="noreferrer" variant="sky" className="self-center">
+          <Tv className="size-5" strokeWidth={2.75} />
+          Open the TV screen
+        </LinkButton>
+      )}
       <div className={cn('grid w-full grid-cols-1 items-start gap-4', picking && 'lg:grid-cols-2')}>
         <div className="flex flex-col gap-4">
+          <SuperCelebrationOnTv />
           <Panel className="flex flex-col gap-4">
             <div className="flex items-center gap-3">
               <span className="flex size-14 shrink-0 items-center justify-center rounded-2xl border-[3px] border-ink bg-sky text-3xl" aria-hidden>
@@ -951,10 +987,6 @@ export function RemotePage() {
           </Panel>
         )}
       </div>
-      <LinkButton to="/tv" target="_blank" rel="noreferrer" variant="sky" className="mt-2 self-center">
-        <Tv className="size-5" strokeWidth={2.75} />
-        Open the TV screen
-      </LinkButton>
     </div>
   );
 }
