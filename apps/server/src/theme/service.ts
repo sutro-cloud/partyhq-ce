@@ -1,4 +1,4 @@
-import { CustomTheme, ThemeKind, type ThemeState } from '@playgiving/shared';
+import { CustomTheme, DEFAULT_SETTINGS, ThemeKind, type ThemeState } from '@playgiving/shared';
 import sharp from 'sharp';
 import { z } from 'zod';
 import type { DrawLogo } from '../avatar/providers.ts';
@@ -90,6 +90,12 @@ export class ThemeService {
   private saveCustom(roomId: string, next: StoredCustom): void {
     kvSet(this.deps.db, roomId, CUSTOM_KEY, next);
     this.deps.realtime.changed(roomId, 'theme');
+  }
+
+  /** The look before anyone logs in, when there is no room to read one from. */
+  defaults(): ThemeState {
+    const { logoPath, ...custom } = EMPTY;
+    return { active: 'thanksgiving', custom: { ...custom, logoUrl: uploadUrl(logoPath) }, title: DEFAULT_SETTINGS.eventTitle };
   }
 
   state(roomId: string): ThemeState {

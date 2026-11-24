@@ -25,7 +25,7 @@ lines.push(
     : '  Google sign-in: off. Set GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET (see docs/google-oauth.md).',
   `  Email and password sign-in: ${config.passwordAuth ? 'on (ADMIN_PASSWORD_AUTH=false turns it off)' : 'off'}`,
 );
-if (config.allowedEmails.length === 0) lines.push('  Nobody can sign in yet: list who may in ADMIN_ALLOWED_EMAILS.');
+lines.push(config.allowedEmails.length === 0 ? '  Anyone can make an account. List emails in ADMIN_ALLOWED_EMAILS to limit who can.' : `  Sign-in is limited to: ${config.allowedEmails.join(', ')}`);
 console.log(lines.join('\n'));
 
 for (const signal of ['SIGINT', 'SIGTERM'] as const) {

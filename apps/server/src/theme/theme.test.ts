@@ -61,16 +61,17 @@ describe('/api/theme', () => {
     apps.push(t);
     const cookie = t.hostCookie();
 
-    expect((await t.call(routes.getTheme)).body).toMatchObject({ active: 'thanksgiving', custom: { status: 'idle', palette: null, logoUrl: null }, title: 'The Hunger Games' });
+    expect((await t.call(routes.getTheme, { cookie })).body).toMatchObject({ active: 'thanksgiving', custom: { status: 'idle', palette: null, logoUrl: null }, title: 'The Hunger Games' });
     await t.call(routes.updateSettings, { cookie, body: { eventTitle: 'Turkey Bowl 2026' } });
-    expect((await t.call(routes.getTheme)).body.title).toBe('Turkey Bowl 2026');
+    expect((await t.call(routes.getTheme, { cookie })).body.title).toBe('Turkey Bowl 2026');
+    expect((await t.call(routes.getTheme)).body).toMatchObject({ active: 'thanksgiving', title: 'The Hunger Games' });
     expect((await t.call(routes.setTheme, { cookie, body: { active: 'custom' } })).status).toBe(409);
     expect((await t.call(routes.setTheme, { cookie, body: { active: 'xmas' } })).body.active).toBe('xmas');
 
     const started = await t.call(routes.generateTheme, { cookie, body: { prompt: 'Spooky Halloween monster mash' } });
     expect(started.body).toMatchObject({ status: 'generating', prompt: 'Spooky Halloween monster mash' });
     const done = await vi.waitFor(async () => {
-      const state = (await t.call(routes.getTheme)).body;
+      const state = (await t.call(routes.getTheme, { cookie })).body;
       if (state.custom.status === 'generating') throw new Error('still drawing');
       return state;
     });
@@ -97,7 +98,7 @@ describe('/api/theme', () => {
 
     await t.call(routes.generateTheme, { cookie, body: { prompt: 'Pirates' } });
     const failed = await vi.waitFor(async () => {
-      const state = (await t.call(routes.getTheme)).body;
+      const state = (await t.call(routes.getTheme, { cookie })).body;
       if (state.custom.status === 'generating') throw new Error('still drawing');
       return state;
     });

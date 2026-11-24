@@ -1,6 +1,5 @@
 import { routes } from '@playgiving/shared';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { buildApp } from '../app.ts';
 import { startTestApp, type TestApp } from '../test-helpers.ts';
 
 let t: TestApp;
@@ -73,15 +72,17 @@ describe('auth', () => {
     expect((await t.call(routes.updatePlayer, { cookie, params: { id: host.id }, body: { role: 'player' } })).status).toBe(409);
   });
 
-  it('keeps a renamed host name across restarts while .env still owns the PIN', async () => {
+  it("never lets a room's last host be demoted or deleted", async () => {
     const cookie = t.hostCookie();
     const host = (await t.call(routes.me, { cookie })).body.player;
-    expect((await t.call(routes.updatePlayer, { cookie, params: { id: host.id }, body: { name: 'Jonathan' } })).body.name).toBe('Jonathan');
+    expect((await t.call(routes.updatePlayer, { cookie, params: { id: host.id }, body: { role: 'player' } })).body.error).toMatch(/only host/);
+    expect((await t.call(routes.deletePlayer, { cookie, params: { id: host.id } })).status).toBe(409);
+    expect((await t.call(routes.updatePlayer, { cookie, params: { id: host.id }, body: { pin: '5555' } })).status).toBe(200);
 
-    const restarted = await buildApp({ config: t.config, db: t.db, avatarProvider: null, webDist: null, logger: false });
-    await restarted.close();
-    expect((await t.call(routes.me, { cookie })).body.player.name).toBe('Jonathan');
-    expect((await t.call(routes.updatePlayer, { cookie, params: { id: host.id }, body: { pin: '5555' } })).status).toBe(409);
+    const cohost = (await t.call(routes.createPlayer, { cookie, body: { name: 'Co', username: 'cohost', pin: '1234', role: 'admin' } })).body;
+    expect((await t.call(routes.updatePlayer, { cookie, params: { id: cohost.id }, body: { role: 'player' } })).body.role).toBe('player');
+    expect((await t.call(routes.updatePlayer, { cookie, params: { id: cohost.id }, body: { role: 'admin' } })).body.role).toBe('admin');
+    expect((await t.call(routes.deletePlayer, { cookie, params: { id: cohost.id } })).status).toBe(200);
   });
 
   it('rate limits repeated login attempts', async () => {

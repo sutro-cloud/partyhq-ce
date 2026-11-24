@@ -17,7 +17,7 @@ export type AdminConfig = {
   google: { clientId: string; clientSecret: string } | null;
   /** Email-and-password accounts, on unless ADMIN_PASSWORD_AUTH turns them off. */
   passwordAuth: boolean;
-  /** Who may sign in: exact emails, `@domain.com` for a whole domain, or `*` for anyone. */
+  /** Who may sign in: exact emails, `@domain.com` for a whole domain, or `*`. Empty lets anyone in. */
   allowedEmails: string[];
 };
 
@@ -68,6 +68,7 @@ export function parseAdminConfig(env: Record<string, string | undefined>, produc
 }
 
 export function emailAllowed(allowed: readonly string[], email: string): boolean {
+  if (allowed.length === 0) return true;
   const normalized = email.toLowerCase();
   return allowed.some((entry) => entry === '*' || entry === normalized || (entry.startsWith('@') && normalized.endsWith(entry)));
 }

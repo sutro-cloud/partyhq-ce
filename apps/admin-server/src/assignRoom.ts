@@ -5,7 +5,7 @@ import { loadAdminConfig } from './config.ts';
 
 /**
  * Gives a room to an account, so it shows up in their admin site. For rooms made before the admin
- * service existed, like the .env host's. The room's host player with the account's username becomes
+ * service existed. The room's host player with the account's username becomes
  * theirs too, so "Open room" signs in as them. Usage: `just assign-room <room> <email>`.
  */
 const [roomArg, emailArg] = process.argv.slice(2);

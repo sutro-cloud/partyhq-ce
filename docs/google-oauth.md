@@ -70,13 +70,13 @@ That address must match one of the client's **Authorized redirect URIs** charact
 Two lists decide who gets in:
 
 - Google's **test users**, while the app is in **Testing**.
-- `ADMIN_ALLOWED_EMAILS`, always.
+- `ADMIN_ALLOWED_EMAILS`, when it isn't empty.
 
 ## 5. Try it
 
 Open the admin site and click **Sign in with Google**. After you pick an account, you land on **Your rooms**.
 
-To see the room `.env` already made (`ADMIN_ROOM`, `rc2026` unless you changed it) in your list, give it to your account after your first sign-in:
+A room from before the admin site existed has no owner. To see one in your list, give it to your account after your first sign-in:
 
 ```sh
 just assign-room rc2026 you@gmail.com

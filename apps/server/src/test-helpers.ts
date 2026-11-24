@@ -10,7 +10,8 @@ import type { DownloadAudio } from './media/songAudio.ts';
 import type { Speak } from './media/speech.ts';
 import { createSession, SESSION_COOKIE } from './auth/sessions.ts';
 import { parseConfig } from './config.ts';
-import { openDb, players, ensureRoom } from '@playgiving/db';
+import { ensureRoom, hashPin, openDb, players } from '@playgiving/db';
+import { randomUUID } from 'node:crypto';
 
 type RequestOptions<R extends RouteDef> = {
   cookie?: string;
@@ -18,6 +19,8 @@ type RequestOptions<R extends RouteDef> = {
   /** JSON body, or a File for multipart routes. */
   body?: RouteBody<R> | Record<string, unknown>;
 };
+
+const [TEST_ROOM, TEST_HOST, TEST_PIN] = ['rc2026', 'host', '1234'];
 
 export async function startTestApp(
   options: {
@@ -30,7 +33,7 @@ export async function startTestApp(
   } = {},
 ) {
   const dir = mkdtempSync(path.join(tmpdir(), 'playgiving-test-'));
-  const config = parseConfig({ ADMIN_PIN: '1234', DATA_DIR: dir, ...options.env });
+  const config = parseConfig({ DATA_DIR: dir, ...options.env });
   const { db, close } = await openDb(config.dataDir);
   const app = await buildApp({
     config,
@@ -73,9 +76,10 @@ export async function startTestApp(
     };
   }
 
-  const roomId = ensureRoom(db, config.admin.room);
+  const roomId = ensureRoom(db, TEST_ROOM);
+  db.insert(players).values({ id: randomUUID(), roomId, name: 'Host', username: TEST_HOST, pinHash: await hashPin(TEST_PIN), role: 'admin' }).run();
 
-  /** Logs in a player of the .env host's room, or of `room` when given. */
+  /** Logs in a player of the test room, or of `room` when given. */
   const cookieFor = (username: string, room = roomId) => {
     const row = db
       .select()
@@ -90,10 +94,10 @@ export async function startTestApp(
     app,
     db,
     config,
-    /** The .env host's room. */
+    /** The room every test starts with; its host is `host`, PIN 1234. */
     roomId,
     call,
-    hostCookie: () => cookieFor(config.admin.username),
+    hostCookie: () => cookieFor(TEST_HOST),
     cookieFor,
     async stop() {
       await app.close();

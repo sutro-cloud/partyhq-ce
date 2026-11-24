@@ -17,7 +17,7 @@ The bootstrap script installs or offers to install the rest: pnpm 10 and [just](
 	./scripts/bootstrap.sh
 	```
 
-	It checks Node.js, offers to install pnpm and just when they are missing, and installs the packages. Then it asks for the host PIN, a port, and an AI key, and writes them to `.env`. If another program already uses port 3000, it suggests a free port. API keys do not show on screen while you paste them.
+	It checks Node.js, offers to install pnpm and just when they are missing, and installs the packages. Then it asks for a port and an AI key, and writes them to `.env`. If another program already uses port 3000, it suggests a free port. API keys do not show on screen while you paste them.
 
 	The script is safe to run again. It keeps the answers in your existing `.env`. Run `just env` to answer the questions again, or pass `--yes` to accept every default without questions.
 
@@ -30,6 +30,8 @@ The bootstrap script installs or offers to install the rest: pnpm 10 and [just](
 
 	`just start` prints the addresses that phones and the TV can open, such as `http://192.168.1.23:3000`. Every device must be on the same Wi-Fi as the computer that runs the server.
 
+3. Make your first room on the admin site: open `http://localhost:5174` with `just dev`, or run `just admin` next to `just start` and open `http://localhost:3100`. Create an account, then **New room**. See [The admin site](#the-admin-site).
+
 Run `just` with no arguments to list every recipe.
 
 To run it on an always-on server at home with Docker Compose, follow [docs/homelab.md](docs/homelab.md).
@@ -38,9 +40,11 @@ To run it on an always-on server at home with Docker Compose, follow [docs/homel
 
 The admin site is where hosts sign in and make their own rooms. They sign in with Google, or with just an email and a password on the sign-in page's **Create account** tab. Before their first room, **New room** asks for a display name and a username, and explains why. They are the host's player in every room that account makes. Guests see the display name on the TV, and the host signs in to the game with the room name, the username, and the room's PIN. No two accounts share a username, and it can't change. Each room is a separate party with its own players, teams, games, scores, and theme. From a room's page, **Open the TV** and **Host remote** open the game in a new tab, already signed in as the room's host. The page also shows the line to send guests, renames the room, changes the host's PIN, and deletes the room with everything in it.
 
-1. List who may sign in in `.env` as `ADMIN_ALLOWED_EMAILS`. For Google sign-in, also create a Google OAuth client and put its keys in `.env`; [docs/google-oauth.md](docs/google-oauth.md) walks through it. Without Google, people use **Create account**.
+1. Decide who may sign in. With `ADMIN_ALLOWED_EMAILS` empty, anyone can make an account; list emails there to limit it, for example to just yours. On an address the internet can reach, limit it: every account can spend your AI key and fill your disk. For Google sign-in, also create a Google OAuth client and put its keys in `.env`; [docs/google-oauth.md](docs/google-oauth.md) walks through it. Without Google, people use **Create account**.
 2. Run `just dev` and open `http://localhost:5174`, or run `just admin` next to `just start` and open `http://localhost:3100`.
-3. After your first sign-in, set your display name and username on **New room**, then give yourself the room `.env` made, so it shows up in your list: `just assign-room rc2026 you@gmail.com`. If the room has a host player with your username, which it does when it matches `ADMIN_USERNAME`, that player becomes yours, and **Open the TV** signs in as it.
+3. Sign in, open **New room**, set your display name and username, and make your first room.
+
+Rooms from before the admin site existed have no owner. To see one in your list, give it to your account: `just assign-room rc2026 you@gmail.com`. If that room has a host player with your username, the player becomes yours, and **Open the TV** signs in as it.
 
 If someone forgets the password of an email-and-password account, run `just set-password their@email.com`. It asks for the new password twice, without showing it, and signs that account out everywhere.
 
@@ -90,9 +94,9 @@ The `containers` pane runs `docker compose up` for that file on the next `just d
 
 ### Before guests arrive
 
-To skip typing everyone in by hand, list your teams, players, and games in `seed/party.json` and run `just seed` while the app is running. It fills the host's room. Each player can be a name, which becomes a username such as `aunt.jo` with the file's default `pin`, or an object with its own `username` and `pin`. To put yourself on a team, list an object with your `ADMIN_USERNAME` as its `username`, and the seed renames your host account to that name. A game can list its lineup as `players`, by username; without it, everyone plays. The games end up in the file's order. The command creates what is missing and updates the rest, so it is safe to run again: it finds games by name, players by username, and teams by name or, after you rename a team in the file, by the players on it. A rerun keeps existing PINs unless the file gives that player one, so nobody gets logged out.
+To skip typing everyone in by hand, list your teams, players, and games in `seed/party.json` and run `just seed <room>` while the app is running, for a room you made on the admin site. It signs in as that room's host and fills it. Each player can be a name, which becomes a username such as `aunt.jo` with the file's default `pin`, or an object with its own `username` and `pin`. To put yourself on a team, list an object with your username as its `username`, and the seed renames your host player to that name. A game can list its lineup as `players`, by username; without it, everyone plays. The games end up in the file's order. The command creates what is missing and updates the rest, so it is safe to run again: it finds games by name, players by username, and teams by name or, after you rename a team in the file, by the players on it. A rerun keeps existing PINs unless the file gives that player one, so nobody gets logged out.
 
-1. On your phone, open the server address, log in as the host with your room (`ADMIN_ROOM`, `rc2026` unless you changed it), and go to **Host**.
+1. Make a room on the admin site. Then tap **Host remote** there, or on your phone open the game's address and log in with the room name, your username, and the room's PIN, and go to **Host**.
 2. In **Players**, add each guest with a name, a username, and a PIN. Upload a photo, then tap **Generate avatar with AI**. OpenAI draws an animated GIF of the person as a cartoon character, which takes 10 to 60 seconds, and the card updates when it is ready. The first avatar you generate becomes the style reference: every later avatar copies its look, so the whole cast matches. To pick a different look, open a player whose avatar you like and tap **Use this style for everyone**. If you made the avatar somewhere else, use **Upload a finished avatar** instead. Animated GIFs work there too. Guests can also do this themselves: on their phone, they tap their own picture or **Make your character**, take a selfie, and generate their avatar. Guests can change only their own character, and only the host can change the shared style.
 3. In **Teams**, create the teams. Drag players onto teams, or tap **Shuffle evenly**.
 4. In **Games**, add each mini game. Give it a **Badge**: a 🏆 to start with, one of the quick picks, or any emoji from **More emoji**, which searches the full set. The badge marks the game on every screen and on the leaderboard next to each team that wins it. Pick its type: a **Countdown** that ends at zero, a **Stopwatch** that counts up to a time limit, **Guess the word**, where teams take turns guessing words from a pool you type in, one per line, or **Round robin**, where every team plays every other team two at a time. For a round robin the editor shows an animation of the schedule with the teams actually playing. A **Hot potato** game is everybody at once, needs a song, and its time is the longest the music plays before it stops at random. A **Random action** game is also everybody at once, with no clock: instead of a time, list its actions, one per line. For every other type, **Teams play** sets whether all teams play **All at once** against one clock or **One at a time**, each with its own clock. Guess the word starts out one at a time; the others start out all at once. Played one at a time, a countdown or stopwatch game gives each team a turn: tap **Start {team}'s turn**, then **Finished!** when they are done, and the fastest time takes 1st. Guess the word played all at once shows one word on the TV after the 3, 2, 1; tap each team as it guesses. Under **Places**, keep **First to finish wins**, or pick **First to finish loses** for games where you track who drops out first. Give it instructions, a duration, an animation style, an optional video, and an optional song. A song is an uploaded file or a YouTube link. For a YouTube link the server downloads the audio with yt-dlp in a few seconds and the TV plays that, so YouTube's player never gets in the way; until the download is ready, or if YouTube refuses it, the song plays in a small YouTube player in the TV's corner, and the editor says which. A game without its own song plays the **Default song** from **Settings**, and **No music** turns music off for that game, default included. **Settings** also has a **Podium song** for the final podium; with none set, the podium plays no music. The song loops on the TV while the game runs. The video can be a YouTube link, an Instagram post or reel link, or an uploaded file, and the remote can play, pause, skip, and full-screen all of them. For an Instagram link, the server downloads the video in a few seconds so the remote can control it; until then, or if the post is private or needs a login, it plays as an embedded Instagram post that you start by clicking play on the TV, and the game's editor says why with a **Try again** button. Downloads use [yt-dlp](https://github.com/yt-dlp/yt-dlp), which `just bootstrap` installs into `.tools/` and updates on every run.
@@ -100,7 +104,7 @@ To skip typing everyone in by hand, list your teams, players, and games in `seed
 
 ### Themes
 
-In **Settings → Theme**, pick how every screen looks. The change shows up right away on the TV, every phone, and even the login screen:
+In **Settings → Theme**, pick how every screen looks. The change shows up right away on the TV and every phone. The login screen keeps the default Thanksgiving look, because it doesn't know the room until someone logs in.
 
 - **Thanksgiving**: a golden-hour sunset sky with falling leaves, and the angry turkey.
 - **Christmas**: a snowy winter night, and a mean Santa holding a candy cane like a club.
@@ -135,16 +139,12 @@ Each guest's reaction faces are drawn from their avatar: after a new avatar fini
 
 ## Configuration
 
-All settings live in `.env` at the repository root.
+All settings live in `.env` at the repository root, or in `deploy/homelab/.env` with Docker Compose (start from that folder's `.env.example`). None are required.
 
 | Variable | Default | Purpose |
 | --- | --- | --- |
 | `PORT` | `3000` | The HTTP port. |
 | `HOST` | `0.0.0.0` | The interface to listen on. `0.0.0.0` lets other devices on the network connect. |
-| `ADMIN_ROOM` | `rc2026` | The host's room. Everyone logs in with a room, a username, and a PIN; the server makes this room on start if it does not exist. |
-| `ADMIN_USERNAME` | `host` | The host's username. |
-| `ADMIN_NAME` | `Host` | The host's display name when the account is first created. After that, `just seed` or the app can rename it. |
-| `ADMIN_PIN` | none, required | The host's PIN, 4 to 6 digits. |
 | `DATA_DIR` | `./data` | The folder for the SQLite database and uploaded files. |
 | `AVATAR_PROVIDER` | empty | `openai`, `gemini`, or `none`. Empty picks whichever key is set. |
 | `OPENAI_API_KEY` | empty | The OpenAI key for avatar generation. |
@@ -160,7 +160,7 @@ All settings live in `.env` at the repository root.
 | `GOOGLE_CLIENT_ID` | empty | The Google OAuth client ID for admin sign-in. See [docs/google-oauth.md](docs/google-oauth.md). |
 | `GOOGLE_CLIENT_SECRET` | empty | The client's secret. |
 | `ADMIN_PASSWORD_AUTH` | `true` | Email-and-password accounts on the admin site. `false` hides the form and signs those accounts out. |
-| `ADMIN_ALLOWED_EMAILS` | empty | Who may sign in to the admin site, with Google or a password: emails, `@domain.com`, or `*` for anyone. Empty lets nobody in. |
+| `ADMIN_ALLOWED_EMAILS` | empty | Who may sign in to the admin site, with Google or a password: emails, `@domain.com`, or `*`. Empty lets anyone make an account. |
 
 ## Data and backups
 
@@ -176,7 +176,7 @@ This repository is a pnpm workspace with six packages.
 | `packages/db` | The SQLite schema, its migrations, and `openDb`, shared by both servers, plus PIN hashing and launch passes. |
 | `apps/server` | The game's Fastify API, Socket.IO for live updates, uploads, and the avatar providers. |
 | `apps/web` | The game's React app: the TV screen, the player pages, the host pages, and the PixiJS animations. |
-| `apps/admin-server` | The admin service: Google sign-in and rooms. |
+| `apps/admin-server` | The admin service: Google and email-and-password sign-in, host profiles, and rooms. |
 | `apps/admin-web` | The admin site, built from the game's UI kit. |
 
 These scripts run from the repository root.

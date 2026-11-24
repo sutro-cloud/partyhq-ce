@@ -7,7 +7,7 @@ import { hashPin, players, ensureRoom } from '@playgiving/db';
 import { startTestApp, type TestApp } from '../test-helpers.ts';
 
 let t: TestApp;
-/** The .env host's room ("rc2026") and a second party, "cousins", each with a host and a "gaby". */
+/** The test room ("rc2026") and a second party, "cousins", each with a host and a "gaby". */
 let host: string;
 let other: string;
 let otherRoom: string;

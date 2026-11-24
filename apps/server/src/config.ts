@@ -1,7 +1,6 @@
 import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { Pin, RoomName, Username } from '@playgiving/shared';
 import { z } from 'zod';
 
 export const REPO_ROOT = fileURLToPath(new URL('../../../', import.meta.url));
@@ -11,8 +10,6 @@ export type AvatarProviderName = 'openai' | 'gemini';
 export type Config = {
   port: number;
   host: string;
-  /** The .env host, who always has a login in `room`. */
-  admin: { room: string; username: string; name: string; pin: string };
   dataDir: string;
   avatar: {
     /** The provider that will actually run: chosen or inferred, and only when its key is set. */
@@ -28,10 +25,6 @@ export type Config = {
 const Env = z.object({
   PORT: z.coerce.number().int().min(1).max(65535).default(3000),
   HOST: z.string().default('0.0.0.0'),
-  ADMIN_ROOM: RoomName.default('rc2026'),
-  ADMIN_USERNAME: Username.default('host'),
-  ADMIN_NAME: z.string().trim().min(1).max(40).default('Host'),
-  ADMIN_PIN: Pin,
   DATA_DIR: z.string().default('./data'),
   AVATAR_PROVIDER: z.enum(['openai', 'gemini', 'none']).optional(),
   OPENAI_API_KEY: z.string().optional(),
@@ -57,7 +50,6 @@ export function parseConfig(env: Record<string, string | undefined>): Config {
   return {
     port: parsed.PORT,
     host: parsed.HOST,
-    admin: { room: parsed.ADMIN_ROOM, username: parsed.ADMIN_USERNAME, name: parsed.ADMIN_NAME, pin: parsed.ADMIN_PIN },
     dataDir: path.resolve(REPO_ROOT, parsed.DATA_DIR),
     avatar: {
       provider: resolveProvider(parsed.AVATAR_PROVIDER, keys),
@@ -78,9 +70,7 @@ export function loadConfig(): Config {
   } catch (error) {
     if (error instanceof z.ZodError) {
       const issue = error.issues[0];
-      const key = issue?.path.join('.') ?? 'config';
-      const hint = key === 'ADMIN_PIN' ? 'Set ADMIN_PIN (4-6 digits) in .env. Copy .env.example to .env to start.' : `Fix ${key} in .env: ${issue?.message}`;
-      console.error(hint);
+      console.error(`Fix ${issue?.path.join('.') ?? 'config'} in .env: ${issue?.message}`);
       process.exit(1);
     }
     throw error;

@@ -112,6 +112,13 @@ describe('Google sign-in', () => {
     expect((await signIn({ sub: 'g-4', email: 'pal@friends.org' })).landed).toBe('/');
   });
 
+  it('lets anyone in when ADMIN_ALLOWED_EMAILS is empty', async () => {
+    const open = await buildAdminApp({ config: parseAdminConfig({ DATA_DIR: dir }, true), db, webDist: null, logger: false });
+    const made = await open.inject({ method: 'POST', url: adminRoutes.signUp.path, headers: { 'content-type': 'application/json' }, payload: JSON.stringify({ email: 'anyone@anywhere.net', password: 'long-enough' }) });
+    expect(made.statusCode).toBe(200);
+    await open.close();
+  });
+
   it('says when Google is not set up', async () => {
     const bare = await buildAdminApp({ config: parseAdminConfig({ DATA_DIR: dir }, true), db, webDist: null, logger: false });
     expect((await bare.inject({ method: 'GET', url: '/api/auth/google' })).headers.location).toBe('/?signin=unconfigured');

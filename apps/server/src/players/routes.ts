@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { routes, type Player } from '@playgiving/shared';
-import { and, asc, eq } from 'drizzle-orm';
+import { and, asc, eq, ne } from 'drizzle-orm';
 import { endPlayerSessions } from '../auth/sessions.ts';
 import { hashPin, type Db, players, teams } from '@playgiving/db';
 import { toPlayer, type PlayerRow } from '../db/mappers.ts';
@@ -39,9 +39,18 @@ function requireFreeUsername(db: Db, roomId: string, username: string, exceptId?
   if (taken && taken.id !== exceptId) throw new HttpError(409, `The username "${username}" is already taken.`);
 }
 
-export function registerPlayerRoutes({ config, db, uploads, handle, realtime, avatars, defaultRoomId }: Deps): void {
-  const isEnvAdmin = (row: PlayerRow) => row.roomId === defaultRoomId && row.username === config.admin.username;
+/** A room's last host can't be demoted or deleted, so nobody can lock everyone out of running it. */
+function requireAnotherHost(db: Db, current: PlayerRow, action: string): void {
+  if (current.role !== 'admin') return;
+  const others = db
+    .select({ id: players.id })
+    .from(players)
+    .where(and(eq(players.roomId, current.roomId), eq(players.role, 'admin'), ne(players.id, current.id)))
+    .get();
+  if (!others) throw new HttpError(409, `The room's only host cannot be ${action}. Make someone else a host first.`);
+}
 
+export function registerPlayerRoutes({ db, uploads, handle, realtime, avatars }: Deps): void {
   handle(routes.listPlayers, ({ roomId }) => db.select().from(players).where(eq(players.roomId, roomId)).orderBy(asc(players.createdAt), asc(players.name)).all().map(toPlayer));
 
   handle(routes.createPlayer, async ({ body, roomId }) => {
@@ -56,11 +65,7 @@ export function registerPlayerRoutes({ config, db, uploads, handle, realtime, av
   handle(routes.updatePlayer, async ({ id, body, user, roomId }) => {
     const pinHash = body.pin === undefined ? undefined : await hashPin(body.pin);
     const current = requirePlayer(db, id);
-    if (isEnvAdmin(current)) {
-      if (body.role === 'player') throw new HttpError(409, 'The host account cannot be demoted.');
-      if (body.username && body.username !== current.username) throw new HttpError(409, 'The host username is set in .env.');
-      if (body.pin) throw new HttpError(409, 'The host PIN is set by ADMIN_PIN in .env.');
-    }
+    if (body.role === 'player') requireAnotherHost(db, current, 'demoted');
     if (body.username) requireFreeUsername(db, roomId, body.username, current.id);
     if (body.teamId !== undefined) requireTeam(db, roomId, body.teamId);
 
@@ -80,7 +85,7 @@ export function registerPlayerRoutes({ config, db, uploads, handle, realtime, av
 
   handle(routes.deletePlayer, async ({ id, roomId }) => {
     const current = requirePlayer(db, id);
-    if (isEnvAdmin(current)) throw new HttpError(409, 'The host account cannot be deleted.');
+    requireAnotherHost(db, current, 'deleted');
     db.delete(players).where(eq(players.id, id)).run();
     await Promise.all([uploads.remove(current.photoPath), uploads.remove(current.avatarPath), avatars.forgetReactions(current)]);
     realtime.changed(roomId, 'players');

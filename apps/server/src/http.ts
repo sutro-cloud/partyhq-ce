@@ -16,8 +16,8 @@ export type Ctx<R extends RouteDef> = {
   req: FastifyRequest;
   reply: FastifyReply;
   user: R['auth'] extends 'public' ? Player | null : Player;
-  /** The signed-in player's room. Before login, on a public route, the .env host's room. */
-  roomId: string;
+  /** The signed-in player's room. Null before login, which only public routes allow. */
+  roomId: R['auth'] extends 'public' ? string | null : string;
   id: R['path'] extends `${string}:id${string}` ? IdFor<R['path']> : undefined;
   body: BodyOf<R>;
 };
@@ -39,7 +39,7 @@ function entityOf(path: string) {
  * The HTTP boundary. Every route goes through here, so auth, input parsing, upload
  * handling and response shaping are decided in one place and handlers only see typed data.
  */
-export function createHandle(app: FastifyInstance, { db, uploads, defaultRoomId }: { db: Db; uploads: Uploads; defaultRoomId: string }): Handle {
+export function createHandle(app: FastifyInstance, { db, uploads }: { db: Db; uploads: Uploads }): Handle {
   return (route, handler, options) => {
     const entity = route.path.includes(':id') ? entityOf(route.path) : null;
     const uploadKind: UploadKind | null = route.body === 'multipart' ? uploadKindOfRoute(route.path) : null;
@@ -54,7 +54,7 @@ export function createHandle(app: FastifyInstance, { db, uploads, defaultRoomId 
         if (route.auth !== 'public' && !playerRow) throw new HttpError(401, 'Please log in first.');
         if (route.auth === 'admin' && playerRow?.role !== 'admin') throw new HttpError(403, 'Only the host can do that.');
 
-        const roomId = playerRow?.roomId ?? defaultRoomId;
+        const roomId = playerRow?.roomId ?? null;
         let id: unknown;
         if (entity) {
           const parsed = entity.schema.safeParse((req.params as { id?: string }).id);

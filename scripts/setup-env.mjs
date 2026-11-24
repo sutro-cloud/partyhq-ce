@@ -1,7 +1,6 @@
 #!/usr/bin/env node
 // Creates or updates .env from .env.example. Safe to run again: it keeps what you already set.
 // Flags: --reconfigure asks every question again, --yes accepts defaults without asking.
-import { randomInt } from 'node:crypto';
 import { chmodSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
 import net from 'node:net';
 import { stdin, stdout } from 'node:process';
@@ -114,8 +113,6 @@ async function freePortFrom(start) {
   return start;
 }
 
-const isPin = (value) => /^\d{4,6}$/.test(value);
-
 const template = readFileSync(exampleUrl, 'utf8');
 const firstRun = !existsSync(envUrl);
 const current = firstRun ? new Map() : parseEnv(readFileSync(envUrl, 'utf8'));
@@ -125,26 +122,6 @@ const answers = new Map();
 const askAll = firstRun || flags.has('--reconfigure');
 
 stdout.write(`\n${bold(firstRun ? 'Creating your .env' : 'Checking your .env')}\n`);
-
-if (askAll && interactive) {
-  answers.set('ADMIN_USERNAME', (await ask('Host username', value('ADMIN_USERNAME') || 'host')).toLowerCase());
-  answers.set('ADMIN_NAME', await ask('Host display name', value('ADMIN_NAME') || 'Host'));
-}
-
-let pin = value('ADMIN_PIN');
-if (!isPin(pin) || (askAll && interactive)) {
-  if (interactive) {
-    for (;;) {
-      pin = await ask('Host PIN, 4 to 6 digits', isPin(pin) ? pin : '');
-      if (isPin(pin)) break;
-      stdout.write(yellow('The PIN must be 4 to 6 digits.\n'));
-    }
-  } else if (!isPin(pin)) {
-    pin = String(randomInt(0, 10_000)).padStart(4, '0');
-    stdout.write(`Generated a host PIN: ${bold(pin)}\n`);
-  }
-}
-answers.set('ADMIN_PIN', pin);
 
 let port = Number(value('PORT')) || 3000;
 if (!(await portIsFree(port)) && !(await isPlayGiving(port))) {
@@ -195,5 +172,5 @@ if (next !== previous) {
 
 const provider = merged.get('AVATAR_PROVIDER') || (merged.get('OPENAI_API_KEY') ? 'openai' : merged.get('GEMINI_API_KEY') ? 'gemini' : '');
 stdout.write(`${green('✔')} .env ${next === previous ? 'is up to date' : firstRun ? 'created' : 'updated'}`);
-stdout.write(dim(` (host ${merged.get('ADMIN_USERNAME') || 'host'}, port ${port}, AI avatars ${provider || 'off'})\n`));
+stdout.write(dim(` (port ${port}, AI avatars ${provider || 'off'})\n`));
 if (!askAll) stdout.write(dim('Run `just env` to change these answers.\n'));

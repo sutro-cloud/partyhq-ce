@@ -54,7 +54,7 @@ export const rooms = sqliteTable('rooms', {
   id: text('id').primaryKey(),
   /** What people type at login, lowercase. */
   name: text('name').notNull().unique(),
-  /** Who manages it in the admin service. Null for the .env host's room until someone is given it. */
+  /** Who manages it in the admin service. Null for a room made before the admin service, until `just assign-room` gives it to someone. */
   ownerAccountId: text('owner_account_id').references(() => accounts.id, { onDelete: 'set null' }),
   /** Set by the admin service. The game server then deletes the room's files and rows, and nobody can log in meanwhile. */
   deletedAt: integer('deleted_at'),

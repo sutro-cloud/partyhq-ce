@@ -26,10 +26,9 @@ Both app containers run the same image, built from the repository's `Dockerfile`
 	cp .env.example .env
 	```
 
-2. Fill in `.env`. At minimum:
-	- `ADMIN_PIN`, the PIN for the starting room's host.
+2. Fill in `.env`:
 	- `PLAY_URL` and `ADMIN_SERVICE_URL`. See [Choose your addresses](#choose-your-addresses).
-	- `ADMIN_ALLOWED_EMAILS`, the people who may sign in to the admin site.
+	- `ADMIN_ALLOWED_EMAILS`, if you want to limit who may make an account on the admin site, for example to just your email. Empty lets anyone in, which on a public address means anyone can spend your AI key and fill your disk.
 	- `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`, for Google sign-in. See [google-oauth.md](google-oauth.md). Without them, hosts make an email-and-password account on the sign-in page instead.
 	- `OPENAI_API_KEY`, if you want AI avatars, custom themes, and the TV's voice.
 
@@ -43,7 +42,9 @@ Both app containers run the same image, built from the repository's `Dockerfile`
 
 	The game migrates the database on every start. The admin site waits for it, so it always starts second.
 
-4. Sign in to the admin site, with Google or with **Create account**. Then give yourself the starting room (`ADMIN_ROOM`, `rc2026` by default), so it shows up in your list:
+4. Open the admin site, make your account with Google or **Create account**, and make your first room on **New room**.
+
+	If you copied a database from before the admin site existed, its rooms have no owner yet. Give one to your account so it shows up in your list:
 
 	```sh
 	docker compose exec admin ./node_modules/.bin/tsx src/assignRoom.ts rc2026 you@gmail.com

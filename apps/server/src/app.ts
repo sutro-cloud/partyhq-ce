@@ -7,7 +7,6 @@ import fastifyRateLimit from '@fastify/rate-limit';
 import fastifyStatic from '@fastify/static';
 import { routes, UPLOAD_KINDS } from '@playgiving/shared';
 import Fastify from 'fastify';
-import { ensureAdmin } from './auth/admin.ts';
 import { registerAuthRoutes } from './auth/routes.ts';
 import { pruneExpiredSessions } from './auth/sessions.ts';
 import { AvatarService } from './avatar/service.ts';
@@ -117,9 +116,7 @@ export async function buildApp({ config, db, avatarProvider, drawLogo = null, do
     });
   }
 
-  // Before the .env host's room is made: a deleted room of the same name must be gone first.
   await purgeDeletedRooms(db, uploads);
-  const defaultRoomId = await ensureAdmin(db, config.admin);
   const live = new LiveRooms(db);
   const realtime = createRealtime(app.server, { db, currentLive: (roomId) => live.of(roomId).snapshot() });
   live.onChange((roomId, snapshot) => realtime.live(roomId, snapshot));
@@ -143,14 +140,13 @@ export async function buildApp({ config, db, avatarProvider, drawLogo = null, do
     db,
     uploads,
     live,
-    defaultRoomId,
     realtime,
     avatars,
     themes,
     downloads,
     songAudio,
     speech,
-    handle: createHandle(app, { db, uploads, defaultRoomId }),
+    handle: createHandle(app, { db, uploads }),
   };
 
   deps.handle(routes.health, () => ({ ...OK, aiAvatars: avatars.providerName }));

@@ -15,8 +15,6 @@ export type Deps = {
   db: Db;
   uploads: Uploads;
   live: LiveRooms;
-  /** The .env host's room, which public routes use before anyone logs in. */
-  defaultRoomId: string;
   realtime: Realtime;
   avatars: AvatarService;
   themes: ThemeService;

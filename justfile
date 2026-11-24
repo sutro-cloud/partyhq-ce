@@ -36,8 +36,8 @@ set-password email:
     NEW_PASSWORD=$password pnpm --silent --filter @playgiving/admin-server set-password "{{email}}"
 
 # Load teams, players, and games from a JSON file into the running app (safe to rerun)
-seed file="seed/party.json":
-    @pnpm --silent --filter @playgiving/server seed "{{justfile_directory()}}/{{file}}"
+seed room file="seed/party.json":
+    @pnpm --silent --filter @playgiving/server seed "{{room}}" "{{justfile_directory()}}/{{file}}"
 
 # Ask the .env questions again
 env:

@@ -1,9 +1,12 @@
 // Loads teams, players, and games from a JSON file into a running PlayGiving server through
 // its HTTP API. Safe to run again: it matches games by name, players by username, and teams by
 // name or, for a renamed team, by the players already on it. Games end up in the file's order.
-// Usage: tsx src/seed.ts <file.json>
+// Signs in as the room's host with a one-minute launch pass, the way the admin site's Open buttons do.
+// Usage: tsx src/seed.ts <room> <file.json>
 import { readFileSync } from 'node:fs';
-import { buildPath, CreateGameBody, HexColor, Pin, routes, TEAM_COLORS, Username, type PathParams, type RouteBody, type RouteDef, type RouteResponse } from '@playgiving/shared';
+import { createLaunchToken, openDb, players as playerRows, roomByName } from '@playgiving/db';
+import { buildPath, CreateGameBody, HexColor, Pin, RoomName, routes, TEAM_COLORS, Username, type PathParams, type RouteBody, type RouteDef, type RouteResponse } from '@playgiving/shared';
+import { and, asc, desc, eq, isNotNull } from 'drizzle-orm';
 import { z } from 'zod';
 import { loadConfig } from './config.ts';
 
@@ -61,9 +64,9 @@ async function call<R extends RouteDef>(route: R, options: { params?: PathParams
   return route.response.parse(payload) as RouteResponse<R>;
 }
 
-const file = process.argv[2];
-if (!file) {
-  console.error('Usage: just seed <file.json>');
+const [roomArg, file] = process.argv.slice(2);
+if (!roomArg || !file) {
+  console.error('Usage: just seed <room> [file.json]');
   process.exit(1);
 }
 const seed = SeedFile.parse(JSON.parse(readFileSync(file, 'utf8')));
@@ -74,7 +77,27 @@ try {
   console.error(`PlayGiving is not running on port ${config.port}. Start it with "just dev" or "just start", then run "just seed" again.`);
   process.exit(1);
 }
-await call(routes.login, { body: { room: config.admin.room, username: config.admin.username, pin: config.admin.pin } });
+const host = await (async () => {
+  const { db, close } = await openDb(config.dataDir, { waitForGame: true });
+  try {
+    const room = roomByName(db, RoomName.parse(roomArg));
+    if (!room) throw new Error(`No room named "${roomArg}". Make it on the admin site first.`);
+    const row = db
+      .select()
+      .from(playerRows)
+      .where(and(eq(playerRows.roomId, room.id), eq(playerRows.role, 'admin')))
+      .orderBy(desc(isNotNull(playerRows.accountId)), asc(playerRows.createdAt))
+      .get();
+    if (!row) throw new Error(`Room "${room.name}" has no host to sign in as.`);
+    return { username: row.username, token: createLaunchToken(db, row.id) };
+  } finally {
+    close();
+  }
+})().catch((error: unknown) => {
+  console.error(error instanceof Error ? error.message : error);
+  process.exit(1);
+});
+await call(routes.launch, { body: { token: host.token } });
 
 const tally = { teams: [0, 0], players: [0, 0], games: [0, 0] };
 const count = (kind: keyof typeof tally, created: boolean) => tally[kind][created ? 0 : 1]!++;
@@ -111,9 +134,9 @@ for (const [i, entry] of seed.teams.entries()) {
     const username = member.username ?? usernameFor(member.name);
     const pin = member.pin ?? seed.pin;
     const found = players.find((p) => p.username === username);
-    if (username === config.admin.username) {
+    if (username === host.username) {
       if (found) await call(routes.updatePlayer, { params: { id: found.id }, body: { name: member.name, teamId: team.id } });
-      logins.push(`${member.name.padEnd(20)} ${username.padEnd(16)} (host, PIN from .env)  ${entry.name}`);
+      logins.push(`${member.name.padEnd(20)} ${username.padEnd(16)} (host, PIN unchanged)  ${entry.name}`);
       continue;
     }
     // Changing a PIN logs that player out, so a rerun only resets PINs the file names per player.
