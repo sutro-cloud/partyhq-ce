@@ -89,6 +89,7 @@ export const router = createBrowserRouter([
                   { path: 'players', lazy: adminPage('PlayersPage') },
                   { path: 'teams', lazy: adminPage('TeamsPage') },
                   { path: 'games', lazy: adminPage('AdminGamesPage') },
+                  { path: 'games/library', lazy: adminPage('GameLibraryPage') },
                   { path: 'games/:id', lazy: adminPage('GameEditorPage') },
                   { path: 'settings', lazy: adminPage('SettingsPage') },
                 ],

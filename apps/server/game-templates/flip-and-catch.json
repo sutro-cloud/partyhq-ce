@@ -1,0 +1,18 @@
+{
+  "name": "Flip & catch",
+  "emoji": "🏓",
+  "tagline": "",
+  "instructions": "Pick up a cup, flick the ball into the air, flip the cup, and catch the ball inside!\nMissed? Place the ball back on the upside-down cup and try again.\nKeep going until you've successfully flipped and caught all 9 balls!\n\n🥇 1st Place: First player to complete all 9 cups.\n🥈 2nd Place: Second player to finish.\n🥉 3rd Place: Third player to finish.\n\nTiebreaker: Tied players compete in a one-cup flip-off!",
+  "type": "stopwatch",
+  "playMode": "together",
+  "durationSec": 300,
+  "ranking": "first-wins",
+  "words": [],
+  "scene": "toss",
+  "videoUrl": "https://www.youtube.com/watch?v=PhiVLWiXVLA",
+  "tags": [
+    "dexterity",
+    "cups",
+    "ping-pong-balls"
+  ]
+}

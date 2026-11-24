@@ -1,0 +1,19 @@
+{
+  "name": "Drop it like its hot",
+  "emoji": "🔥",
+  "tagline": "",
+  "instructions": "Two teammates hold two parallel strings with a ping pong ball resting on top.\nWork together to tilt the strings and guide the ball toward the cups.\nCarefully spread the strings apart to drop the ball into a cup.\nRepeat until all 5 cups have one ball each!\n\n🥇 1st Place: First team to fill all 5 cups.\n🥈 2nd Place: Second team to finish.\n🥉 3rd Place: Third team to finish.",
+  "type": "stopwatch",
+  "playMode": "together",
+  "durationSec": 300,
+  "ranking": "first-wins",
+  "words": [],
+  "scene": "toss",
+  "videoUrl": "https://www.instagram.com/p/DED-huoywWj/",
+  "tags": [
+    "teamwork",
+    "balance",
+    "string",
+    "ping-pong-balls"
+  ]
+}

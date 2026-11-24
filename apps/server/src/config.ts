@@ -42,7 +42,7 @@ const Env = z.object({
   GEMINI_IMAGE_MODEL: z.string().default('gemini-2.5-flash-image'),
   AVATAR_PROMPT: z.string().optional(),
   OPENAI_SPEECH_MODEL: z.string().default('gpt-4o-mini-tts'),
-  OPENAI_SPEECH_VOICE: z.string().default('ash'),
+  OPENAI_SPEECH_VOICE: z.string().default('coral'),
 });
 
 function resolveProvider(choice: z.infer<typeof Env>['AVATAR_PROVIDER'], keys: Record<AvatarProviderName, string | undefined>): AvatarProviderName | null {

@@ -1,10 +1,11 @@
 import { REACTION_KEYS, REACTIONS, type Player, type Team } from '@playgiving/shared';
 import { Camera, ImageUp, Palette, Sparkles } from 'lucide-react';
+import { useState } from 'react';
 import { useApi, useHealth } from '../api/queries.ts';
 import { Avatar } from '../ui/Avatar.tsx';
 import { Button } from '../ui/Button.tsx';
 import { cn } from '../ui/cn.ts';
-import { ErrorNote } from '../ui/fields.tsx';
+import { ErrorNote, Field, TextInput } from '../ui/fields.tsx';
 import { FileDrop } from '../ui/FileDrop.tsx';
 
 /**
@@ -17,6 +18,7 @@ export function AvatarStudio({ player, team, host = false }: { player: Player; t
   const uploadAvatar = useApi('uploadPlayerAvatar');
   const generate = useApi('generatePlayerAvatar');
   const setStyle = useApi('setAvatarStyle');
+  const [instructions, setInstructions] = useState('');
   const params = { id: player.id };
   const generating = player.avatarJob.status === 'generating' || generate.isPending;
   const aiOff = health.data?.aiAvatars === null;
@@ -58,7 +60,12 @@ export function AvatarStudio({ player, team, host = false }: { player: Player; t
         busy={uploadPhoto.isPending}
         onFile={(file) => uploadPhoto.mutate({ params, body: file })}
       />
-      <Button variant="grape" block disabled={generating || blocked !== null} onClick={() => generate.mutate({ params })}>
+      {blocked === null && (
+        <Field label="Anything to fix? (optional)" hint="Told to the AI for this drawing only.">
+          <TextInput value={instructions} onChange={(e) => setInstructions(e.target.value)} placeholder="Her eyes are green" maxLength={300} disabled={generating} />
+        </Field>
+      )}
+      <Button variant="grape" block disabled={generating || blocked !== null} onClick={() => generate.mutate({ params, body: { instructions: instructions.trim() || undefined } })}>
         <Sparkles className="size-5" strokeWidth={2.75} />
         {generating ? 'Drawing the avatar…' : player.avatarUrl ? 'Redraw avatar with AI' : 'Generate avatar with AI'}
       </Button>

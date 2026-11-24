@@ -85,7 +85,7 @@ export class AvatarService {
   }
 
   /** Marks the job as generating and returns at once. The provider call finishes in the background. */
-  start(playerId: string): PlayerRow {
+  start(playerId: string, instructions?: string): PlayerRow {
     const { db, provider, realtime } = this.deps;
     const player = db.select().from(players).where(eq(players.id, playerId)).get();
     if (!player) throw notFound('Player');
@@ -97,7 +97,7 @@ export class AvatarService {
 
     const updated = db.update(players).set({ avatarJobStatus: 'generating', avatarJobError: null }).where(eq(players.id, playerId)).returning().get();
     realtime.changed(player.roomId, 'players');
-    void this.run(player.roomId, playerId, player.photoPath, provider);
+    void this.run(player.roomId, playerId, player.photoPath, provider, instructions);
     return updated;
   }
 
@@ -182,13 +182,13 @@ export class AvatarService {
     }
   }
 
-  private async run(roomId: string, playerId: string, photoPath: string, provider: AvatarProvider): Promise<void> {
+  private async run(roomId: string, playerId: string, photoPath: string, provider: AvatarProvider, instructions?: string): Promise<void> {
     const { db, uploads, realtime } = this.deps;
     let avatarPath: string | null = null;
     try {
       const photo = await preparePhoto(await uploads.read(photoPath));
       const reference = await this.style.reference(roomId);
-      const image = await provider.generate({ photo, reference, style: this.deps.prompt ?? DEFAULT_AVATAR_STYLE });
+      const image = await provider.generate({ photo, reference, style: this.deps.prompt ?? DEFAULT_AVATAR_STYLE, instructions });
       if (!isAcceptedUpload('avatar', image.mime)) throw new Error(`The provider returned an unsupported image type (${image.mime}).`);
       avatarPath = await uploads.save('avatar', image.bytes, image.mime);
       if (!reference && !(await this.style.reference(roomId))) {

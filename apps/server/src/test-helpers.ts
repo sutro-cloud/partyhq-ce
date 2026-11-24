@@ -1,7 +1,7 @@
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { buildPath, type PathParams, type RouteBody, type RouteDef } from '@playgiving/shared';
+import { buildPath, buildQuery, type PathParams, type RouteBody, type RouteDef } from '@playgiving/shared';
 import { and, eq } from 'drizzle-orm';
 import { buildApp } from './app.ts';
 import type { AvatarProvider, DrawLogo } from './avatar/providers.ts';
@@ -18,6 +18,7 @@ type RequestOptions<R extends RouteDef> = {
   params?: PathParams<R['path']>;
   /** JSON body, or a File for multipart routes. */
   body?: RouteBody<R> | Record<string, unknown>;
+  query?: Record<string, string | undefined>;
 };
 
 const [TEST_ROOM, TEST_HOST, TEST_PIN] = ['rc2026', 'host', '1234'];
@@ -49,7 +50,7 @@ export async function startTestApp(
   await app.ready();
 
   /** Calls a route from the shared table the way the web client does. */
-  async function call<R extends RouteDef>(route: R, { cookie, params, body }: RequestOptions<R> = {}) {
+  async function call<R extends RouteDef>(route: R, { cookie, params, body, query }: RequestOptions<R> = {}) {
     const headers: Record<string, string> = cookie ? { cookie } : {};
     let payload: string | Buffer | undefined;
     if (body instanceof Blob) {
@@ -64,7 +65,7 @@ export async function startTestApp(
     }
     const response = await app.inject({
       method: route.method,
-      url: buildPath(route.path, (params ?? {}) as PathParams<R['path']>),
+      url: buildPath(route.path, (params ?? {}) as PathParams<R['path']>) + buildQuery(query),
       headers,
       payload,
     });

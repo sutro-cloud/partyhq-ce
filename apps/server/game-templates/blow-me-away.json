@@ -1,0 +1,17 @@
+{
+  "name": "Blow Me Away!",
+  "emoji": "🌬️",
+  "tagline": "",
+  "instructions": "Each player starts with 2 Post-it notes stuck to their eye brows.\nYou have 1 minute to blow them off.\nNo hands allowed! Only blowing!\n\n🥇 1st Place: Team with the fewest Post-its remaining.\n🥈 2nd Place: Team with the second-fewest.\n🥉 3rd Place: Team with the most Post-its remaining.",
+  "type": "countdown",
+  "playMode": "together",
+  "durationSec": 60,
+  "ranking": "first-wins",
+  "words": [],
+  "scene": "hop",
+  "videoUrl": "https://www.instagram.com/p/Db-Ibu5tAT1/",
+  "tags": [
+    "no-hands",
+    "post-its"
+  ]
+}

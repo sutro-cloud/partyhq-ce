@@ -1,0 +1,17 @@
+{
+  "name": "Make it Right!",
+  "emoji": "📦",
+  "tagline": "",
+  "instructions": "Four players per team, each assigned to one of 4 boxes containing 3, 4, 5, and 6 items.\nEach box faces the audience, hiding the correct arrangement from the players.\nPlayers must rearrange the duplicate items on top of their boxes to match the arrangement inside.\nThe audience and teammates shout “CORRECT!” when the arrangement matches.\nOnly then can the next player begin!\nThe clock stops when all 4 players complete their boxes.\n\n🥇 1st Place: Fastest team to complete all 4 boxes.\n🥈 2nd Place: Second fastest.\n🥉 3rd Place: Third fastest.\n\nTiebreaker: Tied teams compete with one extra arrangement.",
+  "type": "stopwatch",
+  "playMode": "turns",
+  "durationSec": 300,
+  "ranking": "first-wins",
+  "words": [],
+  "scene": "think",
+  "videoUrl": "https://www.instagram.com/p/De9VvFAhyqz/",
+  "tags": [
+    "puzzle",
+    "observation"
+  ]
+}

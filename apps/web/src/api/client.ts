@@ -1,9 +1,11 @@
 import {
   ApiError as ApiErrorBody,
   buildPath,
+  buildQuery,
   type PathParams,
   type RouteBody,
   type RouteDef,
+  type RouteQuery,
   type RouteResponse,
 } from '@playgiving/shared';
 
@@ -20,13 +22,14 @@ export class ApiError extends Error {
 type ParamsOption<R extends RouteDef> = keyof PathParams<R['path']> extends never
   ? { params?: undefined }
   : { params: PathParams<R['path']> };
-type BodyOption<R extends RouteDef> = undefined extends RouteBody<R> ? { body?: undefined } : { body: RouteBody<R> };
+type BodyOption<R extends RouteDef> = undefined extends RouteBody<R> ? { body?: RouteBody<R> } : { body: RouteBody<R> };
+type QueryOption<R extends RouteDef> = R['query'] extends undefined ? { query?: undefined } : { query?: RouteQuery<R> };
 
-export type CallOptions<R extends RouteDef> = ParamsOption<R> & BodyOption<R>;
+export type CallOptions<R extends RouteDef> = ParamsOption<R> & BodyOption<R> & QueryOption<R>;
 type CallArgs<R extends RouteDef> =
   Record<never, never> extends CallOptions<R> ? [options?: CallOptions<R>] : [options: CallOptions<R>];
 
-type LooseOptions = { params?: Record<string, string>; body?: unknown };
+type LooseOptions = { params?: Record<string, string>; body?: unknown; query?: Record<string, string | undefined> };
 
 function encodeBody(route: RouteDef, body: unknown): Pick<RequestInit, 'body' | 'headers'> {
   if (route.body === undefined) return {};
@@ -45,8 +48,8 @@ function encodeBody(route: RouteDef, body: unknown): Pick<RequestInit, 'body' | 
 
 /** The one way the app talks HTTP: every call goes through the shared route table and is parsed on the way back. */
 export async function call<R extends RouteDef>(route: R, ...args: CallArgs<R>): Promise<RouteResponse<R>> {
-  const options: LooseOptions = args[0] ?? {};
-  const url = buildPath(route.path, (options.params ?? {}) as PathParams<string>);
+  const options = (args[0] ?? {}) as LooseOptions;
+  const url = buildPath(route.path, (options.params ?? {}) as PathParams<string>) + buildQuery(options.query);
   const encoded = encodeBody(route, options.body);
 
   let response: Response;

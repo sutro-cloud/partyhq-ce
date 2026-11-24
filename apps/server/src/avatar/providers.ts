@@ -9,7 +9,7 @@ export type Image = { bytes: Buffer; mime: string };
  * `reference` is the shared style image that keeps every character in one look, or null for the first one.
  * With `reaction`, `photo` is the player's finished avatar and the result is that character pulling the reaction's face.
  */
-export type AvatarRequest = { photo: Image; reference: Image | null; style: string; reaction?: ReactionKind };
+export type AvatarRequest = { photo: Image; reference: Image | null; style: string; reaction?: ReactionKind; instructions?: string };
 export type GenerateAvatar = (request: AvatarRequest) => Promise<Image>;
 export type AvatarProvider = { name: AvatarProviderName; generate: GenerateAvatar };
 
@@ -46,11 +46,12 @@ async function failure(provider: string, response: Response): Promise<ProviderFa
 const OpenAiImages = z.object({ data: z.array(z.object({ b64_json: z.string() })).min(1) });
 
 export function openAiProvider({ apiKey, model }: { apiKey: string; model: string }): GenerateAvatar {
-  const edit = async ({ photo, reference, style, reaction }: AvatarRequest, animated: boolean): Promise<Image> => {
+  const edit = async ({ photo, reference, style, reaction, instructions }: AvatarRequest, animated: boolean): Promise<Image> => {
     const form = new FormData();
     form.set('model', model);
-    form.set('prompt', buildAvatarPrompt({ style, withReference: reference !== null, reaction, animated }));
+    form.set('prompt', buildAvatarPrompt({ style, withReference: reference !== null, reaction, animated, instructions }));
     form.set('quality', 'medium');
+    form.set('background', 'transparent');
     if (animated) {
       form.set('output_format', 'gif');
       form.set('size', GIF.size);
@@ -122,8 +123,8 @@ async function geminiImage({ apiKey, model }: { apiKey: string; model: string },
 }
 
 export function geminiProvider(options: { apiKey: string; model: string }): GenerateAvatar {
-  return ({ photo, reference, style, reaction }) =>
-    geminiImage(options, buildAvatarPrompt({ style, withReference: reference !== null, reaction, animated: false }), [photo, ...(reference ? [reference] : [])]);
+  return ({ photo, reference, style, reaction, instructions }) =>
+    geminiImage(options, buildAvatarPrompt({ style, withReference: reference !== null, reaction, animated: false, instructions }), [photo, ...(reference ? [reference] : [])]);
 }
 
 /** Draws a theme logo from a description. Null when no AI provider is set up. */

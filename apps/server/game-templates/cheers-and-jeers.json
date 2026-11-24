@@ -1,0 +1,28 @@
+{
+  "name": "Cheers & Jeers",
+  "emoji": "📣",
+  "tagline": "",
+  "instructions": "Each team randomly draws ONE secret action prompt.\nOne player from each team must figure out and perform the action without seeing the prompt.\nTeammates cheer louder when the player gets closer and boo when they're getting it wrong!\nNo talking, words, or gestures allowed! Only cheers and boos.\nEach team has 4 minutes max to complete their challenge.\n\n🥇 1st Place: Fastest team to complete the action correctly.\n🥈 2nd Place: Second fastest.\n🥉 3rd Place: Third fastest.\n\nTiebreaker: Teams with identical times compete with a new prompt. Teams that don't finish rank behind those that do.",
+  "type": "guess",
+  "playMode": "turns",
+  "durationSec": 240,
+  "ranking": "first-wins",
+  "words": [
+    "Beat your chest with both fists like a gorilla.",
+    "Flap your arms and cluck like a chicken.",
+    "Swing your arms and stomp like an elephant.",
+    "Play an imaginary guitar while rocking your head.",
+    "Flex both arms and pose like a bodybuilder.",
+    "Pretend to swim using big freestyle arm strokes.",
+    "Walk like a penguin while flapping your arms.",
+    "Pretend to ride a horse while holding imaginary reins.",
+    "March like a soldier while saluting.",
+    "Flap your arms and waddle like a duck."
+  ],
+  "scene": "think",
+  "videoUrl": "https://www.instagram.com/p/Dfh_1P1pLYq/",
+  "tags": [
+    "acting",
+    "guessing"
+  ]
+}

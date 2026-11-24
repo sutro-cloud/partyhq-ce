@@ -30,6 +30,9 @@ describe('openai provider', () => {
     expect(form.get('size')).toBe('512x512');
     expect(form.get('prompt')).toContain('chunky toy style');
     expect(form.get('prompt')).toContain('second image shows a DIFFERENT person');
+    expect(form.get('background')).toBe('transparent');
+    expect(form.get('prompt')).toContain('Fully transparent background');
+    expect(form.get('prompt')).toContain('Do not copy its background');
     const [sentPhoto, sentStyle] = form.getAll('image[]') as File[];
     expect(Buffer.from(await sentPhoto!.arrayBuffer()).toString()).toBe('photo-bytes');
     expect(sentPhoto!.name).toBe('photo.jpg');
@@ -45,6 +48,15 @@ describe('openai provider', () => {
     expect(form.get('prompt')).not.toContain('second image');
   });
 
+  it('passes extra instructions for one avatar, and leaves them out when there are none', async () => {
+    const fetchMock = stubFetch(imageReply(GIF_BYTES), imageReply(GIF_BYTES));
+    const generate = openAiProvider({ apiKey: 'k', model: 'm' });
+    await generate({ photo, reference, style: 's', instructions: 'Her eyes are green' });
+    await generate({ photo, reference, style: 's' });
+    expect(sentForm(fetchMock, 0).get('prompt')).toContain('Also follow these instructions about this person: Her eyes are green');
+    expect(sentForm(fetchMock, 1).get('prompt')).not.toContain('Also follow these instructions');
+  });
+
   it('asks for the same character pulling the reaction face, hands-free', async () => {
     const fetchMock = stubFetch(imageReply(GIF_BYTES));
     await openAiProvider({ apiKey: 'k', model: 'm' })({ photo, reference: null, style: 's', reaction: 'cry' });
@@ -53,6 +65,8 @@ describe('openai provider', () => {
     expect(prompt).toContain('tears streaming');
     expect(prompt).toContain('No hands');
     expect(prompt).not.toContain('photo of the person');
+    expect(prompt).toContain('Fully transparent background');
+    expect(sentForm(fetchMock).get('background')).toBe('transparent');
   });
 
   it('falls back to a still PNG when GIF output is refused', async () => {

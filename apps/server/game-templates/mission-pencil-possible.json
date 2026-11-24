@@ -1,0 +1,18 @@
+{
+  "name": "Mission Pencil Possible",
+  "emoji": "✏️",
+  "tagline": "",
+  "instructions": "Two teammates hold opposite ends of a string, with a pencil hanging from it by a binder clip.\nWork together to tilt and adjust the string, guiding the pencil toward the bottle.\nCarefully lower the pencil into the bottle!\n\n🥇 1st Place: First team to get the pencil into the bottle.\n🥈 2nd Place: Second team to succeed.\n🥉 3rd Place: Third team to succeed.",
+  "type": "stopwatch",
+  "playMode": "together",
+  "durationSec": 300,
+  "ranking": "first-wins",
+  "words": [],
+  "scene": "race",
+  "videoUrl": "https://www.instagram.com/p/DKAXNuQvKOd/",
+  "tags": [
+    "teamwork",
+    "balance",
+    "string"
+  ]
+}

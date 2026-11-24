@@ -115,6 +115,22 @@ describe('avatar generation', () => {
     expect((await t.call(routes.setAvatarStyle, { cookie, body: { playerId: other.id } })).status).toBe(409);
   });
 
+  it('sends the extra instructions for that one drawing only', async () => {
+    const seen: AvatarRequest[] = [];
+    const { t, cookie, player, upload, settled } = await setup(async (request) => {
+      if (!request.reaction) seen.push(request);
+      return pngAvatar();
+    });
+    await upload();
+    await t.call(routes.generatePlayerAvatar, { cookie, params: { id: player.id }, body: { instructions: '  Her eyes are green ' } });
+    await settled();
+    await t.call(routes.generatePlayerAvatar, { cookie, params: { id: player.id } });
+    await settled();
+    expect(seen.map((request) => request.instructions)).toEqual(['Her eyes are green', undefined]);
+    const tooLong = await t.call(routes.generatePlayerAvatar, { cookie, params: { id: player.id }, body: { instructions: 'x'.repeat(301) } });
+    expect(tooLong.status).toBe(400);
+  });
+
   it('records the provider error when generation fails, and can retry', async () => {
     let calls = 0;
     const { t, cookie, player, upload, settled } = await setup(async () => {

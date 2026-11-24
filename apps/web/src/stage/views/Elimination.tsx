@@ -216,8 +216,11 @@ export function PotatoView({ state, show, tv, game }: GameViewProps<StateOf<'pot
   );
 }
 
-/** How loud the song plays while an action is read out, so the voice comes through. */
-const DUCKED_VOLUME = 0.25;
+/**
+ * Random action's song stays under the voice: half volume while the game runs, and lower still while
+ * an action is read out. The clips are evened out on the server to a little louder than a song.
+ */
+const ACTION_MUSIC = { playing: 0.5, speaking: 0.2 };
 
 /**
  * Reads each new action out loud on the TV, since the players are busy and not watching the screen:
@@ -274,7 +277,7 @@ export function ActionView({ state, show, tv, game }: GameViewProps<StateOf<'act
   const going = state.action !== null && standing(show, game, state.outs).winner === null;
   return (
     <>
-      {tv && song && <SongPlayer song={song} state={going ? 'playing' : 'paused'} volume={speaking ? DUCKED_VOLUME : 1} />}
+      {tv && song && <SongPlayer song={song} state={going ? 'playing' : 'paused'} volume={speaking ? ACTION_MUSIC.speaking : ACTION_MUSIC.playing} />}
       <EliminationStage
         tv={tv}
         game={game}

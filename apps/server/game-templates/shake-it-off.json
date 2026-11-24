@@ -1,0 +1,18 @@
+{
+  "name": "Shake it off",
+  "emoji": "💃",
+  "tagline": "",
+  "instructions": "Two players from each team get 25 Post-it notes each stuck all over their bodies.\nWhen the music starts, dance, jump, and shake to get as many Post-its off as possible!\nNo hands allowed! Only dancing and shaking.\nYou have 1 minute to shake them off!\n\n🥇 1st Place: Team with the fewest Post-its remaining.\n🥈 2nd Place: Team with the second-fewest.\n🥉 3rd Place: Team with the most Post-its remaining.\n\nTiebreaker: Tied teams compete in a 30-second shake-off!",
+  "type": "countdown",
+  "playMode": "together",
+  "durationSec": 60,
+  "ranking": "first-wins",
+  "words": [],
+  "scene": "hop",
+  "videoUrl": "https://www.instagram.com/p/Dfu_IUMMm2Z/",
+  "tags": [
+    "dance",
+    "music",
+    "post-its"
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "Flip Tac Toe",
+  "emoji": "⭕",
+  "tagline": "",
+  "instructions": "Two teams compete at a time.\nFlip your water bottle until it lands upright!\nEach successful flip lets you place or move ONE token on the Tic Tac Toe board.\nKeep flipping and moving your tokens until someone gets 3 in a row!\nEvery team plays 2 matches, facing both opposing teams.\n\n🥇 1st Place: Team with the most wins.\n🥈 2nd Place: Team with the second-most wins.\n🥉 3rd Place: Team with the fewest wins.\n\nTiebreaker: If all teams win once, the fastest winning times determine the rankings!",
+  "type": "roundrobin",
+  "playMode": "together",
+  "durationSec": 180,
+  "ranking": "first-wins",
+  "words": [],
+  "scene": "toss",
+  "videoUrl": "https://www.instagram.com/p/DdnR0gyuUZ0/",
+  "tags": [
+    "head-to-head",
+    "bottle-flip"
+  ]
+}

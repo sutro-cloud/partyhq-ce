@@ -73,6 +73,31 @@ export const CreateGameBody = z.object({
   scene: SceneKey.default('race'),
   videoUrl: VideoUrl.nullable().default(null),
 });
+/** Optional words for the AI about this one drawing, such as "Her eyes are green". */
+export const GenerateAvatarBody = z.object({ instructions: z.string().trim().max(300).optional() }).optional();
+
+/** A library template's id, which is its file's name: `stache-and-dash` for `stache-and-dash.json`. */
+export const GameTemplateId = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, 'Template ids are lowercase words joined by dashes').max(60);
+const TemplateTag = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, 'Tags are lowercase words joined by dashes').max(24);
+/**
+ * A ready-made game in the library: how to set one up, with nothing from a room in it (no players,
+ * results, or uploads; videos are links). A template file holds everything but the id.
+ */
+export const GameTemplateFile = CreateGameBody.extend({ playMode: PlayMode, tags: z.array(TemplateTag).max(8) }).strict();
+export const GameTemplate = GameTemplateFile.extend({ id: GameTemplateId });
+export type GameTemplate = z.infer<typeof GameTemplate>;
+/** Every filter is optional; `q` matches words anywhere in a template, ignoring case and accents. */
+export const GameTemplateQuery = z.object({
+  q: z.string().trim().max(80).optional(),
+  type: GameType.optional(),
+  playMode: PlayMode.optional(),
+  tag: TemplateTag.optional(),
+});
+export type GameTemplateQuery = z.infer<typeof GameTemplateQuery>;
+/** The matching templates, and every tag in the library for the filter chips. */
+export const GameTemplateList = z.object({ templates: z.array(GameTemplate), tags: z.array(z.string()) });
+export const FromTemplateBody = z.object({ templateId: GameTemplateId });
+
 /** Setting videoUrl replaces an uploaded video; null clears a linked (YouTube or Instagram) video. */
 export const UpdateGameBody = z.object({
   name: Name.optional(),
@@ -128,6 +153,8 @@ export type RouteDef = {
   auth: RouteAuth;
   /** A zod schema for JSON bodies, or 'multipart' for a single file field named "file". */
   body?: z.ZodType | 'multipart';
+  /** A zod schema for the query string. Every field arrives as a string, or not at all. */
+  query?: z.ZodType;
   response: z.ZodType;
 };
 
@@ -154,7 +181,7 @@ export const routes = {
   /** A player can change their own photo and avatar; the host can change anyone's. */
   uploadPlayerPhoto: route({ method: 'POST', path: '/api/players/:id/photo', auth: 'user', body: 'multipart', response: Player }),
   uploadPlayerAvatar: route({ method: 'POST', path: '/api/players/:id/avatar', auth: 'user', body: 'multipart', response: Player }),
-  generatePlayerAvatar: route({ method: 'POST', path: '/api/players/:id/avatar/generate', auth: 'user', response: Player }),
+  generatePlayerAvatar: route({ method: 'POST', path: '/api/players/:id/avatar/generate', auth: 'user', body: GenerateAvatarBody, response: Player }),
   /** Draws the reaction faces the player is missing; a new avatar redraws them all on its own. */
   generatePlayerReactions: route({ method: 'POST', path: '/api/players/:id/reactions/generate', auth: 'user', response: Player }),
   /** Head sheets for avatar or photo URLs, in the same order; null for a URL that cannot be a head. */
@@ -177,6 +204,10 @@ export const routes = {
   listGames: route({ method: 'GET', path: '/api/games', auth: 'user', response: z.array(Game) }),
   getGame: route({ method: 'GET', path: '/api/games/:id', auth: 'user', response: Game }),
   createGame: route({ method: 'POST', path: '/api/games', auth: 'admin', body: CreateGameBody, response: Game }),
+  /** Searches the game library, which is the same for every room. */
+  listGameTemplates: route({ method: 'GET', path: '/api/game-templates', auth: 'admin', query: GameTemplateQuery, response: GameTemplateList }),
+  /** Adds a library game to this room, as if the host had typed it in. */
+  createGameFromTemplate: route({ method: 'POST', path: '/api/games/from-template', auth: 'admin', body: FromTemplateBody, response: Game }),
   updateGame: route({ method: 'PATCH', path: '/api/games/:id', auth: 'admin', body: UpdateGameBody, response: Game }),
   deleteGame: route({ method: 'DELETE', path: '/api/games/:id', auth: 'admin', response: Ok }),
   reorderGames: route({ method: 'PUT', path: '/api/games/order', auth: 'admin', body: ReorderBody, response: z.array(Game) }),
@@ -219,6 +250,15 @@ export type PathParams<P extends string> = P extends `${string}:${infer Param}/$
 
 export type RouteBody<R extends RouteDef> = R['body'] extends z.ZodType ? z.input<R['body']> : R['body'] extends 'multipart' ? File | Blob : undefined;
 export type RouteResponse<R extends RouteDef> = z.infer<R['response']>;
+export type RouteQuery<R extends RouteDef> = R['query'] extends z.ZodType ? z.input<R['query']> : undefined;
+
+/** `?a=1&b=2` from the defined values, or '' when there are none. */
+export function buildQuery(query: Record<string, string | undefined> | undefined): string {
+  const params = new URLSearchParams();
+  for (const [key, value] of Object.entries(query ?? {})) if (value !== undefined && value !== '') params.set(key, value);
+  const text = params.toString();
+  return text ? `?${text}` : '';
+}
 
 export function buildPath<P extends string>(path: P, params: PathParams<P>): string {
   return path.replace(/:([A-Za-z]+)/g, (_match, key: string) => {

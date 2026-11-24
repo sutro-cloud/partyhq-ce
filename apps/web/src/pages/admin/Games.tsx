@@ -2,12 +2,12 @@ import { DndContext, KeyboardSensor, PointerSensor, closestCenter, useSensor, us
 import { SortableContext, arrayMove, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { gameSong, type Game } from '@playgiving/shared';
-import { Check, ChevronRight, Clapperboard, GripVertical, Music, Plus } from 'lucide-react';
+import { BookOpen, Check, ChevronRight, Clapperboard, GripVertical, Music, Plus } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { entityQueries, queryClient, useApi, useGames, useSettings } from '../../api/queries.ts';
 import { formatDuration } from '../../lib/text.ts';
-import { Button } from '../../ui/Button.tsx';
+import { Button, LinkButton } from '../../ui/Button.tsx';
 import { cn } from '../../ui/cn.ts';
 import { ErrorNote, Field, TextInput } from '../../ui/fields.tsx';
 import { Empty, Loading } from '../../ui/misc.tsx';
@@ -107,15 +107,21 @@ export function AdminGamesPage() {
     <div className="mx-auto flex w-full max-w-2xl flex-col gap-4">
       <div className="flex items-center justify-between gap-3">
         <SectionTitle className="text-4xl">Games</SectionTitle>
-        <Button onClick={() => setAdding(true)}>
-          <Plus className="size-5" strokeWidth={3} />
-          Game
-        </Button>
+        <div className="flex gap-2">
+          <LinkButton to="/admin/games/library" variant="gold">
+            <BookOpen className="size-5" strokeWidth={2.75} />
+            Library
+          </LinkButton>
+          <Button onClick={() => setAdding(true)}>
+            <Plus className="size-5" strokeWidth={3} />
+            Game
+          </Button>
+        </div>
       </div>
       <ErrorNote error={reorder.error} />
       {games.length === 0 && (
         <Empty emoji="🎲" title="No games yet">
-          Add your first mini game.
+          Add your first mini game, or pick ready-made ones from the <Link to="/admin/games/library" className="underline">library</Link>.
         </Empty>
       )}
       <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>

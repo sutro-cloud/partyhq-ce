@@ -1,0 +1,17 @@
+{
+  "name": "Copy that!",
+  "emoji": "🧠",
+  "tagline": "",
+  "instructions": "A hidden pyramid of 10 cups, 4 levels, and 4 different colors will be revealed for 5 seconds.\nMemorize the position of each color!\nOnce hidden again, you'll have 1 minute to recreate the exact pyramid.\n\n🥇 1st Place: Most cups in the correct positions.\n🥈 2nd Place: Second most accurate.\n🥉 3rd Place: Third most accurate.\n\nTiebreaker: If teams have the same score, the fastest to finish wins!",
+  "type": "countdown",
+  "playMode": "together",
+  "durationSec": 60,
+  "ranking": "first-wins",
+  "words": [],
+  "scene": "think",
+  "videoUrl": "https://www.instagram.com/p/DSpW1lHEdpQ/",
+  "tags": [
+    "memory",
+    "cups"
+  ]
+}

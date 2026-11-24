@@ -9,12 +9,15 @@ import type { SongAudioDownloads } from './media/songAudio.ts';
 import type { SpeechClips } from './media/speech.ts';
 import type { Realtime } from './realtime/socket.ts';
 import type { ThemeService } from './theme/service.ts';
+import type { GameTemplate } from '@playgiving/shared';
 
 export type Deps = {
   config: Config;
   db: Db;
   uploads: Uploads;
   live: LiveRooms;
+  /** The game library, read from disk at start. */
+  gameTemplates: readonly GameTemplate[];
   realtime: Realtime;
   avatars: AvatarService;
   themes: ThemeService;

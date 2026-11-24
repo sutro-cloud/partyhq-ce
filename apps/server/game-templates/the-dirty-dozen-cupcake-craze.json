@@ -1,0 +1,17 @@
+{
+  "name": "The Dirty Dozen Cupcake Craze",
+  "emoji": "🧁",
+  "tagline": "",
+  "instructions": "Pick up a ping pong ball from your team's bucket.\nWalk to the other side and place it in the cupcake tray.\nReturn and tag the next teammate!\nDropped your ball? Go back to the starting line and try again!\n\n🥇 1st Place: First team to fill all 12 cupcake slots.\n🥈 2nd Place: Second team to finish.\n🥉 3rd Place: Third team to finish.",
+  "type": "stopwatch",
+  "playMode": "together",
+  "durationSec": 300,
+  "ranking": "first-wins",
+  "words": [],
+  "scene": "race",
+  "videoUrl": "https://www.instagram.com/p/Dfe5PPkv3jp/",
+  "tags": [
+    "relay",
+    "ping-pong-balls"
+  ]
+}

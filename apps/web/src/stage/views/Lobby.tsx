@@ -1,5 +1,5 @@
 import { motion } from 'motion/react';
-import { useRef } from 'react';
+import { useLayoutEffect, useRef, useState, type Ref } from 'react';
 import { REACTIONS } from '@playgiving/shared';
 import { useLive } from '../../api/live.ts';
 import type { Game } from '@playgiving/shared';
@@ -38,6 +38,8 @@ type RosterFit = { avatar: number; font: number; lines: 1 | 2; cell: number };
 
 const AVATAR_SIZES = [22, 19, 16.5, 14.5, 13.5, 12.5, 11.5, 10.5, 9.5, 8.5, 7.5, 6.5, 5.5];
 const ROSTER_GAP = { x: 1.6, y: 1 };
+/** The scores footer, in vmin: the place line, then a row of won-game badges once anyone has won. */
+const FOOTER = { border: 0.4, padY: 0.7, line: 2.5, gap: 0.6, badge: 3.2 };
 /** About how wide a character of a name is, as a share of the font size. */
 const CHAR_WIDTH = 0.56;
 
@@ -67,13 +69,17 @@ type CardProps = {
   roster: Roster;
   standing?: { place: number; points: number };
   wins: Game[];
+  /** Every card shows the badge row once any team has won, so the cards stay the same height. */
+  badgeRow: boolean;
+  /** Set on the first card only: its body is measured to size every card's faces. */
+  bodyRef?: Ref<HTMLDivElement>;
   index: number;
   fit: RosterFit;
   chats: Chat[];
   faceRef: (playerId: string) => (el: HTMLElement | null) => void;
 };
 
-function TvRosterCard({ roster, standing, wins, index, fit, chats, faceRef }: CardProps) {
+function TvRosterCard({ roster, standing, wins, badgeRow, bodyRef, index, fit, chats, faceRef }: CardProps) {
   const { team } = roster;
   // Once a game is scored (`standing` is set), each face matches the team's place.
   const mood = standing ? moodForPlace(standing.place, true) : 'happy';
@@ -86,16 +92,17 @@ function TvRosterCard({ roster, standing, wins, index, fit, chats, faceRef }: Ca
       initial={{ opacity: 0, y: 60, rotate: index % 2 === 0 ? -3 : 3 }}
       animate={{ opacity: 1, y: 0, rotate: 0 }}
       transition={{ type: 'spring', stiffness: 220, damping: 18, delay: 0.15 + index * 0.08 }}
-      className="flex min-h-0 flex-col overflow-hidden rounded-[3vmin] border-[0.5vmin] border-ink bg-cream shadow-[0_1vmin_0_0_var(--color-ink)]"
+      className="@container flex min-h-0 flex-col overflow-hidden rounded-[3vmin] border-[0.5vmin] border-ink bg-cream shadow-[0_1vmin_0_0_var(--color-ink)]"
     >
       <header
-        className="flex shrink-0 items-center justify-center gap-[1.2vmin] border-b-[0.5vmin] border-ink px-[2vmin] py-[1.1vmin] font-display text-[3.8vmin] leading-none"
+        className="flex shrink-0 items-center justify-center gap-[1.2vmin] border-b-[0.5vmin] border-ink px-[2vmin] py-[1.1vmin] font-display text-[min(3.8vmin,8.5cqw)] leading-none"
         style={{ background: team.color, color: textOn(team.color) }}
       >
         <span aria-hidden>{team.emoji}</span>
         <span className="min-w-0 truncate">{team.name}</span>
       </header>
       <div
+        ref={bodyRef}
         className="flex min-h-0 flex-1 flex-wrap content-center items-start justify-center p-[1.6vmin]"
         style={{ columnGap: `${ROSTER_GAP.x}vmin`, rowGap: `${ROSTER_GAP.y}vmin` }}
       >
@@ -119,34 +126,58 @@ function TvRosterCard({ roster, standing, wins, index, fit, chats, faceRef }: Ca
         ))}
       </div>
       {standing && (
-        <footer className="flex shrink-0 items-center justify-center gap-[1vmin] border-t-[0.4vmin] border-ink bg-paper py-[0.8vmin] font-display text-[2.8vmin] leading-none">
-          {MEDALS[standing.place - 1] && <span aria-hidden>{MEDALS[standing.place - 1]}</span>}
-          <span>
+        <footer
+          className="flex shrink-0 flex-col items-center border-ink bg-paper font-display leading-none"
+          style={{ borderTopWidth: `${FOOTER.border}vmin`, paddingBlock: `${FOOTER.padY}vmin`, rowGap: `${FOOTER.gap}vmin` }}
+        >
+          <p className="flex items-center gap-[0.8vmin]" style={{ fontSize: `${FOOTER.line}vmin`, height: `${FOOTER.line}vmin` }}>
+            {MEDALS[standing.place - 1] && <span aria-hidden>{MEDALS[standing.place - 1]}</span>}
             {ordinal(standing.place)} place · {standing.points} pts
-          </span>
-          {wins.map((game) => (
-            <span
-              key={game.id}
-              className="flex size-[3.6vmin] items-center justify-center rounded-full border-[0.35vmin] border-ink bg-gold text-[2vmin]"
-              title={`Won ${game.name}`}
-              aria-label={`Won ${game.name}`}
-            >
-              {game.emoji}
-            </span>
-          ))}
+          </p>
+          {badgeRow && (
+            <ul className="flex max-w-full items-center justify-center gap-[0.7vmin] overflow-hidden" style={{ height: `${FOOTER.badge}vmin` }} aria-label="Games won">
+              {wins.map((game) => (
+                <li
+                  key={game.id}
+                  className="flex shrink-0 items-center justify-center rounded-full border-[0.3vmin] border-ink bg-gold text-[1.8vmin]"
+                  style={{ width: `${FOOTER.badge}vmin`, height: `${FOOTER.badge}vmin` }}
+                  title={`Won ${game.name}`}
+                  aria-label={`Won ${game.name}`}
+                >
+                  {game.emoji}
+                </li>
+              ))}
+            </ul>
+          )}
         </footer>
       )}
     </motion.div>
   );
 }
 
-/** Card body size in vmin on a 16:9 screen, from the fixed heights around the grid (the title's depends on its size). */
-function cardBody(columns: number, cardRows: number, scored: boolean, compactTitle: boolean): { w: number; h: number } {
-  const gridH = compactTitle ? 68.5 : 64.3;
-  return {
-    w: (177.8 - 10 - 2.5 * (columns - 1)) / columns - 4.2,
-    h: (gridH - 2.5 * (cardRows - 1)) / cardRows - 10.7 - (scored ? 4.8 : 0),
-  };
+/**
+ * The inside of a card, in vmin, measured as laid out and again whenever the screen changes. Cards
+ * share one grid row height and column width, so the first card speaks for all of them. Its size
+ * comes from the grid, never from the faces inside, so measuring it cannot loop.
+ */
+function useCardBody(): [Ref<HTMLDivElement>, { w: number; h: number }] {
+  const [element, setElement] = useState<HTMLDivElement | null>(null);
+  const [size, setSize] = useState({ w: 0, h: 0 });
+  useLayoutEffect(() => {
+    if (!element) return;
+    const measure = () => {
+      const vmin = Math.min(window.innerWidth, window.innerHeight) / 100;
+      const style = getComputedStyle(element);
+      const w = element.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+      const h = element.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom);
+      setSize((old) => (Math.abs(old.w - w / vmin) < 0.1 && Math.abs(old.h - h / vmin) < 0.1 ? old : { w: w / vmin, h: h / vmin }));
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [element]);
+  return [setElement, size];
 }
 
 export function LobbyView({ show, tv }: ViewProps<StateOf<'lobby'>>) {
@@ -200,16 +231,16 @@ function TvLobby({ show, waiting, address, moodOf }: { show: Show; waiting: stri
   const { chats, faceRef } = useLobbyChatter(rosters, moodOf, root);
   const scored = results.length > 0;
   const columns = rosters.length <= 4 ? Math.max(1, rosters.length) : Math.ceil(rosters.length / 2);
-  const cardRows = Math.max(1, Math.ceil(rosters.length / columns));
   // With teams to show, a smaller title leaves their faces more room.
   const compactTitle = rosters.length > 0 || settings.eventTitle.length > 16;
-  const body = cardBody(columns, cardRows, scored, compactTitle);
+  const badgeRow = scored && rosters.some((r) => (show.winsByTeam.get(r.team.id)?.length ?? 0) > 0);
+  const [bodyRef, body] = useCardBody();
   const longestName = Math.max(0, ...rosters.flatMap((r) => r.players.map((p) => p.name.length)));
   const fit = fitRoster(Math.max(0, ...rosters.map((r) => r.players.length)), longestName, body.w, body.h);
   return (
     <div ref={root} className="absolute inset-0 flex flex-col items-center gap-[2.5vmin] px-[5vmin] pt-[3vmin] pb-[3.5vmin]">
       <Sunburst className="opacity-70" />
-      <Wordmark className={cn('relative shrink-0', compactTitle ? 'text-[10vmin]' : 'text-[14vmin]')} />
+      <Wordmark className={cn('relative shrink-0', compactTitle ? 'text-[min(10vmin,5.6vw)]' : 'text-[min(14vmin,7.8vw)]')} />
       <div className="relative grid min-h-0 w-full flex-1 auto-rows-fr gap-[2.5vmin]" style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }}>
         {rosters.length === 0 && (
           <div className="self-center justify-self-center text-[3vmin]">
@@ -224,6 +255,8 @@ function TvLobby({ show, waiting, address, moodOf }: { show: Show; waiting: stri
               roster={roster}
               standing={standing}
               wins={show.winsByTeam.get(roster.team.id) ?? []}
+              badgeRow={badgeRow}
+              bodyRef={i === 0 ? bodyRef : undefined}
               index={i}
               fit={fit}
               chats={chats}
@@ -232,13 +265,14 @@ function TvLobby({ show, waiting, address, moodOf }: { show: Show; waiting: stri
           );
         })}
       </div>
-      <footer className="relative flex shrink-0 items-center gap-[3vmin]">
-        <p className="font-display text-[5vmin] text-cream ink-outline">
+      {/* Sized by the screen's width too, so a squarer screen keeps the line from running long; 16:9 looks the same. */}
+      <footer className="relative flex shrink-0 items-center gap-[min(3vmin,1.7vw)]">
+        <p className="font-display text-[min(5vmin,2.9vw)] text-cream ink-outline">
           {waiting}
           <WaitingDots />
         </p>
         {address && (
-          <p className="rounded-full border-[0.45vmin] border-ink bg-gold px-[2.6vmin] py-[1vmin] font-display text-[3.2vmin] shadow-[0_0.7vmin_0_0_var(--color-ink)]">
+          <p className="rounded-full border-[0.14em] border-ink bg-gold px-[0.8em] py-[0.3em] font-display text-[min(3.2vmin,1.9vw)] shadow-[0_0.22em_0_0_var(--color-ink)]">
             📱 Join at <span className="font-sans font-bold">{address}</span>
           </p>
         )}

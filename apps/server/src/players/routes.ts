@@ -112,9 +112,9 @@ export function registerPlayerRoutes({ db, uploads, handle, realtime, avatars }:
     return toPlayer(row);
   });
 
-  handle(routes.generatePlayerAvatar, ({ id, user }) => {
+  handle(routes.generatePlayerAvatar, ({ id, user, body }) => {
     requireSelfOrHost(user, id);
-    return toPlayer(avatars.start(id));
+    return toPlayer(avatars.start(id, body?.instructions || undefined));
   });
   handle(routes.generatePlayerReactions, ({ id, user }) => {
     requireSelfOrHost(user, id);

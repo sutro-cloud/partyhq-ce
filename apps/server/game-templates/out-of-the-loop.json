@@ -1,0 +1,18 @@
+{
+  "name": "Out of the loop!",
+  "emoji": "➰",
+  "tagline": "",
+  "instructions": "Players stand inside a giant elastic loop, keeping it at waist level with their hands up.\nWhen the music starts, dance and move around!\nWhen the music stops, everyone must escape the loop!\nThe last player caught inside the loop is OUT!\nKeep playing until only one team remains!\n\n🥇 1st Place: Last team with players remaining.\n🥈 2nd Place: Second-to-last team eliminated.\n🥉 3rd Place: First team to lose all its players.",
+  "type": "hotpotato",
+  "playMode": "together",
+  "durationSec": 30,
+  "ranking": "first-wins",
+  "words": [],
+  "scene": "hop",
+  "videoUrl": "https://www.instagram.com/p/DRRF6cNkX5g/",
+  "tags": [
+    "dance",
+    "music",
+    "elimination"
+  ]
+}

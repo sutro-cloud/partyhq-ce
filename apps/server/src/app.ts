@@ -1,4 +1,6 @@
 import { existsSync } from 'node:fs';
+import type { GameTemplate } from '@playgiving/shared';
+import { loadGameTemplates } from './games/templates.ts';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import fastifyCookie from '@fastify/cookie';
@@ -49,6 +51,8 @@ export type BuildAppOptions = {
   speak?: Speak | null;
   /** The built web app to serve at `/`. Defaults to apps/web/dist when it exists. */
   webDist?: string | null;
+  /** The game library. Defaults to the files in apps/server/game-templates. */
+  gameTemplates?: readonly GameTemplate[];
   logger?: boolean;
 };
 
@@ -56,7 +60,18 @@ const PURGE_EVERY_MS = 10_000;
 const BACKEND_PREFIXES = ['/api', '/uploads', '/socket.io'];
 const isBackendPath = (url: string) => BACKEND_PREFIXES.some((prefix) => url === prefix || url.startsWith(`${prefix}/`) || url.startsWith(`${prefix}?`));
 
-export async function buildApp({ config, db, avatarProvider, drawLogo = null, downloadVideo = null, downloadAudio = null, speak = null, webDist, logger = true }: BuildAppOptions) {
+export async function buildApp({
+  config,
+  db,
+  avatarProvider,
+  drawLogo = null,
+  downloadVideo = null,
+  downloadAudio = null,
+  speak = null,
+  webDist,
+  gameTemplates = loadGameTemplates(),
+  logger = true,
+}: BuildAppOptions) {
   const app = Fastify({ logger: logger ? { level: 'warn' } : false });
   const defaultDist = path.join(REPO_ROOT, 'apps/web/dist');
   const webRoot = webDist === undefined ? (existsSync(defaultDist) ? defaultDist : null) : webDist;
@@ -140,6 +155,7 @@ export async function buildApp({ config, db, avatarProvider, drawLogo = null, do
     db,
     uploads,
     live,
+    gameTemplates,
     realtime,
     avatars,
     themes,

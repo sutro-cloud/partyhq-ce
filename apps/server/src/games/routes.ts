@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
-import { defaultPlayMode, parseVideoLink, parseYouTubeId, routes, type GameId } from '@playgiving/shared';
+import { CreateGameBody, defaultPlayMode, parseVideoLink, parseYouTubeId, routes, type GameId } from '@playgiving/shared';
+import type { z } from 'zod';
 import { and, asc, eq, inArray, max } from 'drizzle-orm';
 import { type Db, games, players } from '@playgiving/db';
 import { toGame, type GameRow } from '../db/mappers.ts';
@@ -7,6 +8,7 @@ import type { Deps } from '../deps.ts';
 import { OK } from '../http.ts';
 import { HttpError, notFound } from '../http-error.ts';
 import { applyOrder } from '../order.ts';
+import { searchGameTemplates } from './templates.ts';
 
 /** Every listed player must exist in the room; duplicates collapse. */
 function requirePlayers(db: Db, roomId: string, ids: readonly string[]): string[] {
@@ -40,7 +42,7 @@ const uploadedVideo = (row: GameRow) => (row.videoKind === 'file' ? row.videoRef
 /** Video columns that say nothing is downloading and the video did not come from a link. */
 const NO_DOWNLOAD = { videoSource: null, videoJob: 'idle', videoJobError: null } as const;
 
-export function registerGameRoutes({ db, uploads, handle, realtime, live, downloads, songAudio, speech }: Deps): void {
+export function registerGameRoutes({ db, uploads, handle, realtime, live, downloads, songAudio, speech, gameTemplates }: Deps): void {
   const media = { songAudio: songAudio.status, speechClip: speech.url };
   /** A random action game's actions get voice clips, read aloud on the TV. */
   const voice = (row: GameRow) => {
@@ -71,7 +73,8 @@ export function registerGameRoutes({ db, uploads, handle, realtime, live, downlo
 
   handle(routes.getGame, ({ id }) => toGame(requireGame(db, id), media));
 
-  handle(routes.createGame, ({ body, roomId }) => {
+  /** Adds a game to the end of the room's list, the same way whether the host typed it or picked it from the library. */
+  const insertGame = (roomId: string, body: z.output<typeof CreateGameBody>) => {
     const video = body.videoUrl === null ? { videoKind: 'none' as const, videoRef: null, ...NO_DOWNLOAD } : linkedVideo(body.videoUrl);
     const top =
       db
@@ -103,6 +106,20 @@ export function registerGameRoutes({ db, uploads, handle, realtime, live, downlo
     downloadIfInstagram(row);
     voice(row);
     return toGame(row, media);
+  };
+
+  handle(routes.createGame, ({ body, roomId }) => insertGame(roomId, body));
+
+  handle(routes.listGameTemplates, ({ query }) => ({
+    templates: searchGameTemplates(gameTemplates, query),
+    tags: [...new Set(gameTemplates.flatMap((t) => t.tags))].sort(),
+  }));
+
+  handle(routes.createGameFromTemplate, ({ body, roomId }) => {
+    const template = gameTemplates.find((t) => t.id === body.templateId);
+    if (!template) throw new HttpError(404, 'That game is not in the library.');
+    const { id: _id, tags: _tags, ...game } = template;
+    return insertGame(roomId, game);
   });
 
   handle(routes.updateGame, async ({ id, body, roomId }) => {

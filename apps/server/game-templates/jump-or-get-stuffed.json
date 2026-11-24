@@ -1,0 +1,20 @@
+{
+  "name": "Jump or Get Stuffed!",
+  "emoji": "🦘",
+  "tagline": "",
+  "instructions": "Jump RIGHT when you hear “TURKEY!”\nJump LEFT when you hear “GRAVY!”\nJump the wrong way? You're OUT!\n\n🥇 1st Place: Last team standing\n🥈 2nd Place: Second team eliminated\n🥉 3rd Place: First team eliminated",
+  "type": "randomaction",
+  "playMode": "together",
+  "durationSec": 60,
+  "ranking": "first-wins",
+  "words": [
+    "TURKEY!",
+    "GRAVY!"
+  ],
+  "scene": "hop",
+  "videoUrl": "https://www.instagram.com/p/DS7ugF-kb0g/",
+  "tags": [
+    "listening",
+    "elimination"
+  ]
+}

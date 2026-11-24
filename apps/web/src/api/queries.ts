@@ -90,6 +90,7 @@ const TOUCHES: Partial<Record<RouteName, readonly DataEntity[]>> = {
   reorderTeams: ['teams'],
   assignTeams: ['players'],
   createGame: ['games'],
+  createGameFromTemplate: ['games'],
   updateGame: ['games'],
   deleteGame: ['games', 'results'],
   reorderGames: ['games'],

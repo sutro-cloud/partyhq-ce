@@ -20,6 +20,7 @@ export type Ctx<R extends RouteDef> = {
   roomId: R['auth'] extends 'public' ? string | null : string;
   id: R['path'] extends `${string}:id${string}` ? IdFor<R['path']> : undefined;
   body: BodyOf<R>;
+  query: R['query'] extends z.ZodType ? z.output<R['query']> : undefined;
 };
 
 export const OK = { ok: true } as const;
@@ -65,6 +66,13 @@ export function createHandle(app: FastifyInstance, { db, uploads }: { db: Db; up
           id = parsed.data;
         }
 
+        let query: unknown;
+        if (route.query) {
+          const parsed = route.query.safeParse(req.query);
+          if (!parsed.success) throw new HttpError(400, parsed.error.issues[0]?.message ?? 'Invalid search.');
+          query = parsed.data;
+        }
+
         let body: unknown;
         let upload: StoredUpload | null = null;
         if (bodySchema) {
@@ -85,6 +93,7 @@ export function createHandle(app: FastifyInstance, { db, uploads }: { db: Db; up
             roomId,
             id,
             body,
+            query,
           } as Ctx<typeof route>);
         } catch (error) {
           await uploads.remove(upload?.relPath);

@@ -1,0 +1,28 @@
+{
+  "name": "Guess who?",
+  "emoji": "🕵️",
+  "tagline": "",
+  "instructions": "One player from each team is chosen as the Guesser.\nTeams play one at a time.\nA mystery name is randomly drawn and displayed on the screen behind the Guesser.\nThe Guesser picks one teammate at a time to give ONE hint, then takes a guess!\nKeep asking for hints until you guess correctly. The clock is ticking!\n\n🥇 1st Place: First team to guess correctly.\n🥈 2nd Place: Second team to guess correctly.\n🥉 3rd Place: Last team to guess correctly.\n\nIf two teams guess correctly in the same round, it's a tie!",
+  "type": "guess",
+  "playMode": "turns",
+  "durationSec": 180,
+  "ranking": "first-wins",
+  "words": [
+    "Taylor Swift",
+    "Shakira",
+    "Lionel Messi",
+    "Cristiano Ronaldo",
+    "Michael Jackson",
+    "Dwayne Johnson (The Rock)",
+    "Ariana Grande",
+    "Justin Bieber",
+    "Jennifer Lopez",
+    "Bad Bunny"
+  ],
+  "scene": "think",
+  "videoUrl": null,
+  "tags": [
+    "guessing",
+    "celebrities"
+  ]
+}
