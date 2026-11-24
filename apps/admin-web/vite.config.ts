@@ -2,6 +2,7 @@ import { fileURLToPath } from 'node:url';
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import { defineConfig, loadEnv } from 'vite';
+import { publicHosts } from '../web/publicHosts.ts';
 
 const repoRoot = fileURLToPath(new URL('../..', import.meta.url));
 
@@ -16,6 +17,6 @@ export default defineConfig(({ mode }) => {
       // The game's components resolve React from apps/web; there must be one copy of each.
       dedupe: ['react', 'react-dom', 'react-router', 'motion', '@tanstack/react-query'],
     },
-    server: { port: 5174, strictPort: true, host: true, proxy: { '/api': server } },
+    server: { port: 5174, strictPort: true, host: true, allowedHosts: publicHosts(env), proxy: { '/api': server } },
   };
 });

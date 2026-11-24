@@ -155,8 +155,8 @@ All settings live in `.env` at the repository root.
 | `GEMINI_IMAGE_MODEL` | `gemini-2.5-flash-image` | The Gemini image model. |
 | `AVATAR_PROMPT` | built in | Replaces the art direction sent with each photo. |
 | `ADMIN_SERVICE_PORT` | `3100` | The admin service's HTTP port. |
-| `ADMIN_SERVICE_URL` | `http://localhost:5174` in dev, `http://localhost:3100` otherwise | The address people open the admin site at. Google returns sign-ins to `<this>/api/auth/google/callback`. |
-| `PLAY_URL` | `http://localhost:5173` in dev, `http://localhost:<PORT>` otherwise | The game's address, for the admin site's links and invite line. |
+| `ADMIN_SERVICE_URL` | `http://localhost:5174` in dev, `http://localhost:3100` otherwise | The address people open the admin site at, such as `https://admin.example.com`. Google returns sign-ins to `<this>/api/auth/google/callback`. |
+| `PLAY_URL` | `http://localhost:5173` in dev, `http://localhost:<PORT>` otherwise | The game's address, such as `https://example.com`, for the admin site's **Open** buttons and invite line. In `just dev`, both Vite servers also accept the hostnames in this and `ADMIN_SERVICE_URL`, so they can sit behind a proxy on those domains. |
 | `GOOGLE_CLIENT_ID` | empty | The Google OAuth client ID for admin sign-in. See [docs/google-oauth.md](docs/google-oauth.md). |
 | `GOOGLE_CLIENT_SECRET` | empty | The client's secret. |
 | `ADMIN_PASSWORD_AUTH` | `true` | Email-and-password accounts on the admin site. `false` hides the form and signs those accounts out. |
