@@ -12,7 +12,13 @@ describe('parseConfig', () => {
   });
 
   it('needs nothing set to start', () => {
-    expect(parseConfig({}).port).toBe(3000);
+    expect(parseConfig({})).toMatchObject({ port: 3000, secureCookies: false });
+  });
+
+  it('turns on Secure cookies only when SECURE_COOKIES says so', () => {
+    expect(parseConfig({ SECURE_COOKIES: 'true' }).secureCookies).toBe(true);
+    expect(parseConfig({ SECURE_COOKIES: 'off' }).secureCookies).toBe(false);
+    expect(() => parseConfig({ SECURE_COOKIES: 'maybe' })).toThrow();
   });
 
   it('infers the avatar provider from whichever key is set', () => {

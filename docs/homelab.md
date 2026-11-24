@@ -88,7 +88,10 @@ admin.example.com {
 ```sh
 PLAY_URL=https://play.example.com
 ADMIN_SERVICE_URL=https://admin.example.com
+SECURE_COOKIES=true
 ```
+
+`SECURE_COOKIES=true` keeps the game's login cookie off plain http. Leave it out if guests will also use the LAN address (`http://192.168.1.20:3000`): with it on, logins there don't stick.
 
 Uploads (videos up to 800 MB) go through the proxy. If it caps request bodies, as Nginx does at 1 MB by default, raise the cap for `play.example.com`.
 
@@ -101,13 +104,13 @@ This is what the cloud plan uses too. Cloudflare serves HTTPS on your domain and
 3. In the tunnel's **Public hostnames**, add:
 	- `play.example.com` to service `http://game:3000`
 	- `admin.example.com` to service `http://admin:3100`
-4. Set `PLAY_URL=https://play.example.com` and `ADMIN_SERVICE_URL=https://admin.example.com`, then start with the tunnel:
+4. Set `PLAY_URL=https://play.example.com`, `ADMIN_SERVICE_URL=https://admin.example.com`, and `SECURE_COOKIES=true`, then start with the tunnel:
 
 	```sh
 	docker compose --profile tunnel up -d
 	```
 
-Cloudflare's free plan caps uploads at 100 MB a request, so larger videos must be uploaded from the LAN address instead.
+Cloudflare's free plan caps uploads at 100 MB a request, so larger videos must be uploaded from the LAN address instead. That address is plain http, so logging in there needs `SECURE_COOKIES` off; turn it off for the upload, or keep videos under 100 MB.
 
 Behind a proxy or a tunnel, the game sees every request coming from the proxy. Its limit of 10 login attempts a minute per address then applies to everyone together. That's fine for a family party. Fixing it is on the launch plan ([public-launch-plan.md](public-launch-plan.md)).
 

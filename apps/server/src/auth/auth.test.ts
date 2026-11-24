@@ -25,6 +25,16 @@ describe('auth', () => {
     expect(me.body.player.username).toBe('host');
   });
 
+  it('marks the cookie Secure only when SECURE_COOKIES is on', async () => {
+    const secure = await startTestApp({ env: { SECURE_COOKIES: 'true' } });
+    try {
+      const login = await secure.call(routes.login, { body: { room: 'rc2026', username: 'host', pin: '1234' } });
+      expect(String(login.headers['set-cookie'])).toMatch(/; Secure/i);
+    } finally {
+      await secure.stop();
+    }
+  });
+
   it('never exposes the PIN hash in any response', async () => {
     const login = await t.call(routes.login, { body: { room: 'rc2026', username: 'host', pin: '1234' } });
     const list = await t.call(routes.listPlayers, { cookie: t.hostCookie() });

@@ -10,6 +10,8 @@ export type AvatarProviderName = 'openai' | 'gemini';
 export type Config = {
   port: number;
   host: string;
+  /** Marks the login cookie Secure, so browsers only send it over https. Off by default, because plain http on the Wi-Fi needs it off. */
+  secureCookies: boolean;
   dataDir: string;
   avatar: {
     /** The provider that will actually run: chosen or inferred, and only when its key is set. */
@@ -25,6 +27,13 @@ export type Config = {
 const Env = z.object({
   PORT: z.coerce.number().int().min(1).max(65535).default(3000),
   HOST: z.string().default('0.0.0.0'),
+  SECURE_COOKIES: z
+    .string()
+    .trim()
+    .toLowerCase()
+    .pipe(z.enum(['true', 'false', 'on', 'off', 'yes', 'no', '1', '0']))
+    .transform((value) => ['true', 'on', 'yes', '1'].includes(value))
+    .default(false),
   DATA_DIR: z.string().default('./data'),
   AVATAR_PROVIDER: z.enum(['openai', 'gemini', 'none']).optional(),
   OPENAI_API_KEY: z.string().optional(),
@@ -50,6 +59,7 @@ export function parseConfig(env: Record<string, string | undefined>): Config {
   return {
     port: parsed.PORT,
     host: parsed.HOST,
+    secureCookies: parsed.SECURE_COOKIES,
     dataDir: path.resolve(REPO_ROOT, parsed.DATA_DIR),
     avatar: {
       provider: resolveProvider(parsed.AVATAR_PROVIDER, keys),

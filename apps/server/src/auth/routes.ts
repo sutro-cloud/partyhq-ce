@@ -11,13 +11,13 @@ import { createSession, endSession, SESSION_COOKIE, SESSION_TTL_MS } from './ses
 // Compared against when the username is unknown so a miss costs the same time as a wrong PIN.
 const decoyHash = hashPin('000000');
 
-export function registerAuthRoutes({ db, handle }: Deps): void {
+export function registerAuthRoutes({ config, db, handle }: Deps): void {
   const signIn = (reply: FastifyReply, playerId: string) =>
     reply.setCookie(SESSION_COOKIE, createSession(db, playerId), {
       path: '/',
       httpOnly: true,
       sameSite: 'lax',
-      secure: false,
+      secure: config.secureCookies,
       maxAge: SESSION_TTL_MS / 1000,
     });
 

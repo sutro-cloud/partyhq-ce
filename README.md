@@ -162,6 +162,7 @@ All settings live in `.env` at the repository root, or in `deploy/homelab/.env` 
 | --- | --- | --- |
 | `PORT` | `3000` | The HTTP port. |
 | `HOST` | `0.0.0.0` | The interface to listen on. `0.0.0.0` lets other devices on the network connect. |
+| `SECURE_COOKIES` | `false` | Marks the game's login cookie Secure, so browsers send it only over https. Turn it on only when everyone opens the game at an `https://` address; with it on, logins don't stick at a plain `http://` address such as the Wi-Fi one. The admin site does this on its own when `ADMIN_SERVICE_URL` is `https://`. |
 | `DATA_DIR` | `./data` | The folder for the SQLite database and uploaded files. |
 | `AVATAR_PROVIDER` | empty | `openai`, `gemini`, or `none`. Empty picks whichever key is set. |
 | `OPENAI_API_KEY` | empty | The OpenAI key for avatar generation. |
