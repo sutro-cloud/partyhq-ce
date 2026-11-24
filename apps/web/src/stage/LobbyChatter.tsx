@@ -7,7 +7,10 @@ import type { Mood } from './moods.ts';
 /** A player saying something in the lobby: which face they pull, what they say, and where their face sits on the screen. */
 export type Chat = { id: number; playerId: string; kind: ReactionKind; text: string; x: number; y: number };
 
+/** One player speaks every CHAT_EVERY_MS; a bubble leaves well before the next, so two never overlap. */
+const CHAT_EVERY_MS = 6000;
 const SHOW_MS = 3800;
+const FIRST_CHAT_MS = 1800;
 
 /** `{team}` is the speaker's team, `{rival}` a player on another team, `{rivalTeam}` another team. */
 const LINES: Record<ReactionKind, string[]> = {
@@ -52,9 +55,9 @@ async function preload(url: string | undefined) {
 }
 
 /**
- * Keeps the TV lobby lively: every second or two a random player pulls one of their reaction faces
- * and says something, a few at a time on a big room. `faces` holds each player's face element, so
- * their bubble sits right above it.
+ * Keeps the TV lobby lively: every six seconds a random player pulls one of their reaction faces and
+ * says something, one at a time. `faces` holds each player's face element, so their bubble sits
+ * right above it.
  */
 export function useLobbyChatter(rosters: Roster[], moodOf: (teamId: string) => Mood, root: RefObject<HTMLElement | null>) {
   const faces = useRef(new Map<string, HTMLElement>());
@@ -79,7 +82,7 @@ export function useLobbyChatter(rosters: Roster[], moodOf: (teamId: string) => M
     const start = async () => {
       const { rosters, moodOf } = latest.current;
       const everyone = rosters.flatMap((roster) => roster.players.map((player) => ({ player, roster })));
-      if (active.size >= Math.min(3, Math.ceil(everyone.length / 8))) return;
+      if (active.size > 0) return;
       const pick = sample(everyone.filter(({ player }) => !active.has(player.id) && !recent.includes(player.id)));
       if (!pick) return;
       const { player, roster } = pick;
@@ -104,9 +107,9 @@ export function useLobbyChatter(rosters: Roster[], moodOf: (teamId: string) => M
 
     const tick = () => {
       void start();
-      later(tick, 1100 + Math.random() * 1500);
+      later(tick, CHAT_EVERY_MS);
     };
-    later(tick, 1800);
+    later(tick, FIRST_CHAT_MS);
     return () => {
       alive = false;
       timers.forEach(clearTimeout);

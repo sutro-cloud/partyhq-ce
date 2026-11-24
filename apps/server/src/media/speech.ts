@@ -12,15 +12,21 @@ export type Speak = (text: string) => Promise<Buffer>;
 
 /** How the host's voice sounds: a game show caller, one word or phrase at a time. */
 const VOICE_DIRECTION =
-  'You are a super excited game show announcer at a family party. Shout the words with huge energy and a big smile, like the most thrilling moment of the show, loud and clear, once. Do not add anything.';
+  'You are a super excited game show announcer at a family party. Shout the words fast and punchy, with huge energy and a big smile, like the most thrilling moment of the show, loud and clear, once. Do not draw them out. Do not add anything.';
 
 /**
  * Every clip is evened out to this loudness (LUFS), a little louder than a typical song (about -14),
  * so each word sounds the same and comes through over the music. Text to speech arrives near -24.
  */
 const CLIP_LUFS = -12;
-/** Bumped when the leveling itself changes, so old clips are made again. */
-const LEVELING = 2;
+/** Bumped when the clip processing changes, so old clips are made again. */
+const LEVELING = 3;
+/** ffmpeg reports an empty clip at -70 LUFS; anything this quiet has no word left in it. */
+const SILENT_LUFS = -60;
+/** Text to speech draws single words out; this plays them faster without changing the pitch. */
+const TEMPO = 1.3;
+/** Cuts the silence before and after the word, so it lands the moment it is called. */
+const TRIM = 'silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.02,areverse,silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.04,areverse';
 
 /** Shouted words have sharp peaks; squeezing them first lets the whole word come up to the target. */
 const COMPRESS = 'acompressor=threshold=-30dB:ratio=6:attack=2:release=60';
@@ -42,17 +48,24 @@ function ffmpeg(args: string[], input: Buffer): Promise<{ ok: boolean; stdout: B
 }
 
 /**
- * The clip at CLIP_LUFS: compressed, measured, then turned up by exactly what it lacks, so every
- * word lands within about a unit of the others. Without ffmpeg, or for audio it can't read, the
- * clip as it came.
+ * The clip ready for the TV: silence trimmed, sped up to TEMPO, and at CLIP_LUFS (compressed,
+ * measured, then turned up by exactly what it lacks, so every word lands within about a unit of the
+ * others). Without ffmpeg, or for audio it can't read, the clip as it came.
  */
-export async function levelClip(mp3: Buffer): Promise<Buffer> {
-  const measured = await ffmpeg(['-i', 'pipe:0', '-af', `${COMPRESS},ebur128=framelog=quiet`, '-f', 'null', '-'], mp3);
+export async function finishClip(mp3: Buffer): Promise<Buffer> {
+  // A perfectly steady sound can read as silence to the trim; then the clip is finished untrimmed.
+  return (await shapeClip(mp3, `${TRIM},atempo=${TEMPO}`)) ?? (await shapeClip(mp3, `atempo=${TEMPO}`)) ?? mp3;
+}
+
+/** The clip through `filters`, compressed and brought to CLIP_LUFS; null if nothing audible is left. */
+async function shapeClip(mp3: Buffer, filters: string): Promise<Buffer | null> {
+  const shape = `${filters},${COMPRESS}`;
+  const measured = await ffmpeg(['-i', 'pipe:0', '-af', `${shape},ebur128=framelog=quiet`, '-f', 'null', '-'], mp3);
   const loudness = Number(/Integrated loudness:\s+I:\s+(-?[\d.]+) LUFS/.exec(measured.stderr)?.[1]);
-  if (!measured.ok || !Number.isFinite(loudness)) return mp3;
+  if (!measured.ok || !Number.isFinite(loudness) || loudness < SILENT_LUFS) return null;
   const gain = (CLIP_LUFS - loudness).toFixed(1);
-  const leveled = await ffmpeg(['-loglevel', 'error', '-i', 'pipe:0', '-af', `${COMPRESS},volume=${gain}dB,${PEAK_LIMIT}`, '-ar', '24000', '-f', 'mp3', 'pipe:1'], mp3);
-  return leveled.ok && leveled.stdout.length ? leveled.stdout : mp3;
+  const leveled = await ffmpeg(['-loglevel', 'error', '-i', 'pipe:0', '-af', `${shape},volume=${gain}dB,${PEAK_LIMIT}`, '-ar', '24000', '-f', 'mp3', 'pipe:1'], mp3);
+  return leveled.ok && leveled.stdout.length ? leveled.stdout : null;
 }
 
 export function openAiSpeaker({ apiKey, model, voice }: { apiKey: string; model: string; voice: string }): Speak {
@@ -64,7 +77,7 @@ export function openAiSpeaker({ apiKey, model, voice }: { apiKey: string; model:
       signal: AbortSignal.timeout(30_000),
     });
     if (!response.ok) throw new Error(`OpenAI speech failed (${response.status})`);
-    return levelClip(Buffer.from(await response.arrayBuffer()));
+    return finishClip(Buffer.from(await response.arrayBuffer()));
   };
 }
 

@@ -1,5 +1,5 @@
 import { motion } from 'motion/react';
-import { useLayoutEffect, useRef, useState, type Ref } from 'react';
+import { useRef, type Ref } from 'react';
 import { REACTIONS } from '@playgiving/shared';
 import { useLive } from '../../api/live.ts';
 import type { Game } from '@playgiving/shared';
@@ -7,6 +7,7 @@ import type { Roster, Show } from '../../api/queries.ts';
 import { textOn } from '../../lib/color.ts';
 import { MEDALS, ordinal } from '../../lib/text.ts';
 import { Avatar } from '../../ui/Avatar.tsx';
+import { useBoxVmin } from '../useBoxVmin.ts';
 import { Sunburst } from '../../ui/Backdrop.tsx';
 import { cn } from '../../ui/cn.ts';
 import { Empty } from '../../ui/misc.tsx';
@@ -155,31 +156,6 @@ function TvRosterCard({ roster, standing, wins, badgeRow, bodyRef, index, fit, c
   );
 }
 
-/**
- * The inside of a card, in vmin, measured as laid out and again whenever the screen changes. Cards
- * share one grid row height and column width, so the first card speaks for all of them. Its size
- * comes from the grid, never from the faces inside, so measuring it cannot loop.
- */
-function useCardBody(): [Ref<HTMLDivElement>, { w: number; h: number }] {
-  const [element, setElement] = useState<HTMLDivElement | null>(null);
-  const [size, setSize] = useState({ w: 0, h: 0 });
-  useLayoutEffect(() => {
-    if (!element) return;
-    const measure = () => {
-      const vmin = Math.min(window.innerWidth, window.innerHeight) / 100;
-      const style = getComputedStyle(element);
-      const w = element.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
-      const h = element.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom);
-      setSize((old) => (Math.abs(old.w - w / vmin) < 0.1 && Math.abs(old.h - h / vmin) < 0.1 ? old : { w: w / vmin, h: h / vmin }));
-    };
-    measure();
-    const observer = new ResizeObserver(measure);
-    observer.observe(element);
-    return () => observer.disconnect();
-  }, [element]);
-  return [setElement, size];
-}
-
 export function LobbyView({ show, tv }: ViewProps<StateOf<'lobby'>>) {
   const { settings, rosters, standings, results } = show;
   // With the remote open, the host is here and choosing; otherwise the room is waiting for them.
@@ -234,7 +210,8 @@ function TvLobby({ show, waiting, address, moodOf }: { show: Show; waiting: stri
   // With teams to show, a smaller title leaves their faces more room.
   const compactTitle = rosters.length > 0 || settings.eventTitle.length > 16;
   const badgeRow = scored && rosters.some((r) => (show.winsByTeam.get(r.team.id)?.length ?? 0) > 0);
-  const [bodyRef, body] = useCardBody();
+  // Cards share one row height and column width, so the first card's body speaks for all of them.
+  const [bodyRef, body] = useBoxVmin<HTMLDivElement>();
   const longestName = Math.max(0, ...rosters.flatMap((r) => r.players.map((p) => p.name.length)));
   const fit = fitRoster(Math.max(0, ...rosters.map((r) => r.players.length)), longestName, body.w, body.h);
   return (
