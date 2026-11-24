@@ -5,7 +5,7 @@ import { eq } from 'drizzle-orm';
 import sharp from 'sharp';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { buildApp } from '../app.ts';
-import { players } from '../db/schema.ts';
+import { players } from '@playgiving/db';
 import { originalOfSmall } from '../media/smallImages.ts';
 import { file, startTestApp, type TestApp } from '../test-helpers.ts';
 import type { AvatarProvider, AvatarRequest, GenerateAvatar } from './providers.ts';

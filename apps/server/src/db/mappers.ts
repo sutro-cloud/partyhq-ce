@@ -1,5 +1,5 @@
 import { Game, GameId, Player, PlayerId, ReactionKind, SceneKey, Team, TeamId, type SongAudio } from '@playgiving/shared';
-import type { games, players, teams } from './schema.ts';
+import type { games, players, teams } from '@playgiving/db';
 import { smallUrl } from '../media/smallImages.ts';
 
 export type PlayerRow = typeof players.$inferSelect;

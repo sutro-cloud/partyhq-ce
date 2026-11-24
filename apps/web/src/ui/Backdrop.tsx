@@ -1,5 +1,5 @@
 import type { CSSProperties, JSX } from 'react';
-import type { Particles, ThemeLook } from './theme.ts';
+import type { Particles, ThemeLook } from './looks.ts';
 
 /** Where each falling bit starts, how big it is, and how it moves; the theme decides what it looks like. */
 const FALLING = Array.from({ length: 36 }, (_, i) => ({

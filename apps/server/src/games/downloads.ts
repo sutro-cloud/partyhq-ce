@@ -5,8 +5,7 @@ import path from 'node:path';
 import { instagramUrl } from '@playgiving/shared';
 import { eq } from 'drizzle-orm';
 import { REPO_ROOT } from '../config.ts';
-import type { Db } from '../db/client.ts';
-import { games } from '../db/schema.ts';
+import { type Db, games } from '@playgiving/db';
 import type { Uploads } from '../media/uploads.ts';
 import type { Realtime } from '../realtime/socket.ts';
 

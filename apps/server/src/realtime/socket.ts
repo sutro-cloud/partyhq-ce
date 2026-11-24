@@ -3,7 +3,7 @@ import type { ClientToServerEvents, DataEntity, LiveSnapshot, Reaction, ServerTo
 import fastifyCookie from '@fastify/cookie';
 import { Server } from 'socket.io';
 import { playerForSession, SESSION_COOKIE } from '../auth/sessions.ts';
-import type { Db } from '../db/client.ts';
+import type { Db } from '@playgiving/db';
 
 /** Every event goes to one room's screens; only shared media (song audio, voice clips) tells them all. */
 export type Realtime = {
@@ -11,6 +11,8 @@ export type Realtime = {
   changedEverywhere: (entity: DataEntity) => void;
   live: (roomId: string, snapshot: LiveSnapshot) => void;
   reaction: (roomId: string, reaction: Reaction) => void;
+  /** Disconnects every screen in a deleted room. */
+  closeRoom: (roomId: string) => void;
   close: () => Promise<void>;
 };
 
@@ -59,6 +61,10 @@ export function createRealtime(httpServer: HttpServer, { db, currentLive }: { db
     changedEverywhere: (entity) => void io.emit('data:changed', { entity }),
     live: (roomId, snapshot) => void io.to(roomId).emit('live:state', snapshot),
     reaction: (roomId, reaction) => void io.to(roomId).emit('reaction', reaction),
+    closeRoom: (roomId) => {
+      remotes.delete(roomId);
+      io.in(roomId).disconnectSockets(true);
+    },
     close: async () => {
       await io.close();
     },

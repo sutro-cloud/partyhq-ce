@@ -27,6 +27,8 @@ const VideoUrl = z
   .refine((url) => parseVideoLink(url) !== null, 'Use a YouTube or Instagram video link');
 
 export const LoginBody = z.object({ room: RoomName, username: Username, pin: Pin });
+/** The single-use pass the admin service puts in an "Open room" link. */
+export const LaunchBody = z.object({ token: z.string().min(20).max(200) });
 
 export const CreatePlayerBody = z.object({
   name: Name,
@@ -129,7 +131,7 @@ export type RouteDef = {
   response: z.ZodType;
 };
 
-const route = <const R extends RouteDef>(r: R): R => r;
+export const route = <const R extends RouteDef>(r: R): R => r;
 
 /**
  * The HTTP contract. The server registers each route from this table and the
@@ -140,6 +142,8 @@ export const routes = {
   health: route({ method: 'GET', path: '/api/health', auth: 'public', response: Health }),
 
   login: route({ method: 'POST', path: '/api/auth/login', auth: 'public', body: LoginBody, response: MeResponse }),
+  /** Signs in as a room's host with a pass from the admin service's "Open room" link. */
+  launch: route({ method: 'POST', path: '/api/auth/launch', auth: 'public', body: LaunchBody, response: MeResponse }),
   logout: route({ method: 'POST', path: '/api/auth/logout', auth: 'user', response: Ok }),
   me: route({ method: 'GET', path: '/api/auth/me', auth: 'user', response: MeResponse }),
 

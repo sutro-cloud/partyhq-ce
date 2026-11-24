@@ -1,6 +1,6 @@
 import sharp from 'sharp';
 import { z } from 'zod';
-import type { Db } from '../db/client.ts';
+import type { Db } from '@playgiving/db';
 import { kvDelete, kvGet, kvSet } from '../db/kv.ts';
 import type { Uploads } from '../media/uploads.ts';
 import type { Image } from './providers.ts';

@@ -7,7 +7,7 @@ import { findYtDlp, ytDlpDownloader } from './games/downloads.ts';
 import { ytDlpAudioDownloader } from './media/songAudio.ts';
 import { openAiSpeaker } from './media/speech.ts';
 import { loadConfig, REPO_ROOT, type Config } from './config.ts';
-import { openDb } from './db/client.ts';
+import { openDb } from '@playgiving/db';
 
 function lanUrls(port: number): string[] {
   return Object.values(networkInterfaces())
@@ -23,7 +23,9 @@ function printBanner(config: Config, web: WebMode): void {
   if (web === 'vite') {
     lines.push('  Dev mode: open the web app at the Vite address in the "web" pane (port 5173 unless it was busy).');
   } else {
-    const urls = config.host === '0.0.0.0' || config.host === '::' ? lanUrls(config.port) : [`http://${config.host}:${config.port}`];
+    // Behind Docker or a proxy, the address people use is PLAY_URL, not this machine's own.
+    const published = process.env.PLAY_URL?.trim();
+    const urls = published ? [published] : config.host === '0.0.0.0' || config.host === '::' ? lanUrls(config.port) : [`http://${config.host}:${config.port}`];
     lines.push('  Open on phones and the TV:', ...urls.map((url) => `    ${url}`), `  On this computer: http://localhost:${config.port}`);
   }
   lines.push(
@@ -36,7 +38,7 @@ function printBanner(config: Config, web: WebMode): void {
 
 const production = process.env.NODE_ENV === 'production';
 const config = loadConfig();
-const { db, close } = openDb(config.dataDir);
+const { db, close } = await openDb(config.dataDir);
 const ytDlp = findYtDlp();
 // In dev, Vite serves the web app, so a stale apps/web/dist must not shadow it on the API port.
 const app = await buildApp({

@@ -1,0 +1,4 @@
+@import '../../web/src/app.css';
+
+/* The game's UI kit lives in apps/web; Tailwind only scans this app's folder on its own. */
+@source '../../web/src/ui';

@@ -1,0 +1,85 @@
+import type { ThemeKind, ThemePalette } from '@playgiving/shared';
+import { useEffect } from 'react';
+import santaUrl from '../assets/santa.webp';
+import turkeyUrl from '../assets/turkey.webp';
+
+/* The built-in looks and how a look dresses the page. No data fetching here, so the admin site can wear them too. */
+
+/** Shown until the server answers, which on a LAN is a blink. */
+export const DEFAULT_TITLE = 'The Hunger Games';
+
+/** What falls across the background. */
+export type Particles = 'leaves' | 'snow' | 'sparkles';
+
+/** Everything a theme changes: colours, the mascot in the title, what falls from the sky, and the tab icon. Plus the event title. */
+export type ThemeLook = { kind: ThemeKind; palette: ThemePalette; letters: string[]; logo: string; particles: Particles; favicon: string; title: string };
+
+/** Golden hour: a warm sunset sky behind the turkey, leaves still falling. */
+export const THANKSGIVING: Omit<ThemeLook, 'title'> = {
+  kind: 'thanksgiving',
+  palette: {
+    sky: ['#e8674a', '#f79a55', '#ffc777', '#ffe8b5'],
+    primary: '#ff7a1a',
+    primaryDeep: '#e25800',
+    highlight: '#ffc93c',
+    pop: '#d81e5b',
+    fresh: '#4fc24a',
+    panel: '#37b6e9',
+    panelDeep: '#1c86cf',
+    confetti: ['#ff7a1a', '#ffc93c', '#d81e5b', '#e25800', '#f6a21c'],
+  },
+  // Harvest: gold, pumpkin, cream, cranberry, and corn husk.
+  letters: ['#ffc93c', '#ff8a1f', '#fff5e1', '#e8384f', '#b5d15a'],
+  logo: turkeyUrl,
+  particles: 'leaves',
+  favicon: '/turkey.png',
+};
+
+/** A snowy winter night, Christmas red and evergreen, and a Santa who is not in a giving mood. */
+export const XMAS: Omit<ThemeLook, 'title'> = {
+  kind: 'xmas',
+  palette: {
+    sky: ['#0c2442', '#1b4a7a', '#4d86b8', '#d6ecfa'],
+    primary: '#e23b3b',
+    primaryDeep: '#b01e24',
+    highlight: '#ffcf4a',
+    pop: '#e0457b',
+    fresh: '#22a05b',
+    panel: '#1f9a73',
+    panelDeep: '#137254',
+    confetti: ['#ffffff', '#eaf6ff', '#ffffff', '#dff1ff'],
+  },
+  // Candy cane and tree: red, snow white, evergreen, and gold.
+  letters: ['#ff4b4b', '#ffffff', '#35c46e', '#ffd34d'],
+  logo: santaUrl,
+  particles: 'snow',
+  favicon: '/santa.png',
+};
+
+export const BUILT_IN_THEMES = { thanksgiving: THANKSGIVING, xmas: XMAS } as const;
+
+/**
+ * The app's named colours a theme replaces, by the palette entry that fills them. Cranberry and
+ * leaf are left alone on purpose: they mean danger and go (Reset all scores, Start the game), and
+ * a theme must never turn a delete button green. A theme's pop and fresh colours still reach the
+ * title letters and the falling bits.
+ */
+const TOKENS: [string, keyof Omit<ThemePalette, 'sky' | 'confetti'>][] = [
+  ['--color-pumpkin', 'primary'],
+  ['--color-pumpkin-deep', 'primaryDeep'],
+  ['--color-gold', 'highlight'],
+  ['--color-sky', 'panel'],
+  ['--color-sky-deep', 'panelDeep'],
+];
+
+/** Dresses the whole page: colour variables on <html> (they beat the stylesheet's defaults), the browser bar colour, and the tab icon. */
+export function useApplyTheme(look: ThemeLook): void {
+  useEffect(() => {
+    const root = document.documentElement.style;
+    for (const [variable, key] of TOKENS) root.setProperty(variable, look.palette[key]);
+    look.palette.sky.forEach((color, i) => root.setProperty(`--sky-${i}`, color));
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', look.palette.sky[0]);
+    document.querySelector('link[rel="icon"]')?.setAttribute('href', look.favicon);
+    document.title = look.title;
+  }, [look]);
+}

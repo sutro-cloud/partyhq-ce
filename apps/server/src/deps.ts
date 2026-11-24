@@ -1,6 +1,6 @@
 import type { AvatarService } from './avatar/service.ts';
 import type { Config } from './config.ts';
-import type { Db } from './db/client.ts';
+import type { Db } from '@playgiving/db';
 import type { Handle } from './http.ts';
 import type { LiveRooms } from './live/store.ts';
 import type { Uploads } from './media/uploads.ts';

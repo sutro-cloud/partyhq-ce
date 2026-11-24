@@ -3,10 +3,8 @@ import type { AddressInfo } from 'node:net';
 import { routes, type ClientToServerEvents, type ServerToClientEvents } from '@playgiving/shared';
 import { io, type Socket } from 'socket.io-client';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { hashPin } from '../auth/password.ts';
-import { players } from '../db/schema.ts';
+import { hashPin, players, ensureRoom } from '@playgiving/db';
 import { startTestApp, type TestApp } from '../test-helpers.ts';
-import { ensureRoom } from './store.ts';
 
 let t: TestApp;
 /** The .env host's room ("rc2026") and a second party, "cousins", each with a host and a "gaby". */

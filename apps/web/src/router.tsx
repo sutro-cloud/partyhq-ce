@@ -5,6 +5,7 @@ import { useMe } from './api/queries.ts';
 import { AdminLayout } from './pages/admin/AdminLayout.tsx';
 import { GameDetailPage, GamesPage } from './pages/Games.tsx';
 import { HomePage } from './pages/Home.tsx';
+import { LaunchPage } from './pages/Launch.tsx';
 import { LeaderboardPage } from './pages/Leaderboard.tsx';
 import { LoginPage } from './pages/Login.tsx';
 import { PhoneShell } from './pages/PhoneShell.tsx';
@@ -13,7 +14,8 @@ import { Backdrop } from './ui/Backdrop.tsx';
 import { Button } from './ui/Button.tsx';
 import { ErrorNote } from './ui/fields.tsx';
 import { Loading } from './ui/misc.tsx';
-import { useApplyTheme, useThemeLook } from './ui/theme.ts';
+import { useApplyTheme } from './ui/looks.ts';
+import { useThemeLook } from './ui/theme.ts';
 
 function Root() {
   const look = useThemeLook();
@@ -67,6 +69,7 @@ export const router = createBrowserRouter([
     hydrateFallbackElement: <Loading />,
     children: [
       { path: '/login', element: <LoginPage /> },
+      { path: '/launch', element: <LaunchPage /> },
       {
         element: <Session />,
         children: [

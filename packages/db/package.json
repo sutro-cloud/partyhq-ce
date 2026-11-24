@@ -1,0 +1,24 @@
+{
+  "name": "@playgiving/db",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "db:generate": "drizzle-kit generate"
+  },
+  "dependencies": {
+    "@playgiving/shared": "workspace:*",
+    "better-sqlite3": "^13",
+    "drizzle-orm": "^0.45"
+  },
+  "devDependencies": {
+    "@types/better-sqlite3": "^7",
+    "@types/node": "^22",
+    "drizzle-kit": "^0.31",
+    "typescript": "~6.0.3"
+  }
+}

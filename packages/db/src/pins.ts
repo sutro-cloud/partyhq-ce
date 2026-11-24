@@ -21,3 +21,7 @@ export async function verifyPin(pin: string, stored: string): Promise<boolean> {
   const actual = await derive(pin, Buffer.from(saltHex, 'hex'));
   return expected.length === actual.length && timingSafeEqual(expected, actual);
 }
+
+/** Admin-site passwords use the same salted scrypt as PINs. */
+export const hashPassword = hashPin;
+export const verifyPassword = verifyPin;

@@ -8,11 +8,12 @@
   },
   "scripts": {
     "dev": "mprocs --log-dir logs --log-mode truncate",
-    "build": "pnpm --filter @playgiving/web build",
+    "build": "pnpm --filter @playgiving/web --filter @playgiving/admin-web build",
     "start": "pnpm --filter @playgiving/server start",
     "typecheck": "pnpm -r typecheck",
     "test": "pnpm -r test",
-    "db:generate": "pnpm --filter @playgiving/server db:generate"
+    "db:generate": "pnpm --filter @playgiving/db db:generate",
+    "start:admin": "pnpm --filter @playgiving/admin-server start"
   },
   "devDependencies": {
     "mprocs": "0.9.6"

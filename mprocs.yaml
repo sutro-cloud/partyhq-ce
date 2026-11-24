@@ -8,10 +8,23 @@ procs:
   web:
     shell: exec ./node_modules/.bin/vite
     cwd: <CONFIG_DIR>/apps/web
+  admin:
+    shell: exec ./node_modules/.bin/tsx watch src/index.ts
+    cwd: <CONFIG_DIR>/apps/admin-server
+  admin-web:
+    shell: exec ./node_modules/.bin/vite
+    cwd: <CONFIG_DIR>/apps/admin-web
   containers:
     shell: exec ./scripts/dev-containers.sh
     cwd: <CONFIG_DIR>
   tests:
-    shell: exec pnpm --parallel --filter @playgiving/shared --filter @playgiving/server exec vitest --watch
+    shell: exec pnpm --parallel --filter @playgiving/shared --filter @playgiving/server --filter @playgiving/admin-server exec vitest --watch
     cwd: <CONFIG_DIR>
     autostart: false
+
+# Ctrl+C anywhere opens the quit menu: <e> stops every service and exits, <Esc> stays. Avoid <d>:
+# it hides the dashboard but leaves the services running and holding their ports.
+keymap_procs:
+  <C-c>: { c: quit-or-ask }
+keymap_term:
+  <C-c>: { c: quit-or-ask }

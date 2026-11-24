@@ -1,9 +1,8 @@
 import { randomUUID } from 'node:crypto';
 import { defaultPlayMode, parseVideoLink, parseYouTubeId, routes, type GameId } from '@playgiving/shared';
 import { and, asc, eq, inArray, max } from 'drizzle-orm';
-import type { Db } from '../db/client.ts';
+import { type Db, games, players } from '@playgiving/db';
 import { toGame, type GameRow } from '../db/mappers.ts';
-import { games, players } from '../db/schema.ts';
 import type { Deps } from '../deps.ts';
 import { OK } from '../http.ts';
 import { HttpError, notFound } from '../http-error.ts';

@@ -1,6 +1,6 @@
 import { GameId, TeamId, routes, type GameResult } from '@playgiving/shared';
 import { and, asc, eq, inArray } from 'drizzle-orm';
-import { games, results, teams } from '../db/schema.ts';
+import { games, results, teams } from '@playgiving/db';
 import type { Deps } from '../deps.ts';
 import { OK } from '../http.ts';
 import { HttpError } from '../http-error.ts';

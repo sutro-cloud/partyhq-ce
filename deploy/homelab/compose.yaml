@@ -1,0 +1,63 @@
+# The whole app on one machine: the game, the admin site, and (optionally) a Cloudflare Tunnel.
+# Setup and day-to-day commands: docs/homelab.md. Run from this folder:
+#   cp .env.example .env   # then fill it in
+#   docker compose up -d --build
+name: playgiving
+
+x-app: &app
+  build:
+    context: ../..
+  image: playgiving:local
+  env_file: .env
+  restart: unless-stopped
+  volumes:
+    # The SQLite database and every upload. Both services share it: the game owns migrations and
+    # files, the admin site reads and writes rooms. Keep it on a local disk, not a network share,
+    # because SQLite's locks do not work over NFS or SMB.
+    - data:/data
+
+services:
+  game:
+    <<: *app
+    environment:
+      DATA_DIR: /data
+      PORT: '3000'
+    ports:
+      - '${GAME_PORT:-3000}:3000'
+    healthcheck:
+      test: ['CMD', 'node', '-e', "fetch('http://localhost:3000/api/health').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      start_period: 20s
+
+  admin:
+    <<: *app
+    working_dir: /app/apps/admin-server
+    command: ['./node_modules/.bin/tsx', 'src/index.ts']
+    environment:
+      DATA_DIR: /data
+      ADMIN_SERVICE_PORT: '3100'
+    ports:
+      - '${ADMIN_PORT:-3100}:3100'
+    depends_on:
+      game:
+        condition: service_healthy
+    healthcheck:
+      test: ['CMD', 'node', '-e', "fetch('http://localhost:3100/api/health').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      start_period: 20s
+
+  # Optional: public HTTPS without opening ports. `docker compose --profile tunnel up -d`.
+  # Route your hostnames to http://game:3000 and http://admin:3100 in the Cloudflare dashboard.
+  tunnel:
+    image: cloudflare/cloudflared:latest
+    profiles: [tunnel]
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN:-}
+    restart: unless-stopped
+    depends_on: [game, admin]
+
+volumes:
+  data:

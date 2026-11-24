@@ -17,6 +17,24 @@ start: _ready
     pnpm build
     pnpm start
 
+# Run the admin site (Google sign-in, rooms) the way you will in production; run it next to `just start`
+admin: _ready
+    pnpm --filter @playgiving/admin-web build
+    pnpm start:admin
+
+# Give an existing room to an admin-site account, so it shows up there (they must have signed in once)
+assign-room room email:
+    @pnpm --silent --filter @playgiving/admin-server assign-room "{{room}}" "{{email}}"
+
+# Set a new password for an admin-site email-and-password account; asks for it and signs the account out everywhere
+set-password email:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    read -r -s -p "New password for {{email}}: " password; echo
+    read -r -s -p "Type it again: " again; echo
+    [[ $password == "$again" ]] || { echo "The two passwords don't match. Nothing changed."; exit 1; }
+    NEW_PASSWORD=$password pnpm --silent --filter @playgiving/admin-server set-password "{{email}}"
+
 # Load teams, players, and games from a JSON file into the running app (safe to rerun)
 seed file="seed/party.json":
     @pnpm --silent --filter @playgiving/server seed "{{justfile_directory()}}/{{file}}"

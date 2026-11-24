@@ -1,8 +1,7 @@
 import { createHash, randomBytes } from 'node:crypto';
 import { and, eq, gt, lte } from 'drizzle-orm';
-import type { Db } from '../db/client.ts';
+import { type Db, players, sessions } from '@playgiving/db';
 import type { PlayerRow } from '../db/mappers.ts';
-import { players, sessions } from '../db/schema.ts';
 
 export const SESSION_COOKIE = 'pg_session';
 export const SESSION_TTL_MS = 60 * 24 * 60 * 60 * 1000;
@@ -11,7 +10,9 @@ const hashToken = (token: string) => createHash('sha256').update(token).digest('
 
 export function createSession(db: Db, playerId: string, now = Date.now()): string {
   const token = randomBytes(32).toString('base64url');
-  db.insert(sessions).values({ tokenHash: hashToken(token), playerId, expiresAt: now + SESSION_TTL_MS }).run();
+  db.insert(sessions)
+    .values({ tokenHash: hashToken(token), playerId, expiresAt: now + SESSION_TTL_MS })
+    .run();
   return token;
 }
 
@@ -27,7 +28,9 @@ export function playerForSession(db: Db, token: string | undefined, now = Date.n
 }
 
 export function endSession(db: Db, token: string): void {
-  db.delete(sessions).where(eq(sessions.tokenHash, hashToken(token))).run();
+  db.delete(sessions)
+    .where(eq(sessions.tokenHash, hashToken(token)))
+    .run();
 }
 
 export function endPlayerSessions(db: Db, playerId: string): void {

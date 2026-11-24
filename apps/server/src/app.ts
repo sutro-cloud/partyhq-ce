@@ -13,7 +13,7 @@ import { pruneExpiredSessions } from './auth/sessions.ts';
 import { AvatarService } from './avatar/service.ts';
 import type { AvatarProvider, DrawLogo } from './avatar/providers.ts';
 import { REPO_ROOT, type Config } from './config.ts';
-import type { Db } from './db/client.ts';
+import { type Db, games, players } from '@playgiving/db';
 import type { Deps } from './deps.ts';
 import { registerGameRoutes } from './games/routes.ts';
 import { createHandle, OK } from './http.ts';
@@ -25,13 +25,13 @@ import { createRealtime } from './realtime/socket.ts';
 import { registerPlayerRoutes } from './players/routes.ts';
 import { registerReactionRoutes } from './reactions/routes.ts';
 import { registerResultRoutes } from './results/routes.ts';
+import { purgeDeletedRooms } from './rooms/purge.ts';
 import { registerSettingsRoutes } from './settings/routes.ts';
 import { VideoDownloads, type DownloadVideo } from './games/downloads.ts';
 import { originalOfSmall, SmallImages, smallPath } from './media/smallImages.ts';
 import { SongAudioDownloads, type DownloadAudio } from './media/songAudio.ts';
 import { SpeechClips, type Speak } from './media/speech.ts';
 import { settingsYoutubeIds } from './settings/store.ts';
-import { games, players } from './db/schema.ts';
 import { registerThemeRoutes } from './theme/routes.ts';
 import { ThemeService } from './theme/service.ts';
 import { registerTeamRoutes } from './teams/routes.ts';
@@ -53,6 +53,7 @@ export type BuildAppOptions = {
   logger?: boolean;
 };
 
+const PURGE_EVERY_MS = 10_000;
 const BACKEND_PREFIXES = ['/api', '/uploads', '/socket.io'];
 const isBackendPath = (url: string) => BACKEND_PREFIXES.some((prefix) => url === prefix || url.startsWith(`${prefix}/`) || url.startsWith(`${prefix}?`));
 
@@ -116,11 +117,21 @@ export async function buildApp({ config, db, avatarProvider, drawLogo = null, do
     });
   }
 
+  // Before the .env host's room is made: a deleted room of the same name must be gone first.
+  await purgeDeletedRooms(db, uploads);
   const defaultRoomId = await ensureAdmin(db, config.admin);
   const live = new LiveRooms(db);
   const realtime = createRealtime(app.server, { db, currentLive: (roomId) => live.of(roomId).snapshot() });
   live.onChange((roomId, snapshot) => realtime.live(roomId, snapshot));
   app.addHook('onClose', () => realtime.close());
+  // The admin service deletes a room by marking it; this finishes the job within seconds.
+  const sweep = setInterval(() => {
+    purgeDeletedRooms(db, uploads)
+      .then((ids) => ids.forEach((id) => (live.forget(id), realtime.closeRoom(id))))
+      .catch((error: unknown) => app.log.error(error));
+  }, PURGE_EVERY_MS);
+  sweep.unref();
+  app.addHook('onClose', () => clearInterval(sweep));
 
   const avatars = new AvatarService({ db, uploads, realtime, provider: avatarProvider, prompt: config.avatar.prompt });
   const themes = new ThemeService({ db, uploads, realtime, drawLogo });

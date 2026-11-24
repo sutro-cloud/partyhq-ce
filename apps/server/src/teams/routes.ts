@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { routes } from '@playgiving/shared';
 import { and, asc, eq, inArray, max } from 'drizzle-orm';
 import { toPlayer, toTeam } from '../db/mappers.ts';
-import { players, teams } from '../db/schema.ts';
+import { players, teams } from '@playgiving/db';
 import type { Deps } from '../deps.ts';
 import { OK } from '../http.ts';
 import { HttpError, notFound } from '../http-error.ts';

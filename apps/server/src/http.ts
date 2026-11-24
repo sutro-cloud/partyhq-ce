@@ -3,9 +3,8 @@ import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import { eq } from 'drizzle-orm';
 import type { z } from 'zod';
 import { playerForSession, SESSION_COOKIE } from './auth/sessions.ts';
-import type { Db } from './db/client.ts';
+import { type Db, games, players, teams } from '@playgiving/db';
 import { toPlayer } from './db/mappers.ts';
-import { games, players, teams } from './db/schema.ts';
 import { HttpError, notFound } from './http-error.ts';
 import { uploadKindOfRoute, type StoredUpload, type Uploads } from './media/uploads.ts';
 

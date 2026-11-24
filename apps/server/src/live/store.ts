@@ -13,9 +13,8 @@ import {
   type Roster,
 } from '@playgiving/shared';
 import { and, asc, eq } from 'drizzle-orm';
-import type { Db } from '../db/client.ts';
+import { type Db, games, players, teams } from '@playgiving/db';
 import { kvGet, kvSet } from '../db/kv.ts';
-import { games, players, teams } from '../db/schema.ts';
 import { getSong } from '../settings/store.ts';
 
 const KEY = 'live';
@@ -42,6 +41,11 @@ export class LiveRooms {
 
   onChange(listener: (roomId: string, snapshot: LiveSnapshot) => void): void {
     this.listeners.push(listener);
+  }
+
+  /** Drops a deleted room's show. */
+  forget(roomId: string): void {
+    this.stores.delete(roomId);
   }
 }
 

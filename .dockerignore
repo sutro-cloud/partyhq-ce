@@ -1,0 +1,14 @@
+# Built inside the image, or private to this computer
+**/node_modules
+**/dist
+.git
+.env
+.env.*
+!.env.example
+data
+logs
+.tools
+.audit
+.pnpm-store
+**/*.log
+deploy/homelab/.env

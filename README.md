@@ -32,6 +32,20 @@ The bootstrap script installs or offers to install the rest: pnpm 10 and [just](
 
 Run `just` with no arguments to list every recipe.
 
+To run it on an always-on server at home with Docker Compose, follow [docs/homelab.md](docs/homelab.md).
+
+## The admin site
+
+The admin site is where hosts sign in and make their own rooms. They sign in with Google, or with an email and a password they pick on the sign-in page's **Create account** tab. Each room is a separate party with its own players, teams, games, scores, and theme. From a room's page, **Open the TV** and **Host remote** open the game in a new tab, already signed in as the room's host. The page also shows the line to send guests, renames the room, changes the host's PIN, and deletes the room with everything in it.
+
+1. List who may sign in in `.env` as `ADMIN_ALLOWED_EMAILS`. For Google sign-in, also create a Google OAuth client and put its keys in `.env`; [docs/google-oauth.md](docs/google-oauth.md) walks through it. Without Google, people use **Create account**.
+2. Run `just dev` and open `http://localhost:5174`, or run `just admin` next to `just start` and open `http://localhost:3100`.
+3. After your first sign-in, give yourself the room `.env` made, so it shows up in your list: `just assign-room rc2026 you@gmail.com`.
+
+If someone forgets the password of an email-and-password account, run `just set-password their@email.com`. It asks for the new password twice, without showing it, and signs that account out everywhere.
+
+Guests never see the admin site. They keep signing in to the game with the room name, a username, and a PIN.
+
 ## Use the dev dashboard
 
 `just dev` opens a terminal dashboard built on [mprocs](https://github.com/pvolok/mprocs). The left side lists the services and whether each one is up. The right side shows the logs of the selected service.
@@ -40,10 +54,12 @@ Run `just` with no arguments to list every recipe.
 | --- | --- |
 | `server` | The API with `tsx watch`. It restarts when you save a server file. |
 | `web` | The Vite dev server. Open its address on your computer or phone. |
+| `admin` | The admin service's API with `tsx watch`, on port 3100. |
+| `admin-web` | The admin site's Vite dev server. Open `http://localhost:5174`. |
 | `containers` | The services in `compose.yaml`, if that file exists. Their logs stream into the pane. |
 | `tests` | The test suites in watch mode. It does not start on its own. Select it and press `s`. |
 
-The keys work while the process list has focus.
+The keys work while the process list has focus, except `Ctrl+c`, which opens the quit menu from anywhere. To stop a single service, select it and press `x`.
 
 | Key | Action |
 | --- | --- |
@@ -53,7 +69,7 @@ The keys work while the process list has focus.
 | `s` | Start the selected service. |
 | `Ctrl+a` | Move focus between the list and the logs, so you can type into a service. |
 | `z` | Zoom the logs to the full window. |
-| `q` | Stop every service and quit. |
+| `Ctrl+c` or `q` | Open the quit menu. Press `e` to stop every service and exit, or `Esc` to stay. Don't press `d`: it hides the dashboard but leaves the services running in the background, holding their ports. |
 
 The dashboard also writes each service's output to `logs/<service>.log` and clears those files on every start.
 
@@ -138,6 +154,13 @@ All settings live in `.env` at the repository root.
 | `GEMINI_API_KEY` | empty | The Google Gemini key for avatar generation. |
 | `GEMINI_IMAGE_MODEL` | `gemini-2.5-flash-image` | The Gemini image model. |
 | `AVATAR_PROMPT` | built in | Replaces the art direction sent with each photo. |
+| `ADMIN_SERVICE_PORT` | `3100` | The admin service's HTTP port. |
+| `ADMIN_SERVICE_URL` | `http://localhost:5174` in dev, `http://localhost:3100` otherwise | The address people open the admin site at. Google returns sign-ins to `<this>/api/auth/google/callback`. |
+| `PLAY_URL` | `http://localhost:5173` in dev, `http://localhost:<PORT>` otherwise | The game's address, for the admin site's links and invite line. |
+| `GOOGLE_CLIENT_ID` | empty | The Google OAuth client ID for admin sign-in. See [docs/google-oauth.md](docs/google-oauth.md). |
+| `GOOGLE_CLIENT_SECRET` | empty | The client's secret. |
+| `ADMIN_PASSWORD_AUTH` | `true` | Email-and-password accounts on the admin site. `false` hides the form and signs those accounts out. |
+| `ADMIN_ALLOWED_EMAILS` | empty | Who may sign in to the admin site, with Google or a password: emails, `@domain.com`, or `*` for anyone. Empty lets nobody in. |
 
 ## Data and backups
 
@@ -145,23 +168,27 @@ The server keeps everything in `DATA_DIR`: the database file and the `uploads` f
 
 ## Project layout
 
-This repository is a pnpm workspace with three packages.
+This repository is a pnpm workspace with six packages.
 
 | Package | Contents |
 | --- | --- |
-| `packages/shared` | The contract that the server and the web app share: entity schemas, the HTTP route table, the live show state machine, scoring, and socket event types. |
-| `apps/server` | The Fastify API, the SQLite database through Drizzle, Socket.IO for live updates, uploads, and the avatar providers. |
-| `apps/web` | The React app: the TV screen, the player pages, the host pages, and the PixiJS animations. |
+| `packages/shared` | The contract the servers and web apps share: entity schemas, the HTTP route tables for the game and the admin site, the live show state machine, scoring, and socket event types. |
+| `packages/db` | The SQLite schema, its migrations, and `openDb`, shared by both servers, plus PIN hashing and launch passes. |
+| `apps/server` | The game's Fastify API, Socket.IO for live updates, uploads, and the avatar providers. |
+| `apps/web` | The game's React app: the TV screen, the player pages, the host pages, and the PixiJS animations. |
+| `apps/admin-server` | The admin service: Google sign-in and rooms. |
+| `apps/admin-web` | The admin site, built from the game's UI kit. |
 
 These scripts run from the repository root.
 
 | Script | What it does |
 | --- | --- |
 | `pnpm dev` | Opens the dev dashboard, the same as `just dev`. |
-| `pnpm build` | Builds the web app into `apps/web/dist`. |
-| `pnpm start` | Starts the server. It serves the built web app too. |
+| `pnpm build` | Builds both web apps into `apps/web/dist` and `apps/admin-web/dist`. |
+| `pnpm start` | Starts the game server. It serves the built game web app too. |
+| `pnpm start:admin` | Starts the admin service. It serves the built admin site too. |
 | `pnpm test` | Runs every package's tests. |
 | `pnpm typecheck` | Type-checks every package. |
-| `pnpm db:generate` | Generates a database migration after you change `apps/server/src/db/schema.ts`. |
+| `pnpm db:generate` | Generates a database migration after you change `packages/db/src/schema.ts`. |
 
 For how the pieces fit together, read [docs/architecture.md](docs/architecture.md).

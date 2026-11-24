@@ -5,7 +5,7 @@ import { routes } from '@playgiving/shared';
 import { eq } from 'drizzle-orm';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { buildApp } from '../app.ts';
-import { games } from '../db/schema.ts';
+import { games } from '@playgiving/db';
 import { startTestApp, type TestApp } from '../test-helpers.ts';
 import type { DownloadVideo } from './downloads.ts';
 

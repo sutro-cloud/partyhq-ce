@@ -1,10 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { and, eq } from 'drizzle-orm';
 import type { Config } from '../config.ts';
-import type { Db } from '../db/client.ts';
-import { players } from '../db/schema.ts';
-import { ensureRoom } from '../rooms/store.ts';
-import { hashPin, verifyPin } from './password.ts';
+import { type Db, players, ensureRoom, hashPin, verifyPin } from '@playgiving/db';
 import { endPlayerSessions } from './sessions.ts';
 
 /**

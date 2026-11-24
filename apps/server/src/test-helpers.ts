@@ -10,9 +10,7 @@ import type { DownloadAudio } from './media/songAudio.ts';
 import type { Speak } from './media/speech.ts';
 import { createSession, SESSION_COOKIE } from './auth/sessions.ts';
 import { parseConfig } from './config.ts';
-import { openDb } from './db/client.ts';
-import { players } from './db/schema.ts';
-import { ensureRoom } from './rooms/store.ts';
+import { openDb, players, ensureRoom } from '@playgiving/db';
 
 type RequestOptions<R extends RouteDef> = {
   cookie?: string;
@@ -33,7 +31,7 @@ export async function startTestApp(
 ) {
   const dir = mkdtempSync(path.join(tmpdir(), 'playgiving-test-'));
   const config = parseConfig({ ADMIN_PIN: '1234', DATA_DIR: dir, ...options.env });
-  const { db, close } = openDb(config.dataDir);
+  const { db, close } = await openDb(config.dataDir);
   const app = await buildApp({
     config,
     db,

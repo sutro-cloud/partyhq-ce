@@ -7,7 +7,7 @@ import { Button } from '../../ui/Button.tsx';
 import { cn } from '../../ui/cn.ts';
 import { ErrorNote, Field, TextArea } from '../../ui/fields.tsx';
 import { Panel } from '../../ui/Panel.tsx';
-import { BUILT_IN_THEMES } from '../../ui/theme.ts';
+import { BUILT_IN_THEMES } from '../../ui/looks.ts';
 
 const sky = (palette: ThemePalette) => `linear-gradient(180deg, ${palette.sky.join(', ')})`;
 
@@ -37,8 +37,15 @@ function ThemeCard({
         active && 'ring-4 ring-gold',
       )}
     >
-      <span className="relative flex h-32 items-center justify-center" style={{ background: palette ? sky(palette) : 'repeating-linear-gradient(45deg, #f3e2c3 0 12px, #fff5e1 12px 24px)' }}>
-        {logo ? <img src={logo} alt="" className="h-28 w-28 object-contain drop-shadow-[0_3px_0_#2a1438]" /> : <WandSparkles className="size-12 text-ink-soft" strokeWidth={2.25} />}
+      <span
+        className="relative flex h-32 items-center justify-center"
+        style={{ background: palette ? sky(palette) : 'repeating-linear-gradient(45deg, #f3e2c3 0 12px, #fff5e1 12px 24px)' }}
+      >
+        {logo ? (
+          <img src={logo} alt="" className="h-28 w-28 object-contain drop-shadow-[0_3px_0_#2a1438]" />
+        ) : (
+          <WandSparkles className="size-12 text-ink-soft" strokeWidth={2.25} />
+        )}
         {active && (
           <span className="absolute top-2 right-2 flex size-8 items-center justify-center rounded-full border-[2.5px] border-ink bg-gold">
             <Check className="size-5" strokeWidth={3.5} />
@@ -79,9 +86,30 @@ export function ThemePicker() {
         <p className="text-ink-soft">Changes the background, colours, and mascot on every screen, right away.</p>
       </div>
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-        <ThemeCard name="Thanksgiving" palette={BUILT_IN_THEMES.thanksgiving.palette} logo={BUILT_IN_THEMES.thanksgiving.logo} active={theme.active === 'thanksgiving'} disabled={pick.isPending} onPick={() => choose('thanksgiving')} />
-        <ThemeCard name="Christmas" palette={BUILT_IN_THEMES.xmas.palette} logo={BUILT_IN_THEMES.xmas.logo} active={theme.active === 'xmas'} disabled={pick.isPending} onPick={() => choose('xmas')} />
-        <ThemeCard name="Custom" palette={custom.palette} logo={custom.logoUrl} active={theme.active === 'custom'} disabled={pick.isPending || !custom.palette} onPick={() => choose('custom')} />
+        <ThemeCard
+          name="Thanksgiving"
+          palette={BUILT_IN_THEMES.thanksgiving.palette}
+          logo={BUILT_IN_THEMES.thanksgiving.logo}
+          active={theme.active === 'thanksgiving'}
+          disabled={pick.isPending}
+          onPick={() => choose('thanksgiving')}
+        />
+        <ThemeCard
+          name="Christmas"
+          palette={BUILT_IN_THEMES.xmas.palette}
+          logo={BUILT_IN_THEMES.xmas.logo}
+          active={theme.active === 'xmas'}
+          disabled={pick.isPending}
+          onPick={() => choose('xmas')}
+        />
+        <ThemeCard
+          name="Custom"
+          palette={custom.palette}
+          logo={custom.logoUrl}
+          active={theme.active === 'custom'}
+          disabled={pick.isPending || !custom.palette}
+          onPick={() => choose('custom')}
+        />
       </div>
 
       <form

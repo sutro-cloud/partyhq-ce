@@ -1,9 +1,8 @@
 import { DEFAULT_SETTINGS, Settings, type Song } from '@playgiving/shared';
 import { z } from 'zod';
-import type { Db } from '../db/client.ts';
+import { type Db, kv } from '@playgiving/db';
 import { inArray } from 'drizzle-orm';
 import { kvDelete, kvGet, kvSet } from '../db/kv.ts';
-import { kv } from '../db/schema.ts';
 import { uploadUrl, type AudioStatus } from '../db/mappers.ts';
 
 const KEY = 'settings';

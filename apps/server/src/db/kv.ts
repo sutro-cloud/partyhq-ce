@@ -1,6 +1,5 @@
 import { and, eq } from 'drizzle-orm';
-import type { Db } from './client.ts';
-import { kv } from './schema.ts';
+import { type Db, kv } from '@playgiving/db';
 
 const at = (roomId: string, key: string) => and(eq(kv.roomId, roomId), eq(kv.key, key));
 

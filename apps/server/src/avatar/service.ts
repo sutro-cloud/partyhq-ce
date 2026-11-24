@@ -1,9 +1,8 @@
 import { isAcceptedUpload, REACTION_KEYS, type ReactionKind } from '@playgiving/shared';
 import { and, eq } from 'drizzle-orm';
 import sharp from 'sharp';
-import type { Db } from '../db/client.ts';
+import { type Db, players } from '@playgiving/db';
 import type { PlayerRow } from '../db/mappers.ts';
-import { players } from '../db/schema.ts';
 import { HttpError, notFound } from '../http-error.ts';
 import type { Uploads } from '../media/uploads.ts';
 import type { Realtime } from '../realtime/socket.ts';

@@ -71,6 +71,20 @@
       "when": 1795469182980,
       "tag": "0009_rooms",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "6",
+      "when": 1795476735112,
+      "tag": "0010_accounts",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "6",
+      "when": 1795478344580,
+      "tag": "0011_password_accounts",
+      "breakpoints": true
     }
   ]
 }
