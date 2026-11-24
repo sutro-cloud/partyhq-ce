@@ -70,6 +70,7 @@ export const CreateGameBody = z.object({
   durationSec: DurationSec.default(60),
   ranking: CheckpointRanking.default('first-wins'),
   words: WordPool.default([]),
+  decoys: WordPool.default([]),
   scene: SceneKey.default('race'),
   videoUrl: VideoUrl.nullable().default(null),
 });
@@ -110,6 +111,7 @@ export const UpdateGameBody = z.object({
   durationSec: DurationSec.optional(),
   ranking: CheckpointRanking.optional(),
   words: WordPool.optional(),
+  decoys: WordPool.optional(),
   scene: SceneKey.optional(),
   videoUrl: VideoUrl.nullable().optional(),
   completed: z.boolean().optional(),

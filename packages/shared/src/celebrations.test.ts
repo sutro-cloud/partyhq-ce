@@ -34,7 +34,7 @@ const turn = (checkpoints: { teamId: TeamId; atMs: number; round?: number }[], i
   durationMs: 60_000,
   checkpoints,
 });
-const action = (outs: { playerId: PlayerId; round: number }[]): LiveState => ({ phase: 'action', gameId: pie, round: 1, action: 'TURKEY!', startedAt: 0, outs, checkpoints: [] });
+const action = (outs: { playerId: PlayerId; round: number }[]): LiveState => ({ phase: 'action', gameId: pie, round: 1, action: 'TURKEY!', decoy: false, startedAt: 0, outs, checkpoints: [] });
 
 describe('celebrations', () => {
   it('cheers the last team to finish, not each one', () => {

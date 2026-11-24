@@ -55,10 +55,11 @@ export function toGame(row: GameRow, { songAudio: audio, speechClip }: GameMedia
     durationSec: row.durationSec,
     ranking: row.ranking,
     words: row.words,
+    decoys: row.decoys,
     speech:
       row.gameType === 'randomaction'
         ? Object.fromEntries(
-            row.words.flatMap((word) => {
+            [...row.words, ...row.decoys].flatMap((word) => {
               const url = speechClip(word);
               return url ? [[word, url]] : [];
             }),

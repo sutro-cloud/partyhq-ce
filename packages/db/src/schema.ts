@@ -121,6 +121,8 @@ export const games = sqliteTable('games', {
     .default('first-wins'),
   /** The word pool for a Guess the word game. */
   words: text('words', { mode: 'json' }).$type<string[]>().notNull().default([]),
+  /** Random action's throw-off words: shown only when the host asks for one, to catch players who move too soon. */
+  decoys: text('decoys', { mode: 'json' }).$type<string[]>().notNull().default([]),
   scene: text('scene').notNull(),
   videoKind: text('video_kind', { enum: ['none', 'youtube', 'instagram', 'file'] })
     .notNull()

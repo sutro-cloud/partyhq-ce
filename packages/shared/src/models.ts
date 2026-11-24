@@ -91,8 +91,10 @@ export const Game = z.object({
   durationSec: DurationSec,
   /** How checkpoints turn into places. */
   ranking: CheckpointRanking,
-  /** Words and phrases to draw from, for a Guess the word game. */
+  /** Words and phrases to draw from, for a Guess the word game; the actions, for random action. */
   words: WordPool,
+  /** Random action's throw-off words: drawn only by the host's throw-off button, never by the main one. */
+  decoys: WordPool,
   /** Random action: each action's voice clip, by action, once it is made. */
   speech: z.record(z.string(), z.string()),
   scene: SceneKey,

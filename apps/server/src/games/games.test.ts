@@ -252,4 +252,28 @@ describe('random action voice clips', () => {
       app.stop();
     }
   });
+
+  it('keeps throw-off words apart from the actions, and voices them the same way', async () => {
+    const spoken: string[] = [];
+    const app = await startTestApp({
+      speak: async (text) => {
+        spoken.push(text);
+        return Buffer.from(`mp3:${text}`);
+      },
+    });
+    try {
+      const cookie = app.hostCookie();
+      const body = { name: 'Jump', type: 'randomaction', words: ['TURKEY!', 'GRAVY!'], decoys: ['MONKEY!'] } as const;
+      const game = (await app.call(routes.createGame, { cookie, body })).body;
+      expect(game).toMatchObject({ words: ['TURKEY!', 'GRAVY!'], decoys: ['MONKEY!'] });
+      const edited = (await app.call(routes.updateGame, { cookie, params: { id: game.id }, body: { decoys: ['MONKEY!', 'NAVY!'] } })).body;
+      expect(edited).toMatchObject({ words: ['TURKEY!', 'GRAVY!'], decoys: ['MONKEY!', 'NAVY!'] });
+      await new Promise((resolve) => setTimeout(resolve, 50));
+      expect(spoken.sort()).toEqual(['GRAVY!', 'MONKEY!', 'NAVY!', 'TURKEY!']);
+      expect(Object.keys((await app.call(routes.getGame, { cookie, params: { id: game.id } })).body.speech).sort()).toEqual(['GRAVY!', 'MONKEY!', 'NAVY!', 'TURKEY!']);
+      expect((await app.call(routes.createGame, { cookie, body: { name: 'Plain', type: 'randomaction', words: ['PIE!'] } })).body.decoys).toEqual([]);
+    } finally {
+      app.stop();
+    }
+  });
 });

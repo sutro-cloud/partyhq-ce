@@ -44,9 +44,9 @@ const NO_DOWNLOAD = { videoSource: null, videoJob: 'idle', videoJobError: null }
 
 export function registerGameRoutes({ db, uploads, handle, realtime, live, downloads, songAudio, speech, gameTemplates }: Deps): void {
   const media = { songAudio: songAudio.status, speechClip: speech.url };
-  /** A random action game's actions get voice clips, read aloud on the TV. */
+  /** A random action game's actions and throw-off words get voice clips, read aloud on the TV the same way. */
   const voice = (row: GameRow) => {
-    if (row.gameType === 'randomaction') speech.ensure(row.words);
+    if (row.gameType === 'randomaction') speech.ensure([...row.words, ...row.decoys]);
   };
   const listGames = (roomId: string) => db.select().from(games).where(eq(games.roomId, roomId)).orderBy(asc(games.sortOrder), asc(games.createdAt)).all();
   const update = (id: GameId, patch: Partial<typeof games.$inferInsert>) => {
@@ -96,6 +96,7 @@ export function registerGameRoutes({ db, uploads, handle, realtime, live, downlo
         durationSec: body.durationSec,
         ranking: body.ranking,
         words: body.words,
+        decoys: body.decoys,
         scene: body.scene,
         ...video,
         sortOrder: top + 1,
@@ -135,6 +136,7 @@ export function registerGameRoutes({ db, uploads, handle, realtime, live, downlo
       ...(body.durationSec !== undefined && { durationSec: body.durationSec }),
       ...(body.ranking !== undefined && { ranking: body.ranking }),
       ...(body.words !== undefined && { words: body.words }),
+      ...(body.decoys !== undefined && { decoys: body.decoys }),
       ...(body.scene !== undefined && { scene: body.scene }),
       ...(body.completed !== undefined && { completed: body.completed }),
       ...(body.participants !== undefined && { participants: body.participants && requirePlayers(db, roomId, body.participants) }),

@@ -103,6 +103,8 @@ export const LiveState = z.discriminatedUnion('phase', [
     round: z.number().int().min(0),
     /** The action on the TV, or null before the first. */
     action: z.string().nullable(),
+    /** Whether that action is a throw-off word. Only the remote shows it; the TV must not give it away. */
+    decoy: z.boolean().default(false),
     startedAt: z.number(),
     outs: Outs,
     /** A team's checkpoint is the time since the start when its last player went out. */
@@ -140,6 +142,8 @@ export const LiveCommand = z.discriminatedUnion('type', [
   z.object({ type: z.literal('uncheckpoint'), teamId: TeamId }),
   /** Random action: put a random action from the list on the TV. */
   z.object({ type: z.literal('showAction') }),
+  /** Random action: put a random throw-off word on the TV, to catch players who move too soon. */
+  z.object({ type: z.literal('showDecoy') }),
   /** An elimination game: this player is out, or (in the same round) back in. Hot potato waits for the music to stop. */
   z.object({ type: z.literal('out'), playerId: PlayerId }),
   z.object({ type: z.literal('backIn'), playerId: PlayerId }),
@@ -167,6 +171,8 @@ export type LiveGame = {
   teamIds: TeamId[];
   /** The word pool for Guess the word, or the actions for random action. */
   words: string[];
+  /** Random action's throw-off words. */
+  decoys: string[];
   /** Each playing team's players, for the elimination games. */
   rosters: Roster[];
   /** Whether the game has a song; hot potato needs one. */
@@ -222,6 +228,21 @@ function nextTurn(state: Turn, checkpoints: Turn['checkpoints']): LiveState {
 type Potato = Extract<LiveState, { phase: 'potato' }>;
 type Elimination = Extract<LiveState, { phase: 'potato' | 'action' }>;
 const isElimination = (state: LiveState): state is Elimination => state.phase === 'potato' || state.phase === 'action';
+
+const EMPTY_LIST = { words: 'Add some actions to this game first.', decoys: 'Add some throw-off words to this game first.' };
+
+/**
+ * A new round of random action with a word from one list: the actions, or the throw-off words.
+ * Any word, every time, so the same one can come up twice in a row.
+ */
+function showFrom(list: 'words' | 'decoys', state: LiveState, env: LiveEnv): LiveResult {
+  if (state.phase !== 'action') return fail('Actions are shown in random action.');
+  const game = env.game(state.gameId);
+  const pool = game?.[list] ?? [];
+  if (!game || pool.length === 0) return fail(EMPTY_LIST[list]);
+  if (teamsLeft(state.outs, game.rosters).length <= 1) return fail(ONE_LEFT);
+  return ok({ ...state, round: state.round + 1, action: pool[Math.floor(env.random() * pool.length)]!, decoy: list === 'decoys' });
+}
 const ONE_LEFT = 'Only one team is left. See the results.';
 
 /** A stretch of music lasts between a third of the most and the most, and never under three seconds. */
@@ -280,7 +301,7 @@ const handlers: Handlers = {
     if (game.type === 'randomaction') {
       if (game.words.length === 0) return fail('Add some actions to this game first.');
       if (!enoughTeams(game)) return fail('Random action needs at least two teams with players.');
-      return ok({ phase: 'action', gameId: state.gameId, round: 0, action: null, startedAt: env.now, outs: [], checkpoints: [] });
+      return ok({ phase: 'action', gameId: state.gameId, round: 0, action: null, decoy: false, startedAt: env.now, outs: [], checkpoints: [] });
     }
     let rounds: TeamId[][];
     if (game.type === 'roundrobin') {
@@ -386,14 +407,8 @@ const handlers: Handlers = {
     const everyone = teams.every((id) => checkpoints.some((c) => c.teamId === id));
     return ok(everyone ? { phase: 'results', gameId: state.gameId, checkpoints } : { ...state, checkpoints });
   },
-  showAction: (state, _command, env) => {
-    if (state.phase !== 'action') return fail('Actions are shown in random action.');
-    const game = env.game(state.gameId);
-    if (!game || game.words.length === 0) return fail('Add some actions to this game first.');
-    if (teamsLeft(state.outs, game.rosters).length <= 1) return fail(ONE_LEFT);
-    // Any action, every time: the same one can come up twice in a row.
-    return ok({ ...state, round: state.round + 1, action: game.words[Math.floor(env.random() * game.words.length)]! });
-  },
+  showAction: (state, _command, env) => showFrom('words', state, env),
+  showDecoy: (state, _command, env) => showFrom('decoys', state, env),
   out: (state, { playerId }, env) => {
     if (!isElimination(state)) return fail(NOT_ELIMINATION);
     const rosters = eliminationRosters(state, playerId, env);

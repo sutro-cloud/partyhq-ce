@@ -190,7 +190,9 @@ export async function buildApp({
   themes.failInterrupted();
   downloads.resumeInterrupted();
   // Every random action game gets its voice clips, and every YouTube song its audio, including ones set before either existed.
-  for (const row of db.select({ type: games.gameType, words: games.words }).from(games).all()) if (row.type === 'randomaction') speech.ensure(row.words);
+  for (const row of db.select({ type: games.gameType, words: games.words, decoys: games.decoys }).from(games).all()) {
+    if (row.type === 'randomaction') speech.ensure([...row.words, ...row.decoys]);
+  }
   for (const id of [
     ...db
       .select({ id: games.musicYoutubeId })

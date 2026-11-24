@@ -56,6 +56,8 @@ type Draft = {
   ranking: CheckpointRanking;
   /** The word pool, one per line. */
   words: string;
+  /** Random action's throw-off words, one per line. */
+  decoys: string;
   scene: SceneKey;
   videoUrl: string;
 };
@@ -86,6 +88,7 @@ function toDraft(game: Game): Draft {
     seconds: game.durationSec % 60,
     ranking: game.ranking,
     words: game.words.join('\n'),
+    decoys: game.decoys.join('\n'),
     scene: game.scene,
     videoUrl: !game.video ? '' : game.video.kind === 'file' ? (game.video.source ?? '') : videoLinkUrl(game.video),
   };
@@ -303,17 +306,18 @@ function MusicSection({ game, type }: { game: Game; type: GameType }) {
 }
 
 /**
- * The voice the TV reads each saved action in, so the host can hear it before the party. New
- * actions get theirs a moment after saving.
+ * The voice the TV reads each saved action and throw-off word in, so the host can hear it before the
+ * party. New ones get theirs a moment after saving.
  */
 function ActionVoices({ game }: { game: Game }) {
   const play = (url: string) => void new Audio(url).play().catch(() => {});
-  const ready = game.words.filter((word) => game.speech[word]).length;
-  return (
-    <div className="flex flex-col gap-1.5">
-      <span className="pl-1 font-display text-lg leading-none">Read out loud on the TV</span>
-      <div className="flex flex-wrap gap-2">
-        {game.words.map((word) => {
+  const all = [...game.words, ...game.decoys];
+  const ready = all.filter((word) => game.speech[word]).length;
+  const group = (label: string, words: string[]) =>
+    words.length > 0 && (
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="w-full pl-1 text-sm font-semibold text-ink-soft">{label}</span>
+        {words.map((word) => {
           const clip = game.speech[word];
           return (
             <button
@@ -332,8 +336,14 @@ function ActionVoices({ game }: { game: Game }) {
           );
         })}
       </div>
+    );
+  return (
+    <div className="flex flex-col gap-1.5">
+      <span className="pl-1 font-display text-lg leading-none">Read out loud on the TV</span>
+      {group('Actions', game.words)}
+      {group('Throw-off words', game.decoys)}
       <p className="pl-1 text-sm text-ink-soft">
-        {ready === game.words.length ? 'Tap one to hear it.' : `Making the voice for ${game.words.length - ready} more… They read in the TV's own voice until then.`}
+        {ready === all.length ? 'Tap one to hear it.' : `Making the voice for ${all.length - ready} more… They read in the TV's own voice until then.`}
       </p>
     </div>
   );
@@ -366,7 +376,10 @@ function GameEditor({ game }: { game: Game }) {
   const linkOk = draft.videoUrl.trim() === '' || parseVideoLink(draft.videoUrl) !== null;
   const show = useShow();
   const words = wordList(draft.words);
-  const wordsBad = words.length > WORD_POOL_MAX || words.some((word) => word.length > WORD_MAX);
+  const decoys = wordList(draft.decoys);
+  const tooLong = (list: string[]) => list.length > WORD_POOL_MAX || list.some((word) => word.length > WORD_MAX);
+  const wordsBad = tooLong(words);
+  const decoysBad = tooLong(decoys);
   const set = <K extends keyof Draft>(key: K, value: Draft[K]) => setDraft({ ...draft, [key]: value });
 
   const submit = (event: FormEvent) => {
@@ -385,6 +398,7 @@ function GameEditor({ game }: { game: Game }) {
           durationSec,
           ranking: draft.ranking,
           words,
+          decoys,
           scene: draft.scene,
           // Only sent when edited: a link replaces an uploaded file on the server.
           ...(linkChanged ? { videoUrl: draft.videoUrl.trim() || null } : {}),
@@ -492,7 +506,23 @@ function GameEditor({ game }: { game: Game }) {
               />
             </Field>
           )}
-          {draft.type === 'randomaction' && game.type === 'randomaction' && game.words.length > 0 && <ActionVoices game={game} />}
+          {draft.type === 'randomaction' && (
+            <Field
+              label="Throw-off words (optional)"
+              hint={
+                decoysBad ? (
+                  <span className="font-semibold text-cranberry">
+                    Keep each line under {WORD_MAX} characters and the list under {WORD_POOL_MAX} lines.
+                  </span>
+                ) : (
+                  `${decoys.length} throw-off word${decoys.length === 1 ? '' : 's'}. Never picked by Show an action: tap Throw-off word on the remote to call one and catch anyone who moves.`
+                )
+              }
+            >
+              <TextArea value={draft.decoys} onChange={(e) => set('decoys', e.target.value)} rows={3} placeholder={'Monkey\nNavy\nTurnip'} />
+            </Field>
+          )}
+          {draft.type === 'randomaction' && game.type === 'randomaction' && game.words.length + game.decoys.length > 0 && <ActionVoices game={game} />}
           {draft.type === 'roundrobin' && (
             <div className="flex flex-col gap-1.5">
               <span className="pl-1 font-display text-lg leading-none">How it runs</span>
@@ -581,7 +611,7 @@ function GameEditor({ game }: { game: Game }) {
               variant="go"
               size="lg"
               className="pointer-events-auto"
-              disabled={update.isPending || !draft.name.trim() || !durationOk || !linkOk || wordsBad}
+              disabled={update.isPending || !draft.name.trim() || !durationOk || !linkOk || wordsBad || decoysBad}
             >
               <Save className="size-6" strokeWidth={2.75} />
               {update.isPending ? 'Saving…' : 'Save changes'}

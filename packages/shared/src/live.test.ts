@@ -11,11 +11,11 @@ const env = (now: number, pick = 0): LiveEnv => ({
   now,
   game: (id) =>
     id === pie
-      ? { type: 'countdown', playMode: 'together', durationMs: 60_000, teamIds: [red, blue, gold], words: [], rosters: [], hasMusic: false }
+      ? { type: 'countdown', playMode: 'together', durationMs: 60_000, teamIds: [red, blue, gold], words: [], decoys: [], rosters: [], hasMusic: false }
       : id === words
-        ? { type: 'guess', playMode: 'turns', durationMs: 30_000, teamIds: [red, blue, gold], words: ['turkey', 'gravy', 'pie', 'stuffing'], rosters: [], hasMusic: false }
+        ? { type: 'guess', playMode: 'turns', durationMs: 30_000, teamIds: [red, blue, gold], words: ['turkey', 'gravy', 'pie', 'stuffing'], decoys: [], rosters: [], hasMusic: false }
         : id === robin
-          ? { type: 'roundrobin', playMode: 'together', durationMs: 60_000, teamIds: [red, blue, gold], words: [], rosters: [], hasMusic: false }
+          ? { type: 'roundrobin', playMode: 'together', durationMs: 60_000, teamIds: [red, blue, gold], words: [], decoys: [], rosters: [], hasMusic: false }
           : null,
   random: () => pick,
 });
@@ -155,7 +155,7 @@ describe('Guess the word turns', () => {
   it('refuses to draw twice for one team, and to start without words', () => {
     const drawn = run(begin(), [{ type: 'draw' }, 0]);
     expect(applyLiveCommand(drawn, { type: 'draw' }, env(1000)).ok).toBe(false);
-    const empty: LiveEnv = { ...env(0), game: () => ({ type: 'guess', playMode: 'turns', durationMs: 30_000, teamIds: [red], words: [], rosters: [], hasMusic: false }) };
+    const empty: LiveEnv = { ...env(0), game: () => ({ type: 'guess', playMode: 'turns', durationMs: 30_000, teamIds: [red], words: [], decoys: [], rosters: [], hasMusic: false }) };
     expect(applyLiveCommand({ phase: 'overview', gameId: words, video: INITIAL_VIDEO_CONTROL }, { type: 'start' }, empty)).toEqual({ ok: false, error: 'Add some words to this game first.' });
   });
 
@@ -183,7 +183,7 @@ describe('play modes', () => {
   const custom = (game: Partial<ReturnType<LiveEnv['game']> & object>) => (now: number, pick = 0): LiveEnv => ({
     now,
     random: () => pick,
-    game: () => ({ type: 'countdown', playMode: 'together', durationMs: 60_000, teamIds: [red, blue, gold], words: [], rosters: [], hasMusic: false, ...game }),
+    game: () => ({ type: 'countdown', playMode: 'together', durationMs: 60_000, teamIds: [red, blue, gold], words: [], decoys: [], rosters: [], hasMusic: false, ...game }),
   });
   const play = (makeEnv: (now: number) => LiveEnv, ...steps: Array<[Parameters<typeof applyLiveCommand>[1], number]>) =>
     steps.reduce<LiveState>((state, [command, now]) => {
@@ -228,7 +228,7 @@ describe('hot potato', () => {
   const potato = (now: number, hasMusic = true): LiveEnv => ({
     now,
     random: () => 0,
-    game: () => ({ type: 'hotpotato', playMode: 'together', durationMs: 30_000, teamIds: [red, blue, gold], words: [], rosters, hasMusic }),
+    game: () => ({ type: 'hotpotato', playMode: 'together', durationMs: 30_000, teamIds: [red, blue, gold], words: [], decoys: [], rosters, hasMusic }),
   });
   const run = (...steps: Array<[Parameters<typeof applyLiveCommand>[1], number]>) =>
     steps.reduce<LiveState>((state, [command, now]) => {
@@ -302,10 +302,10 @@ describe('random action', () => {
     { teamId: blue, playerIds: [cat] },
     { teamId: gold, playerIds: [dan] },
   ];
-  const actions = (now: number, pick = 0, words = ['Turkey', 'Gravy']): LiveEnv => ({
+  const actions = (now: number, pick = 0, words = ['Turkey', 'Gravy'], decoys = ['Monkey', 'Navy']): LiveEnv => ({
     now,
     random: () => pick,
-    game: () => ({ type: 'randomaction', playMode: 'together', durationMs: 60_000, teamIds: [red, blue, gold], words, rosters, hasMusic: false }),
+    game: () => ({ type: 'randomaction', playMode: 'together', durationMs: 60_000, teamIds: [red, blue, gold], words, decoys, rosters, hasMusic: false }),
   });
   const run = (...steps: Array<[Parameters<typeof applyLiveCommand>[1], number]>) =>
     steps.reduce<LiveState>((state, [command, now]) => {
@@ -328,6 +328,21 @@ describe('random action', () => {
     expect(twice).toMatchObject({ round: 2, action: 'Turkey' });
     const gravy = applyLiveCommand(twice, { type: 'showAction' }, actions(4000, 0.9));
     expect(gravy.ok && gravy.state).toMatchObject({ round: 3, action: 'Gravy' });
+  });
+
+  it('keeps throw-off words to their own button, as rounds of their own', () => {
+    const fooled = run([{ type: 'start' }, 1000], [{ type: 'showAction' }, 2000], [{ type: 'showDecoy' }, 3000]);
+    expect(fooled).toMatchObject({ round: 2, action: 'Monkey', decoy: true });
+    const navy = applyLiveCommand(fooled, { type: 'showDecoy' }, actions(4000, 0.9));
+    expect(navy.ok && navy.state).toMatchObject({ round: 3, action: 'Navy', decoy: true });
+    for (const pick of [0, 0.3, 0.6, 0.99]) {
+      const real = applyLiveCommand(fooled, { type: 'showAction' }, actions(4000, pick));
+      expect(real.ok && ['Turkey', 'Gravy'].includes(real.state.phase === 'action' ? real.state.action! : '')).toBe(true);
+      expect(real.ok && real.state).toMatchObject({ decoy: false });
+    }
+    const out = applyLiveCommand(fooled, { type: 'out', playerId: cat }, actions(5000));
+    expect(out.ok && out.state).toMatchObject({ outs: [{ playerId: cat, round: 2 }] });
+    expect(applyLiveCommand(fooled, { type: 'showDecoy' }, actions(4000, 0, ['Turkey'], []))).toEqual({ ok: false, error: 'Add some throw-off words to this game first.' });
   });
 
   it('marks players out any time, stamps teams by time, and ranks the last team standing first', () => {
@@ -407,7 +422,7 @@ describe('round robin', () => {
   });
 
   it('needs two teams', () => {
-    const lonely: LiveEnv = { ...env(0), game: () => ({ type: 'roundrobin', playMode: 'together', durationMs: 60_000, teamIds: [red], words: [], rosters: [], hasMusic: false }) };
+    const lonely: LiveEnv = { ...env(0), game: () => ({ type: 'roundrobin', playMode: 'together', durationMs: 60_000, teamIds: [red], words: [], decoys: [], rosters: [], hasMusic: false }) };
     expect(applyLiveCommand({ phase: 'overview', gameId: robin, video: INITIAL_VIDEO_CONTROL }, { type: 'start' }, lonely)).toEqual({
       ok: false,
       error: 'A round robin needs at least two teams playing.',

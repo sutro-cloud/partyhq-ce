@@ -98,7 +98,7 @@ export class LiveStore {
     const rosters = this.rosters(row.participants);
     // In an elimination game a team with nobody playing would never go out, and so would win.
     const teamIds = isElimination(row.gameType) ? rosters.filter((r) => r.playerIds.length > 0).map((r) => r.teamId) : this.teamIds(row.participants, rosters);
-    return { type: row.gameType, playMode: row.playMode, durationMs: row.durationSec * 1000, teamIds, words: row.words, rosters, hasMusic: this.hasMusic(row) };
+    return { type: row.gameType, playMode: row.playMode, durationMs: row.durationSec * 1000, teamIds, words: row.words, decoys: row.decoys, rosters, hasMusic: this.hasMusic(row) };
   }
 
   /** Whether the game plays a song: its own, or the default one, unless it is set to no music. */

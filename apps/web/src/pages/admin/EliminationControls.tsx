@@ -1,5 +1,5 @@
 import { formatClock, potatoClock, type LiveCommand, type PlayerId } from '@playgiving/shared';
-import { Dices, Flag, Hand, Play } from 'lucide-react';
+import { Dices, Drama, Flag, Hand, Play } from 'lucide-react';
 import { useServerNow } from '../../api/live.ts';
 import { lineup, type Show } from '../../api/queries.ts';
 import { textOn } from '../../lib/color.ts';
@@ -168,17 +168,22 @@ export function PotatoControls(props: Props<StateOf<'potato'>>) {
 }
 
 /**
- * Random action on the remote: show a random action on the TV as often as you like, and tap
- * players out whenever they slip up. When one team is left, it goes to the results.
+ * Random action on the remote: show a random action on the TV as often as you like, slip in a
+ * throw-off word to catch whoever moves too soon, and tap players out whenever they slip up. Only
+ * the remote says which words were throw-offs; the TV shows them like any other.
  */
 export function ActionControls(props: Props<StateOf<'action'>>) {
   const { state, show, send, busy } = props;
   const { winner } = useStanding(state, show);
+  const hasDecoys = (show.gameById.get(state.gameId)?.decoys.length ?? 0) > 0;
   return (
     <div className="flex flex-col gap-3">
-      <div className="flex flex-col gap-1 rounded-3xl border-[3px] border-ink bg-paper px-3 py-2">
-        <span className="text-sm font-bold tracking-wide text-ink-soft uppercase">{state.round === 0 ? 'No action yet' : `Action ${state.round} on the TV`}</span>
+      <div className={cn('flex flex-col gap-1 rounded-3xl border-[3px] border-ink px-3 py-2', state.decoy ? 'bg-gold' : 'bg-paper')}>
+        <span className="text-sm font-bold tracking-wide text-ink-soft uppercase">
+          {state.round === 0 ? 'No action yet' : state.decoy ? `Throw-off word on the TV (round ${state.round})` : `Action ${state.round} on the TV`}
+        </span>
         <p className="font-display text-3xl leading-tight break-words">{state.action ?? '🎲 Tap below to show the first one.'}</p>
+        {state.decoy && <p className="font-semibold">Nobody should move. Tap anyone who did.</p>}
       </div>
       {winner ? (
         <>
@@ -186,10 +191,18 @@ export function ActionControls(props: Props<StateOf<'action'>>) {
           <SeeResults send={send} busy={busy} />
         </>
       ) : (
-        <Button variant="go" size="lg" block disabled={busy} onClick={() => send({ type: 'showAction' })}>
-          <Dices className="size-7" strokeWidth={2.75} />
-          {state.round === 0 ? 'Show an action' : 'Show another action'}
-        </Button>
+        <>
+          <Button variant="go" size="lg" block disabled={busy} onClick={() => send({ type: 'showAction' })}>
+            <Dices className="size-7" strokeWidth={2.75} />
+            {state.round === 0 ? 'Show an action' : 'Show another action'}
+          </Button>
+          {hasDecoys && (
+            <Button variant="gold" size="lg" block disabled={busy} onClick={() => send({ type: 'showDecoy' })}>
+              <Drama className="size-7" strokeWidth={2.75} />
+              Throw-off word
+            </Button>
+          )}
+        </>
       )}
       <p className="text-center font-semibold text-ink-soft">Tap anyone who is out. You can undo until the next action.</p>
       <PlayersOut {...props} locked={false} />
