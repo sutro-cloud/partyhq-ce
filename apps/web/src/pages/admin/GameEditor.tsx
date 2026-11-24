@@ -512,7 +512,10 @@ function GameEditor({ game }: { game: Game }) {
 
         <Panel className="flex flex-col gap-3">
           <h2 className="text-2xl">Animation</h2>
-          <div className="grid grid-cols-2 gap-2.5" role="radiogroup" aria-label="Animation style">
+          <div className="relative aspect-video overflow-hidden rounded-2xl border-[3px] border-ink backdrop-sky">
+            <Scene scene={draft.scene} cast={SAMPLE_CAST} getClock={previewClock} className="absolute inset-0" />
+          </div>
+          <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3" role="radiogroup" aria-label="Animation style">
             {SCENE_KEYS.map((key) => {
               const scene = SCENES[key];
               const selected = key === draft.scene;
@@ -524,21 +527,18 @@ function GameEditor({ game }: { game: Game }) {
                   aria-checked={selected}
                   onClick={() => set('scene', key)}
                   className={cn(
-                    'flex min-h-24 flex-col items-start gap-0.5 rounded-2xl border-[3px] p-3 text-left transition-transform',
+                    'flex min-h-20 flex-col items-start gap-0.5 rounded-2xl border-[3px] p-2.5 text-left transition-transform',
                     selected ? 'scale-[1.02] border-ink bg-gold shadow-hard-sm' : 'border-ink/30 bg-paper',
                   )}
                 >
-                  <span className="text-3xl" aria-hidden>
+                  <span className="text-2xl" aria-hidden>
                     {scene.emoji}
                   </span>
-                  <span className="font-display text-xl leading-tight">{scene.label}</span>
+                  <span className="font-display text-lg leading-tight">{scene.label}</span>
                   <span className="text-sm leading-tight text-ink-soft">{scene.blurb}</span>
                 </button>
               );
             })}
-          </div>
-          <div className="relative aspect-video overflow-hidden rounded-2xl border-[3px] border-ink backdrop-sky">
-            <Scene scene={draft.scene} cast={SAMPLE_CAST} getClock={previewClock} className="absolute inset-0" />
           </div>
         </Panel>
       </form>
