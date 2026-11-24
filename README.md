@@ -36,11 +36,11 @@ To run it on an always-on server at home with Docker Compose, follow [docs/homel
 
 ## The admin site
 
-The admin site is where hosts sign in and make their own rooms. They sign in with Google, or with an email and a password they pick on the sign-in page's **Create account** tab. Each room is a separate party with its own players, teams, games, scores, and theme. From a room's page, **Open the TV** and **Host remote** open the game in a new tab, already signed in as the room's host. The page also shows the line to send guests, renames the room, changes the host's PIN, and deletes the room with everything in it.
+The admin site is where hosts sign in and make their own rooms. They sign in with Google, or with just an email and a password on the sign-in page's **Create account** tab. Before their first room, **New room** asks for a display name and a username, and explains why. They are the host's player in every room that account makes. Guests see the display name on the TV, and the host signs in to the game with the room name, the username, and the room's PIN. No two accounts share a username, and it can't change. Each room is a separate party with its own players, teams, games, scores, and theme. From a room's page, **Open the TV** and **Host remote** open the game in a new tab, already signed in as the room's host. The page also shows the line to send guests, renames the room, changes the host's PIN, and deletes the room with everything in it.
 
 1. List who may sign in in `.env` as `ADMIN_ALLOWED_EMAILS`. For Google sign-in, also create a Google OAuth client and put its keys in `.env`; [docs/google-oauth.md](docs/google-oauth.md) walks through it. Without Google, people use **Create account**.
 2. Run `just dev` and open `http://localhost:5174`, or run `just admin` next to `just start` and open `http://localhost:3100`.
-3. After your first sign-in, give yourself the room `.env` made, so it shows up in your list: `just assign-room rc2026 you@gmail.com`.
+3. After your first sign-in, set your display name and username on **New room**, then give yourself the room `.env` made, so it shows up in your list: `just assign-room rc2026 you@gmail.com`. If the room has a host player with your username, which it does when it matches `ADMIN_USERNAME`, that player becomes yours, and **Open the TV** signs in as it.
 
 If someone forgets the password of an email-and-password account, run `just set-password their@email.com`. It asks for the new password twice, without showing it, and signs that account out everywhere.
 

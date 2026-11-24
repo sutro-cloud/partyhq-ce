@@ -11,28 +11,49 @@ export const SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1000;
 const hashToken = (token: string) => createHash('sha256').update(token).digest('hex');
 
 type AccountRow = typeof accounts.$inferSelect;
-export const toAccount = (row: AccountRow): Account => ({ id: row.id, email: row.email, name: row.name, pictureUrl: row.pictureUrl });
+export const toAccount = (row: AccountRow): Account => ({ id: row.id, email: row.email, name: row.name, username: row.username, pictureUrl: row.pictureUrl });
 
-/** The account for this Google person, made on their first sign-in and refreshed on every one after. */
+/**
+ * The account for this Google person, made on their first sign-in and refreshed on every one after.
+ * Google's name is only a starting point: the display name belongs to the host once made.
+ */
 export function upsertAccount(db: Db, profile: GoogleProfile, now = Date.now()): AccountRow {
-  const fields = { email: profile.email, name: profile.name, pictureUrl: profile.picture, lastLoginAt: now };
+  const fields = { email: profile.email, pictureUrl: profile.picture, lastLoginAt: now };
   return db
     .insert(accounts)
-    .values({ id: randomUUID(), googleSub: profile.sub, ...fields })
+    .values({ id: randomUUID(), googleSub: profile.sub, name: profile.name, ...fields })
     .onConflictDoUpdate({ target: accounts.googleSub, set: fields })
     .returning()
     .get();
 }
 
-const isUniqueViolation = (error: unknown) => (error as { code?: string }).code === 'SQLITE_CONSTRAINT_UNIQUE';
+/** The column a failed insert or update collided on, like `username`, or null for any other error. */
+function uniqueClash(error: unknown): string | null {
+  const { code, message } = error as { code?: string; message?: string };
+  if (code !== 'SQLITE_CONSTRAINT_UNIQUE') return null;
+  return /accounts\.(\w+)/.exec(message ?? '')?.[1] ?? '';
+}
+
+const USERNAME_TAKEN = 'That username is taken. Try another.';
 
 /** Makes an email-and-password account. The email is not verified: nothing proves the person owns it. */
-export async function createPasswordAccount(db: Db, { email, name, password }: { email: string; name: string; password: string }, now = Date.now()): Promise<AccountRow> {
+export async function createPasswordAccount(db: Db, { email, password }: { email: string; password: string }, now = Date.now()): Promise<AccountRow> {
   const passwordHash = await hashPassword(password);
   try {
-    return db.insert(accounts).values({ id: randomUUID(), passwordHash, email, name, lastLoginAt: now }).returning().get();
+    return db.insert(accounts).values({ id: randomUUID(), passwordHash, email, lastLoginAt: now }).returning().get();
   } catch (error) {
-    if (isUniqueViolation(error)) throw new HttpError(409, 'There is already an account with that email. Sign in instead.');
+    if (uniqueClash(error) !== null) throw new HttpError(409, 'There is already an account with that email. Sign in instead.');
+    throw error;
+  }
+}
+
+/** Sets who the account is in its rooms. Only once: the host players already made carry the username. */
+export function setHostProfile(db: Db, account: AccountRow, { name, username }: { name: string; username: string }): AccountRow {
+  if (account.username) throw new HttpError(409, `Your username is already ${account.username}.`);
+  try {
+    return db.update(accounts).set({ name, username }).where(eq(accounts.id, account.id)).returning().get()!;
+  } catch (error) {
+    if (uniqueClash(error) === 'username') throw new HttpError(409, USERNAME_TAKEN);
     throw error;
   }
 }

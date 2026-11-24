@@ -21,7 +21,14 @@ export const accounts = sqliteTable(
     passwordHash: text('password_hash'),
     /** Lowercase. Unique among password accounts, since it is what they sign in with. */
     email: text('email').notNull(),
-    name: text('name').notNull(),
+    /** The host's display name in every room the account makes. Google's name to start with; null for a new password account. */
+    name: text('name'),
+    /**
+     * Lowercase, unique across accounts, and the host's username in every room the account makes.
+     * Null until the account sets it with its display name, before its first room. Fixed once set,
+     * because the host players already made carry it.
+     */
+    username: text('username').unique(),
     pictureUrl: text('picture_url'),
     createdAt: createdAt(),
     lastLoginAt: integer('last_login_at').notNull(),

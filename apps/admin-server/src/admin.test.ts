@@ -126,9 +126,11 @@ describe('rooms', () => {
   beforeAll(async () => {
     mine = (await signIn()).session!;
     theirs = (await signIn({ sub: 'g-5', email: 'other@friends.org' })).session!;
+    await call(adminRoutes.setHostProfile, { cookie: mine, body: { name: 'Boss', username: 'boss' } });
+    await call(adminRoutes.setHostProfile, { cookie: theirs, body: { name: 'Other', username: 'other' } });
   });
 
-  const newRoom = (cookie: string, name: string) => call(adminRoutes.createRoom, { cookie, body: { name, hostName: 'Boss', hostUsername: 'boss', hostPin: '2468' } });
+  const newRoom = (cookie: string, name: string) => call(adminRoutes.createRoom, { cookie, body: { name, hostPin: '2468' } });
 
   it('needs a signed-in account', async () => {
     expect((await call(adminRoutes.listRooms)).status).toBe(401);
@@ -183,8 +185,43 @@ describe('rooms', () => {
   });
 });
 
+describe('host profile', () => {
+  let session: string;
+  beforeAll(async () => {
+    session = (await signIn({ sub: 'g-6', email: 'new@friends.org', name: 'Google Name' })).session!;
+  });
+  const setProfile = (body: object) => call(adminRoutes.setHostProfile, { cookie: session, body });
+
+  it('starts with no username, and no room can be made until there is one', async () => {
+    expect((await call(adminRoutes.me, { cookie: session })).body.account).toMatchObject({ name: 'Google Name', username: null });
+    const room = await call(adminRoutes.createRoom, { cookie: session, body: { name: 'too-soon', hostPin: '1234' } });
+    expect(room.body.error).toMatch(/display name and username first/);
+  });
+
+  it('needs a display name and a well formed username no other account has', async () => {
+    expect((await setProfile({ name: ' ', username: 'fine' })).status).toBe(400);
+    expect((await setProfile({ name: 'New', username: 'a b' })).status).toBe(400);
+    const taken = await setProfile({ name: 'New', username: 'BOSS' });
+    expect([taken.status, taken.body.error]).toEqual([409, 'That username is taken. Try another.']);
+  });
+
+  it('is set once, and is the host in every room', async () => {
+    expect((await setProfile({ name: 'New', username: ' NewHost ' })).body.account).toMatchObject({ name: 'New', username: 'newhost' });
+    expect((await setProfile({ name: 'Again', username: 'another' })).status).toBe(409);
+    for (const name of ['first-do', 'second-do']) {
+      const room = await call(adminRoutes.createRoom, { cookie: session, body: { name, hostPin: '1234' } });
+      expect(room.body.host).toEqual({ name: 'New', username: 'newhost' });
+    }
+  });
+
+  it('keeps the display name when Google sends its own on a later sign-in', async () => {
+    const again = (await signIn({ sub: 'g-6', email: 'new@friends.org', name: 'Google Name' })).session;
+    expect((await call(adminRoutes.me, { cookie: again })).body.account.name).toBe('New');
+  });
+});
+
 describe('email and password accounts', () => {
-  const signUp = (email: string, password = 'turkey-time', name = 'Pat') => call(adminRoutes.signUp, { body: { email, name, password } });
+  const signUp = (email: string, password = 'turkey-time') => call(adminRoutes.signUp, { body: { email, password } });
   const signIn = (email: string, password: string) => call(adminRoutes.signIn, { body: { email, password } });
   const sessionOf = async (body: object, route: typeof adminRoutes.signUp | typeof adminRoutes.signIn) => {
     const response = await app.inject({ method: 'POST', url: route.path, headers: { 'content-type': 'application/json' }, payload: JSON.stringify(body) });
@@ -196,21 +233,22 @@ describe('email and password accounts', () => {
   });
 
   it('sign up with an allowed email and are signed in at once', async () => {
-    const session = await sessionOf({ email: ' Pat@Friends.org ', name: 'Pat', password: 'turkey-time' }, adminRoutes.signUp);
+    const session = await sessionOf({ email: ' Pat@Friends.org ', password: 'turkey-time' }, adminRoutes.signUp);
     const me = await call(adminRoutes.me, { cookie: session });
-    expect(me.body.account).toMatchObject({ email: 'pat@friends.org', name: 'Pat', pictureUrl: null });
-    expect((await call(adminRoutes.createRoom, { cookie: session, body: { name: 'pats-party', hostName: 'Pat', hostUsername: 'pat', hostPin: '1234' } })).status).toBe(200);
+    expect(me.body.account).toMatchObject({ email: 'pat@friends.org', name: null, username: null, pictureUrl: null });
+    await call(adminRoutes.setHostProfile, { cookie: session, body: { name: 'Pat', username: 'pat' } });
+    const room = await call(adminRoutes.createRoom, { cookie: session, body: { name: 'pats-party', hostPin: '1234' } });
+    expect(room.body.host).toEqual({ name: 'Pat', username: 'pat' });
   });
 
-  it('need an email, a name, and 8 or more characters of password', async () => {
+  it('need an email and 8 or more characters of password', async () => {
     expect((await signUp('not-an-email')).body.error).toMatch(/email address/);
     expect((await signUp('short@friends.org', 'seven77')).body.error).toMatch(/8 characters/);
-    expect((await call(adminRoutes.signUp, { body: { email: 'x@friends.org', name: ' ', password: 'long-enough' } })).status).toBe(400);
   });
 
   it('refuse emails off the guest list, and a second account for one email', async () => {
     expect((await signUp('stranger@example.com')).status).toBe(403);
-    expect((await signUp('pat@friends.org')).status).toBe(409);
+    expect((await signUp('pat@friends.org')).body.error).toMatch(/already an account with that email/);
   });
 
   it('sign in with the right password only, and say the same thing for every miss', async () => {
@@ -224,7 +262,7 @@ describe('email and password accounts', () => {
   it('stay apart from a Google account with the same email', async () => {
     const google = (await signIn('me@example.com', 'anything')).status;
     expect(google).toBe(401);
-    const made = await signUp('me@example.com', 'my-own-password', 'Also me');
+    const made = await signUp('me@example.com', 'my-own-password');
     expect(made.status).toBe(200);
     expect(made.body.account.id).not.toBe((await call(adminRoutes.me, { cookie: (await signInGoogle()).session })).body.account.id);
   });
@@ -243,7 +281,7 @@ describe('email and password accounts', () => {
       return { status: response.statusCode, body: JSON.parse(response.body) };
     };
     expect((await inject('/api/me')).body.passwordAuth).toBe(false);
-    expect((await inject('/api/auth/signup', { email: 'new@x.org', name: 'N', password: 'long-enough' })).status).toBe(403);
+    expect((await inject('/api/auth/signup', { email: 'new@x.org', password: 'long-enough' })).status).toBe(403);
     expect((await inject('/api/auth/signin', { email: 'pat@friends.org', password: 'turkey-time' })).status).toBe(403);
     expect((await inject('/api/me', undefined, session)).body.account).toBeNull();
     expect((await inject('/api/rooms', undefined, session)).status).toBe(401);
@@ -258,7 +296,7 @@ describe('just set-password', () => {
       method: 'POST',
       url: adminRoutes.signUp.path,
       headers: { 'content-type': 'application/json' },
-      payload: JSON.stringify({ ...body, name: 'R' }),
+      payload: JSON.stringify(body),
     });
     const session = cookieOf(made.headers['set-cookie'], 'pg_admin_session');
 

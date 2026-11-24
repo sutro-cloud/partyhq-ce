@@ -20,9 +20,9 @@ export function Shell({ account, children }: { account: Account; children: React
             {account.pictureUrl ? (
               <img src={account.pictureUrl} alt="" referrerPolicy="no-referrer" className="size-8 rounded-full border-2 border-ink" />
             ) : (
-              <span className="flex size-8 items-center justify-center rounded-full border-2 border-ink bg-pumpkin font-display">{account.name.slice(0, 1)}</span>
+              <span className="flex size-8 items-center justify-center rounded-full border-2 border-ink bg-pumpkin font-display">{(account.name ?? account.email).slice(0, 1).toUpperCase()}</span>
             )}
-            <span className="max-w-40 truncate">{account.name}</span>
+            <span className="max-w-40 truncate">{account.name ?? account.email}</span>
           </span>
           <Button variant="plain" size="icon" aria-label="Sign out" title="Sign out" onClick={() => void signOut()}>
             <LogOut className="size-5" />

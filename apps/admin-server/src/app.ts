@@ -15,6 +15,7 @@ import {
   SESSION_COOKIE,
   SESSION_TTL_MS,
   toAccount,
+  setHostProfile,
   touchLogin,
   upsertAccount,
 } from './accounts.ts';
@@ -139,6 +140,7 @@ export async function buildAdminApp({ config, db, fetch, webDist, logger = true 
     },
     { rateLimit: { max: 10, timeWindow: '1 minute' } },
   );
+  handle(adminRoutes.setHostProfile, ({ account, body }) => ({ account: toAccount(setHostProfile(db, account, body)) }));
   handle(adminRoutes.logout, ({ req, reply }) => {
     const token = req.cookies[SESSION_COOKIE];
     if (token) endAccountSession(db, token);
@@ -151,7 +153,7 @@ export async function buildAdminApp({ config, db, fetch, webDist, logger = true 
     const reason = nameProblem(db, body.name.trim().toLowerCase());
     return { available: reason === null, reason };
   });
-  handle(adminRoutes.createRoom, async ({ account, body }) => roomSummary(db, await createRoom(db, account.id, body), account.id));
+  handle(adminRoutes.createRoom, async ({ account, body }) => roomSummary(db, await createRoom(db, account, body), account.id));
   handle(adminRoutes.getRoom, ({ account, roomId }) => roomSummary(db, roomId, account.id));
   handle(adminRoutes.renameRoom, ({ account, roomId, body }) => {
     renameRoom(db, roomId, body.name);

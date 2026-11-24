@@ -83,9 +83,11 @@ The other way in is an email and a password, on unless `ADMIN_PASSWORD_AUTH=fals
 
 Either way, the session is an `account_sessions` row holding a hash of the cookie's token, like the game's player sessions.
 
+Sign-up asks only for an email and a password. An account's `name` (its display name) and `username` are who it is in its rooms, and **New room** asks for both before the first room (`PUT /api/account/profile`, once). A Google account starts with Google's name, which later sign-ins no longer overwrite; a password account starts with neither. The username is unique across accounts and fixed once set. `createRoom` makes the room's host player from the two, with the account's id in `players.account_id`, and refuses an account without them. Unique across accounts means two accounts never collide when they host the same room. It is fixed because the host players already made carry it.
+
 The two services share the SQLite file and never call each other. Three tables carry everything between them:
 
-- `rooms.owner_account_id` says whose admin site lists a room. The `.env` host's room has none until `just assign-room` gives it to someone.
+- `rooms.owner_account_id` says whose admin site lists a room. The `.env` host's room has none until `just assign-room` gives it to someone, which also links the room's host player with that account's username.
 - `launch_tokens` holds one-minute, single-use passes. "Open the TV" and "Host remote" ask the admin service for a link to `PLAY_URL/launch?to=tv#<pass>`; the game's `/launch` page spends the pass through `POST /api/auth/launch`, which signs that browser in as the room's host player, then wipes the pass from the address bar. The pass sits in the URL fragment, so it never reaches a server log or a Referer.
 - `rooms.deleted_at` is how a room is deleted. The admin service sets it and ends the room's sessions; from then on logins and passes refuse the room. The game server sweeps every ten seconds and on start (`purgeDeletedRooms` in `apps/server/src/rooms/purge.ts`): it removes every upload named in the room's players, games, and `kv` rows, deletes the room (everything else cascades), and drops its live show and sockets. Files go first, so a crash midway is simply redone. The game owns the uploads folder; the admin service never touches it.
 

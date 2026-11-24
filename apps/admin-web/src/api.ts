@@ -27,9 +27,14 @@ export function storeRoom(room: RoomSummary): void {
 }
 
 /** Signs in with an email and password, or makes that account first. */
-export async function passwordSignIn(mode: 'signIn' | 'signUp', body: { email: string; password: string; name: string }): Promise<void> {
-  const { account } = mode === 'signUp' ? await call(adminRoutes.signUp, { body }) : await call(adminRoutes.signIn, { body: { email: body.email, password: body.password } });
+export async function passwordSignIn(mode: 'signIn' | 'signUp', body: { email: string; password: string }): Promise<void> {
+  const { account } = await call(mode === 'signUp' ? adminRoutes.signUp : adminRoutes.signIn, { body });
   window.history.replaceState(null, '', window.location.pathname);
+  queryClient.setQueryData<AdminMe>(ME_KEY, (me) => me && { ...me, account });
+}
+
+export async function setHostProfile(body: { name: string; username: string }): Promise<void> {
+  const { account } = await call(adminRoutes.setHostProfile, { body });
   queryClient.setQueryData<AdminMe>(ME_KEY, (me) => me && { ...me, account });
 }
 

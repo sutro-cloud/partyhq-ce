@@ -4,11 +4,14 @@ import { Ok, Pin, RoomName, route, Username } from './api.ts';
 /** Names a room can't take: they would read as part of the site, not a party. */
 export const RESERVED_ROOM_NAMES: readonly string[] = ['admin', 'api', 'app', 'help', 'host', 'login', 'play', 'root', 'support', 'tv', 'www'];
 
-/** Someone signed in to the admin service with Google. */
+/** Someone signed in to the admin service. */
 export const Account = z.object({
   id: z.string(),
   email: z.string(),
-  name: z.string(),
+  /** Their display name as host. Null until set, for a password account. */
+  name: z.string().nullable(),
+  /** Their host username in every room they make. Null until they set it, which they must before their first room. */
+  username: z.string().nullable(),
   pictureUrl: z.string().nullable(),
 });
 export type Account = z.infer<typeof Account>;
@@ -38,12 +41,15 @@ const PersonName = z.string().trim().min(1, 'Add a name').max(40);
 
 export const Email = z.string().trim().toLowerCase().max(254).pipe(z.email('Use an email address, like you@example.com'));
 export const Password = z.string().min(8, 'Passwords need at least 8 characters').max(128, 'Passwords can be at most 128 characters');
-export const SignUpBody = z.object({ email: Email, name: PersonName, password: Password });
+export const SignUpBody = z.object({ email: Email, password: Password });
+/** Who the account is in its rooms. Set once, before the first room. */
+export const HostProfileBody = z.object({ name: PersonName, username: Username });
 /** Any password is worth checking at sign-in: rules can change after an account was made. */
 export const SignInBody = z.object({ email: Email, password: z.string().min(1, 'Type your password').max(128) });
 const SignedIn = z.object({ account: Account });
 
-export const CreateRoomBody = z.object({ name: RoomName, hostName: PersonName, hostUsername: Username, hostPin: Pin });
+/** The host's name and username are the account's, so only the PIN is per room. */
+export const CreateRoomBody = z.object({ name: RoomName, hostPin: Pin });
 export const RenameRoomBody = z.object({ name: RoomName });
 export const HostPinBody = z.object({ pin: Pin });
 export const RoomNameCheckBody = z.object({ name: z.string().max(64) });
@@ -62,6 +68,8 @@ export const adminRoutes = {
   /** Makes an email-and-password account and signs it in. */
   signUp: route({ method: 'POST', path: '/api/auth/signup', auth: 'public', body: SignUpBody, response: SignedIn }),
   signIn: route({ method: 'POST', path: '/api/auth/signin', auth: 'public', body: SignInBody, response: SignedIn }),
+  /** Sets the account's display name and username, once. */
+  setHostProfile: route({ method: 'PUT', path: '/api/account/profile', auth: 'user', body: HostProfileBody, response: SignedIn }),
   logout: route({ method: 'POST', path: '/api/auth/logout', auth: 'user', response: Ok }),
 
   listRooms: route({ method: 'GET', path: '/api/rooms', auth: 'user', response: z.array(RoomSummary) }),

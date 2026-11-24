@@ -66,18 +66,20 @@ function assertName(db: Db, name: string, exceptRoomId?: string): void {
 
 const isUniqueViolation = (error: unknown) => (error as { code?: string }).code === 'SQLITE_CONSTRAINT_UNIQUE';
 
+/** Makes a room and its host player, who is the account's display name and username. */
 export async function createRoom(
   db: Db,
-  accountId: string,
-  { name, hostName, hostUsername, hostPin }: { name: string; hostName: string; hostUsername: string; hostPin: string },
+  { id: accountId, name: hostName, username }: { id: string; name: string | null; username: string | null },
+  { name, hostPin }: { name: string; hostPin: string },
 ): Promise<string> {
+  if (!username || !hostName) throw new HttpError(409, 'Set your display name and username first.');
   assertName(db, name);
   const pinHash = await hashPin(hostPin);
   const roomId = randomUUID();
   try {
     db.transaction((tx) => {
       tx.insert(rooms).values({ id: roomId, name, ownerAccountId: accountId }).run();
-      tx.insert(players).values({ id: randomUUID(), roomId, name: hostName, username: hostUsername, pinHash, role: 'admin', accountId }).run();
+      tx.insert(players).values({ id: randomUUID(), roomId, name: hostName, username, pinHash, role: 'admin', accountId }).run();
     });
   } catch (error) {
     // Someone took the name between the check and the insert.

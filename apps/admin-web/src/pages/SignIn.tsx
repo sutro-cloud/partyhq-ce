@@ -33,12 +33,11 @@ type Mode = 'signIn' | 'signUp';
 
 function PasswordForm() {
   const [mode, setMode] = useState<Mode>('signIn');
-  const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const attempt = useMutation({ mutationFn: () => passwordSignIn(mode, { email, password, name }) });
+  const attempt = useMutation({ mutationFn: () => passwordSignIn(mode, { email, password }) });
   const signingUp = mode === 'signUp';
-  const ready = Email.safeParse(email).success && (signingUp ? Password.safeParse(password).success && name.trim() !== '' : password !== '');
+  const ready = Email.safeParse(email).success && (signingUp ? Password.safeParse(password).success : password !== '');
   const submit = (event: FormEvent) => {
     event.preventDefault();
     if (ready && !attempt.isPending) attempt.mutate();
@@ -57,11 +56,6 @@ function PasswordForm() {
           { value: 'signUp', label: 'Create account' },
         ]}
       />
-      {signingUp && (
-        <Field label="Your name">
-          <TextInput value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" maxLength={40} />
-        </Field>
-      )}
       <Field label="Email">
         <TextInput
           type="email"
