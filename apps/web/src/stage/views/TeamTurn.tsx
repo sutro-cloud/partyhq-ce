@@ -7,6 +7,7 @@ import { textOn } from '../../lib/color.ts';
 import { cn } from '../../ui/cn.ts';
 import { TimerPill } from '../../ui/TimerPill.tsx';
 import { castFromRosters } from '../cast.ts';
+import { PhoneLineup } from '../PhoneLineup.tsx';
 import { Scene } from '../Scene.tsx';
 import type { GameViewProps, StateOf } from '../Stage.tsx';
 import { TurnStrip } from './TurnStrip.tsx';
@@ -27,7 +28,8 @@ export function TeamTurnView({ state, show, tv, game }: GameViewProps<TurnState>
   const clock = turnClock(state, useServerNow(100));
   const teamId = state.rounds[state.index]![0]!;
   const team = show.teamById.get(teamId);
-  const cast = useMemo(() => castFromRosters(lineup(show, game).filter((r) => r.team.id === teamId)), [show, game, teamId]);
+  const rosters = useMemo(() => lineup(show, game).filter((r) => r.team.id === teamId), [show, game, teamId]);
+  const cast = useMemo(() => castFromRosters(rosters), [rosters]);
   const counting = game.type === 'countdown';
   const shownMs =
     clock.stage === 'draw' ? (counting ? clock.durationMs : 0) : clock.stage === 'timeup' ? (counting ? 0 : clock.durationMs) : counting ? clock.remainingMs : clock.elapsedMs;
@@ -35,9 +37,10 @@ export function TeamTurnView({ state, show, tv, game }: GameViewProps<TurnState>
   if (!team) return null;
 
   return (
-    <div className={cn('overflow-hidden', tv ? 'absolute inset-0' : 'relative aspect-[5/4] rounded-[1.75rem] border-[3px] border-ink shadow-hard backdrop-sky')}>
-      <Scene scene={game.scene} cast={cast} getClock={() => asGameClock(turnClock(state, serverNow()))} className="absolute inset-0" />
-      <div className="pointer-events-none absolute inset-0 flex flex-col items-center">
+    <div className={cn('overflow-hidden', tv ? 'absolute inset-0' : 'relative rounded-[1.75rem] border-[3px] border-ink shadow-hard backdrop-sky')}>
+      {tv && <Scene scene={game.scene} cast={cast} getClock={() => asGameClock(turnClock(state, serverNow()))} className="absolute inset-0" />}
+      {/* On the TV the overlay floats over the animation; on a phone it is the card itself, the lineup in its flow. */}
+      <div className={cn('pointer-events-none flex flex-col items-center', tv ? 'absolute inset-0' : 'relative min-h-64 pb-3')}>
         <div className={cn('flex w-full items-start justify-between', tv ? 'gap-[2vmin] p-[2.2vmin]' : 'gap-2 p-2')}>
           <span
             className={cn(
@@ -61,6 +64,7 @@ export function TeamTurnView({ state, show, tv, game }: GameViewProps<TurnState>
             <TurnStrip state={state} game={game} show={show} tv={tv} />
           </div>
         )}
+        {!tv && <PhoneLineup rosters={rosters} className="pt-3" />}
         <div className="flex flex-1 items-center justify-center">
           <AnimatePresence mode="wait">
             {clock.stage === 'draw' && (

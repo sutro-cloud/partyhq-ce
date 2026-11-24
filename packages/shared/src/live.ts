@@ -117,6 +117,10 @@ export const LiveState = z.discriminatedUnion('phase', [
 export type LiveState = z.infer<typeof LiveState>;
 export type LivePhase = LiveState['phase'];
 
+/** A game has started and not yet reached its results: the TV belongs to the game. */
+export const gameUnderway = (state: LiveState): state is Extract<LiveState, { phase: 'playing' | 'paused' | 'turn' | 'potato' | 'action' }> =>
+  state.phase === 'playing' || state.phase === 'paused' || state.phase === 'turn' || state.phase === 'potato' || state.phase === 'action';
+
 export const LiveCommand = z.discriminatedUnion('type', [
   z.object({ type: z.literal('lobby') }),
   z.object({ type: z.literal('overview'), gameId: GameId }),

@@ -165,6 +165,15 @@ describe('super celebrations', { timeout: 20_000 }, () => {
     const [annId, bobId] = [(await state(ann.cookie)).items[0].id, (await state(bob.cookie)).items[0].id];
 
     expect((await t.call(routes.showSuperCelebration, { cookie: bob.cookie, params: { id: annId } })).status).toBe(403);
+    // A video would take the TV over in the middle of a game, so it waits until the game is over.
+    const game = (await t.call(routes.createGame, { cookie: host, body: { name: 'Relay', durationSec: 30 } })).body;
+    const command = (body: Record<string, unknown>) => t.call(routes.liveCommand, { cookie: host, body });
+    await command({ type: 'overview', gameId: game.id });
+    await command({ type: 'start' });
+    const duringGame = await t.call(routes.showSuperCelebration, { cookie: ann.cookie, params: { id: annId } });
+    expect(duringGame.status).toBe(409);
+    expect(duringGame.body.error).toMatch(/game is on/);
+    await command({ type: 'finish' });
     const first = (await t.call(routes.showSuperCelebration, { cookie: ann.cookie, params: { id: annId } })).body.onAir;
     expect((await t.call(routes.showSuperCelebration, { cookie: ann.cookie, params: { id: annId } })).status).toBe(409);
     const both = (await t.call(routes.showSuperCelebration, { cookie: bob.cookie, params: { id: bobId } })).body.onAir;
@@ -187,6 +196,35 @@ describe('super celebrations', { timeout: 20_000 }, () => {
     expect((await state(host)).onAir).toEqual([]);
   });
 
+  it('starting a game takes every video off the TV, the one playing included', async () => {
+    const { t, host, player, request, state, maker } = await setup();
+    const [ann, bob] = [await player('ann'), await player('bob')];
+    await request(ann);
+    await request(bob);
+    await eventually(() => expect(maker!.pending.size).toBe(2));
+    maker!.finish('operations/1', Buffer.from('a'));
+    maker!.finish('operations/2', Buffer.from('b'));
+    for (const p of [ann, bob]) await eventually(async () => expect((await state(p.cookie)).items[0].job.status).toBe('ready'));
+    const [annId, bobId] = [(await state(ann.cookie)).items[0].id, (await state(bob.cookie)).items[0].id];
+    const first = (await t.call(routes.showSuperCelebration, { cookie: ann.cookie, params: { id: annId } })).body.onAir;
+    await t.call(routes.showSuperCelebration, { cookie: bob.cookie, params: { id: bobId } });
+
+    const game = (await t.call(routes.createGame, { cookie: host, body: { name: 'Relay', durationSec: 30 } })).body;
+    const command = (body: Record<string, unknown>) => t.call(routes.liveCommand, { cookie: host, body });
+    await command({ type: 'overview', gameId: game.id });
+    // The overview is not the game yet: the videos stay booked.
+    expect((await state(host)).onAir).toHaveLength(2);
+    vi.useFakeTimers({ now: first[0].startsAt + 100, toFake: ['Date'] });
+    try {
+      await command({ type: 'start' });
+      expect((await state(host)).onAir).toEqual([]);
+    } finally {
+      vi.useRealTimers();
+    }
+    // The videos themselves are kept, ready to send again after the game.
+    expect((await state(ann.cookie)).items[0].job.status).toBe('ready');
+  });
+
   it('picks up after a restart: a job Google accepted is collected, one it never got goes back in line', async () => {
     const { t, player, request, maker } = await setup({ concurrency: 1 });
     const [ann, bob] = [await player('ann'), await player('bob')];
@@ -206,7 +244,7 @@ describe('super celebrations', { timeout: 20_000 }, () => {
     const quiet = () => {};
     const realtime: Realtime = { changed: quiet, changedEverywhere: quiet, live: quiet, reaction: quiet, closeRoom: quiet, close: async () => {} };
     const uploads = new Uploads(`${t.config.dataDir}/uploads`);
-    new SuperCelebrationService({ db: t.db, uploads, realtime, maker: restarted.maker, concurrency: 1 }).resume();
+    new SuperCelebrationService({ db: t.db, uploads, realtime, maker: restarted.maker, concurrency: 1, gameUnderway: () => false }).resume();
     expect(restarted.pending.has('operations/1')).toBe(true);
     expect(restarted.requests).toHaveLength(0);
     expect(t.db.select().from(superCelebrations).where(eq(superCelebrations.id, bobRow!.id)).get()!.status).toBe('queued');

@@ -11,6 +11,7 @@ import { TimerPill } from '../../ui/TimerPill.tsx';
 import { castFromRosters } from '../cast.ts';
 import { finishes, timerMs } from '../gameClock.ts';
 import { PlaceMark } from '../Standings.tsx';
+import { PhoneLineup } from '../PhoneLineup.tsx';
 import { Scene } from '../Scene.tsx';
 import { SongPlayer } from '../SongPlayer.tsx';
 import { celebrate } from '../celebrate.ts';
@@ -212,10 +213,15 @@ function PlayOverlay({ state, game, show, tv }: { state: PlayState; game: Game; 
 }
 
 export function PlayingView({ state, show, tv, game }: GameViewProps<PlayState>) {
-  const cast = useMemo(() => castFromRosters(lineup(show, game)), [show, game]);
+  const rosters = useMemo(() => lineup(show, game), [show, game]);
+  const cast = useMemo(() => castFromRosters(rosters), [rosters]);
   return (
-    <div className={cn('overflow-hidden', tv ? 'absolute inset-0' : 'relative aspect-[5/4] rounded-[1.75rem] border-[3px] border-ink shadow-hard backdrop-sky')}>
-      <Scene scene={game.scene} cast={cast} getClock={() => liveClock(state, serverNow())} className="absolute inset-0" />
+    <div className={cn('overflow-hidden', tv ? 'absolute inset-0' : 'relative min-h-64 rounded-[1.75rem] border-[3px] border-ink shadow-hard backdrop-sky')}>
+      {tv ? (
+        <Scene scene={game.scene} cast={cast} getClock={() => liveClock(state, serverNow())} className="absolute inset-0" />
+      ) : (
+        <PhoneLineup rosters={rosters} className="relative pt-14 pb-14" />
+      )}
       <PlayOverlay state={state} game={game} show={show} tv={tv} />
     </div>
   );

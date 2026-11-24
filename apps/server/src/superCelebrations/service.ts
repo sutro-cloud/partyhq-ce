@@ -44,6 +44,8 @@ type Deps = {
   maker: VideoMaker | null;
   /** How many videos are made at once across every room; the rest wait in line. */
   concurrency: number;
+  /** Whether a room's game is underway, when a video taking over the TV would break it up. */
+  gameUnderway: (roomId: string) => boolean;
   now?: () => number;
 };
 
@@ -148,6 +150,7 @@ export class SuperCelebrationService {
     const row = this.requireOwn(roomId, user, id);
     this.requireOn(roomId);
     if (row.status !== 'ready' || !row.durationMs) throw new HttpError(409, 'This video is not ready yet.');
+    if (this.deps.gameUnderway(roomId)) throw new HttpError(409, 'A game is on right now. Try sending it again once the game is over.');
     const bookings = this.bookings(roomId);
     if (bookings.some((b) => b.id === id)) throw new HttpError(409, 'This one is already lined up for the TV.');
     const at = this.now();
@@ -155,6 +158,13 @@ export class SuperCelebrationService {
     this.saveBookings(roomId, [...bookings, { id, startsAt, endsAt: startsAt + row.durationMs }]);
     this.deps.realtime.changed(roomId, 'superCelebrations');
     return this.state(roomId, user);
+  }
+
+  /** Takes every booking off the TV, the one playing included: a game is starting, and the TV is the game's now. */
+  clearOnAir(roomId: string): void {
+    if (this.bookings(roomId).length === 0) return;
+    this.saveBookings(roomId, []);
+    this.deps.realtime.changed(roomId, 'superCelebrations');
   }
 
   /** Takes what is playing off the TV; everything booked after it moves up. */

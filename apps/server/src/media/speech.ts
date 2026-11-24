@@ -4,7 +4,6 @@ import { existsSync, mkdirSync } from 'node:fs';
 import { rename, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { uploadUrl } from '../db/mappers.ts';
-import type { Realtime } from '../realtime/socket.ts';
 import type { Uploads } from './uploads.ts';
 
 /** Says `text` out loud: an MP3 of it. */
@@ -82,19 +81,41 @@ export function openAiSpeaker({ apiKey, model, voice }: { apiKey: string; model:
 }
 
 const CONCURRENCY = 2;
+/** Clips finished close together are announced together, so a game with 20 new actions refreshes screens once, not 20 times. */
+const ANNOUNCE_EVERY_MS = 1000;
 
 /**
  * Voice clips of random action's actions, made once and kept as files: `speech/<hash>.mp3`, the
  * hash covering the voice too, so changing it makes fresh clips. A clip is written under a
- * temporary name and renamed when whole, so a file on disk is always a finished clip.
+ * temporary name and renamed when whole, so a file on disk is always a finished clip. Clips are
+ * never deleted, so once one is seen on disk it is remembered instead of looked up again.
  */
 export class SpeechClips {
   private readonly queue: string[] = [];
   private readonly busy = new Set<string>();
   private active = 0;
+  private readonly onDisk = new Set<string>();
+  /** Clips finished since the last announcement, and the timer that will announce them. */
+  private readonly finished = new Set<string>();
+  private announcing: ReturnType<typeof setTimeout> | null = null;
 
-  constructor(private readonly deps: { uploads: Uploads; realtime: Realtime; speak: Speak | null; voice: string }) {
+  constructor(
+    private readonly deps: {
+      uploads: Uploads;
+      speak: Speak | null;
+      voice: string;
+      /** Hears which texts got their clips, in batches, so the screens showing those games can refresh. */
+      onReady: (texts: string[]) => void;
+      announceEveryMs?: number;
+    },
+  ) {
     mkdirSync(path.join(deps.uploads.dir, 'speech'), { recursive: true });
+  }
+
+  /** Drops an announcement still waiting, when the server shuts down. */
+  stop(): void {
+    if (this.announcing) clearTimeout(this.announcing);
+    this.announcing = null;
   }
 
   private relPath(text: string) {
@@ -106,7 +127,11 @@ export class SpeechClips {
   /** The clip for `text`, or null while it is being made (or when speech is off). */
   readonly url = (text: string): string | null => {
     const relPath = this.relPath(text);
-    return existsSync(path.join(this.deps.uploads.dir, relPath)) ? uploadUrl(relPath) : null;
+    if (!this.onDisk.has(relPath)) {
+      if (!existsSync(path.join(this.deps.uploads.dir, relPath))) return null;
+      this.onDisk.add(relPath);
+    }
+    return uploadUrl(relPath);
   };
 
   /** Makes any missing clips; one that failed is tried again the next time it is asked for. */
@@ -138,10 +163,21 @@ export class SpeechClips {
     try {
       await writeFile(partial, await this.deps.speak!(text));
       await rename(partial, target);
-      this.deps.realtime.changedEverywhere('games');
+      this.onDisk.add(this.relPath(text));
+      this.announce(text);
     } catch (error) {
       await rm(partial, { force: true });
       console.warn(`Could not make the voice clip for "${text}": ${error instanceof Error ? error.message : error}`);
     }
+  }
+
+  private announce(text: string) {
+    this.finished.add(text);
+    this.announcing ??= setTimeout(() => {
+      this.announcing = null;
+      const texts = [...this.finished];
+      this.finished.clear();
+      this.deps.onReady(texts);
+    }, this.deps.announceEveryMs ?? ANNOUNCE_EVERY_MS);
   }
 }

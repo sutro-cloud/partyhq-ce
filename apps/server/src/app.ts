@@ -7,7 +7,7 @@ import fastifyCookie from '@fastify/cookie';
 import fastifyMultipart from '@fastify/multipart';
 import fastifyRateLimit from '@fastify/rate-limit';
 import fastifyStatic from '@fastify/static';
-import { routes, UPLOAD_KINDS } from '@playgiving/shared';
+import { gameUnderway, routes, UPLOAD_KINDS } from '@playgiving/shared';
 import Fastify from 'fastify';
 import { registerAuthRoutes } from './auth/routes.ts';
 import { pruneExpiredSessions } from './auth/sessions.ts';
@@ -15,6 +15,7 @@ import { AvatarService } from './avatar/service.ts';
 import type { AvatarProvider, DrawLogo } from './avatar/providers.ts';
 import { REPO_ROOT, type Config } from './config.ts';
 import { type Db, games, players } from '@playgiving/db';
+import { eq } from 'drizzle-orm';
 import type { Deps } from './deps.ts';
 import { registerGameRoutes } from './games/routes.ts';
 import { createHandle, OK } from './http.ts';
@@ -129,6 +130,8 @@ export async function buildApp({
       root: webRoot,
       prefix: '/',
       decorateReply: false,
+      // The build writes .br and .gz copies of its text files; each browser gets the smallest it accepts.
+      preCompressed: true,
       cacheControl: false,
       setHeaders: (res, filePath) => {
         const hashed = filePath.includes(`${path.sep}assets${path.sep}`);
@@ -155,9 +158,32 @@ export async function buildApp({
   const themes = new ThemeService({ db, uploads, realtime, drawLogo });
   const downloads = new VideoDownloads({ db, uploads, realtime, download: downloadVideo });
   const songAudio = new SongAudioDownloads({ uploads, realtime, download: downloadAudio });
-  const speech = new SpeechClips({ uploads, realtime, speak, voice: `${config.speech.model}/${config.speech.voice}` });
-  const superCelebrations = new SuperCelebrationService({ db, uploads, realtime, maker: makeVideo, concurrency: config.video.concurrency });
+  // A finished voice clip refreshes the games of only the rooms with a random action game that says it.
+  const announceClips = (texts: string[]) => {
+    const said = new Set(texts);
+    const rooms = db
+      .select({ roomId: games.roomId, words: games.words, decoys: games.decoys })
+      .from(games)
+      .where(eq(games.gameType, 'randomaction'))
+      .all()
+      .filter((row) => [...row.words, ...row.decoys].some((text) => said.has(text)))
+      .map((row) => row.roomId);
+    for (const roomId of new Set(rooms)) realtime.changed(roomId, 'games');
+  };
+  const speech = new SpeechClips({ uploads, speak, voice: `${config.speech.model}/${config.speech.voice}`, onReady: announceClips });
+  app.addHook('onClose', () => speech.stop());
+  const superCelebrations = new SuperCelebrationService({
+    db,
+    uploads,
+    realtime,
+    maker: makeVideo,
+    concurrency: config.video.concurrency,
+    gameUnderway: (roomId) => gameUnderway(live.of(roomId).snapshot().state),
+  });
   app.addHook('onClose', () => superCelebrations.stop());
+  live.onChange((roomId, { state }) => {
+    if (gameUnderway(state)) superCelebrations.clearOnAir(roomId);
+  });
   const deps: Deps = {
     config,
     db,

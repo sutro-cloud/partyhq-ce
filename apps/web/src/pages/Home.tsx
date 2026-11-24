@@ -1,3 +1,4 @@
+import { gameUnderway } from '@playgiving/shared';
 import { Sparkles, Wifi, WifiOff } from 'lucide-react';
 import { useState } from 'react';
 import { useLive } from '../api/live.ts';
@@ -20,9 +21,7 @@ export function HomePage() {
   const self = useSelf();
   const show = useShow();
   const { connected, state } = useLive();
-  const upNext =
-    state &&
-    (state.phase === 'overview' || state.phase === 'playing' || state.phase === 'paused' || state.phase === 'turn' || state.phase === 'potato' || state.phase === 'action');
+  const upNext = state && (state.phase === 'overview' || gameUnderway(state));
   const liveGame = show && upNext ? show.gameById.get(state.gameId) : undefined;
   const knockedOut = (state?.phase === 'potato' || state?.phase === 'action') && state.outs.some((o) => o.playerId === self.id);
   const playingNow = !knockedOut && Boolean(show && liveGame && lineup(show, liveGame).some((r) => r.players.some((p) => p.id === self.id)));
