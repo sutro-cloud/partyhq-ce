@@ -36,6 +36,23 @@ Run `just` with no arguments to list every recipe.
 
 To run it on an always-on server at home with Docker Compose, follow [docs/homelab.md](docs/homelab.md).
 
+## Your first party
+
+The game has two websites. You manage rooms on the admin site, and everyone plays on the game site.
+
+| Site | With `just dev` | With `just start` and `just admin` | With a domain |
+| --- | --- | --- | --- |
+| Admin site, for you | `http://localhost:5174` | `http://localhost:3100` | your `ADMIN_SERVICE_URL` |
+| Game site, for everyone | `http://localhost:5173` | `http://localhost:3000` | your `PLAY_URL` |
+
+1. **Open the admin site and make an account.** Use **Create account** with an email and a password, or **Sign in with Google**.
+2. **Make a room.** Click **New room**. The first time, it asks for your display name and username, which you keep in every room. Then pick a room name and a PIN for this room. The room's page opens.
+3. **Open the host remote.** On the room's page, click **Host remote**. The game opens signed in as you. Its **Host** tab has the **Remote** you run the show from, plus **Players**, **Teams**, **Games**, and **Settings**. To use your phone instead, open the game site and log in with the room name, your username, and the room's PIN.
+4. **Set up the party.** In **Players**, add each guest with a name, a username, and a PIN. In **Teams**, put them on teams. In **Games**, add the mini games. In **Settings**, set the title, the prize, and the points. To load all of it from a file instead, see [Before guests arrive](#before-guests-arrive).
+5. **Put the show on the TV.** On the computer connected to the TV, click **Open the TV** on the room's page, or open the game site's `/tv` and log in with any account in the room, such as yours. Click **Tap to start the show**.
+6. **Invite the guests.** Click **Copy invite** on the room's page and send it. Guests open the game site on their phones and log in with the room name and the username and PIN you gave them. They can make their own character from a selfie.
+7. **Play.** On the **Remote**, pick a game, tap **Start the game**, tap each team as it finishes, then **Results** and **Save results**. At the end, tap **Podium**. [During the party](#during-the-party) explains every game type.
+
 ## The admin site
 
 The admin site is where hosts sign in and make their own rooms. They sign in with Google, or with just an email and a password on the sign-in page's **Create account** tab. Before their first room, **New room** asks for a display name and a username, and explains why. They are the host's player in every room that account makes. Guests see the display name on the TV, and the host signs in to the game with the room name, the username, and the room's PIN. No two accounts share a username, and it can't change. Each room is a separate party with its own players, teams, games, scores, and theme. From a room's page, **Open the TV** and **Host remote** open the game in a new tab, already signed in as the room's host. The page also shows the line to send guests, renames the room, changes the host's PIN, and deletes the room with everything in it.
