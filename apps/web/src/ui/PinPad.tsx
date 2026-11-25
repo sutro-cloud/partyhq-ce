@@ -6,7 +6,7 @@ const KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9'] as const;
 const PIN_MAX = 6;
 
 const keyClass =
-  'flex h-16 items-center justify-center rounded-2xl border-[3px] border-ink bg-paper font-display text-3xl text-ink shadow-hard-sm ' +
+  'flex h-[clamp(2.75rem,7dvh,4rem)] short:h-10 items-center justify-center rounded-2xl border-[3px] border-ink bg-paper font-display text-3xl text-ink shadow-hard-sm ' +
   'transition-[box-shadow,translate] duration-75 active:translate-y-[2px] active:shadow-[0_1px_0_0_var(--color-ink)]';
 
 /**
@@ -26,7 +26,7 @@ export function PinPad({
 }) {
   const push = (digit: string) => onChange((value + digit).slice(0, PIN_MAX));
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-2.5 short:gap-2">
       <div className="relative">
         <input
           name={name}
@@ -39,7 +39,7 @@ export function PinPad({
           className="peer absolute inset-0 size-full cursor-pointer rounded-2xl opacity-0"
         />
         <div
-          className="flex h-16 items-center justify-center gap-3 rounded-2xl border-[3px] border-ink bg-paper peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-grape"
+          className="flex h-[clamp(2.75rem,7dvh,4rem)] short:h-10 items-center justify-center gap-3 rounded-2xl border-[3px] border-ink bg-paper peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-grape"
           aria-hidden
         >
           {Array.from({ length: PIN_MAX }, (_, i) => (
@@ -52,7 +52,7 @@ export function PinPad({
           ))}
         </div>
       </div>
-      <div className="grid grid-cols-3 gap-2.5">
+      <div className="grid grid-cols-3 gap-2.5 short:gap-2">
         {KEYS.map((digit) => (
           <motion.button key={digit} type="button" whileTap={{ scale: 0.92 }} className={keyClass} onClick={() => push(digit)}>
             {digit}

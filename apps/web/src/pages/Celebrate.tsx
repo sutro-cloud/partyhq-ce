@@ -456,13 +456,13 @@ export function CelebrateCard() {
   if (!state?.available || !state.enabled) return null;
   return (
     <Link to="/celebrate" className="block active:scale-[0.98]">
-      <Panel className="flex items-center gap-3 bg-grape text-white">
-        <span className="flex size-14 shrink-0 items-center justify-center rounded-2xl border-[3px] border-ink bg-gold text-3xl" aria-hidden>
+      <Panel className="flex items-center gap-3 bg-grape py-2.5 text-white">
+        <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl border-[3px] border-ink bg-gold text-2xl" aria-hidden>
           🎬
         </span>
         <div className="min-w-0 flex-1">
-          <h2 className="text-2xl leading-tight">Super celebration</h2>
-          <p className="font-semibold text-white/85">An AI victory video of anyone at the party, on the TV</p>
+          <h2 className="text-xl leading-tight">Super celebration</h2>
+          <p className="text-sm font-semibold text-white/85">AI victory videos of anyone, on the TV</p>
         </div>
       </Panel>
     </Link>

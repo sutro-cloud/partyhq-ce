@@ -41,9 +41,9 @@ export function ReactionBar() {
   };
 
   return (
-    <section className="flex flex-col gap-2.5">
+    <section className="flex flex-col gap-2">
       <SectionTitle>React on the TV</SectionTitle>
-      <Panel className="flex flex-col gap-3">
+      <Panel className="flex flex-col gap-2.5 p-3">
         <div className="grid grid-cols-3 gap-2">
           {REACTION_KEYS.map((kind) => (
             <motion.button
@@ -52,15 +52,15 @@ export function ReactionBar() {
               whileTap={{ scale: 0.88, rotate: -6 }}
               disabled={cooling || react.isPending}
               onClick={() => send(kind)}
-              className="flex min-h-18 flex-col items-center justify-center gap-1 rounded-2xl py-2 border-[3px] border-ink bg-paper shadow-hard-sm active:translate-y-[2px] active:shadow-none disabled:opacity-45"
+              className="flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-2xl py-1 border-[3px] border-ink bg-paper shadow-hard-sm active:translate-y-[2px] active:shadow-none disabled:opacity-45"
             >
               {faces[kind] ? (
                 <span className="relative" aria-hidden>
-                  <img src={faces[kind]} alt="" className="size-14 rounded-full border-2 border-ink object-cover" />
-                  <span className="absolute -right-1.5 -bottom-1 text-xl leading-none">{REACTIONS[kind].emoji}</span>
+                  <img src={faces[kind]} alt="" className="size-10 rounded-full border-2 border-ink object-cover" />
+                  <span className="absolute -right-1.5 -bottom-1 text-lg leading-none">{REACTIONS[kind].emoji}</span>
                 </span>
               ) : (
-                <span className="text-3xl leading-none" aria-hidden>
+                <span className="text-[1.75rem] leading-none" aria-hidden>
                   {REACTIONS[kind].emoji}
                 </span>
               )}
@@ -74,6 +74,7 @@ export function ReactionBar() {
           maxLength={REACTION_TEXT_MAX}
           placeholder="Add something to shout (optional)"
           aria-label="Something to shout"
+          className="h-11"
         />
         {cooling && (
           <div className="flex items-center gap-2.5" role="status">

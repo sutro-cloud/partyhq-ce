@@ -16,6 +16,9 @@ export const Username = z
   .toLowerCase()
   .regex(/^[a-z0-9._-]{2,24}$/, 'Usernames are 2–24 letters, numbers, dots, dashes or underscores');
 /** A party's room, typed at login next to the username. Like a username, case does not matter. */
+/** The search param on the login link that types the room's name in for the guest. */
+export const ROOM_PARAM = 'room';
+
 export const RoomName = z
   .string()
   .trim()
@@ -155,6 +158,8 @@ export const HeadSheetsBody = z.object({ sources: z.array(z.string()).min(1).max
 export const Ok = z.object({ ok: z.literal(true) });
 export const ApiError = z.object({ error: z.string() });
 export const MeResponse = z.object({ player: Player });
+/** The room this session belongs to, by the name people type at login. */
+export const RoomInfo = z.object({ name: z.string() });
 export const Health = z.object({ ok: z.literal(true), aiAvatars: z.enum(['openai', 'gemini']).nullable(), aiVideos: z.boolean() });
 
 type Method = 'GET' | 'POST' | 'PATCH' | 'PUT' | 'DELETE';
@@ -188,6 +193,7 @@ export const routes = {
   logout: route({ method: 'POST', path: '/api/auth/logout', auth: 'user', response: Ok }),
   changePin: route({ method: 'POST', path: '/api/auth/pin', auth: 'user', body: ChangePinBody, response: Ok }),
   me: route({ method: 'GET', path: '/api/auth/me', auth: 'user', response: MeResponse }),
+  getRoom: route({ method: 'GET', path: '/api/room', auth: 'user', response: RoomInfo }),
 
   listPlayers: route({ method: 'GET', path: '/api/players', auth: 'user', response: z.array(Player) }),
   createPlayer: route({ method: 'POST', path: '/api/players', auth: 'admin', body: CreatePlayerBody, response: Player }),

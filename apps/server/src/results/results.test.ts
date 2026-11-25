@@ -54,9 +54,16 @@ describe('results', () => {
   });
 
   it('merges stored settings over the defaults', async () => {
-    expect((await t.call(routes.getSettings, { cookie })).body).toEqual({ eventTitle: 'The Hunger Games', prizeText: '', pointsByRank: [10, 6, 3, 1], reactionCooldownSec: 4, superCelebrations: true, wifiName: '', wifiPassword: '', pickNameAtLogin: false, podiumPhotos: false, defaultMusic: null, podiumMusic: null, lobbyMusic: null, tourMusic: null });
+    expect((await t.call(routes.getSettings, { cookie })).body).toEqual({ eventTitle: 'The Hunger Games', prizeText: '', pointsByRank: [10, 6, 3, 1], reactionCooldownSec: 4, superCelebrations: true, wifiName: '', wifiPassword: '', joinMessage: '', pickNameAtLogin: false, podiumPhotos: false, defaultMusic: null, podiumMusic: null, lobbyMusic: null, tourMusic: null });
     const updated = await t.call(routes.updateSettings, { cookie, body: { prizeText: 'A golden turkey' } });
-    expect(updated.body).toEqual({ eventTitle: 'The Hunger Games', prizeText: 'A golden turkey', pointsByRank: [10, 6, 3, 1], reactionCooldownSec: 4, superCelebrations: true, wifiName: '', wifiPassword: '', pickNameAtLogin: false, podiumPhotos: false, defaultMusic: null, podiumMusic: null, lobbyMusic: null, tourMusic: null });
+    expect(updated.body).toEqual({ eventTitle: 'The Hunger Games', prizeText: 'A golden turkey', pointsByRank: [10, 6, 3, 1], reactionCooldownSec: 4, superCelebrations: true, wifiName: '', wifiPassword: '', joinMessage: '', pickNameAtLogin: false, podiumPhotos: false, defaultMusic: null, podiumMusic: null, lobbyMusic: null, tourMusic: null });
     expect((await t.call(routes.getSettings, { cookie })).body.prizeText).toBe('A golden turkey');
+  });
+
+  it('keeps a join message of up to 100 characters', async () => {
+    const saved = await t.call(routes.updateSettings, { cookie, body: { joinMessage: '  Grab a plate first!  ' } });
+    expect(saved.body.joinMessage).toBe('Grab a plate first!');
+    expect((await t.call(routes.updateSettings, { cookie, body: { joinMessage: 'x'.repeat(101) } })).status).toBe(400);
+    expect((await t.call(routes.getSettings, { cookie })).body.joinMessage).toBe('Grab a plate first!');
   });
 });

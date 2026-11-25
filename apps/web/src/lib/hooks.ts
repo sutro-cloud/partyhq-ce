@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
 
 export function useIdle(afterMs: number): boolean {
   const [idle, setIdle] = useState(false);
@@ -20,6 +20,19 @@ export function useIdle(afterMs: number): boolean {
     };
   }, [afterMs]);
   return idle;
+}
+
+/** Whether a CSS media query matches right now, following the screen as it turns or resizes. */
+export function useMediaQuery(query: string): boolean {
+  const subscribe = useCallback(
+    (onChange: () => void) => {
+      const list = window.matchMedia(query);
+      list.addEventListener('change', onChange);
+      return () => list.removeEventListener('change', onChange);
+    },
+    [query],
+  );
+  return useSyncExternalStore(subscribe, () => window.matchMedia(query).matches);
 }
 
 export function prefersReducedMotion(): boolean {

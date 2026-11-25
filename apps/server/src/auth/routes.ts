@@ -1,7 +1,7 @@
 import { routes } from '@playgiving/shared';
 import { and, eq } from 'drizzle-orm';
 import { toPlayer } from '../db/mappers.ts';
-import { consumeLaunchToken, hashPin, players, roomByName, verifyPin } from '@playgiving/db';
+import { consumeLaunchToken, hashPin, players, roomByName, roomNameById, verifyPin } from '@playgiving/db';
 import type { FastifyReply } from 'fastify';
 import type { Deps } from '../deps.ts';
 import { OK } from '../http.ts';
@@ -92,4 +92,9 @@ export function registerAuthRoutes({ config, db, handle }: Deps): void {
   );
 
   handle(routes.me, ({ user }) => ({ player: user }));
+  handle(routes.getRoom, ({ roomId }) => {
+    const name = roomNameById(db, roomId);
+    if (!name) throw new HttpError(404, 'This room is gone.');
+    return { name };
+  });
 }

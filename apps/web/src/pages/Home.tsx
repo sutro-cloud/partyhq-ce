@@ -32,9 +32,9 @@ export function HomePage() {
   const [editing, setEditing] = useState(false);
 
   return (
-    <div className="mx-auto flex max-w-xl flex-col gap-5">
+    <div className="mx-auto flex max-w-xl flex-col gap-3 sm:gap-5">
       <header className="flex items-center justify-between gap-2">
-        <Wordmark className="justify-start text-3xl" />
+        <Wordmark className="justify-start text-2xl sm:text-3xl" />
         <div className="flex shrink-0 items-center gap-2">
           <Chip className={connected ? 'bg-leaf' : 'bg-oat'} title={connected ? 'Live' : 'Reconnecting'}>
             {connected ? <Wifi className="size-4" strokeWidth={3} /> : <WifiOff className="size-4" strokeWidth={3} />}
@@ -43,13 +43,13 @@ export function HomePage() {
         </div>
       </header>
 
-      <section className="flex items-center gap-4">
+      <section className="flex items-center gap-3">
         <button type="button" onClick={() => setEditing(true)} aria-label="Edit your character" className="shrink-0 rounded-full active:scale-95">
-          <Avatar player={self} color={team?.color} size="6.5rem" className="shadow-hard" />
+          <Avatar player={self} color={team?.color} size="4.5rem" className="shadow-hard-sm" />
         </button>
-        <div className="flex min-w-0 flex-col items-start gap-2">
-          <h2 className="ink-outline max-w-full truncate text-4xl leading-tight text-cream">{self.name}</h2>
-          {team ? <TeamBadge team={team} className="shadow-hard-sm" /> : <Chip className="bg-oat">No team yet</Chip>}
+        <div className="flex min-w-0 flex-col items-start gap-1">
+          <h2 className="ink-outline max-w-full truncate text-3xl leading-tight text-cream">{self.name}</h2>
+          {team ? <TeamBadge team={team} size="sm" className="shadow-hard-sm" /> : <Chip className="bg-oat">No team yet</Chip>}
           {!self.avatarUrl && (
             <Button variant="grape" size="sm" onClick={() => setEditing(true)}>
               <Sparkles className="size-4" strokeWidth={3} />

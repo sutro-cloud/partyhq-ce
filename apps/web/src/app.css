@@ -1,5 +1,8 @@
 @import 'tailwindcss';
 
+/* A phone with its browser bars showing, the shortest an iPhone SE gets: the login screen tightens to fit. */
+@custom-variant short (@media (max-height: 600px));
+
 @theme {
   --font-display: 'Lilita One', 'Fredoka Variable', ui-rounded, system-ui, sans-serif;
   --font-sans: 'Fredoka Variable', ui-rounded, system-ui, sans-serif;

@@ -421,9 +421,9 @@ function ExampleVideo({ example }: { example: Example }) {
       transition={{ type: 'spring', stiffness: 240, damping: 20 }}
     >
       <video src={src} className="block aspect-video w-full" autoPlay muted playsInline preload="auto" aria-label={`An example super celebration: ${prompt}`} />
-      <span className="absolute top-[1.6vmin] left-[1.6vmin] flex max-w-[90%] flex-col gap-[0.5vmin] rounded-[2vmin] border-[0.45vmin] border-ink bg-gold px-[2vmin] py-[1vmin] leading-none shadow-[0_0.6vmin_0_0_var(--color-ink)]">
-        <span className="font-sans text-[2vmin] font-bold tracking-wide text-ink-soft uppercase">🎬 {label}</span>
-        <span className="font-display text-[3vmin] leading-tight">“{prompt}”</span>
+      <span className="absolute bottom-[1.6vmin] left-[1.6vmin] flex max-w-[70%] flex-col gap-[0.35vmin] rounded-[1.4vmin] border-[0.35vmin] border-ink bg-gold px-[1.4vmin] py-[0.7vmin] leading-none shadow-[0_0.45vmin_0_0_var(--color-ink)]">
+        <span className="font-sans text-[1.4vmin] font-bold tracking-wide text-ink-soft uppercase">🎬 {label}</span>
+        <span className="font-display text-[2.1vmin] leading-tight">“{prompt}”</span>
       </span>
     </motion.div>
   );
@@ -603,7 +603,7 @@ function TvTour({ show }: { show: Show }) {
             {step.caption}
           </motion.p>
         </AnimatePresence>
-        <JoinCard address={joinAddress()} wifiName={settings.wifiName} wifiPassword={settings.wifiPassword} className="self-start text-[2.6vmin]" />
+        <JoinCard address={joinAddress()} settings={settings} labelsAbove className="self-start text-[2.1vmin]" />
       </div>
     </div>
   );

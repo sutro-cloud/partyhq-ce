@@ -1,4 +1,4 @@
-import { Pin, RoomName, routes, Username, type LoginChoices } from '@playgiving/shared';
+import { Pin, ROOM_PARAM, RoomName, routes, Username, type LoginChoices } from '@playgiving/shared';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { ChevronLeft } from 'lucide-react';
 import { motion } from 'motion/react';
@@ -21,24 +21,27 @@ const choiceLabel = (choice: Choice, all: Choice[]) => (all.filter((other) => ot
 /** First the room; then, in that room, who you are and your PIN. */
 export function LoginPage() {
   const me = useMe();
-  const from = (useLocation().state as { from?: string } | null)?.from ?? '/';
+  const location = useLocation();
+  const from = (location.state as { from?: string } | null)?.from ?? '/';
   const remembered = lastRoom();
-  const [room, setRoom] = useState(remembered);
-  // A phone that has logged in before starts at its room, one tap from changing it.
-  const [step, setStep] = useState<'room' | 'player'>(RoomName.safeParse(remembered).success ? 'player' : 'room');
+  const linked = new URLSearchParams(location.search).get(ROOM_PARAM)?.trim().toLowerCase() || null;
+  const [room, setRoom] = useState(linked ?? remembered);
+  // A phone that has logged in before starts at its room, one tap from changing it. A link to another room
+  // (the TV's QR code) types that room in instead, and the guest confirms it.
+  const [step, setStep] = useState<'room' | 'player'>((linked ?? remembered) === remembered && RoomName.safeParse(remembered).success ? 'player' : 'room');
 
   if (me.data) return <Navigate to={from} replace />;
 
   return (
-    <div className="mx-auto flex min-h-dvh w-full max-w-md flex-col items-center justify-center gap-5 px-4 py-6">
-      <Wordmark className="text-6xl sm:text-7xl" />
+    <div className="mx-auto flex min-h-dvh w-full max-w-md flex-col items-center justify-center gap-3 px-4 py-3 short:gap-2 short:py-2 sm:gap-5 sm:py-6">
+      <Wordmark className="text-3xl short:text-2xl sm:text-7xl" />
       <motion.div
         className="w-full"
         initial={{ y: 40, opacity: 0, rotate: -2 }}
         animate={{ y: 0, opacity: 1, rotate: 0 }}
         transition={{ type: 'spring', stiffness: 240, damping: 18 }}
       >
-        <Panel className="p-5">
+        <Panel className="short:p-3 sm:p-5">
           {step === 'room' ? <RoomStep room={room} setRoom={setRoom} onNext={() => setStep('player')} /> : <PlayerStep room={room} onChangeRoom={() => setStep('room')} />}
         </Panel>
       </motion.div>
@@ -53,8 +56,8 @@ function RoomStep({ room, setRoom, onNext }: { room: string; setRoom: (room: str
     if (valid.success) onNext();
   };
   return (
-    <form onSubmit={submit} className="flex flex-col gap-4">
-      <h2 className="text-center text-3xl">Which room?</h2>
+    <form onSubmit={submit} className="flex flex-col gap-3 short:gap-2 sm:gap-4">
+      <h2 className="text-center text-2xl sm:text-3xl">Which room?</h2>
       <Field label="Room" hint="Ask the host for the room name.">
         <TextInput
           name="room"
@@ -92,12 +95,12 @@ function PlayerStep({ room, onChangeRoom }: { room: string; onChangeRoom: () => 
   };
 
   return (
-    <form onSubmit={submit} className="flex flex-col gap-4">
+    <form onSubmit={submit} className="flex flex-col gap-3 short:gap-2 sm:gap-4">
       <div className="flex items-center gap-2">
         <button
           type="button"
           onClick={onChangeRoom}
-          className="-ml-2 flex min-h-11 items-center gap-0.5 rounded-full px-2 font-semibold text-ink-soft"
+          className="-ml-2 flex min-h-11 short:min-h-9 items-center gap-0.5 rounded-full px-2 font-semibold text-ink-soft"
           aria-label="Change the room"
         >
           <ChevronLeft className="size-5" strokeWidth={3} />
@@ -105,11 +108,10 @@ function PlayerStep({ room, onChangeRoom }: { room: string; onChangeRoom: () => 
         </button>
         <span className="min-w-0 flex-1 truncate text-right font-display text-xl">{roomName}</span>
       </div>
-      <h2 className="text-center text-3xl">Who's playing?</h2>
       {!choices.isFetched ? (
         <p className="text-center font-semibold text-ink-soft">Finding the room…</p>
       ) : players ? (
-        <Field label="Your name">
+        <Field label="Who's playing?">
           <Select name="username" value={username} onChange={(e) => setUsername(e.target.value)} autoFocus>
             <option value="" disabled>
               Pick your name
@@ -138,14 +140,16 @@ function PlayerStep({ room, onChangeRoom }: { room: string; onChangeRoom: () => 
         </Field>
       )}
       <div className="flex flex-col gap-1.5">
-        <span className="pl-1 font-display text-lg leading-none">PIN</span>
+        <div className="flex items-baseline justify-between gap-2 px-1">
+          <span className="font-display text-lg leading-none">PIN</span>
+          <span className="text-right text-sm font-semibold text-ink-soft">{players ? 'Ask the host for yours' : 'Ask the host for your username and PIN'}</span>
+        </div>
         <PinPad value={pin} onChange={setPin} />
       </div>
       <ErrorNote error={attempt.error ?? choices.error} />
-      <Button type="submit" size="lg" variant="go" block disabled={!ready || attempt.isPending}>
+      <Button type="submit" size="lg" variant="go" block className="short:min-h-12" disabled={!ready || attempt.isPending}>
         {attempt.isPending ? 'Checking…' : "Let's play!"}
       </Button>
-      <p className="text-center text-sm font-semibold text-ink-soft">{players ? 'Ask the host for your PIN.' : 'Ask the host for your username and PIN.'}</p>
     </form>
   );
 }

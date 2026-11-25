@@ -118,6 +118,8 @@ export const GameResult = z.object({
 });
 export type GameResult = z.infer<typeof GameResult>;
 
+export const JOIN_MESSAGE_MAX = 100;
+
 export const Settings = z.object({
   eventTitle: z.string().min(1).max(60),
   prizeText: z.string().max(200),
@@ -129,6 +131,8 @@ export const Settings = z.object({
   /** The party's Wi-Fi, shown with a QR code in the TV lobby so guests can join it; an empty name shows nothing. */
   wifiName: z.string().trim().max(32),
   wifiPassword: z.string().max(63),
+  /** The host's own words beside the game's address on the TV (where to sit, the house rules); empty shows nothing. */
+  joinMessage: z.string().trim().max(JOIN_MESSAGE_MAX),
   /** Login offers the room's players to pick from, so guests need only the room and their PIN, not a username. */
   pickNameAtLogin: z.boolean(),
   /** The TV podium floats the room's party photos across its background. */
@@ -156,6 +160,7 @@ export const DEFAULT_SETTINGS: Settings = {
   superCelebrations: true,
   wifiName: '',
   wifiPassword: '',
+  joinMessage: '',
   pickNameAtLogin: false,
   podiumPhotos: false,
   defaultMusic: null,

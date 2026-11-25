@@ -25,7 +25,7 @@ export function TvPage() {
   if (!started) {
     return (
       <div
-        className="fixed inset-0 flex cursor-pointer flex-col items-center justify-center gap-[5vmin] overflow-hidden"
+        className="fixed inset-0 flex cursor-pointer flex-col items-center justify-center gap-[3.5vmin] overflow-hidden px-[4vw] py-[5vmin]"
         onClick={() => {
           unlockAudio();
           // Only a click on this page may enter browser fullscreen; the remote's fullscreen button then just fills it.
@@ -34,18 +34,18 @@ export function TvPage() {
         }}
       >
         <Sunburst className="opacity-70" />
-        <Wordmark className="relative text-[17vmin]" />
+        <Wordmark className="relative text-[min(12vmin,6.5vw)] portrait:text-[8vw]" />
         <motion.div className="relative" animate={{ scale: [1, 1.07, 1] }} transition={{ duration: 1.3, repeat: Infinity, ease: 'easeInOut' }}>
           <Button size="xl" autoFocus>
             Tap to start the show
           </Button>
         </motion.div>
-        <span className="relative rounded-full bg-ink/80 px-[3vmin] py-[1vmin] text-[2.6vmin] font-semibold text-cream">One tap turns the sound on and fills the screen</span>
-        {settings && <JoinCard address={joinAddress()} wifiName={settings.wifiName} wifiPassword={settings.wifiPassword} className="relative text-[3.2vmin]" />}
+        <span className="relative rounded-full bg-ink/80 px-[1.2em] py-[0.4em] text-[min(2.4vmin,1.6vw)] font-semibold text-cream portrait:text-[2.4vw]">One tap turns the sound on and fills the screen</span>
+        {settings && <JoinCard address={joinAddress()} settings={settings} stackInPortrait className="relative text-[min(2.5vmin,1.4vw)] portrait:text-[2.9vw]" />}
         <Button
           variant="plain"
           size="sm"
-          className="absolute right-[3vmin] bottom-[3vmin]"
+          className="absolute top-[3vmin] right-[3vmin]"
           onClick={(event) => {
             // The whole splash starts the show; this corner button must not.
             event.stopPropagation();

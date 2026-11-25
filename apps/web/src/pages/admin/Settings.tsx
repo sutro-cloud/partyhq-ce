@@ -1,4 +1,4 @@
-import type { Settings } from '@playgiving/shared';
+import { JOIN_MESSAGE_MAX, type Settings } from '@playgiving/shared';
 import { Minus, Music, Plus, Save } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { useApi, useHealth, useSettings } from '../../api/queries.ts';
@@ -151,6 +151,16 @@ function SettingsForm({ settings }: { settings: Settings }) {
             autoCapitalize="none"
             autoCorrect="off"
             spellCheck={false}
+          />
+        </Field>
+        <Field label="Message on the TV" hint={`Shown under the game's address, after the Wi-Fi. ${draft.joinMessage.length}/${JOIN_MESSAGE_MAX}`}>
+          <TextArea
+            value={draft.joinMessage}
+            onChange={(e) => setDraft({ ...draft, joinMessage: e.target.value })}
+            maxLength={JOIN_MESSAGE_MAX}
+            rows={2}
+            className="min-h-20"
+            placeholder="Grab a plate, then pick your name!"
           />
         </Field>
         <label className="flex cursor-pointer items-start gap-3 rounded-2xl border-[3px] border-ink bg-paper p-3">

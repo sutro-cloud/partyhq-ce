@@ -47,6 +47,9 @@ export const entityQueries = {
   gallery: queryOptions({ queryKey: ['gallery'], queryFn: () => call(routes.listGalleryPhotos) }),
 } satisfies Record<DataEntity, unknown>;
 
+/** The room's login name never changes under a session, short of the host renaming it on the admin site. */
+export const roomQuery = queryOptions({ queryKey: ['room'], queryFn: () => call(routes.getRoom), staleTime: Infinity });
+
 export const meQuery = queryOptions({
   queryKey: ME_KEY,
   queryFn: async (): Promise<Player | null> => {
@@ -136,6 +139,7 @@ export function useApi<N extends RouteName>(name: N) {
 }
 
 export const useMe = () => useQuery(meQuery);
+export const useRoom = () => useQuery(roomQuery);
 export const useHealth = () => useQuery(healthQuery);
 export const usePlayers = () => useQuery(entityQueries.players);
 export const useTeams = () => useQuery(entityQueries.teams);

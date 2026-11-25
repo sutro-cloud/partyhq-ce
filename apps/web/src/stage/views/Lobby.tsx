@@ -5,6 +5,7 @@ import { useLive } from '../../api/live.ts';
 import type { Game } from '@playgiving/shared';
 import type { Roster, Show } from '../../api/queries.ts';
 import { textOn } from '../../lib/color.ts';
+import { useMediaQuery } from '../../lib/hooks.ts';
 import { MEDALS, ordinal } from '../../lib/text.ts';
 import { Avatar } from '../../ui/Avatar.tsx';
 import { useBoxVmin } from '../useBoxVmin.ts';
@@ -166,7 +167,6 @@ export function LobbyView({ show, tv }: ViewProps<StateOf<'lobby'>>) {
   if (!tv) {
     return (
       <Panel className="flex flex-col items-center gap-3 text-center">
-        <Wordmark className="text-4xl" />
         <p className="font-display text-xl text-ink-soft">
           {waiting}
           <WaitingDots />
@@ -203,7 +203,9 @@ function TvLobby({ show, waiting, address, moodOf }: { show: Show; waiting: stri
   const root = useRef<HTMLDivElement>(null);
   const { chats, faceRef } = useLobbyChatter(rosters, moodOf, root);
   const scored = results.length > 0;
-  const columns = rosters.length <= 4 ? Math.max(1, rosters.length) : Math.ceil(rosters.length / 2);
+  // A portrait screen (an iPad on its side) is too narrow for more than two team cards across.
+  const perRow = rosters.length <= 4 ? Math.max(1, rosters.length) : Math.ceil(rosters.length / 2);
+  const columns = useMediaQuery('(orientation: portrait)') ? Math.min(2, perRow) : perRow;
   // With teams to show, a smaller title leaves their faces more room.
   const compactTitle = rosters.length > 0 || settings.eventTitle.length > 16;
   const badgeRow = scored && rosters.some((r) => (show.winsByTeam.get(r.team.id)?.length ?? 0) > 0);
@@ -241,13 +243,13 @@ function TvLobby({ show, waiting, address, moodOf }: { show: Show; waiting: stri
           );
         })}
       </div>
-      {/* Sized by the screen's width too, so a squarer screen keeps the line from running long; 16:9 looks the same. */}
-      <footer className="relative flex max-w-full shrink-0 items-center gap-[min(3vmin,1.7vw)]">
-        <p className="shrink-0 font-display text-[min(3.2vmin,1.8vw)] whitespace-nowrap text-cream ink-outline">
+      {/* The waiting line sits over the join steps, which then get the whole width. Sized by the screen's width too, so a squarer screen fits the same. */}
+      <footer className="relative flex max-w-full shrink-0 flex-col items-center gap-[1.2vmin]">
+        <p className="font-display text-[min(3.2vmin,1.8vw)] whitespace-nowrap text-cream ink-outline">
           {waiting}
           <WaitingDots />
         </p>
-        {(address || settings.wifiName) && <JoinCard address={address} wifiName={settings.wifiName} wifiPassword={settings.wifiPassword} />}
+        {(address || settings.wifiName) && <JoinCard address={address} settings={settings} className="text-[min(2.3vmin,1.4vw)]" />}
       </footer>
       <ChatterBubbles chats={chats} />
     </div>

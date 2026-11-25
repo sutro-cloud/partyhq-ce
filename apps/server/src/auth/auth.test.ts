@@ -25,6 +25,13 @@ describe('auth', () => {
     expect(me.body.player.username).toBe('host');
   });
 
+  it("tells a session its room's login name, and nobody else", async () => {
+    const login = await t.call(routes.login, { body: { room: 'rc2026', username: 'host', pin: '1234' } });
+    const cookie = String(login.headers['set-cookie']).split(';')[0];
+    expect((await t.call(routes.getRoom, { cookie })).body).toEqual({ name: 'rc2026' });
+    expect((await t.call(routes.getRoom, {})).status).toBe(401);
+  });
+
   it('marks the cookie Secure only when SECURE_COOKIES is on', async () => {
     const secure = await startTestApp({ env: { SECURE_COOKIES: 'true' } });
     try {
