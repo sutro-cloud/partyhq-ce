@@ -13,27 +13,36 @@ export function FileDrop({
   icon,
   busy = false,
   capture,
+  multiple = false,
   className,
 }: {
   kind: UploadKind;
+  /** Called once per accepted file; with `multiple`, once for each file picked or dropped. */
   onFile: (file: File) => void;
   label: string;
   hint?: string;
   icon?: ReactNode;
   busy?: boolean;
   capture?: 'user' | 'environment';
+  multiple?: boolean;
   className?: string;
 }) {
   const [dragging, setDragging] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
   const { mimes, maxBytes } = UPLOAD_KINDS[kind];
 
-  const take = (file: File | undefined) => {
-    if (!file) return;
-    if (file.type && !isAcceptedUpload(kind, file.type)) return setProblem(`That file type (${file.type}) isn't supported here.`);
-    if (file.size > maxBytes) return setProblem(`That file is over ${Math.round(maxBytes / MB)} MB.`);
-    setProblem(null);
-    onFile(file);
+  const problemWith = (file: File) =>
+    file.type && !isAcceptedUpload(kind, file.type)
+      ? `That file type (${file.type}) isn't supported here.`
+      : file.size > maxBytes
+        ? `That file is over ${Math.round(maxBytes / MB)} MB.`
+        : null;
+
+  const take = (list: FileList | null | undefined) => {
+    const files = [...(list ?? [])].slice(0, multiple ? undefined : 1);
+    const refused = files.filter(problemWith);
+    setProblem(refused.length === 0 ? null : files.length === 1 ? problemWith(refused[0]!) : `Skipped ${refused.length} of ${files.length}: ${problemWith(refused[0]!)}`);
+    files.filter((file) => !problemWith(file)).forEach(onFile);
   };
 
   return (
@@ -53,7 +62,7 @@ export function FileDrop({
       onDrop={(e) => {
         e.preventDefault();
         setDragging(false);
-        take(e.dataTransfer.files[0]);
+        take(e.dataTransfer.files);
       }}
     >
       <input
@@ -61,9 +70,10 @@ export function FileDrop({
         className="sr-only"
         accept={mimes.join(',')}
         capture={capture}
+        multiple={multiple}
         disabled={busy}
         onChange={(e) => {
-          take(e.target.files?.[0]);
+          take(e.target.files);
           e.target.value = '';
         }}
       />

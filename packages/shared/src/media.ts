@@ -5,6 +5,8 @@ const IMAGE_MIMES = ['image/jpeg', 'image/png', 'image/webp'] as const;
 export const UPLOAD_KINDS = {
   photo: { mimes: IMAGE_MIMES, maxBytes: 20 * MB },
   avatar: { mimes: [...IMAGE_MIMES, 'image/gif'], maxBytes: 20 * MB },
+  /** Party photos the host uploads; the server keeps only a compressed copy. */
+  gallery: { mimes: IMAGE_MIMES, maxBytes: 30 * MB },
   /** Logos the AI draws for custom themes. */
   theme: { mimes: IMAGE_MIMES, maxBytes: 20 * MB },
   video: { mimes: ['video/mp4', 'video/webm', 'video/quicktime'], maxBytes: 800 * MB },

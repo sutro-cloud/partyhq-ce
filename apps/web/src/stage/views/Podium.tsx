@@ -10,6 +10,7 @@ import { Sunburst } from '../../ui/Backdrop.tsx';
 import { cn } from '../../ui/cn.ts';
 import { Character } from '../Character.tsx';
 import { moodForPlace } from '../moods.ts';
+import { PhotoDrift } from '../PhotoDrift.tsx';
 import type { StateOf, ViewProps } from '../Stage.tsx';
 import { SongPlayer } from '../SongPlayer.tsx';
 
@@ -192,7 +193,7 @@ export function PodiumView({ show, tv }: ViewProps<StateOf<'podium'>>) {
       )}
     >
       {tv && settings.podiumMusic && <SongPlayer song={settings.podiumMusic} state="playing" />}
-      <Sunburst className="opacity-70" />
+      {tv && settings.podiumPhotos ? <PhotoDrift /> : <Sunburst className="opacity-70" />}
       <motion.h1
         className={cn('relative text-center text-gold ink-outline', tv ? 'text-[11vmin]' : 'text-4xl')}
         initial={{ scale: 0.3, opacity: 0 }}

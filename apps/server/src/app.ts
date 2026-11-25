@@ -17,6 +17,7 @@ import { REPO_ROOT, type Config } from './config.ts';
 import { type Db, games, players } from '@playgiving/db';
 import { eq } from 'drizzle-orm';
 import type { Deps } from './deps.ts';
+import { registerGalleryRoutes } from './gallery/routes.ts';
 import { registerGameRoutes } from './games/routes.ts';
 import { createHandle, OK } from './http.ts';
 import { HttpError } from './http-error.ts';
@@ -212,6 +213,7 @@ export async function buildApp({
   registerReactionRoutes(deps);
   registerThemeRoutes(deps);
   registerSuperCelebrationRoutes(deps);
+  registerGalleryRoutes(deps);
 
   app.setNotFoundHandler(async (req, reply) => {
     const wantsPage = webRoot && req.method === 'GET' && !isBackendPath(req.url);

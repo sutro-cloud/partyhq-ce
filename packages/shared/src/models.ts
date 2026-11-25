@@ -131,6 +131,8 @@ export const Settings = z.object({
   wifiPassword: z.string().max(63),
   /** Login offers the room's players to pick from, so guests need only the room and their PIN, not a username. */
   pickNameAtLogin: z.boolean(),
+  /** The TV podium floats the room's party photos across its background. */
+  podiumPhotos: z.boolean(),
   /** The song for every game that has none of its own. */
   defaultMusic: Song.nullable(),
   /** The song for the podium; none means the podium plays no music. */
@@ -151,6 +153,7 @@ export const DEFAULT_SETTINGS: Settings = {
   wifiName: '',
   wifiPassword: '',
   pickNameAtLogin: false,
+  podiumPhotos: false,
   defaultMusic: null,
   podiumMusic: null,
 };

@@ -213,3 +213,13 @@ export const superCelebrations = sqliteTable('super_celebrations', {
   durationMs: integer('duration_ms'),
   createdAt: createdAt(),
 });
+
+/** Party photos the host uploaded for the TV podium's background: only the compressed copy, oldest first. */
+export const galleryPhotos = sqliteTable('gallery_photos', {
+  id: text('id').primaryKey(),
+  roomId: roomId(),
+  path: text('path').notNull(),
+  width: integer('width').notNull(),
+  height: integer('height').notNull(),
+  createdAt: createdAt(),
+});

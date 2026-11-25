@@ -11,3 +11,6 @@ export type GameId = z.infer<typeof GameId>;
 
 export const SuperCelebrationId = z.string().min(1).brand<'SuperCelebrationId'>();
 export type SuperCelebrationId = z.infer<typeof SuperCelebrationId>;
+
+export const GalleryPhotoId = z.string().min(1).brand<'GalleryPhotoId'>();
+export type GalleryPhotoId = z.infer<typeof GalleryPhotoId>;

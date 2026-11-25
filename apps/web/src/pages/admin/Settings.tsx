@@ -8,6 +8,7 @@ import { ErrorNote, Field, TextArea, TextInput } from '../../ui/fields.tsx';
 import { Loading } from '../../ui/misc.tsx';
 import { Panel, SectionTitle } from '../../ui/Panel.tsx';
 import { SongPicker } from '../../ui/SongPicker.tsx';
+import { PartyPhotos } from './PartyPhotos.tsx';
 import { ResetScores } from './ResetScores.tsx';
 import { ThemePicker } from './ThemePicker.tsx';
 
@@ -37,9 +38,9 @@ function PointsExample({ pointsByRank }: { pointsByRank: number[] }) {
   );
 }
 
-/** The fields this form edits; the songs save on their own, right away. */
-type Draft = Omit<Settings, SongSlot>;
-const toDraft = ({ defaultMusic: _default, podiumMusic: _podium, ...rest }: Settings): Draft => rest;
+/** The fields this form edits; the songs and the party photos' switch save on their own, right away. */
+type Draft = Omit<Settings, SongSlot | 'podiumPhotos'>;
+const toDraft = ({ defaultMusic: _default, podiumMusic: _podium, podiumPhotos: _photos, ...rest }: Settings): Draft => rest;
 
 function SettingsForm({ settings }: { settings: Settings }) {
   const update = useApi('updateSettings');
@@ -233,6 +234,7 @@ export function SettingsPage() {
       <SettingsForm settings={settings} />
       <SettingsSong slot="defaultMusic" settings={settings} />
       <SettingsSong slot="podiumMusic" settings={settings} />
+      <PartyPhotos settings={settings} />
       <ResetScores />
     </div>
   );

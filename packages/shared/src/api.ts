@@ -3,6 +3,7 @@ import { PlayerId, TeamId } from './ids.ts';
 import { LiveCommand, LiveSnapshot } from './live.ts';
 import { ReactionBody } from './reactions.ts';
 import { CreateSuperCelebrationBody, SuperCelebration, SuperCelebrationState } from './superCelebrations.ts';
+import { GalleryPhoto } from './gallery.ts';
 import { parseVideoLink } from './media.ts';
 import { DurationSec, Game, GameResult, HexColor, Player, Role, Settings, Team } from './models.ts';
 import { CheckpointRanking, GameType, PlayMode, WordPool } from './gameTypes.ts';
@@ -246,6 +247,12 @@ export const routes = {
   uploadPodiumMusic: route({ method: 'POST', path: '/api/settings/podium/music', auth: 'admin', body: 'multipart', response: Settings }),
   setPodiumMusicLink: route({ method: 'PUT', path: '/api/settings/podium/music-link', auth: 'admin', body: SongLinkBody, response: Settings }),
   deletePodiumMusic: route({ method: 'DELETE', path: '/api/settings/podium/music', auth: 'admin', response: Settings }),
+
+  /** The room's party photos, oldest first. */
+  listGalleryPhotos: route({ method: 'GET', path: '/api/gallery', auth: 'user', response: z.array(GalleryPhoto) }),
+  /** Adds one photo. The server stores a compressed copy and throws the original away. */
+  uploadGalleryPhoto: route({ method: 'POST', path: '/api/gallery', auth: 'admin', body: 'multipart', response: GalleryPhoto }),
+  deleteGalleryPhoto: route({ method: 'DELETE', path: '/api/gallery/:id', auth: 'admin', response: Ok }),
 
   getLive: route({ method: 'GET', path: '/api/live', auth: 'user', response: LiveSnapshot }),
   liveCommand: route({ method: 'POST', path: '/api/live/command', auth: 'admin', body: LiveCommand, response: LiveSnapshot }),

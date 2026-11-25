@@ -2,7 +2,7 @@ import type { LiveSnapshot } from './live.ts';
 import type { Reaction } from './reactions.ts';
 
 /** Which cached collection a client should refetch. The server never pushes entity payloads. */
-export type DataEntity = 'players' | 'teams' | 'games' | 'results' | 'settings' | 'avatarStyle' | 'theme' | 'superCelebrations';
+export type DataEntity = 'players' | 'teams' | 'games' | 'results' | 'settings' | 'avatarStyle' | 'theme' | 'superCelebrations' | 'gallery';
 
 export interface ServerToClientEvents {
   'live:state': (snapshot: LiveSnapshot) => void;
