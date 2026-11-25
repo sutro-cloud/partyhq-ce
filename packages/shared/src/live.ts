@@ -113,6 +113,8 @@ export const LiveState = z.discriminatedUnion('phase', [
   /** Checkpoints carry over so the remote can suggest the places. */
   z.object({ phase: z.literal('results'), gameId: GameId, checkpoints: z.array(Checkpoint).default([]) }),
   z.object({ phase: z.literal('podium') }),
+  /** The TV walks guests through the app on a phone, on a loop, until the host moves on. */
+  z.object({ phase: z.literal('tour') }),
 ]);
 export type LiveState = z.infer<typeof LiveState>;
 export type LivePhase = LiveState['phase'];
@@ -129,6 +131,7 @@ export const LiveCommand = z.discriminatedUnion('type', [
   z.object({ type: z.literal('resume') }),
   z.object({ type: z.literal('finish') }),
   z.object({ type: z.literal('podium') }),
+  z.object({ type: z.literal('tour') }),
   /** Guess the word: show a word from the pool and start the team's stopwatch. */
   z.object({ type: z.literal('draw') }),
   /** Guess the word: swap the word on screen for a new one; the stopwatch keeps running. */
@@ -289,10 +292,11 @@ const enoughTeams = (game: LiveGame) => game.rosters.filter((r) => r.playerIds.l
 const handlers: Handlers = {
   lobby: () => ok({ phase: 'lobby' }),
   podium: () => ok({ phase: 'podium' }),
+  tour: () => ok({ phase: 'tour' }),
   overview: (_state, { gameId }, env) =>
     env.game(gameId) === null ? fail('That game no longer exists.') : ok({ phase: 'overview', gameId, video: INITIAL_VIDEO_CONTROL }),
   start: (state, _command, env) => {
-    if (state.phase === 'lobby' || state.phase === 'podium') return fail('Pick a game first.');
+    if (state.phase === 'lobby' || state.phase === 'podium' || state.phase === 'tour') return fail('Pick a game first.');
     const game = env.game(state.gameId);
     if (game === null) return fail('That game no longer exists.');
     if (game.type === 'guess' && game.words.length === 0) return fail('Add some words to this game first.');

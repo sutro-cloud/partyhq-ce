@@ -135,7 +135,7 @@ export const SubmitResultsBody = z.object({
 });
 
 /** The songs in Settings change through their own upload and link routes. */
-export const UpdateSettingsBody = Settings.omit({ defaultMusic: true, podiumMusic: true }).partial();
+export const UpdateSettingsBody = Settings.omit({ defaultMusic: true, podiumMusic: true, lobbyMusic: true, tourMusic: true }).partial();
 
 /** A YouTube link (or id) to play as a song. */
 export const SongLinkBody = z.object({ url: z.string().trim().min(1).max(500) });
@@ -247,6 +247,12 @@ export const routes = {
   uploadPodiumMusic: route({ method: 'POST', path: '/api/settings/podium/music', auth: 'admin', body: 'multipart', response: Settings }),
   setPodiumMusicLink: route({ method: 'PUT', path: '/api/settings/podium/music-link', auth: 'admin', body: SongLinkBody, response: Settings }),
   deletePodiumMusic: route({ method: 'DELETE', path: '/api/settings/podium/music', auth: 'admin', response: Settings }),
+  uploadLobbyMusic: route({ method: 'POST', path: '/api/settings/lobby/music', auth: 'admin', body: 'multipart', response: Settings }),
+  setLobbyMusicLink: route({ method: 'PUT', path: '/api/settings/lobby/music-link', auth: 'admin', body: SongLinkBody, response: Settings }),
+  deleteLobbyMusic: route({ method: 'DELETE', path: '/api/settings/lobby/music', auth: 'admin', response: Settings }),
+  uploadTourMusic: route({ method: 'POST', path: '/api/settings/tour/music', auth: 'admin', body: 'multipart', response: Settings }),
+  setTourMusicLink: route({ method: 'PUT', path: '/api/settings/tour/music-link', auth: 'admin', body: SongLinkBody, response: Settings }),
+  deleteTourMusic: route({ method: 'DELETE', path: '/api/settings/tour/music', auth: 'admin', response: Settings }),
 
   /** The room's party photos, oldest first. */
   listGalleryPhotos: route({ method: 'GET', path: '/api/gallery', auth: 'user', response: z.array(GalleryPhoto) }),

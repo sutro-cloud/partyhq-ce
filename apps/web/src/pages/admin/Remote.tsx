@@ -12,7 +12,7 @@ import {
   type Team,
   type GameType,
 } from '@playgiving/shared';
-import { Check, Circle, Equal, Flag, Maximize, Minimize, Pause, Play, RotateCcw, RotateCw, Trophy, Tv, Undo2, Users } from 'lucide-react';
+import { Check, Circle, Equal, Flag, Maximize, Minimize, Pause, Play, RotateCcw, RotateCw, Smartphone, Trophy, Tv, Undo2, Users } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useState, type FC } from 'react';
 import { applySnapshot, useLive, useServerNow } from '../../api/live.ts';
@@ -51,6 +51,7 @@ const PHASES: Record<LivePhase, { label: string; emoji: string }> = {
   action: { label: 'Random action', emoji: '🎲' },
   results: { label: 'Results', emoji: '🥁' },
   podium: { label: 'Podium', emoji: '🏆' },
+  tour: { label: 'How to play', emoji: '📱' },
 };
 
 /** What a turn is called, by game type: a word to guess, a match, or a team's go. */
@@ -103,6 +104,10 @@ function LobbyControls({ show, send, busy }: RemoteProps<StateOf<'lobby'>>) {
   return (
     <div className="flex flex-col gap-3">
       <p className="text-lg font-semibold">Pick a game below to put its overview on the TV.</p>
+      <Button variant="sky" block disabled={busy} onClick={() => send({ type: 'tour' })}>
+        <Smartphone className="size-5" strokeWidth={2.75} />
+        Show how to use the app
+      </Button>
       <PodiumButton show={show} send={send} busy={busy} label="Show the podium" />
     </div>
   );
@@ -812,6 +817,19 @@ function PodiumControls({ send, busy }: RemoteProps<StateOf<'podium'>>) {
   );
 }
 
+function TourControls({ send, busy }: RemoteProps<StateOf<'tour'>>) {
+  return (
+    <div className="flex flex-col gap-3">
+      <p className="text-lg font-semibold">
+        The TV is walking everyone through the app on a phone, on a loop, with the Wi-Fi and the address to join. Leave it up while guests arrive.
+      </p>
+      <Button variant="plain" disabled={busy} onClick={() => send({ type: 'lobby' })}>
+        Back to lobby
+      </Button>
+    </div>
+  );
+}
+
 const CONTROLS: { [P in LivePhase]: FC<RemoteProps<StateOf<P>>> } = {
   lobby: LobbyControls,
   overview: OverviewControls,
@@ -822,6 +840,7 @@ const CONTROLS: { [P in LivePhase]: FC<RemoteProps<StateOf<P>>> } = {
   action: ActionControls,
   results: ResultsControls,
   podium: PodiumControls,
+  tour: TourControls,
 };
 
 function GamePicker({ show, currentId, busy, onPick }: { show: Show; currentId: string | null; busy: boolean; onPick: (game: Game) => void }) {

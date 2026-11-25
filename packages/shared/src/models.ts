@@ -137,6 +137,10 @@ export const Settings = z.object({
   defaultMusic: Song.nullable(),
   /** The song for the podium; none means the podium plays no music. */
   podiumMusic: Song.nullable(),
+  /** The song for the TV lobby; none means the lobby is quiet. */
+  lobbyMusic: Song.nullable(),
+  /** The song for the TV's tour of the app; none means the tour is quiet. */
+  tourMusic: Song.nullable(),
 });
 export type Settings = z.infer<typeof Settings>;
 
@@ -156,4 +160,6 @@ export const DEFAULT_SETTINGS: Settings = {
   podiumPhotos: false,
   defaultMusic: null,
   podiumMusic: null,
+  lobbyMusic: null,
+  tourMusic: null,
 };

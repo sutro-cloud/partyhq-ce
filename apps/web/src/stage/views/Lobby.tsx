@@ -1,6 +1,6 @@
 import { motion } from 'motion/react';
-import { Fragment, useRef, type Ref } from 'react';
-import { REACTIONS, wifiQrText } from '@playgiving/shared';
+import { useRef, type Ref } from 'react';
+import { REACTIONS } from '@playgiving/shared';
 import { useLive } from '../../api/live.ts';
 import type { Game } from '@playgiving/shared';
 import type { Roster, Show } from '../../api/queries.ts';
@@ -12,11 +12,12 @@ import { Sunburst } from '../../ui/Backdrop.tsx';
 import { cn } from '../../ui/cn.ts';
 import { Empty } from '../../ui/misc.tsx';
 import { Panel } from '../../ui/Panel.tsx';
-import { QrCode } from '../../ui/QrCode.tsx';
 import { Wordmark } from '../../ui/Wordmark.tsx';
+import { JoinCard, joinAddress } from '../JoinCard.tsx';
 import { ChatterBubbles, useLobbyChatter, type Chat } from '../LobbyChatter.tsx';
 import { faceFor, moodForPlace, wearingMood, type Mood } from '../moods.ts';
 import { MOVES } from '../ReactionLayer.tsx';
+import { SongPlayer } from '../SongPlayer.tsx';
 import type { StateOf, ViewProps } from '../Stage.tsx';
 
 function WaitingDots() {
@@ -29,11 +30,6 @@ function WaitingDots() {
       ))}
     </span>
   );
-}
-
-function joinAddress(): string | null {
-  const { hostname, host } = window.location;
-  return hostname === 'localhost' || hostname === '127.0.0.1' ? null : host;
 }
 
 type RosterFit = { avatar: number; font: number; lines: 1 | 2; cell: number };
@@ -157,34 +153,6 @@ function TvRosterCard({ roster, standing, wins, badgeRow, bodyRef, index, fit, c
   );
 }
 
-/**
- * How a guest gets in, in the order they need it: the party's Wi-Fi (a phone camera joins from the QR code; the name
- * and password are there to type), then the address to open. Sized by the screen's height and width, so it reads the
- * same on any TV; a value too long for one line wraps rather than being cut off.
- */
-function JoinCard({ address, wifiName, wifiPassword }: { address: string | null; wifiName: string; wifiPassword: string }) {
-  const rows = [
-    wifiName && { icon: '📶', label: 'Wi-Fi', value: wifiName },
-    wifiName && wifiPassword && { icon: '🔑', label: 'Password', value: wifiPassword },
-    address && { icon: '📱', label: wifiName ? 'Then open' : 'Join at', value: address },
-  ].filter((row) => !!row);
-  return (
-    <div className="flex min-w-0 items-center gap-[0.7em] rounded-[0.8em] border-[0.14em] border-ink bg-paper p-[0.4em] pr-[1em] font-display text-[min(2.3vmin,1.55vw)] leading-tight shadow-[0_0.22em_0_0_var(--color-ink)]">
-      {wifiName && <QrCode text={wifiQrText(wifiName, wifiPassword)} label={`Scan to join the Wi-Fi ${wifiName}`} className="size-[5.2em] shrink-0 rounded-[0.3em]" />}
-      <dl className="grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-baseline gap-x-[0.6em] gap-y-[0.25em]">
-        {rows.map((row) => (
-          <Fragment key={row.label}>
-            <dt className="whitespace-nowrap text-ink-soft">
-              <span aria-hidden>{row.icon}</span> {row.label}
-            </dt>
-            <dd className="max-w-[24em] font-sans font-bold [overflow-wrap:anywhere]">{row.value}</dd>
-          </Fragment>
-        ))}
-      </dl>
-    </div>
-  );
-}
-
 export function LobbyView({ show, tv }: ViewProps<StateOf<'lobby'>>) {
   const { settings, rosters, standings, results } = show;
   // With the remote open, the host is here and choosing; otherwise the room is waiting for them.
@@ -245,6 +213,8 @@ function TvLobby({ show, waiting, address, moodOf }: { show: Show; waiting: stri
   const fit = fitRoster(Math.max(0, ...rosters.map((r) => r.players.length)), longestName, body.w, body.h);
   return (
     <div ref={root} className="absolute inset-0 flex flex-col items-center gap-[2.5vmin] px-[5vmin] pt-[3vmin] pb-[3.5vmin]">
+      {/* The TV lobby plays the host's lobby song, and nothing without one. */}
+      {settings.lobbyMusic && <SongPlayer song={settings.lobbyMusic} state="playing" />}
       <Sunburst className="opacity-70" />
       <Wordmark className={cn('relative shrink-0', compactTitle ? 'text-[min(10vmin,5.6vw)]' : 'text-[min(14vmin,7.8vw)]')} />
       <div className="relative grid min-h-0 w-full flex-1 auto-rows-fr gap-[2.5vmin]" style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }}>

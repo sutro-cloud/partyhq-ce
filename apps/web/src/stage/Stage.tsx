@@ -12,6 +12,7 @@ import { SuperCelebrationTakeover } from './SuperCelebrationTakeover.tsx';
 import { useCelebrations } from './celebrate.ts';
 import { PlayingView } from './views/Playing.tsx';
 import { PodiumView } from './views/Podium.tsx';
+import { TourView } from './views/Tour.tsx';
 import { ActionView, PotatoView } from './views/Elimination.tsx';
 import { ResultsView } from './views/Results.tsx';
 import { TurnView } from './views/Turn.tsx';
@@ -59,6 +60,7 @@ const VIEWS: { [P in LivePhase]: ViewEntry<StateOf<P>> } = {
   action: { key: 'action', View: withGame(ActionView) },
   results: { key: 'results', View: withGame(ResultsView) },
   podium: { key: 'podium', View: PodiumView },
+  tour: { key: 'tour', View: TourView },
 };
 
 /** One tree for every screen, so the TV and the phones can never disagree about what a phase shows. */

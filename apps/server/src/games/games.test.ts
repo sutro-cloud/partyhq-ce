@@ -113,6 +113,19 @@ describe('games', () => {
     expect((await t.call(routes.deletePodiumMusic, { cookie })).body.podiumMusic).toBeNull();
   });
 
+  it('keeps the lobby and tour songs apart from each other and the rest, and both start empty', async () => {
+    const empty = (await t.call(routes.getSettings, { cookie })).body;
+    expect([empty.lobbyMusic, empty.tourMusic]).toEqual([null, null]);
+    const lobby = (await t.call(routes.uploadLobbyMusic, { cookie, body: file('Waiting Room.mp3', 'audio/mpeg') })).body;
+    expect(lobby).toMatchObject({ lobbyMusic: { kind: 'file', name: 'Waiting Room.mp3' }, tourMusic: null, podiumMusic: null, defaultMusic: null });
+    const tour = (await t.call(routes.setTourMusicLink, { cookie, body: { url: 'https://youtu.be/dQw4w9WgXcQ' } })).body;
+    expect(tour).toMatchObject({ tourMusic: { kind: 'youtube', youtubeId: 'dQw4w9WgXcQ' }, lobbyMusic: { kind: 'file' } });
+    const cleared = (await t.call(routes.deleteLobbyMusic, { cookie })).body;
+    expect(cleared.lobbyMusic).toBeNull();
+    expect(onDisk(lobby.lobbyMusic.url)).toBe(false);
+    expect((await t.call(routes.deleteTourMusic, { cookie })).body.tourMusic).toBeNull();
+  });
+
   it('rejects the wrong file type and removes nothing it should keep', async () => {
     const game = (await t.call(routes.createGame, { cookie, body: { name: 'Typed' } })).body;
     const response = await t.call(routes.uploadGameMusic, { cookie, params: { id: game.id }, body: file('x.txt', 'text/plain', 'hi') });

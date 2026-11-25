@@ -32,4 +32,12 @@ export function registerSettingsRoutes({ db, handle, realtime, uploads, songAudi
   handle(routes.uploadPodiumMusic, ({ body, roomId }) => replaceSong(roomId, 'podiumMusic', { kind: 'file', relPath: body.relPath, name: body.originalName }));
   handle(routes.setPodiumMusicLink, ({ body, roomId }) => replaceSong(roomId, 'podiumMusic', { kind: 'youtube', youtubeId: songYoutubeId(body.url) }));
   handle(routes.deletePodiumMusic, ({ roomId }) => replaceSong(roomId, 'podiumMusic', null));
+
+  handle(routes.uploadLobbyMusic, ({ body, roomId }) => replaceSong(roomId, 'lobbyMusic', { kind: 'file', relPath: body.relPath, name: body.originalName }));
+  handle(routes.setLobbyMusicLink, ({ body, roomId }) => replaceSong(roomId, 'lobbyMusic', { kind: 'youtube', youtubeId: songYoutubeId(body.url) }));
+  handle(routes.deleteLobbyMusic, ({ roomId }) => replaceSong(roomId, 'lobbyMusic', null));
+
+  handle(routes.uploadTourMusic, ({ body, roomId }) => replaceSong(roomId, 'tourMusic', { kind: 'file', relPath: body.relPath, name: body.originalName }));
+  handle(routes.setTourMusicLink, ({ body, roomId }) => replaceSong(roomId, 'tourMusic', { kind: 'youtube', youtubeId: songYoutubeId(body.url) }));
+  handle(routes.deleteTourMusic, ({ roomId }) => replaceSong(roomId, 'tourMusic', null));
 }

@@ -8,8 +8,9 @@ import { uploadUrl, type AudioStatus } from '../db/mappers.ts';
 const KEY = 'settings';
 
 /** The songs Settings holds, each under its own kv key, outside the settings form's fields. */
-export type SongSlot = 'defaultMusic' | 'podiumMusic';
-const SLOTS: readonly SongSlot[] = ['defaultMusic', 'podiumMusic'];
+export type SongSlot = 'defaultMusic' | 'podiumMusic' | 'lobbyMusic' | 'tourMusic';
+const SLOTS: readonly SongSlot[] = ['defaultMusic', 'podiumMusic', 'lobbyMusic', 'tourMusic'];
+const NO_SONGS = { defaultMusic: true, podiumMusic: true, lobbyMusic: true, tourMusic: true } as const;
 
 /** A song as stored: an uploaded file's path on disk, or a YouTube id. */
 const StoredSong = z.discriminatedUnion('kind', [
@@ -46,12 +47,12 @@ export const settingsYoutubeIds = (db: Db): string[] =>
     });
 
 type Plain = Omit<Settings, SongSlot>;
-const { defaultMusic: _default, podiumMusic: _podium, ...PLAIN_DEFAULTS } = DEFAULT_SETTINGS;
+const { defaultMusic: _default, podiumMusic: _podium, lobbyMusic: _lobby, tourMusic: _tour, ...PLAIN_DEFAULTS } = DEFAULT_SETTINGS;
 
 /** Settings without the songs: everything a server feature reads (the title, the reaction cooldown). */
 export function readSettings(db: Db, roomId: string): Plain {
   const stored = kvGet(db, roomId, KEY);
-  const merged = Settings.omit({ defaultMusic: true, podiumMusic: true }).safeParse({ ...PLAIN_DEFAULTS, ...(typeof stored === 'object' && stored ? stored : {}) });
+  const merged = Settings.omit(NO_SONGS).safeParse({ ...PLAIN_DEFAULTS, ...(typeof stored === 'object' && stored ? stored : {}) });
   return merged.success ? merged.data : PLAIN_DEFAULTS;
 }
 

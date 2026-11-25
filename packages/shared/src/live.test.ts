@@ -38,6 +38,14 @@ describe('applyLiveCommand', () => {
     expect(applyLiveCommand({ phase: 'lobby' }, { type: 'start' }, env(0))).toEqual({ ok: false, error: 'Pick a game first.' });
   });
 
+  it('shows the tour of the app from the lobby, and goes back or on to a game from it', () => {
+    const tour = run({ phase: 'lobby' }, [{ type: 'tour' }, 0]);
+    expect(tour).toEqual({ phase: 'tour' });
+    expect(applyLiveCommand(tour, { type: 'start' }, env(0))).toEqual({ ok: false, error: 'Pick a game first.' });
+    expect(run(tour, [{ type: 'lobby' }, 1000])).toEqual({ phase: 'lobby' });
+    expect(run(tour, [{ type: 'overview', gameId: pie }, 1000])).toMatchObject({ phase: 'overview', gameId: pie });
+  });
+
   it('refuses unknown games', () => {
     const result = applyLiveCommand({ phase: 'lobby' }, { type: 'overview', gameId: GameId.parse('nope') }, env(0));
     expect(result.ok).toBe(false);

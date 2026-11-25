@@ -40,7 +40,7 @@ function PointsExample({ pointsByRank }: { pointsByRank: number[] }) {
 
 /** The fields this form edits; the songs and the party photos' switch save on their own, right away. */
 type Draft = Omit<Settings, SongSlot | 'podiumPhotos'>;
-const toDraft = ({ defaultMusic: _default, podiumMusic: _podium, podiumPhotos: _photos, ...rest }: Settings): Draft => rest;
+const toDraft = ({ defaultMusic: _default, podiumMusic: _podium, lobbyMusic: _lobby, tourMusic: _tour, podiumPhotos: _photos, ...rest }: Settings): Draft => rest;
 
 function SettingsForm({ settings }: { settings: Settings }) {
   const update = useApi('updateSettings');
@@ -181,7 +181,7 @@ function SettingsForm({ settings }: { settings: Settings }) {
   );
 }
 
-type SongSlot = 'defaultMusic' | 'podiumMusic';
+type SongSlot = 'defaultMusic' | 'podiumMusic' | 'lobbyMusic' | 'tourMusic';
 
 /** The songs Settings holds, each with its own panel and routes. */
 const SONGS = {
@@ -196,6 +196,18 @@ const SONGS = {
     blurb: 'Plays on the TV while the podium shows the winners. With no song here, the podium plays no music.',
     remove: 'Remove the podium song',
     routes: { upload: 'uploadPodiumMusic', link: 'setPodiumMusicLink', remove: 'deletePodiumMusic' },
+  },
+  lobbyMusic: {
+    title: 'Lobby song',
+    blurb: 'Plays on the TV in the lobby, between games. With no song here, the lobby is quiet.',
+    remove: 'Remove the lobby song',
+    routes: { upload: 'uploadLobbyMusic', link: 'setLobbyMusicLink', remove: 'deleteLobbyMusic' },
+  },
+  tourMusic: {
+    title: 'Tour song',
+    blurb: 'Plays on the TV while it shows how to use the app. With no song here, the tour is quiet.',
+    remove: 'Remove the tour song',
+    routes: { upload: 'uploadTourMusic', link: 'setTourMusicLink', remove: 'deleteTourMusic' },
   },
 } as const;
 
@@ -234,6 +246,8 @@ export function SettingsPage() {
       <SettingsForm settings={settings} />
       <SettingsSong slot="defaultMusic" settings={settings} />
       <SettingsSong slot="podiumMusic" settings={settings} />
+      <SettingsSong slot="lobbyMusic" settings={settings} />
+      <SettingsSong slot="tourMusic" settings={settings} />
       <PartyPhotos settings={settings} />
       <ResetScores />
     </div>
