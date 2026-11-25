@@ -1,13 +1,14 @@
-import { gameSong, turnClock, type Song } from '@playgiving/shared';
-import { AnimatePresence, motion } from 'motion/react';
-import { useEffect, useRef } from 'react';
+import { gameSong, turnClock, type Player, type ReactionKind, type Song } from '@playgiving/shared';
+import { AnimatePresence, motion, useAnimate } from 'motion/react';
+import { useEffect, useRef, useState } from 'react';
 import { useServerNow } from '../../api/live.ts';
 import { lineup } from '../../api/queries.ts';
 import { sounds } from '../../lib/audio.ts';
 import { textOn } from '../../lib/color.ts';
 import { cn } from '../../ui/cn.ts';
 import { TimerPill } from '../../ui/TimerPill.tsx';
-import { Character } from '../Character.tsx';
+import { HeadCanvas } from '../HeadCanvas.tsx';
+import { prefetchHeads } from '../heads.ts';
 import { SongPlayer } from '../SongPlayer.tsx';
 import { MatchView } from './Match.tsx';
 import { TurnStrip } from './TurnStrip.tsx';
@@ -95,11 +96,9 @@ function GuessView({ state, show, tv, game }: GameViewProps<TurnState>) {
       </motion.div>
 
       {tv && players.length > 0 && (
-        <div className="flex items-end justify-center" style={{ marginTop: '-1vmin' }}>
-          {players.slice(0, 8).map((player, i) => (
-            <div key={player.id} style={{ marginLeft: i === 0 ? 0 : '-2.4vmin' }}>
-              <Character player={player} color={color} mood={timeup ? 'sad' : 'happy'} size={8} unit="vmin" delay={i * 0.17} />
-            </div>
+        <div className="flex items-center justify-center gap-[1.5vmin]">
+          {players.slice(0, 8).map((player, i, shown) => (
+            <ChangingFace key={player.id} player={player} color={color} timeup={timeup} size={shown.length <= 4 ? 16 : shown.length <= 6 ? 13 : 11} order={i} />
           ))}
         </div>
       )}
@@ -153,5 +152,69 @@ function GuessView({ state, show, tv, game }: GameViewProps<TurnState>) {
 
       <TurnStrip state={state} game={game} show={show} tv={tv} />
     </div>
+  );
+}
+
+/** The faces a clue-giver pulls while the clock runs, and once time is up. Faces the player has not drawn are skipped. */
+const CLUE_FACES: ReactionKind[] = ['laugh', 'shock', 'cheer', 'taunt', 'love', 'dance', 'flex'];
+const TIMEUP_FACES: ReactionKind[] = ['sad', 'cry'];
+const FACE_MS = 2400;
+
+function facesOf(player: Player, timeup: boolean): (string | null)[] {
+  const avatar = player.avatarUrl ?? player.photoUrl;
+  const drawn = (timeup ? TIMEUP_FACES : CLUE_FACES).flatMap((kind) => player.reactionFaces[kind] ?? []);
+  if (timeup) return drawn.length > 0 ? drawn : [avatar];
+  return [avatar, ...drawn];
+}
+
+/**
+ * A clue-giver's head, with no body, bobbing and switching expressions every few seconds. Each
+ * face starts at its own spot and time, so the row never changes in lockstep.
+ */
+function ChangingFace({ player, color, timeup, size, order }: { player: Player; color: string; timeup: boolean; size: number; order: number }) {
+  const faces = facesOf(player, timeup);
+  const [step, setStep] = useState(order);
+  const [cutout, setCutout] = useState(true);
+  const [scope, animate] = useAnimate<HTMLDivElement>();
+  const side = `${cutout ? size : size * 0.8}vmin`;
+
+  // Load the time's-up faces too, so the switch is instant when the clock runs out.
+  useEffect(() => prefetchHeads([...facesOf(player, false), ...facesOf(player, true)]), [player]);
+  useEffect(() => {
+    let timer: ReturnType<typeof setInterval> | undefined;
+    const start = setTimeout(
+      () => {
+        setStep((n) => n + 1);
+        timer = setInterval(() => setStep((n) => n + 1), FACE_MS);
+      },
+      (order * 370) % FACE_MS,
+    );
+    return () => {
+      clearTimeout(start);
+      clearInterval(timer);
+    };
+  }, [order]);
+
+  return (
+    <motion.div
+      className="flex items-center justify-center"
+      style={{ width: `${size}vmin`, height: `${size}vmin` }}
+      animate={{ y: ['0vmin', '-0.8vmin', '0vmin'], rotate: [-4, 4, -4] }}
+      transition={{ duration: 1.8 + (order % 3) * 0.25, delay: order * 0.17, repeat: Infinity, ease: 'easeInOut' }}
+    >
+      <div ref={scope}>
+        <HeadCanvas
+          url={faces[step % faces.length]!}
+          name={player.name}
+          color={color}
+          onBaked={(head) => {
+            setCutout(head.cutout);
+            void animate(scope.current, { scale: [0.85, 1.1, 1] }, { duration: 0.35 });
+          }}
+          className="block"
+          style={{ width: side, height: side }}
+        />
+      </div>
+    </motion.div>
   );
 }

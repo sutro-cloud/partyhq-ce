@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { Navigate, Outlet, createBrowserRouter, useLocation } from 'react-router';
+import { Navigate, Outlet, ScrollRestoration, createBrowserRouter, useLocation } from 'react-router';
 import { connectLive, disconnectLive } from './api/live.ts';
 import { useMe } from './api/queries.ts';
 import { AdminLayout } from './pages/admin/AdminLayout.tsx';
@@ -25,6 +25,8 @@ function Root() {
     <>
       <Backdrop look={look} />
       <Outlet />
+      {/* A new page (a tab, a link) opens at its top; Back returns to where you were. */}
+      <ScrollRestoration />
     </>
   );
 }

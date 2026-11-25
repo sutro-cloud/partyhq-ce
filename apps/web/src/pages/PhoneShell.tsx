@@ -28,7 +28,12 @@ export function PhoneShell() {
         <ul className="pointer-events-auto mx-auto flex max-w-md items-stretch gap-1 rounded-full border-[3px] border-ink bg-cream p-1.5 shadow-hard">
           {tabs.map(({ to, label, icon: Icon, end }) => (
             <li key={to} className="flex-1">
-              <NavLink to={to} end={end} className="relative flex min-h-13 flex-col items-center justify-center gap-0.5 rounded-full font-display text-sm leading-none">
+              <NavLink
+                to={to}
+                end={end}
+                onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+                className="relative flex min-h-13 flex-col items-center justify-center gap-0.5 rounded-full font-display text-sm leading-none"
+              >
                 {({ isActive }) => (
                   <>
                     {isActive && (

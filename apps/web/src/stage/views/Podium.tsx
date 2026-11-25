@@ -1,4 +1,4 @@
-import type { Standing } from '@playgiving/shared';
+import type { Game, Standing } from '@playgiving/shared';
 import { motion } from 'motion/react';
 import { useEffect } from 'react';
 import type { Roster } from '../../api/queries.ts';
@@ -14,11 +14,7 @@ import type { StateOf, ViewProps } from '../Stage.tsx';
 import { SongPlayer } from '../SongPlayer.tsx';
 
 /** Step height as a share of the tallest, and when it rises, by place. Third rises first so first lands last. */
-const STEP_BY_PLACE: Record<number, { height: number; delay: number }> = {
-  1: { height: 1, delay: 1.7 },
-  2: { height: 0.79, delay: 0.9 },
-  3: { height: 0.62, delay: 0.2 },
-};
+const STEP_BY_PLACE: Record<number, { height: number; delay: number }> = { 1: { height: 1, delay: 1.7 }, 2: { height: 0.79, delay: 0.9 }, 3: { height: 0.62, delay: 0.2 } };
 const MAX_STEPS = { tv: 5, phone: 3 };
 
 /**
@@ -65,7 +61,60 @@ function podiumOrder(standings: Standing[], max: number): Standing[] {
   return medalists.reduce<Standing[]>((row, standing, i) => (i % 2 === 1 ? [standing, ...row] : [...row, standing]), []);
 }
 
-function Step({ standing, roster, steps, tallest, tv }: { standing: Standing; roster: Roster | undefined; steps: number; tallest: number; tv: boolean }) {
+/** A lap of the ticker is at least a step wide, so the loop never shows a gap and a single win scrolls by on its own. */
+const LAP_VMIN = 46;
+const BADGE_VMIN = 6.8;
+const SECONDS_PER_BADGE = 1.4;
+
+/**
+ * The badges of the games a team won, scrolling right to left along the bottom of its step. The
+ * row is two identical laps that slide by one lap and start over, so the loop is seamless.
+ */
+function WinsTicker({ wins, delay }: { wins: Game[]; delay: number }) {
+  const lapVmin = Math.max(LAP_VMIN, wins.length * BADGE_VMIN);
+  const lap = (
+    <div className="flex shrink-0 justify-around" style={{ width: `${lapVmin}vmin` }}>
+      {wins.map((game) => (
+        <span key={game.id} className="flex size-[5.4vmin] shrink-0 items-center justify-center rounded-full border-[0.4vmin] border-ink bg-gold text-[3vmin]">
+          {game.emoji}
+        </span>
+      ))}
+    </div>
+  );
+  return (
+    <motion.div
+      className="mt-auto w-full overflow-hidden border-t-[0.45vmin] border-ink bg-paper/90 py-[0.8vmin]"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ delay: delay + 0.8 }}
+      aria-label={`Games won: ${wins.map((game) => game.name).join(', ')}`}
+    >
+      <div className="flex w-max animate-marquee" style={{ animationDuration: `${(lapVmin / BADGE_VMIN) * SECONDS_PER_BADGE}s` }} aria-hidden>
+        {lap}
+        {lap}
+      </div>
+    </motion.div>
+  );
+}
+
+/** `tickers` is set when any step shows won games: every step then puts its medal beside its points, to leave room at the bottom. */
+function Step({
+  standing,
+  roster,
+  wins,
+  tickers,
+  steps,
+  tallest,
+  tv,
+}: {
+  standing: Standing;
+  roster: Roster | undefined;
+  wins: Game[];
+  tickers: boolean;
+  steps: number;
+  tallest: number;
+  tv: boolean;
+}) {
   const { team, place, points } = standing;
   const { height, delay } = STEP_BY_PLACE[place]!;
   const champion = place === 1;
@@ -105,15 +154,19 @@ function Step({ standing, roster, steps, tallest, tv }: { standing: Standing; ro
         animate={{ scaleY: 1 }}
         transition={{ type: 'spring', stiffness: 170, damping: 16, delay }}
       >
-        <span className={tv ? 'text-[9vmin]' : 'text-4xl'}>{MEDALS[place - 1] ?? ordinal(place)}</span>
-        <span
-          className={cn(
-            'mt-[0.4em] rounded-full border-ink bg-paper text-ink tabular-nums',
-            tv ? 'border-[0.4vmin] px-[2vmin] py-[0.6vmin] text-[3.4vmin]' : 'border-2 px-2.5 py-0.5 text-base',
-          )}
-        >
-          {points} pts
-        </span>
+        <div className={cn('flex items-center', tickers ? 'gap-[1.4vmin]' : 'flex-col')}>
+          <span className={tickers ? 'text-[7vmin]' : tv ? 'text-[9vmin]' : 'text-4xl'}>{MEDALS[place - 1] ?? ordinal(place)}</span>
+          <span
+            className={cn(
+              'rounded-full border-ink bg-paper text-ink tabular-nums',
+              !tickers && 'mt-[0.4em]',
+              tv ? 'border-[0.4vmin] px-[2vmin] py-[0.6vmin] text-[3.4vmin]' : 'border-2 px-2.5 py-0.5 text-base',
+            )}
+          >
+            {points} pts
+          </span>
+        </div>
+        {tickers && wins.length > 0 && <WinsTicker wins={wins} delay={delay} />}
       </motion.div>
     </div>
   );
@@ -123,6 +176,8 @@ export function PodiumView({ show, tv }: ViewProps<StateOf<'podium'>>) {
   const { standings, rosters, settings } = show;
   const steps = podiumOrder(standings, tv ? MAX_STEPS.tv : MAX_STEPS.phone);
   const rest = standings.filter((s) => !steps.includes(s));
+  // Phones leave the won games to the leaderboard; the TV scrolls them along each step.
+  const tickers = tv && steps.some((s) => (show.winsByTeam.get(s.team.id)?.length ?? 0) > 0);
 
   useEffect(() => {
     if (tv) sounds.fanfare();
@@ -169,8 +224,10 @@ export function PodiumView({ show, tv }: ViewProps<StateOf<'podium'>>) {
             key={standing.team.id}
             standing={standing}
             roster={rosters.find((r) => r.team.id === standing.team.id)}
+            wins={show.winsByTeam.get(standing.team.id) ?? []}
+            tickers={tickers}
             steps={steps.length}
-            tallest={tv ? (rest.length > 0 ? 24 : 31) : 11}
+            tallest={tv ? (rest.length > 0 ? (tickers ? 28 : 24) : 31) : 11}
             tv={tv}
           />
         ))}

@@ -40,6 +40,18 @@ describe('head sheets', () => {
     expect(column.some((p) => p.a > 245 && p.r < 70 && p.b < 80)).toBe(true);
   });
 
+  it('cuts out a picture whose background is already see-through, despite a stray speck in a corner, and keeps very dark hair', async () => {
+    const svg =
+      '<svg width="512" height="512"><circle cx="256" cy="210" r="130" fill="#0a0604"/><circle cx="256" cy="250" r="80" fill="#c98b62"/><rect x="150" y="330" width="212" height="200" fill="#8b1e2d"/><rect x="490" y="0" width="22" height="22" fill="#d8d4d2"/></svg>';
+    const { image: png, cutout } = await drawHeadSheet(await sharp(Buffer.from(svg)).png().toBuffer());
+    expect(cutout).toBe(true);
+    expect((await pixel(png, 2, 2)).a).toBeLessThan(8);
+    // The near-black hair at the top of the head stays, instead of being cleared as if it were background.
+    const hair = await pixel(png, 96, 40);
+    expect(hair.a).toBeGreaterThan(245);
+    expect(hair.r).toBeLessThan(40);
+  });
+
   it('keeps a picture with no flat background whole, for the round badge', async () => {
     const { image: png, cutout } = await drawHeadSheet(await busyPhoto());
     expect(cutout).toBe(false);

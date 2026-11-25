@@ -127,6 +127,13 @@
       "when": 1795543256509,
       "tag": "0017_super_celebration_cast",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "6",
+      "when": 1795574642103,
+      "tag": "0018_super_celebration_blocked",
+      "breakpoints": true
     }
   ]
 }

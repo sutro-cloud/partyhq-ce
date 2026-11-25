@@ -22,7 +22,7 @@ import type { Uploads } from '../media/uploads.ts';
  */
 
 /** Bump when the drawing changes, so cached sheets are redrawn instead of served stale. */
-const VERSION = 2;
+const VERSION = 3;
 const SIZE = 192;
 const OUTLINE = 9;
 const INK: [number, number, number] = [0x2a, 0x18, 0x38];
@@ -34,6 +34,12 @@ const WORK = 256;
 const CLEAR = 30;
 /** Up to this distance, pixels on the silhouette edge fade out instead of keeping a halo. */
 const FADE = 96;
+/** Below this alpha a pixel is see-through: background the image model already removed. */
+const SEE_THROUGH = 128;
+/** How deep (in WORK pixels) the off-white halo the image model leaves around a see-through background is cleared. */
+const HALO = 3;
+/** Opaque islands smaller than this (in WORK pixels, 1% of the frame) on a see-through background are leftover specks. */
+const SPECK = (WORK * WORK) / 100;
 /**
  * The bust keeps everything inside this shape (fractions of the portrait): straight sides down to
  * the centre line, then a half ellipse whose bottom runs through the scarf. Where the chin falls
@@ -68,20 +74,45 @@ function averageColor(data: Uint8ClampedArray, x0: number, y0: number, size: num
 
 const distance = (data: Uint8ClampedArray, i: number, [r, g, b]: Rgb) => Math.hypot(data[i]! - r, data[i + 1]! - g, data[i + 2]! - b);
 
+/** Light and nearly grey: what is left of the white background the image model was asked to remove. */
+function offWhite(data: Uint8ClampedArray, i: number): boolean {
+  const lo = Math.min(data[i]!, data[i + 1]!, data[i + 2]!);
+  return lo > 160 && Math.max(data[i]!, data[i + 1]!, data[i + 2]!) - lo < 36;
+}
+
+/** The share of the frame's border pixels that are see-through. */
+function seeThroughEdge(data: Uint8ClampedArray): number {
+  let clear = 0;
+  for (let k = 0; k < WORK; k++) {
+    for (const p of [k, (WORK - 1) * WORK + k, k * WORK, k * WORK + WORK - 1]) if (data[p * 4 + 3]! < SEE_THROUGH) clear++;
+  }
+  return clear / (WORK * 4);
+}
+
 /**
  * Clears the background reachable from the picture's edge and trims the coat, in place on a
  * WORK x WORK RGBA frame. Returns the head's horizontal centre, or null with no flat background.
+ *
+ * Most reaction faces come with the background already see-through, often with a few stray specks
+ * of it left near the edge. For those the see-through pixels are the background: comparing colours
+ * would read them as black, so a speck in a corner looked like a busy background, and very dark
+ * hair would be cleared along with it.
  */
 export function cutSilhouette(data: Uint8ClampedArray): number | null {
-  const left = averageColor(data, 2, 2, 10);
-  const right = averageColor(data, WORK - 12, 2, 10);
-  if (Math.hypot(left[0] - right[0], left[1] - right[1], left[2] - right[2]) > CLEAR) return null;
-  const bg: Rgb = [(left[0] + right[0]) / 2, (left[1] + right[1]) / 2, (left[2] + right[2]) / 2];
+  const keyed = seeThroughEdge(data) > 0.25;
+  let bg: Rgb = [0, 0, 0];
+  if (!keyed) {
+    const left = averageColor(data, 2, 2, 10);
+    const right = averageColor(data, WORK - 12, 2, 10);
+    if (Math.hypot(left[0] - right[0], left[1] - right[1], left[2] - right[2]) > CLEAR) return null;
+    bg = [(left[0] + right[0]) / 2, (left[1] + right[1]) / 2, (left[2] + right[2]) / 2];
+  }
+  const isBackground = (p: number) => (keyed ? data[p * 4 + 3]! < SEE_THROUGH : distance(data, p * 4, bg) < CLEAR);
 
   const cleared = new Uint8Array(WORK * WORK);
   const queue: number[] = [];
   const visit = (p: number) => {
-    if (cleared[p] || distance(data, p * 4, bg) >= CLEAR) return;
+    if (cleared[p] || !isBackground(p)) return;
     cleared[p] = 1;
     queue.push(p);
   };
@@ -91,13 +122,36 @@ export function cutSilhouette(data: Uint8ClampedArray): number | null {
     visit(k * WORK);
     visit(k * WORK + WORK - 1);
   }
-  while (queue.length) {
-    const p = queue.pop()!;
+  const neighbours = (p: number) => {
     const x = p % WORK;
-    if (x > 0) visit(p - 1);
-    if (x < WORK - 1) visit(p + 1);
-    if (p >= WORK) visit(p - WORK);
-    if (p < WORK * (WORK - 1)) visit(p + WORK);
+    return [x > 0 ? p - 1 : -1, x < WORK - 1 ? p + 1 : -1, p >= WORK ? p - WORK : -1, p < WORK * (WORK - 1) ? p + WORK : -1].filter((q) => q >= 0);
+  };
+  while (queue.length) neighbours(queue.pop()!).forEach(visit);
+
+  // The off-white halo around a see-through background, and any strip of it along the edge, goes too, but
+  // only a few pixels deep, so white or grey hair keeps all but its rim.
+  if (keyed) {
+    let ring = [...Array(WORK * WORK).keys()].filter((p) => !cleared[p] && offWhite(data, p * 4) && (neighbours(p).length < 4 || neighbours(p).some((q) => cleared[q])));
+    for (let depth = 0; depth < HALO && ring.length; depth++) {
+      ring.forEach((p) => (cleared[p] = 1));
+      ring = [...new Set(ring.flatMap(neighbours))].filter((q) => !cleared[q] && offWhite(data, q * 4));
+    }
+    // Specks floating on their own in the see-through background would each get an ink outline: drop them.
+    const seen = new Uint8Array(WORK * WORK);
+    for (let start = 0; start < seen.length; start++) {
+      if (cleared[start] || seen[start]) continue;
+      const island = [start];
+      seen[start] = 1;
+      for (let k = 0; k < island.length; k++) {
+        for (const q of neighbours(island[k]!)) {
+          if (!cleared[q] && !seen[q]) {
+            seen[q] = 1;
+            island.push(q);
+          }
+        }
+      }
+      if (island.length < SPECK) island.forEach((q) => (cleared[q] = 1));
+    }
   }
 
   let removed = 0;
@@ -131,6 +185,7 @@ export function cutSilhouette(data: Uint8ClampedArray): number | null {
       data[i + 3] = 0;
       continue;
     }
+    if (keyed) continue;
     const touchesBackground = (x > 0 && cleared[p - 1]) || (x < WORK - 1 && cleared[p + 1]) || cleared[p - WORK] || cleared[p + WORK];
     if (touchesBackground) data[i + 3] = Math.round(255 * Math.min(1, Math.max(0, (distance(data, i, bg) - CLEAR) / (FADE - CLEAR))));
   }

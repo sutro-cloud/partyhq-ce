@@ -19,25 +19,53 @@ const POLL_EVERY_MS = 8_000;
 /** A few failed polls in a row (a network blip) are retried; more than this fails the job. */
 const POLL_RETRIES = 5;
 
-const ErrorBody = z.object({ error: z.object({ message: z.string() }) });
+const ErrorBody = z.object({ error: z.object({ message: z.string(), code: z.unknown().optional(), status: z.unknown().optional() }) });
 const Content = z.object({ type: z.string(), data: z.string().optional(), uri: z.string().optional() });
 const Interaction = z.object({
   id: z.string(),
   status: z.string(),
-  error: z.object({ message: z.string().optional() }).optional(),
+  error: z.object({ message: z.string().optional(), code: z.unknown().optional() }).optional(),
+  /** A failed interaction lists its reasons here (not in `error`), such as `{ code: 'INVALID_ARGUMENT', message }`. */
+  errors: z.array(z.object({ message: z.string().optional(), code: z.unknown().optional() })).optional(),
   steps: z.array(z.object({ type: z.string(), content: z.array(Content).optional() })).optional(),
 });
 
-export class VideoFailure extends Error {}
+/** Why a video wasn't made. `blocked` means Google's safety filters refused it, so retrying it unchanged won't help. */
+export class VideoFailure extends Error {
+  constructor(
+    message: string,
+    readonly blocked = false,
+  ) {
+    super(message);
+  }
+}
+
+/** What the player reads when Google's filters refuse a video: the description or the cast has to change. */
+export const BLOCKED_MESSAGE = "Google's safety filters didn't allow this video. Change the description (or who's in it) and try again.";
+
+/**
+ * Whether Google's answer is a content block: an error code of `content_blocked`, or a message about its filters or
+ * policy ("Input blocked: This request was blocked by Gemini's filters", "filtered out because it violated…").
+ */
+function isBlock(code: unknown, message: string | undefined): boolean {
+  return (typeof code === 'string' && /block|safety|filter/i.test(code)) || /\bblocked\b|filtered|safety|prohibited|violat|policy/i.test(message ?? '');
+}
+
+/** Google's reasons end with a note about billing that means nothing to a player. */
+const withoutBilling = (message: string) => message.replace(/\s*You will only be charged[^.]*\./i, '').trim();
 
 async function failure(what: string, response: Response): Promise<VideoFailure> {
   const text = await response.text().catch(() => '');
   let detail = text.slice(0, 200) || response.statusText;
+  let code: unknown;
   try {
-    detail = ErrorBody.parse(JSON.parse(text)).error.message;
+    const { error } = ErrorBody.parse(JSON.parse(text));
+    detail = error.message;
+    code = error.code ?? error.status;
   } catch {
     // Not Google's JSON error shape; the raw text is the best detail available.
   }
+  if (isBlock(code, detail)) return new VideoFailure(BLOCKED_MESSAGE, true);
   return new VideoFailure(`${what} (${response.status}): ${detail}`);
 }
 
@@ -88,7 +116,8 @@ export function omniMaker({ apiKey, model, pollEveryMs = POLL_EVERY_MS }: { apiK
       if (!download.ok) throw await failure('Could not download the finished video', download);
       return Buffer.from(await download.arrayBuffer());
     }
-    throw new VideoFailure("Google's safety filter blocked this video. Try describing it differently.");
+    // Finished, but with no video: Google's filters removed it.
+    throw new VideoFailure(BLOCKED_MESSAGE, true);
   };
 
   const collect = async (job: string): Promise<Buffer> => {
@@ -105,8 +134,13 @@ export function omniMaker({ apiKey, model, pollEveryMs = POLL_EVERY_MS }: { apiK
         continue;
       }
       if (interaction.status === 'completed') return video(interaction);
-      if (interaction.status !== 'in_progress')
-        throw new VideoFailure(interaction.error?.message ?? `The video ${interaction.status === 'cancelled' ? 'was cancelled' : 'could not be made'}.`);
+      if (interaction.status !== 'in_progress') {
+        const reason = interaction.errors?.[0] ?? interaction.error;
+        if (isBlock(reason?.code, reason?.message)) throw new VideoFailure(BLOCKED_MESSAGE, true);
+        if (reason?.message)
+          throw new VideoFailure(`Google couldn't make this video: ${withoutBilling(reason.message)}${typeof reason.code === 'string' ? ` (${reason.code})` : ''}`);
+        throw new VideoFailure(`The video ${interaction.status === 'cancelled' ? 'was cancelled' : 'could not be made'}.`);
+      }
       if (Date.now() > giveUpAt) throw new VideoFailure('The video took too long to make. Try again later.');
       await sleep(pollEveryMs);
     }

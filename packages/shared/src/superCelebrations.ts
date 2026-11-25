@@ -14,7 +14,8 @@ export const SuperCelebrationJob = z.discriminatedUnion('status', [
   z.object({ status: z.literal('queued'), ahead: z.number().int().min(0) }),
   z.object({ status: z.literal('generating') }),
   z.object({ status: z.literal('ready'), videoUrl: z.string(), durationMs: z.number().int().positive() }),
-  z.object({ status: z.literal('failed'), error: z.string() }),
+  /** `blocked`: Google's safety filters refused it, so the description or the cast has to change before trying again. */
+  z.object({ status: z.literal('failed'), error: z.string(), blocked: z.boolean() }),
 ]);
 export type SuperCelebrationJob = z.infer<typeof SuperCelebrationJob>;
 

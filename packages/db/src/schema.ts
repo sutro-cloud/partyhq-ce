@@ -205,6 +205,8 @@ export const superCelebrations = sqliteTable('super_celebrations', {
   prompt: text('prompt').notNull(),
   status: text('status', { enum: ['queued', 'generating', 'ready', 'failed'] }).notNull(),
   error: text('error'),
+  /** Failed because Google's safety filters refused it: the description (or the cast) has to change, not just a retry. */
+  blocked: integer('blocked', { mode: 'boolean' }).notNull().default(false),
   /** The video AI's long-running operation, once it has accepted the request. */
   operation: text('operation'),
   videoPath: text('video_path'),

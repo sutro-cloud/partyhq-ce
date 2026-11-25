@@ -1,0 +1,1 @@
+ALTER TABLE `super_celebrations` ADD `blocked` integer DEFAULT false NOT NULL;

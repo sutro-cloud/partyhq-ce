@@ -1,5 +1,5 @@
-import { Container, Graphics, Text } from 'pixi.js';
-import { CREAM, INK, darken } from '../../lib/color.ts';
+import { Container, Graphics } from 'pixi.js';
+import { INK, darken } from '../../lib/color.ts';
 import { BODY_HEIGHT, TAG_HEIGHT, createBobblehead } from './bobblehead.ts';
 import { ROW_CLEAR, celebratePose, clamp01, frac, idlePose, packTeams, progressOf, seeded } from './kit.ts';
 import type { SceneFactory } from './types.ts';
@@ -43,16 +43,10 @@ export const blow: SceneFactory = ({ stage, teams, getClock }) => {
   const backdrop = new Graphics();
   const crowd = new Container();
   const effects = new Container();
-  const counters = new Container();
-  root.addChild(backdrop, crowd, counters, effects);
+  root.addChild(backdrop, crowd, effects);
   stage.addChild(root);
 
   const squads = teams.map((team) => {
-    const label = new Text({ text: '0', style: { fontFamily: 'Fredoka Variable', fontWeight: '700', fontSize: 34, fill: INK }, resolution: 2 });
-    label.anchor.set(0.5);
-    const pill = new Container();
-    pill.addChild(new Graphics(), label);
-    counters.addChild(pill);
     const puffers = team.characters.map((character) => {
       const figure = createBobblehead(character, team);
       crowd.addChild(figure.view);
@@ -76,7 +70,7 @@ export const blow: SceneFactory = ({ stage, teams, getClock }) => {
       });
       return { figure, gust, notes, phase: random(), period: 1.35 + random() * 0.4, x: 0, y: 0, dir: 1 };
     });
-    return { team, pill, label, puffers, shown: -1 };
+    return { puffers };
   });
 
   let t = 0;
@@ -104,18 +98,6 @@ export const blow: SceneFactory = ({ stage, teams, getClock }) => {
     backdrop.rect(-10, backFeet - headPx * 0.45, w + 20, h).fill(FLOOR).stroke({ color: INK, width: 4 });
     packing.zones.forEach((zone, i) => {
       const squad = squads[i]!;
-      const unit = Math.max(26, headPx * 0.5);
-      squad.pill.position.set(zone.x + zone.w / 2, zone.y + unit * 0.55);
-      squad.pill.scale.set(unit / 40);
-      (squad.pill.children[0] as Graphics)
-        .clear()
-        .roundRect(-62, -22, 124, 44, 22)
-        .fill(CREAM)
-        .stroke({ color: squad.team.color, width: 6 })
-        .roundRect(-48, -13, 22, 22, 3)
-        .fill(NOTE_COLORS[0]!)
-        .stroke({ color: INK, width: 3 });
-      squad.label.position.set(18, 1);
       zone.slots.forEach((slot, k) => {
         const p = squad.puffers[k]!;
         p.x = slot.x;
@@ -126,7 +108,6 @@ export const blow: SceneFactory = ({ stage, teams, getClock }) => {
         p.gust.scale.set((headPx / 100) * p.dir, headPx / 100);
       });
     });
-    squads.forEach((squad) => (squad.shown = -1));
   }
 
   return {
@@ -142,7 +123,6 @@ export const blow: SceneFactory = ({ stage, teams, getClock }) => {
       const s = headPx / 100;
 
       for (const squad of squads) {
-        let gone = 0;
         for (const p of squad.puffers) {
           const u = frac(t / p.period + p.phase);
           const inhale = u < 0.5 ? Math.sin((u / 0.5) * Math.PI) : 0;
@@ -165,7 +145,6 @@ export const blow: SceneFactory = ({ stage, teams, getClock }) => {
 
           for (const n of p.notes) {
             const f = clamp01((progress - n.at) / FLIGHT);
-            if (progress >= n.at) gone++;
             const fly = 1 - (1 - f) * (1 - f);
             const wobble = Math.sin(f * 11 + n.spin) * 14 * f;
             const lean = p.dir * (-0.2 * inhale + 0.24 * blast) * 40;
@@ -178,10 +157,6 @@ export const blow: SceneFactory = ({ stage, teams, getClock }) => {
             n.view.rotation = n.tilt + f * n.spin * 1.2;
             n.view.scale.set(s * (1 + 0.2 * f));
           }
-        }
-        if (gone !== squad.shown) {
-          squad.shown = gone;
-          squad.label.text = String(gone);
         }
       }
     },

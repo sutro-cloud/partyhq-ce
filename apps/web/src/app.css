@@ -28,6 +28,7 @@
   --animate-shimmer: shimmer 1.4s linear infinite;
   --animate-spin-slow: spin 60s linear infinite;
   --animate-dots: dots-drift 26s linear infinite;
+  --animate-marquee: marquee 20s linear infinite;
 
   @keyframes wobble {
     0%,
@@ -67,6 +68,12 @@
   @keyframes dots-drift {
     to {
       background-position: 120px 120px;
+    }
+  }
+  /* Slides a row made of two identical halves by one half, so it loops seamlessly. */
+  @keyframes marquee {
+    to {
+      transform: translateX(-50%);
     }
   }
   @keyframes leaf-fall {

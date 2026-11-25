@@ -21,7 +21,7 @@ import type { Uploads } from '../media/uploads.ts';
 import type { Realtime } from '../realtime/socket.ts';
 import { readSettings } from '../settings/store.ts';
 import { buildCelebrationPrompt } from './prompt.ts';
-import type { VideoMaker } from './omni.ts';
+import { VideoFailure, type VideoMaker } from './omni.ts';
 
 type Row = typeof superCelebrations.$inferSelect;
 type CreateBody = z.output<typeof CreateSuperCelebrationBody>;
@@ -49,14 +49,30 @@ type Deps = {
   now?: () => number;
 };
 
-/** A still of an avatar on white, the way the video AI takes a character. An animated avatar gives its first frame. */
-async function referenceOf(uploads: Uploads, relPath: string): Promise<Image> {
-  const bytes = await sharp(await uploads.read(relPath))
-    .flatten({ background: '#ffffff' })
-    .resize(1024, 1024, { fit: 'contain', background: '#ffffff' })
-    .png()
-    .toBuffer();
-  return { bytes, mime: 'image/png' };
+/**
+ * A still of a character on white, the way the video AI takes one. `frame` picks a frame of an animated picture:
+ * the avatar's first, or the middle of a reaction, where its expression is strongest.
+ */
+async function referenceOf(uploads: Uploads, relPath: string, frame: 'first' | 'middle' = 'first'): Promise<Image> {
+  const bytes = await uploads.read(relPath);
+  const page = frame === 'middle' ? Math.floor(((await sharp(bytes).metadata()).pages ?? 1) / 2) : 0;
+  const still = await sharp(bytes, { page }).flatten({ background: '#ffffff' }).resize(1024, 1024, { fit: 'contain', background: '#ffffff' }).png().toBuffer();
+  return { bytes: still, mime: 'image/png' };
+}
+
+/**
+ * How many images each character gets: the avatar, then expressive reactions. Omni's docs allow 3 per character and
+ * 6 in all, but in practice it rejected 6 at once (INVALID_ARGUMENT, tested 2026-11-25) and took 4, so two characters
+ * get 2 each and one character gets 3.
+ */
+const imagesPerStar = (stars: number) => (stars === 1 ? 3 : 2);
+/** The reactions shown beside the avatar, best first: a celebration wants the happy faces. */
+const REFERENCE_REACTIONS = ['cheer', 'laugh', 'dance', 'love', 'flex', 'taunt'] as const;
+
+/** One character's reference images: their avatar, then the middle frames of their reaction faces, `count` in all. */
+async function referencesOf(uploads: Uploads, star: typeof players.$inferSelect, count: number): Promise<Image[]> {
+  const reactions = REFERENCE_REACTIONS.flatMap((kind) => star.reactionFaces[kind] ?? []).slice(0, count - 1);
+  return Promise.all([referenceOf(uploads, star.avatarPath!), ...reactions.map((relPath) => referenceOf(uploads, relPath, 'middle'))]);
 }
 
 /** Insertion order: first come, first served, even for requests made in the same millisecond. */
@@ -225,7 +241,7 @@ export class SuperCelebrationService {
           ? { status: 'ready', videoUrl: uploadUrl(row.videoPath)!, durationMs: row.durationMs }
           : row.status === 'generating'
             ? { status: 'generating' }
-            : { status: 'failed', error: row.error ?? 'The video did not work.' };
+            : { status: 'failed', error: row.error ?? 'The video did not work.', blocked: row.blocked };
     return {
       id: SuperCelebrationId.parse(row.id),
       playerId: PlayerId.parse(row.playerId),
@@ -319,7 +335,7 @@ export class SuperCelebrationService {
     } catch (error) {
       if (this.stopped) return;
       db.update(superCelebrations)
-        .set({ status: 'failed', error: message(error), operation: null })
+        .set({ status: 'failed', error: message(error), blocked: error instanceof VideoFailure && error.blocked, operation: null })
         .where(and(eq(superCelebrations.id, row.id), eq(superCelebrations.status, 'generating')))
         .run();
     } finally {
@@ -334,7 +350,7 @@ export class SuperCelebrationService {
     // In the order they were picked; anyone deleted, or left without a character, since the request drops out.
     const stars = row.cast.flatMap((id) => found.filter((p) => p.id === id && p.avatarPath));
     if (stars.length === 0) throw new Error('Nobody picked for this video has a character anymore.');
-    const references = await Promise.all(stars.map((p) => referenceOf(uploads, p.avatarPath!)));
+    const imagesByStar = await Promise.all(stars.map((p) => referencesOf(uploads, p, imagesPerStar(stars.length))));
     const teamIds = stars.flatMap((p) => (p.teamId ? [p.teamId] : []));
     const colors = new Map(
       teamIds.length
@@ -346,7 +362,8 @@ export class SuperCelebrationService {
             .map((t) => [t.id, t.color])
         : [],
     );
-    const cast = stars.map((p) => ({ name: p.name, teamColor: (p.teamId && colors.get(p.teamId)) || null }));
-    return { prompt: buildCelebrationPrompt({ stars: cast, scene: row.prompt }), references };
+    const cast = stars.map((p, i) => ({ name: p.name, teamColor: (p.teamId && colors.get(p.teamId)) || null, images: imagesByStar[i]!.length }));
+    // Grouped by character, in the order picked: the prompt says which images are whose.
+    return { prompt: buildCelebrationPrompt({ stars: cast, scene: row.prompt }), references: imagesByStar.flat() };
   }
 }

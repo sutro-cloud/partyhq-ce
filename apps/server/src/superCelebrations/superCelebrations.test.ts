@@ -1,5 +1,5 @@
 import { routes } from '@playgiving/shared';
-import { superCelebrations } from '@playgiving/db';
+import { players, superCelebrations } from '@playgiving/db';
 import { eq } from 'drizzle-orm';
 import sharp from 'sharp';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -7,7 +7,7 @@ import type { Realtime } from '../realtime/socket.ts';
 import { Uploads } from '../media/uploads.ts';
 import { file, startTestApp, type TestApp } from '../test-helpers.ts';
 import { SuperCelebrationService } from './service.ts';
-import type { VideoMaker, VideoRequest } from './omni.ts';
+import { BLOCKED_MESSAGE, VideoFailure, type VideoMaker, type VideoRequest } from './omni.ts';
 
 /** Jobs settle in the background, which is slow while the whole suite runs at once. */
 const eventually = <T>(check: () => T | Promise<T>) => vi.waitFor(check, { timeout: 8000, interval: 50 });
@@ -98,12 +98,39 @@ describe('super celebrations', { timeout: 20_000 }, () => {
     expect((await request(bob)).status).toBe(200);
   });
 
+  it('sends Omni at most 4 images: 3 of one character, or 2 each of two', async () => {
+    const { t, player, request, maker } = await setup();
+    const [ann, bob] = [await player('ann'), await player('bob')];
+    // Both have all their reaction faces: any pictures will do for them here.
+    for (const p of [ann, bob]) {
+      const avatarPath = t.db.select().from(players).where(eq(players.id, p.id)).get()!.avatarPath!;
+      const faces = Object.fromEntries(['cheer', 'laugh', 'dance', 'love', 'flex', 'taunt'].map((kind) => [kind, avatarPath]));
+      t.db.update(players).set({ reactionFaces: faces }).where(eq(players.id, p.id)).run();
+    }
+    await request(ann, 'Ann alone', [ann.id]);
+    await request(bob, 'Bob and Ann', [bob.id, ann.id]);
+    await eventually(() => expect(maker!.requests).toHaveLength(2));
+    const sent = (text: string) => maker!.requests.find((r) => r.prompt.includes(text))!;
+    expect(sent('Ann alone').references).toHaveLength(3);
+    expect(sent('Ann alone').prompt).toContain('Images 1 to 3 all show ANN');
+    expect(sent('Bob and Ann').references).toHaveLength(4);
+    expect(sent('Bob and Ann').prompt).toContain('Images 1 to 2 all show BOB');
+    expect(sent('Bob and Ann').prompt).toContain('Images 3 to 4 all show ANN');
+  });
+
   it('films any one or two characters at the party, whoever asks, in the order picked', async () => {
     const { t, player, request, maker, other, state } = await setup({ concurrency: 1 });
     const ann = await player('ann');
     const bob = await player('bob', { teamId: other.id });
     const cat = await player('cat');
     const blank = await player('dee', { avatar: false });
+    // Cat has made her reaction faces: any pictures will do for them here.
+    const catRow = t.db.select().from(players).where(eq(players.id, cat.id)).get()!;
+    t.db
+      .update(players)
+      .set({ reactionFaces: { cheer: catRow.avatarPath!, laugh: catRow.avatarPath!, cry: catRow.avatarPath! } })
+      .where(eq(players.id, cat.id))
+      .run();
 
     expect((await request(ann, 'Party', [])).status).toBe(400);
     expect((await request(ann, 'Party', [ann.id, ann.id])).status).toBe(400);
@@ -116,13 +143,16 @@ describe('super celebrations', { timeout: 20_000 }, () => {
 
     await eventually(() => expect(maker!.requests).toHaveLength(1));
     const [sent] = maker!.requests;
-    expect(sent!.references).toHaveLength(2);
+    // Two characters get 2 images each (Omni refuses 6 at once): Cat's avatar and a reaction, then Bob's avatar,
+    // since he has no reaction faces. Cat's come first.
+    expect(sent!.references).toHaveLength(3);
     expect(sent!.references.every((image) => image.mime === 'image/png')).toBe(true);
     expect(sent!.prompt).toContain('Surfing a wave of gravy');
-    expect(sent!.prompt).toMatch(/CAT \(the first reference image\) and BOB \(the second/);
+    expect(sent!.prompt).toContain('Images 1 to 2 all show CAT');
+    expect(sent!.prompt).toContain('Image 3 shows BOB.');
     // Each wears a touch of their own team's colour: Cat is on Gravy (red), Bob on Pie (blue).
-    expect(sent!.prompt).toContain("CAT's team color is red (#ff4d4d).");
-    expect(sent!.prompt).toContain("BOB's team color is blue (#2fa8ff).");
+    expect(sent!.prompt).toContain("CAT's team color is red.");
+    expect(sent!.prompt).toContain("BOB's team color is blue.");
     // It belongs to Dee, not to the people in it.
     expect((await state(blank.cookie)).items).toHaveLength(1);
     expect((await state(cat.cookie)).items).toHaveLength(0);
@@ -142,15 +172,18 @@ describe('super celebrations', { timeout: 20_000 }, () => {
     expect((await off.request(bob)).status).toBe(409);
   });
 
-  it('keeps the reason when the video AI fails', async () => {
+  it('keeps the reason when the video AI fails, and says when its filters refused the video', async () => {
     const { player, request, state, maker } = await setup();
     const ann = await player('ann');
-    await request(ann);
+    await request(ann, 'Juggling pies');
     await eventually(() => expect(maker!.pending.size).toBe(1));
-    maker!.finish('operations/1', new Error("Google's safety filter blocked this video."));
-    await eventually(async () => expect((await state(ann.cookie)).items[0].job).toEqual({ status: 'failed', error: "Google's safety filter blocked this video." }));
+    maker!.finish('operations/1', new Error('Google is busy right now.'));
+    await eventually(async () => expect((await state(ann.cookie)).items[0].job).toEqual({ status: 'failed', error: 'Google is busy right now.', blocked: false }));
     // A failed one is out of the way: the player can try again.
-    expect((await request(ann)).status).toBe(200);
+    expect((await request(ann, 'Something the filters refuse')).status).toBe(200);
+    await eventually(() => expect(maker!.pending.size).toBe(1));
+    maker!.finishFor('Something the filters refuse', new VideoFailure(BLOCKED_MESSAGE, true));
+    await eventually(async () => expect((await state(ann.cookie)).items[0].job).toEqual({ status: 'failed', error: BLOCKED_MESSAGE, blocked: true }));
   });
 
   it('books ready videos on the TV one after another, and the host can skip', async () => {
