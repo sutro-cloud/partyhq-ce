@@ -6,6 +6,7 @@ import { lineup, useShow } from '../api/queries.ts';
 import { useSelf } from '../api/session.ts';
 import { ordinal } from '../lib/text.ts';
 import { Stage } from '../stage/Stage.tsx';
+import { ChangePinButton } from './ChangePin.tsx';
 import { StandingsList } from '../stage/Standings.tsx';
 import { Avatar, TeamBadge } from '../ui/Avatar.tsx';
 import { Button } from '../ui/Button.tsx';
@@ -93,6 +94,8 @@ export function HomePage() {
         <SectionTitle>Happening now</SectionTitle>
         <Stage />
       </section>
+
+      <ChangePinButton />
     </div>
   );
 }

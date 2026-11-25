@@ -133,6 +133,42 @@ function SettingsForm({ settings }: { settings: Settings }) {
         </div>
       </Panel>
 
+      <Panel className="flex flex-col gap-4">
+        <div>
+          <h2 className="text-2xl">Joining the party</h2>
+          <p className="text-ink-soft">For a party on your own Wi-Fi: guests scan the TV to get online, then log in.</p>
+        </div>
+        <Field label="Wi-Fi name" hint="Shown in the TV lobby with a QR code that joins it. Leave it empty to show nothing.">
+          <TextInput value={draft.wifiName} onChange={(e) => setDraft({ ...draft, wifiName: e.target.value })} maxLength={32} autoComplete="off" placeholder="Party House" />
+        </Field>
+        <Field label="Wi-Fi password" hint="Everyone in the room sees it on the TV. Leave it empty for an open network.">
+          <TextInput
+            value={draft.wifiPassword}
+            onChange={(e) => setDraft({ ...draft, wifiPassword: e.target.value })}
+            maxLength={63}
+            autoComplete="off"
+            autoCapitalize="none"
+            autoCorrect="off"
+            spellCheck={false}
+          />
+        </Field>
+        <label className="flex cursor-pointer items-start gap-3 rounded-2xl border-[3px] border-ink bg-paper p-3">
+          <input
+            type="checkbox"
+            checked={draft.pickNameAtLogin}
+            onChange={(e) => setDraft({ ...draft, pickNameAtLogin: e.target.checked })}
+            className="mt-1 size-6 shrink-0 accent-pumpkin"
+          />
+          <span className="flex flex-col gap-0.5">
+            <span className="font-display text-xl">Pick your name at login</span>
+            <span className="text-sm font-semibold text-ink-soft">
+              After the room name, guests choose themselves from a list of everyone's names, so they only need the room and their PIN. Anyone who knows the room name can see the
+              list.
+            </span>
+          </span>
+        </label>
+      </Panel>
+
       <div className="flex flex-col gap-3 lg:col-span-2">
         <ErrorNote error={update.error} />
         <Button type="submit" variant="go" size="lg" className="self-center" disabled={!dirty || update.isPending || !draft.eventTitle.trim()}>

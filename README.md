@@ -132,7 +132,7 @@ Themes change the sky, the mascot, the title colours, and the accent colours. Re
 ### During the party
 
 1. On the computer connected to the TV, open `/tv` on the server address (or tap **Open the TV screen** at the top of the host remote, shown in the lobby while you pick a game), log in, and click **Tap to start the show**. The click lets the browser play sound and puts the page in full screen.
-2. Guests open the server address on their phones and log in with the room, their username, and PIN. The phone remembers the room for next time. To switch accounts on a phone, tap **Log out** at the end of the bottom bar; on the TV, it is in the corner of the start screen.
+2. Guests open the server address on their phones and log in: the room first, then their username and PIN. The phone remembers the room for next time. Guests can change their own PIN with **Change my PIN** at the bottom of Home, which asks for the current one first; if they forget it, the host sets a new one from **Players**. In **Settings**, **Pick your name at login** lets guests choose themselves from a list of the room's names instead of typing a username, and **Wi-Fi name** and **Wi-Fi password** show your Wi-Fi in the TV lobby with a QR code that joins it. To switch accounts on a phone, tap **Log out** at the end of the bottom bar; on the TV, it is in the corner of the start screen.
 3. From the host remote on your phone, pick a game. The TV shows its overview with the instructions and the video. If the instructions are too long to fit, they scroll slowly to the end, scroll back to the top, and start again. The video starts paused. Use **Video on the TV** on the remote to play or pause it, jump back or forward 10 seconds, and switch it between **Full screen** and the side panel.
 4. To choose who plays, tap **Who's playing** and pick players team by team, or leave **Everyone plays** on. Only the chosen players appear in the game's animation, and their phones say they are up. You can also set this ahead of time in each game's editor.
 5. Tap **Start the game**. Every screen counts down 3, 2, 1, the characters start their animation, the timer runs, and the song loops on the TV. A **countdown** game's timer counts down to zero; a **stopwatch** game's timer counts up to its time limit. **Pause** and **Resume** keep the time. **Finish** ends the game early.
@@ -160,11 +160,14 @@ Each guest's reaction faces are drawn from their avatar: after a new avatar fini
 
 All settings live in `.env` at the repository root, or in `deploy/homelab/.env` with Docker Compose (start from that folder's `.env.example`). None are required.
 
+To change a few settings only for `just start` and `just admin`, put them in `.env.production` next to `.env`. Production reads it first, so its values override `.env`, while `just dev` reads `.env` alone. For example, set `SECURE_COOKIES=true` there when the game is served at an `https://` address, and dev keeps working at the plain http Wi-Fi address. A value set in the shell overrides both files. The seed and admin scripts read `.env` alone, so keep `DATA_DIR` the same in both.
+
 | Variable | Default | Purpose |
 | --- | --- | --- |
 | `PORT` | `3000` | The HTTP port. |
 | `HOST` | `0.0.0.0` | The interface to listen on. `0.0.0.0` lets other devices on the network connect. |
 | `SECURE_COOKIES` | `false` | Marks the game's login cookie Secure, so browsers send it only over https. Turn it on only when everyone opens the game at an `https://` address; with it on, logins don't stick at a plain `http://` address such as the Wi-Fi one. The admin site does this on its own when `ADMIN_SERVICE_URL` is `https://`. |
+| `TRUST_PROXY` | empty | The address of your reverse proxy (or several, comma-separated, or a range like `192.168.86.0/24`). Behind a proxy every request seems to come from the proxy, so all guests share one login limit (10 tries a minute); trusting its `X-Forwarded-For` header counts each guest on their own. Set only the proxy's address: whoever is trusted can claim any address. |
 | `DATA_DIR` | `./data` | The folder for the SQLite database and uploaded files. |
 | `AVATAR_PROVIDER` | empty | `openai`, `gemini`, or `none`. Empty picks whichever key is set. |
 | `OPENAI_API_KEY` | empty | The OpenAI key for avatar generation. |

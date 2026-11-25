@@ -12,3 +12,4 @@ export * from './scoring.ts';
 export * from './superCelebrations.ts';
 export * from './theme.ts';
 export type * from './socket.ts';
+export * from './wifi.ts';

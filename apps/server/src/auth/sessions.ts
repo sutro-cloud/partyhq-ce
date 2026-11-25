@@ -1,5 +1,5 @@
 import { createHash, randomBytes } from 'node:crypto';
-import { and, eq, gt, lte } from 'drizzle-orm';
+import { and, eq, gt, lte, ne } from 'drizzle-orm';
 import { type Db, players, sessions } from '@playgiving/db';
 import type { PlayerRow } from '../db/mappers.ts';
 
@@ -35,6 +35,13 @@ export function endSession(db: Db, token: string): void {
 
 export function endPlayerSessions(db: Db, playerId: string): void {
   db.delete(sessions).where(eq(sessions.playerId, playerId)).run();
+}
+
+/** Logs a player out everywhere but the session that asked, like after they change their PIN. */
+export function endOtherSessions(db: Db, playerId: string, keepToken: string): void {
+  db.delete(sessions)
+    .where(and(eq(sessions.playerId, playerId), ne(sessions.tokenHash, hashToken(keepToken))))
+    .run();
 }
 
 export function pruneExpiredSessions(db: Db, now = Date.now()): void {

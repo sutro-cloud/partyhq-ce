@@ -35,6 +35,81 @@ describe('auth', () => {
     }
   });
 
+  it('limits logins per guest behind a trusted proxy, and per proxy without one', async () => {
+    // Every request reaches the server from the proxy (inject's 127.0.0.1); the proxy names the guest in X-Forwarded-For.
+    const guest = (address: string) => ({ body: { room: 'rc2026', username: 'host', pin: '9999' }, headers: { 'x-forwarded-for': address } });
+    for (const [env, otherGuest] of [
+      [{ TRUST_PROXY: '127.0.0.1' }, 401],
+      [{}, 429],
+    ] as const) {
+      const app = await startTestApp({ env });
+      try {
+        for (let i = 0; i < 10; i++) expect((await app.call(routes.login, guest('192.168.86.20'))).status).toBe(401);
+        expect((await app.call(routes.login, guest('192.168.86.20'))).status).toBe(429);
+        expect((await app.call(routes.login, guest('192.168.86.21'))).status).toBe(otherGuest);
+      } finally {
+        await app.stop();
+      }
+    }
+  });
+
+  it("offers the room's names at login only once the host turns it on, and never says whether a room exists", async () => {
+    const app = await startTestApp();
+    try {
+      const host = app.hostCookie();
+      await app.call(routes.createPlayer, { cookie: host, body: { name: 'Zed', username: 'zed', pin: '4321' } });
+      await app.call(routes.createPlayer, { cookie: host, body: { name: 'Ann', username: 'ann', pin: '4321' } });
+      const choices = async (room: string) => (await app.call(routes.loginChoices, { query: { room } })).body;
+
+      expect(await choices('rc2026')).toEqual({ players: null });
+      expect(await choices('no-such-room')).toEqual({ players: null });
+      await app.call(routes.updateSettings, { cookie: host, body: { pickNameAtLogin: true } });
+      expect(await choices('RC2026')).toEqual({
+        players: [
+          { username: 'ann', name: 'Ann' },
+          { username: 'host', name: 'Host' },
+          { username: 'zed', name: 'Zed' },
+        ],
+      });
+      expect(await choices('no-such-room')).toEqual({ players: null });
+      // A picked name logs in like a typed one.
+      expect((await app.call(routes.login, { body: { room: 'rc2026', username: 'ann', pin: '4321' } })).status).toBe(200);
+    } finally {
+      await app.stop();
+    }
+  });
+
+  it('lets a player change their own PIN, logs out their other phones, and the host can still reset it', async () => {
+    const app = await startTestApp();
+    try {
+      const host = app.hostCookie();
+      const pat = (await app.call(routes.createPlayer, { cookie: host, body: { name: 'Pat', username: 'pat', pin: '1111' } })).body;
+      const login = async (pin: string) => {
+        const res = await app.call(routes.login, { body: { room: 'rc2026', username: 'pat', pin } });
+        return { status: res.status, cookie: String(res.headers['set-cookie'] ?? '').split(';')[0]! };
+      };
+      const [phone, tablet] = [await login('1111'), await login('1111')];
+      const change = (cookie: string, currentPin: string, newPin: string) => app.call(routes.changePin, { cookie, body: { currentPin, newPin } });
+
+      const wrong = await change(phone.cookie, '9999', '424242');
+      expect(wrong.status).toBe(403);
+      expect(wrong.body.error).toBe("That's not your current PIN.");
+      expect((await change(phone.cookie, '1111', '424242')).status).toBe(200);
+
+      expect((await app.call(routes.me, { cookie: phone.cookie })).status).toBe(200);
+      expect((await app.call(routes.me, { cookie: tablet.cookie })).status).toBe(401);
+      expect((await login('1111')).status).toBe(401);
+      expect((await login('424242')).status).toBe(200);
+
+      // Forgot it already: the host sets a new one.
+      await app.call(routes.updatePlayer, { cookie: host, params: { id: pat.id }, body: { pin: '2222' } });
+      expect((await login('424242')).status).toBe(401);
+      expect((await login('2222')).status).toBe(200);
+    } finally {
+      await app.stop();
+    }
+  });
+
   it('never exposes the PIN hash in any response', async () => {
     const login = await t.call(routes.login, { body: { room: 'rc2026', username: 'host', pin: '1234' } });
     const list = await t.call(routes.listPlayers, { cookie: t.hostCookie() });

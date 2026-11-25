@@ -126,6 +126,11 @@ export const Settings = z.object({
   reactionCooldownSec: z.number().int().min(0).max(600),
   /** Players may make AI celebration videos and play them on the TV. Experimental. */
   superCelebrations: z.boolean(),
+  /** The party's Wi-Fi, shown with a QR code in the TV lobby so guests can join it; an empty name shows nothing. */
+  wifiName: z.string().trim().max(32),
+  wifiPassword: z.string().max(63),
+  /** Login offers the room's players to pick from, so guests need only the room and their PIN, not a username. */
+  pickNameAtLogin: z.boolean(),
   /** The song for every game that has none of its own. */
   defaultMusic: Song.nullable(),
   /** The song for the podium; none means the podium plays no music. */
@@ -143,6 +148,9 @@ export const DEFAULT_SETTINGS: Settings = {
   pointsByRank: [10, 6, 3, 1],
   reactionCooldownSec: 4,
   superCelebrations: true,
+  wifiName: '',
+  wifiPassword: '',
+  pickNameAtLogin: false,
   defaultMusic: null,
   podiumMusic: null,
 };

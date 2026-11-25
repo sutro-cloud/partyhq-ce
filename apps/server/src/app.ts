@@ -79,7 +79,8 @@ export async function buildApp({
   gameTemplates = loadGameTemplates(),
   logger = true,
 }: BuildAppOptions) {
-  const app = Fastify({ logger: logger ? { level: 'warn' } : false });
+  // Behind a reverse proxy every request comes from the proxy; trusting its X-Forwarded-For gives each guest their own address.
+  const app = Fastify({ logger: logger ? { level: 'warn' } : false, trustProxy: config.trustProxy.length > 0 ? config.trustProxy : false });
   const defaultDist = path.join(REPO_ROOT, 'apps/web/dist');
   const webRoot = webDist === undefined ? (existsSync(defaultDist) ? defaultDist : null) : webDist;
 

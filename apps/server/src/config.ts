@@ -12,6 +12,8 @@ export type Config = {
   host: string;
   /** Marks the login cookie Secure, so browsers only send it over https. Off by default, because plain http on the Wi-Fi needs it off. */
   secureCookies: boolean;
+  /** The reverse proxies whose X-Forwarded-For names the real client, so per-address limits count each guest; none by default. */
+  trustProxy: string[];
   dataDir: string;
   avatar: {
     /** The provider that will actually run: chosen or inferred, and only when its key is set. */
@@ -36,6 +38,15 @@ const Env = z.object({
     .pipe(z.enum(['true', 'false', 'on', 'off', 'yes', 'no', '1', '0']))
     .transform((value) => ['true', 'on', 'yes', '1'].includes(value))
     .default(false),
+  TRUST_PROXY: z
+    .string()
+    .transform((value) =>
+      value
+        .split(',')
+        .map((entry) => entry.trim())
+        .filter(Boolean),
+    )
+    .default([]),
   DATA_DIR: z.string().default('./data'),
   AVATAR_PROVIDER: z.enum(['openai', 'gemini', 'none']).optional(),
   OPENAI_API_KEY: z.string().optional(),
@@ -64,6 +75,7 @@ export function parseConfig(env: Record<string, string | undefined>): Config {
     port: parsed.PORT,
     host: parsed.HOST,
     secureCookies: parsed.SECURE_COOKIES,
+    trustProxy: parsed.TRUST_PROXY,
     dataDir: path.resolve(REPO_ROOT, parsed.DATA_DIR),
     avatar: {
       provider: resolveProvider(parsed.AVATAR_PROVIDER, keys),
@@ -76,10 +88,13 @@ export function parseConfig(env: Record<string, string | undefined>): Config {
   };
 }
 
-/** Reads the repo-root .env, then process.env. Exits with one readable line when the config is unusable. */
+/**
+ * Reads process.env, then (in production) the repo-root .env.production, then .env: the first to set a value wins, so
+ * .env.production overrides .env for `just start` alone. Exits with one readable line when the config is unusable.
+ */
 export function loadConfig(): Config {
-  const envFile = path.join(REPO_ROOT, '.env');
-  if (existsSync(envFile)) process.loadEnvFile(envFile);
+  const files = process.env.NODE_ENV === 'production' ? ['.env.production', '.env'] : ['.env'];
+  for (const file of files.map((name) => path.join(REPO_ROOT, name))) if (existsSync(file)) process.loadEnvFile(file);
   try {
     return parseConfig(process.env);
   } catch (error) {

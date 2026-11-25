@@ -20,6 +20,7 @@ type RequestOptions<R extends RouteDef> = {
   /** JSON body, or a File for multipart routes. */
   body?: RouteBody<R> | Record<string, unknown>;
   query?: Record<string, string | undefined>;
+  headers?: Record<string, string>;
 };
 
 const [TEST_ROOM, TEST_HOST, TEST_PIN] = ['rc2026', 'host', '1234'];
@@ -53,8 +54,8 @@ export async function startTestApp(
   await app.ready();
 
   /** Calls a route from the shared table the way the web client does. */
-  async function call<R extends RouteDef>(route: R, { cookie, params, body, query }: RequestOptions<R> = {}) {
-    const headers: Record<string, string> = cookie ? { cookie } : {};
+  async function call<R extends RouteDef>(route: R, { cookie, params, body, query, headers: extra }: RequestOptions<R> = {}) {
+    const headers: Record<string, string> = { ...extra, ...(cookie ? { cookie } : {}) };
     let payload: string | Buffer | undefined;
     if (body instanceof Blob) {
       const form = new FormData();

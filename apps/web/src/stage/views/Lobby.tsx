@@ -1,6 +1,6 @@
 import { motion } from 'motion/react';
-import { useRef, type Ref } from 'react';
-import { REACTIONS } from '@playgiving/shared';
+import { Fragment, useRef, type Ref } from 'react';
+import { REACTIONS, wifiQrText } from '@playgiving/shared';
 import { useLive } from '../../api/live.ts';
 import type { Game } from '@playgiving/shared';
 import type { Roster, Show } from '../../api/queries.ts';
@@ -12,6 +12,7 @@ import { Sunburst } from '../../ui/Backdrop.tsx';
 import { cn } from '../../ui/cn.ts';
 import { Empty } from '../../ui/misc.tsx';
 import { Panel } from '../../ui/Panel.tsx';
+import { QrCode } from '../../ui/QrCode.tsx';
 import { Wordmark } from '../../ui/Wordmark.tsx';
 import { ChatterBubbles, useLobbyChatter, type Chat } from '../LobbyChatter.tsx';
 import { faceFor, moodForPlace, wearingMood, type Mood } from '../moods.ts';
@@ -156,6 +157,34 @@ function TvRosterCard({ roster, standing, wins, badgeRow, bodyRef, index, fit, c
   );
 }
 
+/**
+ * How a guest gets in, in the order they need it: the party's Wi-Fi (a phone camera joins from the QR code; the name
+ * and password are there to type), then the address to open. Sized by the screen's height and width, so it reads the
+ * same on any TV; a value too long for one line wraps rather than being cut off.
+ */
+function JoinCard({ address, wifiName, wifiPassword }: { address: string | null; wifiName: string; wifiPassword: string }) {
+  const rows = [
+    wifiName && { icon: '📶', label: 'Wi-Fi', value: wifiName },
+    wifiName && wifiPassword && { icon: '🔑', label: 'Password', value: wifiPassword },
+    address && { icon: '📱', label: wifiName ? 'Then open' : 'Join at', value: address },
+  ].filter((row) => !!row);
+  return (
+    <div className="flex min-w-0 items-center gap-[0.7em] rounded-[0.8em] border-[0.14em] border-ink bg-paper p-[0.4em] pr-[1em] font-display text-[min(2.3vmin,1.55vw)] leading-tight shadow-[0_0.22em_0_0_var(--color-ink)]">
+      {wifiName && <QrCode text={wifiQrText(wifiName, wifiPassword)} label={`Scan to join the Wi-Fi ${wifiName}`} className="size-[5.2em] shrink-0 rounded-[0.3em]" />}
+      <dl className="grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-baseline gap-x-[0.6em] gap-y-[0.25em]">
+        {rows.map((row) => (
+          <Fragment key={row.label}>
+            <dt className="whitespace-nowrap text-ink-soft">
+              <span aria-hidden>{row.icon}</span> {row.label}
+            </dt>
+            <dd className="max-w-[24em] font-sans font-bold [overflow-wrap:anywhere]">{row.value}</dd>
+          </Fragment>
+        ))}
+      </dl>
+    </div>
+  );
+}
+
 export function LobbyView({ show, tv }: ViewProps<StateOf<'lobby'>>) {
   const { settings, rosters, standings, results } = show;
   // With the remote open, the host is here and choosing; otherwise the room is waiting for them.
@@ -243,16 +272,12 @@ function TvLobby({ show, waiting, address, moodOf }: { show: Show; waiting: stri
         })}
       </div>
       {/* Sized by the screen's width too, so a squarer screen keeps the line from running long; 16:9 looks the same. */}
-      <footer className="relative flex shrink-0 items-center gap-[min(3vmin,1.7vw)]">
-        <p className="font-display text-[min(5vmin,2.9vw)] text-cream ink-outline">
+      <footer className="relative flex max-w-full shrink-0 items-center gap-[min(3vmin,1.7vw)]">
+        <p className="shrink-0 font-display text-[min(3.2vmin,1.8vw)] whitespace-nowrap text-cream ink-outline">
           {waiting}
           <WaitingDots />
         </p>
-        {address && (
-          <p className="rounded-full border-[0.14em] border-ink bg-gold px-[0.8em] py-[0.3em] font-display text-[min(3.2vmin,1.9vw)] shadow-[0_0.22em_0_0_var(--color-ink)]">
-            📱 Join at <span className="font-sans font-bold">{address}</span>
-          </p>
-        )}
+        {(address || settings.wifiName) && <JoinCard address={address} wifiName={settings.wifiName} wifiPassword={settings.wifiPassword} />}
       </footer>
       <ChatterBubbles chats={chats} />
     </div>

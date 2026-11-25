@@ -73,10 +73,13 @@ export function emailAllowed(allowed: readonly string[], email: string): boolean
   return allowed.some((entry) => entry === '*' || entry === normalized || (entry.startsWith('@') && normalized.endsWith(entry)));
 }
 
-/** Reads the repo-root .env, then process.env. Exits with one readable line when the config is unusable. */
+/**
+ * Reads process.env, then (in production) the repo-root .env.production, then .env: the first to set a value wins, so
+ * .env.production overrides .env for `just admin` alone. Exits with one readable line when the config is unusable.
+ */
 export function loadAdminConfig(production: boolean): AdminConfig {
-  const envFile = path.join(REPO_ROOT, '.env');
-  if (existsSync(envFile)) process.loadEnvFile(envFile);
+  const files = production ? ['.env.production', '.env'] : ['.env'];
+  for (const file of files.map((name) => path.join(REPO_ROOT, name))) if (existsSync(file)) process.loadEnvFile(file);
   try {
     return parseAdminConfig(process.env, production);
   } catch (error) {

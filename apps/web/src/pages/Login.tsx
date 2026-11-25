@@ -1,36 +1,33 @@
-import { Pin, RoomName, Username } from '@playgiving/shared';
-import { useMutation } from '@tanstack/react-query';
+import { Pin, RoomName, routes, Username, type LoginChoices } from '@playgiving/shared';
+import { useMutation, useQuery } from '@tanstack/react-query';
+import { ChevronLeft } from 'lucide-react';
 import { motion } from 'motion/react';
 import { useState, type FormEvent } from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router';
+import { call } from '../api/client.ts';
 import { useMe } from '../api/queries.ts';
 import { lastRoom, login } from '../api/session.ts';
 import { Button } from '../ui/Button.tsx';
-import { ErrorNote, Field, TextInput } from '../ui/fields.tsx';
+import { ErrorNote, Field, Select, TextInput } from '../ui/fields.tsx';
 import { Panel } from '../ui/Panel.tsx';
 import { PinPad } from '../ui/PinPad.tsx';
 import { Wordmark } from '../ui/Wordmark.tsx';
 
+type Choice = NonNullable<LoginChoices['players']>[number];
+
+/** A name as the list shows it: two guests with the same name are told apart by their usernames. */
+const choiceLabel = (choice: Choice, all: Choice[]) => (all.filter((other) => other.name === choice.name).length > 1 ? `${choice.name} (${choice.username})` : choice.name);
+
+/** First the room; then, in that room, who you are and your PIN. */
 export function LoginPage() {
   const me = useMe();
-  const navigate = useNavigate();
   const from = (useLocation().state as { from?: string } | null)?.from ?? '/';
-  const [room, setRoom] = useState(lastRoom);
-  const [username, setUsername] = useState('');
-  const [pin, setPin] = useState('');
-  const attempt = useMutation({
-    mutationFn: () => login(room, username, pin),
-    onSuccess: () => navigate(from, { replace: true }),
-    onError: () => setPin(''),
-  });
+  const remembered = lastRoom();
+  const [room, setRoom] = useState(remembered);
+  // A phone that has logged in before starts at its room, one tap from changing it.
+  const [step, setStep] = useState<'room' | 'player'>(RoomName.safeParse(remembered).success ? 'player' : 'room');
 
   if (me.data) return <Navigate to={from} replace />;
-
-  const ready = RoomName.safeParse(room).success && Username.safeParse(username).success && Pin.safeParse(pin).success;
-  const submit = (event: FormEvent) => {
-    event.preventDefault();
-    if (ready && !attempt.isPending) attempt.mutate();
-  };
 
   return (
     <div className="mx-auto flex min-h-dvh w-full max-w-md flex-col items-center justify-center gap-5 px-4 py-6">
@@ -42,45 +39,113 @@ export function LoginPage() {
         transition={{ type: 'spring', stiffness: 240, damping: 18 }}
       >
         <Panel className="p-5">
-          <form onSubmit={submit} className="flex flex-col gap-4">
-            <h2 className="text-center text-3xl">Who's playing?</h2>
-            <Field label="Room">
-              <TextInput
-                name="room"
-                value={room}
-                onChange={(e) => setRoom(e.target.value)}
-                autoCapitalize="none"
-                autoCorrect="off"
-                spellCheck={false}
-                placeholder="rc2026"
-                enterKeyHint="next"
-              />
-            </Field>
-            <Field label="Username">
-              <TextInput
-                name="username"
-                value={username}
-                onChange={(e) => setUsername(e.target.value)}
-                autoComplete="username"
-                autoCapitalize="none"
-                autoCorrect="off"
-                spellCheck={false}
-                placeholder="auntjo"
-                enterKeyHint="next"
-              />
-            </Field>
-            <div className="flex flex-col gap-1.5">
-              <span className="pl-1 font-display text-lg leading-none">PIN</span>
-              <PinPad value={pin} onChange={setPin} />
-            </div>
-            <ErrorNote error={attempt.error} />
-            <Button type="submit" size="lg" variant="go" block disabled={!ready || attempt.isPending}>
-              {attempt.isPending ? 'Checking…' : "Let's play!"}
-            </Button>
-          </form>
+          {step === 'room' ? <RoomStep room={room} setRoom={setRoom} onNext={() => setStep('player')} /> : <PlayerStep room={room} onChangeRoom={() => setStep('room')} />}
         </Panel>
       </motion.div>
-      <p className="rounded-full bg-ink/80 px-4 py-1.5 text-center font-semibold text-cream">Ask the host for the room, your username, and PIN</p>
     </div>
+  );
+}
+
+function RoomStep({ room, setRoom, onNext }: { room: string; setRoom: (room: string) => void; onNext: () => void }) {
+  const valid = RoomName.safeParse(room);
+  const submit = (event: FormEvent) => {
+    event.preventDefault();
+    if (valid.success) onNext();
+  };
+  return (
+    <form onSubmit={submit} className="flex flex-col gap-4">
+      <h2 className="text-center text-3xl">Which room?</h2>
+      <Field label="Room" hint="Ask the host for the room name.">
+        <TextInput
+          name="room"
+          value={room}
+          onChange={(e) => setRoom(e.target.value)}
+          autoCapitalize="none"
+          autoCorrect="off"
+          spellCheck={false}
+          placeholder="rc2026"
+          enterKeyHint="next"
+          autoFocus
+        />
+      </Field>
+      <Button type="submit" size="lg" variant="go" block disabled={!valid.success}>
+        Next
+      </Button>
+    </form>
+  );
+}
+
+function PlayerStep({ room, onChangeRoom }: { room: string; onChangeRoom: () => void }) {
+  const navigate = useNavigate();
+  const from = (useLocation().state as { from?: string } | null)?.from ?? '/';
+  const roomName = RoomName.parse(room);
+  const choices = useQuery({ queryKey: ['loginChoices', roomName], queryFn: () => call(routes.loginChoices, { query: { room: roomName } }), retry: false });
+  const players = choices.data?.players?.length ? choices.data.players : null;
+  const [username, setUsername] = useState('');
+  const [pin, setPin] = useState('');
+  const attempt = useMutation({ mutationFn: () => login(roomName, username, pin), onSuccess: () => navigate(from, { replace: true }), onError: () => setPin('') });
+
+  const ready = choices.isFetched && Username.safeParse(username).success && Pin.safeParse(pin).success;
+  const submit = (event: FormEvent) => {
+    event.preventDefault();
+    if (ready && !attempt.isPending) attempt.mutate();
+  };
+
+  return (
+    <form onSubmit={submit} className="flex flex-col gap-4">
+      <div className="flex items-center gap-2">
+        <button
+          type="button"
+          onClick={onChangeRoom}
+          className="-ml-2 flex min-h-11 items-center gap-0.5 rounded-full px-2 font-semibold text-ink-soft"
+          aria-label="Change the room"
+        >
+          <ChevronLeft className="size-5" strokeWidth={3} />
+          Room
+        </button>
+        <span className="min-w-0 flex-1 truncate text-right font-display text-xl">{roomName}</span>
+      </div>
+      <h2 className="text-center text-3xl">Who's playing?</h2>
+      {!choices.isFetched ? (
+        <p className="text-center font-semibold text-ink-soft">Finding the room…</p>
+      ) : players ? (
+        <Field label="Your name">
+          <Select name="username" value={username} onChange={(e) => setUsername(e.target.value)} autoFocus>
+            <option value="" disabled>
+              Pick your name
+            </option>
+            {players.map((choice) => (
+              <option key={choice.username} value={choice.username}>
+                {choiceLabel(choice, players)}
+              </option>
+            ))}
+          </Select>
+        </Field>
+      ) : (
+        <Field label="Username">
+          <TextInput
+            name="username"
+            value={username}
+            onChange={(e) => setUsername(e.target.value)}
+            autoComplete="username"
+            autoCapitalize="none"
+            autoCorrect="off"
+            spellCheck={false}
+            placeholder="auntjo"
+            enterKeyHint="next"
+            autoFocus
+          />
+        </Field>
+      )}
+      <div className="flex flex-col gap-1.5">
+        <span className="pl-1 font-display text-lg leading-none">PIN</span>
+        <PinPad value={pin} onChange={setPin} />
+      </div>
+      <ErrorNote error={attempt.error ?? choices.error} />
+      <Button type="submit" size="lg" variant="go" block disabled={!ready || attempt.isPending}>
+        {attempt.isPending ? 'Checking…' : "Let's play!"}
+      </Button>
+      <p className="text-center text-sm font-semibold text-ink-soft">{players ? 'Ask the host for your PIN.' : 'Ask the host for your username and PIN.'}</p>
+    </form>
   );
 }

@@ -6,7 +6,8 @@ import type { FastifyReply } from 'fastify';
 import type { Deps } from '../deps.ts';
 import { OK } from '../http.ts';
 import { HttpError } from '../http-error.ts';
-import { createSession, endSession, SESSION_COOKIE, SESSION_TTL_MS } from './sessions.ts';
+import { readSettings } from '../settings/store.ts';
+import { createSession, endOtherSessions, endSession, SESSION_COOKIE, SESSION_TTL_MS } from './sessions.ts';
 
 // Compared against when the username is unknown so a miss costs the same time as a wrong PIN.
 const decoyHash = hashPin('000000');
@@ -43,6 +44,19 @@ export function registerAuthRoutes({ config, db, handle }: Deps): void {
   );
 
   handle(
+    routes.loginChoices,
+    ({ query }) => {
+      const room = roomByName(db, query.room);
+      if (!room || !readSettings(db, room.id).pickNameAtLogin) return { players: null };
+      const rows = db.select({ username: players.username, name: players.name }).from(players).where(eq(players.roomId, room.id)).all();
+      // In natural order, the way people read a list of names: "Table 2" before "Table 10".
+      const byName = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
+      return { players: rows.sort((a, b) => byName.compare(a.name, b.name) || byName.compare(a.username, b.username)) };
+    },
+    { rateLimit: { max: 30, timeWindow: '1 minute' } },
+  );
+
+  handle(
     routes.launch,
     ({ body, reply }) => {
       const playerId = consumeLaunchToken(db, body.token);
@@ -60,6 +74,22 @@ export function registerAuthRoutes({ config, db, handle }: Deps): void {
     reply.clearCookie(SESSION_COOKIE, { path: '/' });
     return OK;
   });
+
+  handle(
+    routes.changePin,
+    async ({ body, user, req }) => {
+      const row = db.select({ pinHash: players.pinHash }).from(players).where(eq(players.id, user.id)).get();
+      if (!row || !(await verifyPin(body.currentPin, row.pinHash))) throw new HttpError(403, "That's not your current PIN.");
+      db.update(players)
+        .set({ pinHash: await hashPin(body.newPin) })
+        .where(eq(players.id, user.id))
+        .run();
+      // Anyone who knew the old PIN and logged in elsewhere is out; this phone stays in.
+      endOtherSessions(db, user.id, req.cookies[SESSION_COOKIE]!);
+      return OK;
+    },
+    { rateLimit: { max: 10, timeWindow: '1 minute' } },
+  );
 
   handle(routes.me, ({ user }) => ({ player: user }));
 }
