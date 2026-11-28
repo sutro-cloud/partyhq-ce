@@ -2,6 +2,10 @@ import type { Catalog } from '../en/index.ts';
 
 /** The host's Teams page: columns, drag and drop, and the team form. */
 export const teams: Catalog['teams'] = {
+  searchLabel: 'チームを検索',
+  searchPlaceholder: 'チーム名で検索',
+  noMatch: 'その名前のチームはありません。',
+  dragOff: 'チーム間でプレイヤーをドラッグするには、検索をクリアしてください。',
   needMoreTeams: (players: number, teams: number, max: number) => `${players}人をシャッフルするには${teams}チーム以上必要です。1チームは最大${max}人です。`,
   shuffleConfirm: {
     title: 'チームをシャッフルしますか？',

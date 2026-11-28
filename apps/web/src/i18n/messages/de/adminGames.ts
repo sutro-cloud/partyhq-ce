@@ -4,6 +4,12 @@ import { pluralizer } from '../../plural.ts';
 const plural = pluralizer('de');
 
 export const adminGames: Catalog['adminGames'] = {
+  summary: {
+    button: 'Spielerübersicht',
+    title: 'Wer spielt was',
+    hint: 'Jeder Spieler und die Spiele, in denen er dabei ist, in Spielreihenfolge. Tippe auf ein Spiel für seinen Namen; blasse sind schon gespielt.',
+    gameCount: (count: number) => plural(count, { one: '# Spiel', other: '# Spiele' }),
+  },
   gamesFull: (max: number) => `Ein Raum fasst bis zu ${max} Spiele. Lösche eins, um ein anderes hinzuzufügen.`,
   materialsReady: 'Material bereit',
   materialsWarning: (count: number) =>

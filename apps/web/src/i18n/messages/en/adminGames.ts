@@ -4,6 +4,12 @@ const plural = pluralizer('en');
 
 /** The host's Games list, the new-game form, and the ready-made game library. */
 export const adminGames = {
+  summary: {
+    button: 'Player summary',
+    title: 'Who plays what',
+    hint: 'Every player and the games they’re in, in play order. Tap a game to see its name; faded ones are played.',
+    gameCount: (count: number) => plural(count, { zero: 'No games', one: '# game', other: '# games' }),
+  },
   gamesFull: (max: number) => `A room holds up to ${max} games. Delete one to add another.`,
   materialsReady: 'Materials ready',
   materialsWarning: (count: number) =>

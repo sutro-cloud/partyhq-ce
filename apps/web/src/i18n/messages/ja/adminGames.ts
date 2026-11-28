@@ -2,6 +2,12 @@ import type { Catalog } from '../en/index.ts';
 
 /** The host's Games list, the new-game form, and the ready-made game library. */
 export const adminGames: Catalog['adminGames'] = {
+  summary: {
+    button: 'プレイヤー一覧',
+    title: '誰がどれに出る？',
+    hint: '各プレイヤーと出場するゲームを遊ぶ順に表示します。ゲームをタップすると名前が出ます。薄いものは遊び終わったゲームです。',
+    gameCount: (count: number) => `${count}ゲーム`,
+  },
   gamesFull: (max: number) => `1つのルームに追加できるゲームは最大${max}個です。追加するには1つ削除してください。`,
   materialsReady: '準備OK',
   materialsWarning: (count: number) =>

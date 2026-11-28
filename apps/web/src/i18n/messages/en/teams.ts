@@ -1,5 +1,9 @@
 /** The host's Teams page: columns, drag and drop, and the team form. */
 export const teams = {
+  searchLabel: 'Search teams',
+  searchPlaceholder: 'Search teams by name',
+  noMatch: 'No team by that name.',
+  dragOff: 'Clear the search to drag players between teams.',
   needMoreTeams: (players: number, teams: number, max: number) => `${players} players need at least ${teams} teams to shuffle: a team holds up to ${max}.`,
   shuffleConfirm: {
     title: 'Shuffle the teams?',

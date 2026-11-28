@@ -1,6 +1,10 @@
 import type { Catalog } from '../en/index.ts';
 
 export const teams: Catalog['teams'] = {
+  searchLabel: 'Buscar equipes',
+  searchPlaceholder: 'Busque equipes pelo nome',
+  noMatch: 'Nenhuma equipe com esse nome.',
+  dragOff: 'Limpe a busca para arrastar jogadores entre equipes.',
   needMoreTeams: (players: number, teams: number, max: number) => `Para misturar ${players} jogadores são precisas pelo menos ${teams} equipes: cada equipe tem no máximo ${max}.`,
   shuffleConfirm: {
     title: 'Misturar as equipes?',

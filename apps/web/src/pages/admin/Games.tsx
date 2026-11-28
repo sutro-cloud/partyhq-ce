@@ -5,7 +5,7 @@ import { MAX_GAMES, gameSongSource, materialsStatus, type Game, type Settings } 
 import { BookOpen, Check, ChevronRight, Clapperboard, Dices, GripVertical, Music, Package, PackageCheck, Plus, TriangleAlert, Users, VolumeX } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router';
-import { entityQueries, queryClient, useApi, useGames, useSettings } from '../../api/queries.ts';
+import { entityQueries, queryClient, useApi, useGames, useSettings, useShow } from '../../api/queries.ts';
 import { Interpolate, useT } from '../../i18n/index.ts';
 import { matchesQuery } from '../../lib/search.ts';
 import { SearchField } from '../../ui/SearchField.tsx';
@@ -16,6 +16,7 @@ import { Empty, Loading } from '../../ui/misc.tsx';
 import { useConfirm } from '../../ui/Confirm.tsx';
 import { Chip, SectionTitle } from '../../ui/Panel.tsx';
 import { Sheet } from '../../ui/Sheet.tsx';
+import { PlayerSummary } from './PlayerSummary.tsx';
 
 /** A row's facts are small on a phone, so a game's name and every fact fit beside its badge. */
 const ROW_CHIP = 'gap-1 px-1.5 py-0 text-xs sm:gap-1.5 sm:px-2 sm:py-0.5 sm:text-sm';
@@ -44,20 +45,20 @@ function SongChip({ game, settings }: { game: Game; settings: Settings }) {
   );
 }
 
-/** A game still to play whose materials aren't all checked off. */
+/** A game still to play whose materials aren't all checked off: what the warning at the top counts. */
 const missingMaterials = (game: Game) => {
   const status = materialsStatus(game.materials);
   return !game.completed && status !== null && status.ready < status.total;
 };
 
 /**
- * Whether the game's materials are ready: red while some are missing, so it stands out. Nothing for a game that needs
- * none, or one already played, whose materials no longer matter.
+ * Whether the game's materials are ready: red while some are missing, so it stands out, played or not (a room is often
+ * set up again for the next party). Nothing for a game that needs none.
  */
 function MaterialsChip({ game }: { game: Game }) {
   const t = useT();
   const status = materialsStatus(game.materials);
-  if (!status || game.completed) return null;
+  if (!status) return null;
   const done = status.ready === status.total;
   const Icon = done ? PackageCheck : Package;
   return (
@@ -151,6 +152,8 @@ export function AdminGamesPage() {
   const deal = useApi('dealLineups');
   const [confirmSheet, ask] = useConfirm();
   const [adding, setAdding] = useState(false);
+  const [summary, setSummary] = useState(false);
+  const show = useShow();
   const [query, setQuery] = useState('');
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 4 } }), useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }));
 
@@ -178,6 +181,10 @@ export function AdminGamesPage() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <SectionTitle className="text-3xl sm:text-4xl">{t.adminGames.title}</SectionTitle>
         <div className="flex flex-wrap gap-2">
+          <Button variant="plain" disabled={!show || games.length === 0} onClick={() => setSummary(true)}>
+            <Users className="size-5" strokeWidth={2.75} />
+            {t.adminGames.summary.button}
+          </Button>
           <Button
             variant="sky"
             disabled={deal.isPending || !games.some((game) => !game.completed && game.playersPerTeam !== null)}
@@ -229,6 +236,9 @@ export function AdminGamesPage() {
           </ol>
         </SortableContext>
       </DndContext>
+      <Sheet open={summary} onClose={() => setSummary(false)} title={t.adminGames.summary.title}>
+        {show && <PlayerSummary show={show} />}
+      </Sheet>
       <Sheet open={adding} onClose={() => setAdding(false)} title={t.adminGames.newGameTitle}>
         <NewGameForm />
       </Sheet>

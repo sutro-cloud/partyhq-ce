@@ -4,6 +4,12 @@ import type { Catalog } from '../en/index.ts';
 const plural = pluralizer('zh-CN');
 
 export const adminGames: Catalog['adminGames'] = {
+  summary: {
+    button: '玩家总览',
+    title: '谁玩哪个',
+    hint: '每位玩家和他们参加的游戏，按游戏顺序排列。点游戏可看名称；变淡的已经玩过。',
+    gameCount: (count: number) => `${count} 个游戏`,
+  },
   gamesFull: (max: number) => `一个房间最多 ${max} 个游戏。删除一个才能再添加。`,
   materialsReady: '物品就绪',
   materialsWarning: (count: number) =>

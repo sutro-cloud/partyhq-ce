@@ -8,8 +8,6 @@ export const games: Catalog['games'] = {
   filterMine: (count: number) => `我的游戏（${count}）`,
   notInAnyTitle: '你还没被分到任何游戏',
   notInAnyBody: '每个游戏由主持人指定谁来玩。晚点再来看看，或者先看看全部游戏。',
-  hasVideo: '有视频',
-  hasMusic: '有音乐',
   youPlay: '你来玩',
   played: '已玩过',
   notFoundTitle: '找不到这个游戏',

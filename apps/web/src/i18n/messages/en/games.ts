@@ -7,8 +7,6 @@ export const games = {
   filterMine: (count: number) => `My games (${count})`,
   notInAnyTitle: "You're not in any games yet",
   notInAnyBody: 'The host picks who plays each game. Check back later, or look at all the games.',
-  hasVideo: 'Has a video',
-  hasMusic: 'Has music',
   youPlay: 'You play',
   played: 'Played',
   notFoundTitle: 'Game not found',

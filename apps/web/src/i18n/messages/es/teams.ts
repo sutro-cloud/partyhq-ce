@@ -2,6 +2,10 @@ import type { Catalog } from '../en/index.ts';
 
 /** The host's Teams page: columns, drag and drop, and the team form. */
 export const teams: Catalog['teams'] = {
+  searchLabel: 'Buscar equipos',
+  searchPlaceholder: 'Busca equipos por nombre',
+  noMatch: 'Ningún equipo se llama así.',
+  dragOff: 'Borra la búsqueda para arrastrar jugadores entre equipos.',
   needMoreTeams: (players: number, teams: number, max: number) => `Para mezclar a ${players} jugadores hacen falta al menos ${teams} equipos: cada equipo admite hasta ${max}.`,
   shuffleConfirm: {
     title: '¿Mezclar los equipos?',

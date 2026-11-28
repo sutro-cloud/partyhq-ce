@@ -1,5 +1,5 @@
-import { gameSong, rankingForGame, type GameId } from '@playgiving/shared';
-import { Check, ChevronLeft, ChevronRight, Clapperboard, Music } from 'lucide-react';
+import { rankingForGame, type GameId } from '@playgiving/shared';
+import { Check, ChevronLeft, ChevronRight } from 'lucide-react';
 import { motion } from 'motion/react';
 import { useState } from 'react';
 import { Link, useParams } from 'react-router';
@@ -84,8 +84,6 @@ export function GamesPage() {
                   <span className="line-clamp-2 font-display text-lg leading-tight sm:truncate sm:text-2xl">{game.name}</span>
                   <span className="mt-1 flex flex-wrap items-center gap-1 text-xs font-semibold sm:gap-1.5 sm:text-sm">
                     {game.type !== 'randomaction' && <Chip className={ROW_CHIP}>{t.common.duration(game.durationSec)}</Chip>}
-                    {game.video && <Clapperboard className="size-3.5 sm:size-4" aria-label={t.games.hasVideo} />}
-                    {gameSong(game, show.settings) && <Music className="size-3.5 sm:size-4" aria-label={t.games.hasMusic} />}
                     {filter === 'all' && mine.has(game.id) && <Chip className={cn(ROW_CHIP, 'bg-gold')}>{t.games.youPlay}</Chip>}
                     {show.completedGameIds.has(game.id) && (
                       <Chip className={cn(ROW_CHIP, 'bg-leaf')}>

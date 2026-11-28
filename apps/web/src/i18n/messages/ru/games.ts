@@ -8,8 +8,6 @@ export const games: Catalog['games'] = {
   filterMine: (count: number) => `Мои игры (${count})`,
   notInAnyTitle: 'Ты пока не участвуешь ни в одной игре',
   notInAnyBody: 'Ведущий выбирает, кто играет в каждой игре. Загляни позже или посмотри все игры.',
-  hasVideo: 'Есть видео',
-  hasMusic: 'Есть музыка',
   youPlay: 'Ты играешь',
   played: 'Сыграна',
   notFoundTitle: 'Игра не найдена',

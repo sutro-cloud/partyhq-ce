@@ -17,6 +17,8 @@ import { entityQueries, queryClient, useApi, usePlayers, useTeams } from '../../
 import { lighten, textOn } from '../../lib/color.ts';
 import { useT } from '../../i18n/index.ts';
 import { dealEvenly } from '../../lib/ranking.ts';
+import { matchesQuery } from '../../lib/search.ts';
+import { SearchField } from '../../ui/SearchField.tsx';
 import { Avatar } from '../../ui/Avatar.tsx';
 import { Button } from '../../ui/Button.tsx';
 import { useConfirm } from '../../ui/Confirm.tsx';
@@ -150,10 +152,11 @@ function PlayerChip({ player, color, teams, onMove, dragging = false }: { player
   );
 }
 
-function DraggablePlayer({ player, color, teams, onMove }: { player: Player; color?: string; teams: Team[]; onMove: (teamId: TeamId | null) => void }) {
-  const { attributes, listeners, setNodeRef, isDragging } = useDraggable({ id: player.id });
+/** `draggable` is off while the teams are filtered: a player could only be dropped on the teams still showing. */
+function DraggablePlayer({ player, color, teams, onMove, draggable }: { player: Player; color?: string; teams: Team[]; onMove: (teamId: TeamId | null) => void; draggable: boolean }) {
+  const { attributes, listeners, setNodeRef, isDragging } = useDraggable({ id: player.id, disabled: !draggable });
   return (
-    <li ref={setNodeRef} {...attributes} {...listeners} className={cn('cursor-grab touch-manipulation list-none', isDragging && 'opacity-30')}>
+    <li ref={setNodeRef} {...attributes} {...listeners} className={cn('touch-manipulation list-none', draggable && 'cursor-grab', isDragging && 'opacity-30')}>
       <PlayerChip player={player} color={color} teams={teams} onMove={onMove} />
     </li>
   );
@@ -185,6 +188,7 @@ export function TeamsPage() {
   const { move, error } = useAssign();
   const [form, setForm] = useState<{ team?: Team } | null>(null);
   const [draggingId, setDraggingId] = useState<string | null>(null);
+  const [query, setQuery] = useState('');
   const sensors = useSensors(
     useSensor(MouseSensor, { activationConstraint: { distance: 6 } }),
     // A short press-and-hold keeps a normal swipe scrolling the page.
@@ -196,6 +200,10 @@ export function TeamsPage() {
   const teams = [...teamsData].sort((a, b) => a.sortOrder - b.sortOrder);
   const unassigned = players.filter((p) => !p.teamId || !teams.some((x) => x.id === p.teamId));
   const dragging = players.find((p) => p.id === draggingId);
+  // The search shows and hides whole teams by name; players inside are not searched.
+  const searching = query.trim() !== '';
+  const shownTeams = teams.filter((team) => matchesQuery(query, [team.name]));
+  const showUnassigned = matchesQuery(query, [t.teams.unassigned]);
 
   const onDragEnd = ({ active, over }: DragEndEvent) => {
     setDraggingId(null);
@@ -229,6 +237,8 @@ export function TeamsPage() {
         </div>
       </div>
       {teams.length > 0 && tooFewTeams && <p className="ps-1 text-sm font-semibold text-cream ink-outline-thin">{t.teams.needMoreTeams(players.length, Math.ceil(players.length / MAX_TEAM_SIZE), MAX_TEAM_SIZE)}</p>}
+      {teams.length > 0 && <SearchField value={query} onChange={setQuery} label={t.teams.searchLabel} placeholder={t.teams.searchPlaceholder} />}
+      {searching && <p className="ps-1 text-sm font-semibold text-cream ink-outline-thin">{shownTeams.length === 0 && !showUnassigned ? t.teams.noMatch : t.teams.dragOff}</p>}
       <ErrorNote error={error} />
       {confirmSheet}
       {teams.length === 0 && (
@@ -239,22 +249,24 @@ export function TeamsPage() {
 
       <DndContext sensors={sensors} onDragStart={({ active }) => setDraggingId(String(active.id))} onDragEnd={onDragEnd} onDragCancel={() => setDraggingId(null)}>
         <div className="grid grid-cols-1 items-start gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-          <Column
-            id={UNASSIGNED}
-            tint="#fff5e1"
-            count={unassigned.length}
-            header={
-              <header className="flex min-h-14 items-center gap-2 border-b-[3px] border-ink bg-oat px-4 font-display text-xl">
-                <span className="flex-1">{t.teams.unassigned}</span>
-                <span className="tabular-nums">{unassigned.length}</span>
-              </header>
-            }
-          >
-            {unassigned.map((player) => (
-              <DraggablePlayer key={player.id} player={player} teams={teams} onMove={(teamId) => move([{ playerId: player.id, teamId }])} />
-            ))}
-          </Column>
-          {teams.map((team) => {
+          {showUnassigned && (
+            <Column
+              id={UNASSIGNED}
+              tint="#fff5e1"
+              count={unassigned.length}
+              header={
+                <header className="flex min-h-14 items-center gap-2 border-b-[3px] border-ink bg-oat px-4 font-display text-xl">
+                  <span className="flex-1">{t.teams.unassigned}</span>
+                  <span className="tabular-nums">{unassigned.length}</span>
+                </header>
+              }
+            >
+              {unassigned.map((player) => (
+                <DraggablePlayer key={player.id} player={player} teams={teams} draggable={!searching} onMove={(teamId) => move([{ playerId: player.id, teamId }])} />
+              ))}
+            </Column>
+          )}
+          {shownTeams.map((team) => {
             const members = players.filter((p) => p.teamId === team.id);
             return (
               <Column
@@ -281,7 +293,7 @@ export function TeamsPage() {
                 }
               >
                 {members.map((player) => (
-                  <DraggablePlayer key={player.id} player={player} color={team.color} teams={teams} onMove={(teamId) => move([{ playerId: player.id, teamId }])} />
+                  <DraggablePlayer key={player.id} player={player} color={team.color} teams={teams} draggable={!searching} onMove={(teamId) => move([{ playerId: player.id, teamId }])} />
                 ))}
               </Column>
             );

@@ -1,6 +1,10 @@
 import type { Catalog } from '../en/index.ts';
 
 export const teams: Catalog['teams'] = {
+  searchLabel: 'ابحث عن الفرق',
+  searchPlaceholder: 'ابحث عن فريق بالاسم',
+  noMatch: 'لا يوجد فريق بهذا الاسم.',
+  dragOff: 'امسح البحث لسحب اللاعبين بين الفرق.',
   needMoreTeams: (players: number, teams: number, max: number) => `لخلط ${players} لاعبًا تحتاج إلى ${teams} فرق على الأقل: يضم الفريق ${max} لاعبين كحد أقصى.`,
   shuffleConfirm: {
     title: 'خلط الفرق؟',

@@ -1,6 +1,10 @@
 import type { Catalog } from '../en/index.ts';
 
 export const teams: Catalog['teams'] = {
+  searchLabel: '搜索队伍',
+  searchPlaceholder: '按名称搜索队伍',
+  noMatch: '没有这个名字的队伍。',
+  dragOff: '清空搜索后才能在队伍之间拖动玩家。',
   needMoreTeams: (players: number, teams: number, max: number) => `要打乱 ${players} 名玩家，至少需要 ${teams} 支队伍：每队最多 ${max} 人。`,
   shuffleConfirm: {
     title: '要打乱队伍吗？',
