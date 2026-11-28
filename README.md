@@ -2,7 +2,7 @@
 
 Party HQ runs a game night for family and friends. Teams play real mini-games in the room, the TV shows the rules, the timer, and the leaderboard, and everyone's phone sends reactions and celebrations to the big screen. Party HQ keeps the score, so the host can enjoy the party.
 
-- **The TV** shows each game, the clock, the results, and the podium.
+- **The TV** shows each game, the clock, the results, and the podium. The TV itself runs nothing: a device shows the TV screen on it, either a laptop plugged into the TV (HDMI) or a phone or tablet casting to it (Chromecast, AirPlay, or screen mirroring).
 - **The host** runs the show from a phone: pick a game, start it, tap teams as they finish, save the places.
 - **Guests** join on their phones with a room name, a username, and a PIN, and get their own cartoon character.
 
@@ -20,7 +20,7 @@ You need Node.js 22.12 or later. The bootstrap script installs the rest (pnpm an
 just start               # builds the app and serves it on one port (3000)
 ```
 
-Open `http://localhost:3000`. A fresh install sends you to the setup wizard, which makes your admin account and asks for your AI keys (optional). Then make a room and start playing. Phones and the TV open the address that `just start` prints, such as `http://192.168.1.23:3000`, on the same Wi-Fi.
+Open `http://localhost:3000`. A fresh install sends you to the setup wizard, which makes your admin account and asks for your AI keys (optional). Then make a room and start playing. Phones and the device that shows the TV screen open the address that `just start` prints, such as `http://192.168.1.23:3000`, on the same Wi-Fi.
 
 For development, `just dev` starts the server and Vite with hot reload (open `http://localhost:5173`). Run `just` to list every recipe. To run it on an always-on home server with Docker, see [docs/homelab.md](docs/homelab.md).
 
@@ -30,7 +30,11 @@ For development, `just dev` starts the server and Vite with hot reload (open `ht
 2. **Make a room.** Click **New room** and pick a room name and a host PIN. You are the host in every room you make.
 3. **Open the host remote.** Click **Host remote** on the room's page, or log in on your phone with the room name, your username, and the PIN. The **Host** tab has the **Remote**, **Players**, **Teams**, **Games**, and **Settings**.
 4. **Set up the party.** Add players, put them on teams, and add games (or pick them from the **Library**). Set the title, the prize, and the points in **Settings**.
-5. **Put it on the TV.** Click **Open the TV** on the room's page, or open `/tv` and log in. Click **Tap to start the show**.
+5. **Put it on the TV.** Pick the device that will show the TV screen:
+	- **A laptop plugged into the TV** (best): click **Open the TV** on the room's page, or open `/tv` in its browser and log in, then make the window full screen on the TV.
+	- **A phone or tablet casting to the TV**: open `/tv` on it, log in, and cast or mirror its screen (Chromecast, AirPlay, or the phone's screen mirroring). Turn the device sideways and keep it awake and plugged in, since it drives the TV for the whole party.
+
+	Then click **Tap to start the show**, which turns on sound and full screen. Use a different device for the host remote.
 6. **Invite guests.** Click **Copy invite** and send it. Guests log in with the room name and the username and PIN you gave them.
 7. **Play.** On the **Remote**: pick a game, **Start the game**, tap each team as it finishes, then **Save results**. At the end, tap **Podium**.
 
