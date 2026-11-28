@@ -2,7 +2,8 @@ import { REACTIONS, type LiveState, type Player, type Reaction, type ReactionKin
 import { AnimatePresence, motion, type TargetAndTransition } from 'motion/react';
 import { useEffect, useRef, useState } from 'react';
 import { onReaction } from '../api/live.ts';
-import { lineup, type Show } from '../api/queries.ts';
+import { lineup, liveGame, type Show } from '../api/queries.ts';
+import { useT } from '../i18n/index.ts';
 import { sounds } from '../lib/audio.ts';
 import { HeadCanvas } from './HeadCanvas.tsx';
 
@@ -36,12 +37,13 @@ function ReactingHead({ player, kind, color }: { player: Player; kind: ReactionK
 /** Players in the running game react inside the scene, so the overlay leaves them out. */
 function inScene(state: LiveState, show: Show): Set<string> {
   if (state.phase !== 'playing' && state.phase !== 'paused') return new Set();
-  const game = show.gameById.get(state.gameId);
+  const game = liveGame(show, state);
   return new Set(game ? lineup(show, game).flatMap((r) => r.players.map((p) => p.id)) : []);
 }
 
 /** The TV's reaction overlay: each reaction pops a player's character up from the bottom to act it out. */
 export function ReactionLayer({ state, show }: { state: LiveState; show: Show }) {
+  const t = useT();
   const [shown, setShown] = useState<Shown[]>([]);
   const latest = useRef({ state, show });
   latest.current = { state, show };
@@ -97,10 +99,10 @@ export function ReactionLayer({ state, show }: { state: LiveState; show: Show })
                 animate={{ scale: 1, rotate: 0 }}
                 transition={{ type: 'spring', stiffness: 420, damping: 14, delay: 0.25 }}
               >
-                <span className="mr-[0.8vmin] text-[4.2vmin]" aria-hidden>
+                <span className="me-[0.8vmin] text-[4.2vmin]" aria-hidden>
                   {info.emoji}
                 </span>
-                {reaction.text ?? info.line}
+                {reaction.text ?? t.reactions[reaction.kind].line}
               </motion.div>
               <motion.div className="flex flex-col items-center" style={{ transformPerspective: 600 }} animate={MOVES[info.move]}>
                 <ReactingHead player={player} kind={reaction.kind} color={color} />

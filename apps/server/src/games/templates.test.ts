@@ -1,7 +1,7 @@
 import { mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { routes, type GameTemplate } from '@playgiving/shared';
+import { GAME_TRANSLATED_FIELDS, LANGUAGES, LIBRARY_LANGUAGE, libraryMaterialFresh, routes, staleLanguages, type GameTemplate } from '@playgiving/shared';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { startTestApp, type TestApp } from '../test-helpers.ts';
 import { loadGameTemplates, TEMPLATES_DIR } from './templates.ts';
@@ -26,6 +26,17 @@ describe('the game library', () => {
     const files = readdirSync(TEMPLATES_DIR).filter((file) => file.endsWith('.json'));
     expect(files.length).toBeGreaterThan(0);
     expect(loadGameTemplates().map((template) => `${template.id}.json`)).toEqual(expect.arrayContaining(files));
+  });
+
+  it('has every material translated, up to date with its name (run `just translate-library` after an edit)', () => {
+    const stale = loadGameTemplates().flatMap((template) => template.materials.filter((m) => !libraryMaterialFresh(m)).map((m) => `${template.id}: ${m.name}`));
+    expect(stale).toEqual([]);
+  });
+
+  it('comes translated into every language, up to date with each template (run `just translate-library` after an edit)', () => {
+    const others = LANGUAGES.filter((language) => language !== LIBRARY_LANGUAGE);
+    const stale = loadGameTemplates().flatMap((template) => staleLanguages(template, GAME_TRANSLATED_FIELDS, others, LIBRARY_LANGUAGE).map((language) => `${template.id}: ${language}`));
+    expect(stale).toEqual([]);
   });
 
   it('lists every template, by name, with every tag for the filters', async () => {
@@ -74,6 +85,20 @@ describe('adding a library game to a room', () => {
     expect(games.at(-1).id).toBe(made.body.id);
   });
 
+  it("arrives in the room's language, with the library's other translations already up to date", async () => {
+    await t.call(routes.updateSettings, { cookie: host, body: { language: 'es', translationLanguages: ['en', 'ja'] } });
+    const template = loadGameTemplates().find((entry) => entry.id === 'guess-who')!;
+    const made = (await t.call(routes.createGameFromTemplate, { cookie: host, body: { templateId: 'guess-who' } })).body;
+    expect(made).toMatchObject({ name: template.translations.es!.name, instructions: template.translations.es!.instructions, words: template.words });
+    expect(made.translations.en).toMatchObject({ name: template.name, instructions: template.instructions });
+    // Every other language comes along fresh against the Spanish text, so the room's translator has nothing to do.
+    expect(Object.keys(made.translations).sort()).toEqual(LANGUAGES.filter((language) => language !== 'es').sort());
+    expect(staleLanguages(made, GAME_TRANSLATED_FIELDS, LANGUAGES, 'es')).toEqual([]);
+    // A library search finds games by their words in any language.
+    expect((await search({ q: template.translations.es!.name })).templates.map((entry) => entry.id)).toContain('guess-who');
+    await t.call(routes.updateSettings, { cookie: host, body: { language: 'en', translationLanguages: [] } });
+  });
+
   it('keeps a template video as its link', async () => {
     const made = await t.call(routes.createGameFromTemplate, { cookie: host, body: { templateId: 'flip-and-catch' } });
     expect(made.body.video).toEqual({ kind: 'youtube', youtubeId: 'PhiVLWiXVLA' });
@@ -94,7 +119,7 @@ describe('a template file', () => {
     for (const [name, content] of Object.entries(files)) writeFileSync(path.join(dir, name), JSON.stringify(content));
     return dir;
   };
-  const valid = { name: 'Pie Toss', emoji: '🥧', tagline: '', instructions: 'Toss it.', type: 'countdown', playMode: 'together', durationSec: 60, ranking: 'first-wins', words: [], scene: 'toss', videoUrl: null, tags: ['toss'] };
+  const valid = { name: 'Pie Toss', emoji: '🥧', instructions: 'Toss it.', type: 'countdown', playMode: 'together', durationSec: 60, ranking: 'first-wins', words: [], scene: 'toss', videoUrl: null, tags: ['toss'] };
 
   it('stops the server with its name when it is not right', () => {
     const dirs = [library({ 'pie-toss.json': { ...valid, typo: true } }), library({ 'Pie Toss.json': valid }), library({ 'pie-toss.json': { ...valid, type: 'darts' } })];

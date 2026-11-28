@@ -1,10 +1,28 @@
 {
   "name": "Guess who?",
   "emoji": "🕵️",
-  "tagline": "",
   "instructions": "One player from each team is chosen as the Guesser.\nTeams play one at a time.\nA mystery name is randomly drawn and displayed on the screen behind the Guesser.\nThe Guesser picks one teammate at a time to give ONE hint, then takes a guess!\nKeep asking for hints until you guess correctly. The clock is ticking!\n\n🥇 1st Place: First team to guess correctly.\n🥈 2nd Place: Second team to guess correctly.\n🥉 3rd Place: Last team to guess correctly.\n\nIf two teams guess correctly in the same round, it's a tie!",
   "type": "guess",
   "playMode": "turns",
+  "playersPerTeam": 1,
+  "materials": [
+    {
+      "name": "Chairs",
+      "perTeam": false,
+      "translations": {
+        "es": "Sillas",
+        "de": "Stühle",
+        "fr": "Chaises",
+        "pt": "Cadeiras",
+        "ja": "椅子",
+        "zh": "椅子",
+        "hi": "कुर्सियाँ",
+        "ar": "كراسي",
+        "ru": "Стулья"
+      },
+      "source": "1wcp384"
+    }
+  ],
   "durationSec": 180,
   "ranking": "first-wins",
   "words": [
@@ -24,5 +42,52 @@
   "tags": [
     "guessing",
     "celebrities"
-  ]
+  ],
+  "translations": {
+    "es": {
+      "name": "¿Quién es?",
+      "instructions": "Se elige a un jugador de cada equipo para adivinar.\nLos equipos juegan por turnos.\nSe elige un nombre secreto al azar y aparece en la pantalla detrás del jugador que adivina.\nEl jugador que adivina elige a un compañero a la vez para que le dé UNA pista, ¡y luego intenta adivinar!\nSigue pidiendo pistas hasta acertar. ¡El tiempo corre!\n\n🥇 1.er puesto: El primer equipo en acertar.\n🥈 2.º puesto: El segundo equipo en acertar.\n🥉 3.er puesto: El último equipo en acertar.\n\nSi dos equipos aciertan en la misma ronda, ¡empatan!",
+      "source": "1jz5jyf"
+    },
+    "de": {
+      "name": "Wer ist es?",
+      "instructions": "Aus jedem Team wird eine Person zum Raten ausgewählt.\nDie Teams spielen nacheinander.\nEin geheimnisvoller Name wird zufällig gezogen und auf dem Bildschirm hinter der ratenden Person angezeigt.\nDie ratende Person wählt jeweils ein Teammitglied aus, das EINEN Hinweis gibt. Dann darf sie raten!\nFragt weiter nach Hinweisen, bis ihr richtig ratet. Die Zeit läuft!\n\n🥇 1. Platz: Das Team, das als Erstes richtig rät.\n🥈 2. Platz: Das Team, das als Zweites richtig rät.\n🥉 3. Platz: Das Team, das als Letztes richtig rät.\n\nWenn zwei Teams in derselben Runde richtig raten, ist es ein Unentschieden!",
+      "source": "1jz5jyf"
+    },
+    "fr": {
+      "name": "Qui est-ce ?",
+      "instructions": "Un joueur de chaque équipe est choisi pour deviner.\nLes équipes jouent à tour de rôle.\nUn nom mystère est tiré au hasard et affiché sur l'écran derrière la personne qui devine.\nCette personne choisit un coéquipier à la fois pour lui donner UN indice, puis elle tente de deviner !\nContinuez à demander des indices jusqu'à trouver la bonne réponse. Le temps file !\n\n🥇 1re place : La première équipe à trouver la bonne réponse.\n🥈 2e place : La deuxième équipe à trouver la bonne réponse.\n🥉 3e place : La dernière équipe à trouver la bonne réponse.\n\nSi deux équipes trouvent la bonne réponse au même tour, elles sont à égalité !",
+      "source": "1jz5jyf"
+    },
+    "pt": {
+      "name": "Quem é?",
+      "instructions": "Um jogador de cada equipe é escolhido para adivinhar.\nAs equipes jogam uma de cada vez.\nUm nome misterioso é sorteado e exibido na tela atrás de quem vai adivinhar.\nQuem vai adivinhar escolhe um colega de equipe por vez para dar UMA dica e, então, dá um palpite!\nContinue pedindo dicas até acertar. O tempo está passando!\n\n🥇 1º lugar: A primeira equipe a acertar.\n🥈 2º lugar: A segunda equipe a acertar.\n🥉 3º lugar: A última equipe a acertar.\n\nSe duas equipes acertarem na mesma rodada, é empate!",
+      "source": "1jz5jyf"
+    },
+    "ja": {
+      "name": "だ〜れだ？",
+      "instructions": "各チームから1人、回答者を選びます。\nチームは順番にプレイします。\nお題の名前がランダムに選ばれ、回答者の後ろの画面に表示されます。\n回答者はチームメイトを1人ずつ選んでヒントを1つだけもらい、答えを予想します！\n正解するまでヒントをもらい続けましょう。時間はどんどん過ぎていきます！\n\n🥇 1位：最初に正解したチーム。\n🥈 2位：2番目に正解したチーム。\n🥉 3位：最後に正解したチーム。\n\n2つのチームが同じラウンドで正解したら、同順位です！",
+      "source": "1jz5jyf"
+    },
+    "zh": {
+      "name": "猜猜是谁？",
+      "instructions": "每队选出一名猜谜者。\n各队轮流进行游戏。\n系统会随机抽取一个神秘名字，显示在猜谜者身后的屏幕上。\n猜谜者每次选一位队友给出一个提示，然后猜一次！\n继续问队友要提示，直到猜对为止。时间在一分一秒地流逝！\n\n🥇 第1名：第一个猜对的队伍。\n🥈 第2名：第二个猜对的队伍。\n🥉 第3名：最后一个猜对的队伍。\n\n如果两队在同一轮猜对，就是平局！",
+      "source": "1jz5jyf"
+    },
+    "hi": {
+      "name": "बताओ कौन?",
+      "instructions": "हर टीम से एक खिलाड़ी को अंदाज़ा लगाने के लिए चुना जाता है।\nटीमें बारी-बारी से खेलती हैं।\nएक रहस्यमय नाम बेतरतीब ढंग से चुना जाता है और अंदाज़ा लगाने वाले खिलाड़ी के पीछे स्क्रीन पर दिखाया जाता है।\nअंदाज़ा लगाने वाला खिलाड़ी एक बार में एक साथी को एक ही इशारा देने के लिए चुनता है, फिर नाम का अंदाज़ा लगाता है!\nसही जवाब मिलने तक इशारे मांगते रहें। समय बीत रहा है!\n\n🥇 पहला स्थान: सबसे पहले सही जवाब देने वाली टीम।\n🥈 दूसरा स्थान: दूसरे नंबर पर सही जवाब देने वाली टीम।\n🥉 तीसरा स्थान: सबसे आखिर में सही जवाब देने वाली टीम।\n\nअगर दो टीमें एक ही राउंड में सही जवाब दें, तो मुकाबला बराबर है!",
+      "source": "1jz5jyf"
+    },
+    "ar": {
+      "name": "احزر من؟",
+      "instructions": "يُختار لاعب من كل فريق ليكون المخمّن.\nتلعب الفرق واحدًا تلو الآخر.\nيُسحب اسم غامض عشوائيًا ويظهر على الشاشة خلف المخمّن.\nيختار المخمّن زميلًا واحدًا في كل مرة ليعطيه تلميحًا واحدًا فقط، ثم يحاول التخمين!\nاستمروا في طلب التلميحات حتى تصلوا إلى الإجابة الصحيحة. الوقت يمر!\n\n🥇 المركز 1: أول فريق يخمّن بشكل صحيح.\n🥈 المركز 2: ثاني فريق يخمّن بشكل صحيح.\n🥉 المركز 3: آخر فريق يخمّن بشكل صحيح.\n\nإذا خمّن فريقان بشكل صحيح في الجولة نفسها، فالنتيجة تعادل!",
+      "source": "1jz5jyf"
+    },
+    "ru": {
+      "name": "Угадай, кто?",
+      "instructions": "В каждой команде выбирают одного игрока, который будет угадывать.\nКоманды играют по очереди.\nСлучайным образом выбирается загаданное имя и появляется на экране за спиной угадывающего.\nУгадывающий выбирает по одному товарищу по команде, чтобы получить ОДНУ подсказку, а затем пытается угадать!\nПродолжайте просить подсказки, пока не угадаете. Время идёт!\n\n🥇 1-е место: Команда, которая угадала первой.\n🥈 2-е место: Команда, которая угадала второй.\n🥉 3-е место: Команда, которая угадала последней.\n\nЕсли две команды угадают в одном раунде, это ничья!",
+      "source": "1jz5jyf"
+    }
+  }
 }

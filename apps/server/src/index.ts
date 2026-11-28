@@ -5,6 +5,7 @@ import { buildApp } from './app.ts';
 import { createAvatarProvider, createLogoDrawer } from './avatar/providers.ts';
 import { findYtDlp, ytDlpDownloader } from './games/downloads.ts';
 import { ytDlpAudioDownloader } from './media/songAudio.ts';
+import { openAiTranslator } from './translation/translator.ts';
 import { openAiSpeaker } from './media/speech.ts';
 import { omniMaker } from './superCelebrations/omni.ts';
 import { loadConfig, REPO_ROOT, type Config } from './config.ts';
@@ -56,6 +57,7 @@ const app = await buildApp({
   downloadAudio: ytDlp ? ytDlpAudioDownloader(ytDlp) : null,
   speak: config.speech.apiKey ? openAiSpeaker({ ...config.speech, apiKey: config.speech.apiKey }) : null,
   makeVideo: config.video.apiKey ? omniMaker({ apiKey: config.video.apiKey, model: config.video.model }) : null,
+  translate: config.translation.apiKey ? openAiTranslator({ apiKey: config.translation.apiKey, model: config.translation.model }) : null,
   webDist: production ? undefined : null,
 });
 

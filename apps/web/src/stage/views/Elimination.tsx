@@ -3,7 +3,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useServerNow } from '../../api/live.ts';
 import { lineup, type Roster, type Show } from '../../api/queries.ts';
-import { sounds } from '../../lib/audio.ts';
+import { useT } from '../../i18n/index.ts';
 import { textOn } from '../../lib/color.ts';
 import { Avatar } from '../../ui/Avatar.tsx';
 import { cn } from '../../ui/cn.ts';
@@ -54,6 +54,7 @@ function EliminationStage({
   mood: Mood;
   children: ReactNode;
 }) {
+  const t = useT();
   const { teams, winner } = standing(show, game, outs);
   return (
     <div
@@ -91,7 +92,7 @@ function EliminationStage({
               animate={{ scale: 1, opacity: 1 }}
               className={cn('text-center font-display leading-tight text-gold ink-outline', tv ? 'text-[10vmin]' : 'text-3xl')}
             >
-              🏆 {winner.emoji} {winner.name} is the last team standing!
+              🏆 {t.stage.elimination.lastStanding(`${winner.emoji} ${winner.name}`)}
             </motion.p>
           ) : (
             children
@@ -109,6 +110,7 @@ function EliminationStage({
 }
 
 function TeamCard({ team, total, still, gone, tv, mood }: { team: Team; total: number; still: Roster['players']; gone: Roster['players']; tv: boolean; mood: Mood }) {
+  const t = useT();
   const out = still.length === 0;
   return (
     <div
@@ -128,14 +130,14 @@ function TeamCard({ team, total, still, gone, tv, mood }: { team: Team; total: n
         >
           {team.emoji} {team.name}
         </span>
-        <span className={cn('shrink-0 font-display tabular-nums', tv ? 'text-[2.8vmin]' : 'text-sm')}>{out ? 'Out!' : `${still.length} of ${total} in`}</span>
+        <span className={cn('shrink-0 font-display tabular-nums', tv ? 'text-[2.8vmin]' : 'text-sm')}>{out ? t.stage.elimination.out : t.stage.elimination.stillIn(still.length, total)}</span>
       </div>
       {tv ? (
         <div className="flex flex-wrap items-end justify-center">
           {[...still, ...gone].map((player, i) => {
             const isOut = i >= still.length;
             return (
-              <div key={player.id} className={cn('transition-[filter,opacity]', isOut && 'opacity-45 grayscale')} style={{ marginLeft: i === 0 ? 0 : '-1.6vmin' }}>
+              <div key={player.id} className={cn('transition-[filter,opacity]', isOut && 'opacity-45 grayscale')} style={{ marginInlineStart: i === 0 ? 0 : '-1.6vmin' }}>
                 <Character player={player} color={team.color} mood={isOut ? 'sad' : mood} size={6} unit="vmin" delay={i * 0.17} />
               </div>
             );
@@ -157,27 +159,18 @@ function TeamCard({ team, total, still, gone, tv, mood }: { team: Team; total: n
             tv ? 'border-[0.6vmin] px-[2vmin] text-[6vmin]' : 'border-[3px] px-2 text-2xl',
           )}
         >
-          OUT
+          {t.stage.elimination.outStamp}
         </span>
       )}
     </div>
   );
 }
 
-/** The whistle when hot potato's music stops; a TV that joins while it is stopped stays quiet. */
-function useStopWhistle(music: boolean, enabled: boolean) {
-  const before = useRef<boolean | null>(null);
-  useEffect(() => {
-    if (!enabled) return;
-    if (before.current === true && !music) sounds.whistle();
-    before.current = music;
-  }, [enabled, music]);
-}
-
 /** Hot potato: the game's own badge dancing while the music plays, STOP when it stops. */
 export function PotatoView({ state, show, tv, game }: GameViewProps<StateOf<'potato'>>) {
+  const t = useT();
+  // No whistle and no slow fade: the screen must not tell anyone the music stopped before their own ears do.
   const music = potatoClock(state, useServerNow(100)).stage === 'music';
-  useStopWhistle(music, tv);
   const song = gameSong(game, show.settings);
   return (
     <>
@@ -188,13 +181,13 @@ export function PotatoView({ state, show, tv, game }: GameViewProps<StateOf<'pot
         game={game}
         show={show}
         outs={state.outs}
-        label={`Round ${state.round + 1}`}
-        status={music ? '🎵 Music on' : '🛑 Music stopped'}
+        label={t.stage.elimination.round(state.round + 1)}
+        status={music ? `🎵 ${t.stage.elimination.musicOn}` : `🛑 ${t.stage.elimination.musicStopped}`}
         hot={!music}
         mood={music ? 'cheer' : 'happy'}
       >
         {music ? (
-          <motion.div key="music" className="flex flex-col items-center" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+          <motion.div key="music" className="flex flex-col items-center" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: 0 } }}>
             <motion.span
               aria-hidden
               className={cn('leading-none drop-shadow-[0_0.6vmin_0_var(--color-ink)]', tv ? 'text-[24vmin]' : 'text-7xl')}
@@ -206,9 +199,16 @@ export function PotatoView({ state, show, tv, game }: GameViewProps<StateOf<'pot
             <p className={cn('text-center font-display text-cream ink-outline', tv ? 'text-[7vmin]' : 'text-2xl')}>{game.name}</p>
           </motion.div>
         ) : (
-          <motion.div key="stop" className="flex flex-col items-center" initial={{ scale: 1.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ opacity: 0 }}>
-            <p className={cn('font-display leading-none text-cranberry ink-outline', tv ? 'text-[20vmin]' : 'text-6xl')}>STOP!</p>
-            <p className={cn('font-display text-cream ink-outline', tv ? 'text-[6vmin]' : 'text-xl')}>Who's still in?</p>
+          <motion.div
+            key="stop"
+            className="flex flex-col items-center"
+            initial={{ scale: 1.2 }}
+            animate={{ scale: 1 }}
+            transition={{ duration: 0.12, ease: 'easeOut' }}
+            exit={{ opacity: 0 }}
+          >
+            <p className={cn('font-display leading-none text-cranberry ink-outline', tv ? 'text-[20vmin]' : 'text-6xl')}>{t.stage.elimination.stop}</p>
+            <p className={cn('font-display text-cream ink-outline', tv ? 'text-[6vmin]' : 'text-xl')}>{t.stage.elimination.whosStillIn}</p>
           </motion.div>
         )}
       </EliminationStage>
@@ -271,6 +271,7 @@ function useAnnouncer(action: string | null, round: number, clip: string | undef
  * flips in, keyed by round, so the room sees that a new one came up.
  */
 export function ActionView({ state, show, tv, game }: GameViewProps<StateOf<'action'>>) {
+  const t = useT();
   const speaking = useAnnouncer(state.action, state.round, state.action ? game.speech[state.action] : undefined, tv);
   const song = gameSong(game, show.settings);
   // The song plays from the first action until one team is left, and dips while an action is read out.
@@ -283,8 +284,8 @@ export function ActionView({ state, show, tv, game }: GameViewProps<StateOf<'act
         game={game}
         show={show}
         outs={state.outs}
-        label={state.round === 0 ? 'Get ready' : `Action ${state.round}`}
-        status="🎲 Random action"
+        label={state.round === 0 ? t.stage.elimination.getReady : t.stage.elimination.action(state.round)}
+        status={`🎲 ${t.stage.elimination.randomAction}`}
         hot={false}
         mood={state.action ? 'cheer' : 'happy'}
       >
@@ -296,7 +297,7 @@ export function ActionView({ state, show, tv, game }: GameViewProps<StateOf<'act
             exit={{ opacity: 0 }}
             className={cn('text-center font-display text-cream ink-outline', tv ? 'text-[8vmin]' : 'text-2xl')}
           >
-            🎲 Get ready for the first action…
+            🎲 {t.stage.elimination.getReadyFirstAction}
           </motion.p>
         ) : (
           <motion.div

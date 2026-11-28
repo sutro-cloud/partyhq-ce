@@ -1,11 +1,13 @@
 import type { ReactNode } from 'react';
+import { useT } from '../i18n/index.ts';
 import { Mascot } from './Wordmark.tsx';
 
-export function Loading({ label = 'Warming up the oven…' }: { label?: string }) {
+export function Loading({ label }: { label?: string }) {
+  const t = useT();
   return (
     <div className="flex min-h-[40dvh] flex-col items-center justify-center gap-3 p-8 text-center">
       <Mascot className="size-24 animate-float" />
-      <p className="ink-outline font-display text-2xl text-cream">{label}</p>
+      <p className="ink-outline font-display text-2xl text-cream">{label ?? t.ui.warmingUp}</p>
     </div>
   );
 }

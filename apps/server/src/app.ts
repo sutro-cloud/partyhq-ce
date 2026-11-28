@@ -1,5 +1,5 @@
 import { existsSync } from 'node:fs';
-import type { GameTemplate } from '@playgiving/shared';
+import type { DataEntity, GameTemplate } from '@playgiving/shared';
 import { loadGameTemplates } from './games/templates.ts';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
@@ -7,7 +7,7 @@ import fastifyCookie from '@fastify/cookie';
 import fastifyMultipart from '@fastify/multipart';
 import fastifyRateLimit from '@fastify/rate-limit';
 import fastifyStatic from '@fastify/static';
-import { gameUnderway, routes, UPLOAD_KINDS } from '@playgiving/shared';
+import { gameOnTv, msg, routes, UPLOAD_KINDS } from '@playgiving/shared';
 import Fastify from 'fastify';
 import { registerAuthRoutes } from './auth/routes.ts';
 import { pruneExpiredSessions } from './auth/sessions.ts';
@@ -15,16 +15,19 @@ import { AvatarService } from './avatar/service.ts';
 import type { AvatarProvider, DrawLogo } from './avatar/providers.ts';
 import { REPO_ROOT, type Config } from './config.ts';
 import { type Db, games, players } from '@playgiving/db';
-import { eq } from 'drizzle-orm';
+import { and, eq } from 'drizzle-orm';
 import type { Deps } from './deps.ts';
 import { registerGalleryRoutes } from './gallery/routes.ts';
 import { registerGameRoutes } from './games/routes.ts';
 import { createHandle, OK } from './http.ts';
-import { HttpError } from './http-error.ts';
+import { HttpError, renderFor } from './http-error.ts';
 import { registerLiveRoutes } from './live/routes.ts';
 import { LiveRooms } from './live/store.ts';
 import { Uploads } from './media/uploads.ts';
-import { createRealtime } from './realtime/socket.ts';
+import { createRealtime, type Realtime } from './realtime/socket.ts';
+import { registerTranslationRoutes } from './translation/routes.ts';
+import { TranslationService } from './translation/service.ts';
+import type { Translate } from './translation/translator.ts';
 import { registerPlayerRoutes } from './players/routes.ts';
 import { registerReactionRoutes } from './reactions/routes.ts';
 import { registerResultRoutes } from './results/routes.ts';
@@ -34,10 +37,12 @@ import { VideoDownloads, type DownloadVideo } from './games/downloads.ts';
 import { originalOfSmall, SmallImages, smallPath } from './media/smallImages.ts';
 import { SongAudioDownloads, type DownloadAudio } from './media/songAudio.ts';
 import { SpeechClips, type Speak } from './media/speech.ts';
-import { settingsYoutubeIds } from './settings/store.ts';
+import { readSettings, settingsYoutubeIds } from './settings/store.ts';
+import { AppIcons } from './theme/appIcon.ts';
 import { registerThemeRoutes } from './theme/routes.ts';
 import { ThemeService } from './theme/service.ts';
 import { registerTeamRoutes } from './teams/routes.ts';
+import { registerTiebreakRoutes } from './tiebreaks/routes.ts';
 import { registerSuperCelebrationRoutes } from './superCelebrations/routes.ts';
 import { SuperCelebrationService } from './superCelebrations/service.ts';
 import type { VideoMaker } from './superCelebrations/omni.ts';
@@ -56,6 +61,8 @@ export type BuildAppOptions = {
   speak?: Speak | null;
   /** Films super celebrations; null leaves them off. */
   makeVideo?: VideoMaker | null;
+  /** Translates the host's game text into the room's other languages; null leaves it in the host's language. */
+  translate?: Translate | null;
   /** The built web app to serve at `/`. Defaults to apps/web/dist when it exists. */
   webDist?: string | null;
   /** The game library. Defaults to the files in apps/server/game-templates. */
@@ -76,6 +83,7 @@ export async function buildApp({
   downloadAudio = null,
   speak = null,
   makeVideo = null,
+  translate = null,
   webDist,
   gameTemplates = loadGameTemplates(),
   logger = true,
@@ -90,25 +98,27 @@ export async function buildApp({
     try {
       done(null, body === '' ? undefined : JSON.parse(body as string));
     } catch {
-      done(new HttpError(400, 'Request body is not valid JSON.'), undefined);
+      done(new HttpError(400, msg('bodyNotJson')), undefined);
     }
   });
 
   app.setErrorHandler((error: Error & { statusCode?: number }, req, reply) => {
-    if (error instanceof HttpError) return reply.code(error.status).send({ error: error.message });
+    if (error instanceof HttpError) return reply.code(error.status).send({ error: renderFor(req, error.msg), code: error.msg.key });
     const status = error.statusCode ?? 500;
-    if (status >= 400 && status < 500) return reply.code(status).send({ error: error.message });
+    // Fastify's own refusals (a malformed body, the rate limit) carry English text; the rate limit renders its own.
+    if (status === 429) return reply.code(status).send({ error: error.message, code: 'tooManyAttempts' });
+    if (status >= 400 && status < 500) return reply.code(status).send({ error: renderFor(req, msg('invalidRequest')), code: 'invalidRequest' });
     req.log.error(error);
-    return reply.code(500).send({ error: 'Something went wrong on the server.' });
+    return reply.code(500).send({ error: renderFor(req, msg('serverError')), code: 'serverError' });
   });
 
   await app.register(fastifyCookie);
   await app.register(fastifyRateLimit, {
     global: false,
-    errorResponseBuilder: (_req, context) => ({
+    errorResponseBuilder: (req, context) => ({
       statusCode: 429,
       error: 'Too Many Requests',
-      message: `Too many attempts. Try again in ${context.after}.`,
+      message: renderFor(req, msg('tooManyAttempts', { wait: context.after })),
     }),
   });
   await app.register(fastifyMultipart, { limits: { fileSize: UPLOAD_KINDS.video.maxBytes, files: 1 } });
@@ -119,13 +129,20 @@ export async function buildApp({
   // More specific than the static route above: a small picture is made on its first request.
   app.get('/uploads/small/*', async (req, reply) => {
     const original = originalOfSmall(req.url.split('?')[0]!);
-    if (!original) return reply.code(404).send({ error: 'Not found.' });
+    if (!original) return reply.code(404).send({ error: renderFor(req, msg('notFound')), code: 'notFound' });
     try {
       await smallImages.ensure(original);
     } catch {
-      return reply.code(404).send({ error: 'Not found.' });
+      return reply.code(404).send({ error: renderFor(req, msg('notFound')), code: 'notFound' });
     }
     return reply.header('cache-control', 'public, max-age=31536000, immutable').sendFile(smallPath(original));
+  });
+  const appIcons = new AppIcons(uploads);
+  app.get('/uploads/icon/:kind/*', async (req, reply) => {
+    const { kind, '*': logoPath } = req.params as { kind: string; '*': string };
+    const icon = await appIcons.get(kind, logoPath)?.catch(() => null);
+    if (!icon) return reply.code(404).send({ error: renderFor(req, msg('notFound')), code: 'notFound' });
+    return reply.type('image/png').header('cache-control', 'public, max-age=31536000, immutable').send(icon);
   });
   if (webRoot) {
     await app.register(fastifyStatic, {
@@ -144,7 +161,16 @@ export async function buildApp({
 
   await purgeDeletedRooms(db, uploads);
   const live = new LiveRooms(db);
-  const realtime = createRealtime(app.server, { db, currentLive: (roomId) => live.of(roomId).snapshot() });
+  const sockets = createRealtime(app.server, { db, currentLive: (roomId) => live.of(roomId).snapshot() });
+  /** Runs after every data change a room hears about: the one place that knows when translations or voice clips may be due. */
+  let afterChange: (roomId: string, entity: DataEntity) => void = () => {};
+  const realtime: Realtime = {
+    ...sockets,
+    changed: (roomId, entity) => {
+      sockets.changed(roomId, entity);
+      afterChange(roomId, entity);
+    },
+  };
   live.onChange((roomId, snapshot) => realtime.live(roomId, snapshot));
   app.addHook('onClose', () => realtime.close());
   // The admin service deletes a room by marking it; this finishes the job within seconds.
@@ -174,17 +200,30 @@ export async function buildApp({
   };
   const speech = new SpeechClips({ uploads, speak, voice: `${config.speech.model}/${config.speech.voice}`, onReady: announceClips });
   app.addHook('onClose', () => speech.stop());
+  const translations = new TranslationService({ db, realtime: sockets, translate });
+  app.addHook('onClose', () => translations.stop());
+  afterChange = (roomId, entity) => {
+    if (entity !== 'games' && entity !== 'settings') return;
+    translations.schedule(roomId);
+    // A changed room language needs every action's voice clip in the new language.
+    if (entity === 'settings') {
+      const { language } = readSettings(db, roomId);
+      for (const row of db.select({ words: games.words, decoys: games.decoys }).from(games).where(and(eq(games.roomId, roomId), eq(games.gameType, 'randomaction'))).all()) {
+        speech.ensure([...row.words, ...row.decoys], language);
+      }
+    }
+  };
   const superCelebrations = new SuperCelebrationService({
     db,
     uploads,
     realtime,
     maker: makeVideo,
     concurrency: config.video.concurrency,
-    gameUnderway: (roomId) => gameUnderway(live.of(roomId).snapshot().state),
+    gameOnTv: (roomId) => gameOnTv(live.of(roomId).snapshot().state),
   });
   app.addHook('onClose', () => superCelebrations.stop());
   live.onChange((roomId, { state }) => {
-    if (gameUnderway(state)) superCelebrations.clearOnAir(roomId);
+    if (gameOnTv(state)) superCelebrations.clearOnAir(roomId);
   });
   const deps: Deps = {
     config,
@@ -199,6 +238,7 @@ export async function buildApp({
     songAudio,
     speech,
     superCelebrations,
+    translations,
     handle: createHandle(app, { db, uploads }),
   };
 
@@ -208,6 +248,8 @@ export async function buildApp({
   registerTeamRoutes(deps);
   registerGameRoutes(deps);
   registerResultRoutes(deps);
+  registerTranslationRoutes(deps);
+  registerTiebreakRoutes(deps);
   registerSettingsRoutes(deps);
   registerLiveRoutes(deps);
   registerReactionRoutes(deps);
@@ -217,7 +259,7 @@ export async function buildApp({
 
   app.setNotFoundHandler(async (req, reply) => {
     const wantsPage = webRoot && req.method === 'GET' && !isBackendPath(req.url);
-    if (!wantsPage) return reply.code(404).send({ error: 'Not found.' });
+    if (!wantsPage) return reply.code(404).send({ error: renderFor(req, msg('notFound')), code: 'notFound' });
     return reply
       .type('text/html')
       .header('cache-control', 'no-cache')
@@ -229,9 +271,10 @@ export async function buildApp({
   themes.failInterrupted();
   downloads.resumeInterrupted();
   superCelebrations.resume();
+  translations.resume();
   // Every random action game gets its voice clips, and every YouTube song its audio, including ones set before either existed.
-  for (const row of db.select({ type: games.gameType, words: games.words, decoys: games.decoys }).from(games).all()) {
-    if (row.type === 'randomaction') speech.ensure([...row.words, ...row.decoys]);
+  for (const row of db.select({ type: games.gameType, words: games.words, decoys: games.decoys, roomId: games.roomId }).from(games).all()) {
+    if (row.type === 'randomaction') speech.ensure([...row.words, ...row.decoys], readSettings(db, row.roomId).language);
   }
   for (const id of [
     ...db

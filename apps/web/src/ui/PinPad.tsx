@@ -1,5 +1,6 @@
 import { Delete } from 'lucide-react';
 import { motion } from 'motion/react';
+import { useT } from '../i18n/index.ts';
 import { cn } from './cn.ts';
 
 const KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9'] as const;
@@ -24,6 +25,7 @@ export function PinPad({
   name?: string;
   autoComplete?: string;
 }) {
+  const t = useT();
   const push = (digit: string) => onChange((value + digit).slice(0, PIN_MAX));
   return (
     <div className="flex flex-col gap-2.5 short:gap-2">
@@ -33,7 +35,7 @@ export function PinPad({
           type="password"
           inputMode="none"
           autoComplete={autoComplete}
-          aria-label="PIN"
+          aria-label={t.ui.pin}
           value={value}
           onChange={(e) => onChange(e.target.value.replace(/\D/g, '').slice(0, PIN_MAX))}
           className="peer absolute inset-0 size-full cursor-pointer rounded-2xl opacity-0"
@@ -54,14 +56,14 @@ export function PinPad({
       </div>
       <div className="grid grid-cols-3 gap-2.5 short:gap-2">
         {KEYS.map((digit) => (
-          <motion.button key={digit} type="button" whileTap={{ scale: 0.92 }} className={keyClass} onClick={() => push(digit)}>
+          <motion.button key={digit} type="button" whileTap={{ scale: 0.92 }} className={keyClass} data-tour-key={digit} onClick={() => push(digit)}>
             {digit}
           </motion.button>
         ))}
         <motion.button type="button" whileTap={{ scale: 0.92 }} className={cn(keyClass, 'bg-oat text-xl')} onClick={() => onChange('')}>
-          Clear
+          {t.ui.clearPin}
         </motion.button>
-        <motion.button type="button" whileTap={{ scale: 0.92 }} className={keyClass} onClick={() => push('0')}>
+        <motion.button type="button" whileTap={{ scale: 0.92 }} className={keyClass} data-tour-key="0" onClick={() => push('0')}>
           0
         </motion.button>
         <motion.button
@@ -69,7 +71,7 @@ export function PinPad({
           whileTap={{ scale: 0.92 }}
           className={cn(keyClass, 'bg-oat')}
           onClick={() => onChange(value.slice(0, -1))}
-          aria-label="Delete last digit"
+          aria-label={t.ui.deleteLastDigit}
         >
           <Delete className="size-7" />
         </motion.button>

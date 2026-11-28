@@ -2,13 +2,15 @@ import { Pin, ROOM_PARAM, RoomName, routes, Username, type LoginChoices } from '
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { ChevronLeft } from 'lucide-react';
 import { motion } from 'motion/react';
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router';
 import { call } from '../api/client.ts';
-import { useMe } from '../api/queries.ts';
+import { meQuery, queryClient, useMe } from '../api/queries.ts';
 import { lastRoom, login } from '../api/session.ts';
+import { pickedLanguage, rememberPickedLanguage, setLanguage, useI18n, useT } from '../i18n/index.ts';
 import { Button } from '../ui/Button.tsx';
 import { ErrorNote, Field, Select, TextInput } from '../ui/fields.tsx';
+import { LanguagePicker } from '../ui/LanguagePicker.tsx';
 import { Panel } from '../ui/Panel.tsx';
 import { PinPad } from '../ui/PinPad.tsx';
 import { Wordmark } from '../ui/Wordmark.tsx';
@@ -16,11 +18,27 @@ import { Wordmark } from '../ui/Wordmark.tsx';
 type Choice = NonNullable<LoginChoices['players']>[number];
 
 /** A name as the list shows it: two guests with the same name are told apart by their usernames. */
-const choiceLabel = (choice: Choice, all: Choice[]) => (all.filter((other) => other.name === choice.name).length > 1 ? `${choice.name} (${choice.username})` : choice.name);
+const choiceLabel = (choice: Choice, all: Choice[], sameName: (name: string, username: string) => string) =>
+  all.filter((other) => other.name === choice.name).length > 1 ? sameName(choice.name, choice.username) : choice.name;
+
+/** Signs in, then makes a language picked on this page the player's own choice (best effort: Home can set it later). */
+async function signIn(room: string, username: string, pin: string) {
+  const player = await login(room, username, pin);
+  const picked = pickedLanguage();
+  if (!picked || player.language === picked) return player;
+  try {
+    const updated = await call(routes.setMyLanguage, { body: { language: picked } });
+    queryClient.setQueryData(meQuery.queryKey, updated.player);
+    return updated.player;
+  } catch {
+    return player;
+  }
+}
 
 /** First the room; then, in that room, who you are and your PIN. */
 export function LoginPage() {
   const me = useMe();
+  const { language } = useI18n();
   const location = useLocation();
   const from = (location.state as { from?: string } | null)?.from ?? '/';
   const remembered = lastRoom();
@@ -45,11 +63,22 @@ export function LoginPage() {
           {step === 'room' ? <RoomStep room={room} setRoom={setRoom} onNext={() => setStep('player')} /> : <PlayerStep room={room} onChangeRoom={() => setStep('room')} />}
         </Panel>
       </motion.div>
+      <LanguagePicker
+        value={language}
+        labeled={false}
+        className="w-full max-w-48"
+        onChange={(picked) => {
+          if (!picked) return;
+          rememberPickedLanguage(picked);
+          void setLanguage(picked);
+        }}
+      />
     </div>
   );
 }
 
 function RoomStep({ room, setRoom, onNext }: { room: string; setRoom: (room: string) => void; onNext: () => void }) {
+  const t = useT();
   const valid = RoomName.safeParse(room);
   const submit = (event: FormEvent) => {
     event.preventDefault();
@@ -57,8 +86,8 @@ function RoomStep({ room, setRoom, onNext }: { room: string; setRoom: (room: str
   };
   return (
     <form onSubmit={submit} className="flex flex-col gap-3 short:gap-2 sm:gap-4">
-      <h2 className="text-center text-2xl sm:text-3xl">Which room?</h2>
-      <Field label="Room" hint="Ask the host for the room name.">
+      <h2 className="text-center text-2xl sm:text-3xl">{t.login.whichRoom}</h2>
+      <Field label={t.login.room} hint={t.login.roomHint}>
         <TextInput
           name="room"
           value={room}
@@ -66,19 +95,20 @@ function RoomStep({ room, setRoom, onNext }: { room: string; setRoom: (room: str
           autoCapitalize="none"
           autoCorrect="off"
           spellCheck={false}
-          placeholder="rc2026"
+          placeholder="rc2026" // i18n-ignore
           enterKeyHint="next"
           autoFocus
         />
       </Field>
       <Button type="submit" size="lg" variant="go" block disabled={!valid.success}>
-        Next
+        {t.common.next}
       </Button>
     </form>
   );
 }
 
 function PlayerStep({ room, onChangeRoom }: { room: string; onChangeRoom: () => void }) {
+  const t = useT();
   const navigate = useNavigate();
   const from = (useLocation().state as { from?: string } | null)?.from ?? '/';
   const roomName = RoomName.parse(room);
@@ -86,7 +116,13 @@ function PlayerStep({ room, onChangeRoom }: { room: string; onChangeRoom: () => 
   const players = choices.data?.players?.length ? choices.data.players : null;
   const [username, setUsername] = useState('');
   const [pin, setPin] = useState('');
-  const attempt = useMutation({ mutationFn: () => login(roomName, username, pin), onSuccess: () => navigate(from, { replace: true }), onError: () => setPin('') });
+  const attempt = useMutation({ mutationFn: () => signIn(roomName, username, pin), onSuccess: () => navigate(from, { replace: true }), onError: () => setPin('') });
+
+  // Before anyone has picked a language, a room's own language is the best guess.
+  const roomLanguage = choices.data?.language ?? null;
+  useEffect(() => {
+    if (roomLanguage && !pickedLanguage()) void setLanguage(roomLanguage);
+  }, [roomLanguage]);
 
   const ready = choices.isFetched && Username.safeParse(username).success && Pin.safeParse(pin).success;
   const submit = (event: FormEvent) => {
@@ -100,31 +136,31 @@ function PlayerStep({ room, onChangeRoom }: { room: string; onChangeRoom: () => 
         <button
           type="button"
           onClick={onChangeRoom}
-          className="-ml-2 flex min-h-11 short:min-h-9 items-center gap-0.5 rounded-full px-2 font-semibold text-ink-soft"
-          aria-label="Change the room"
+          className="-ms-2 flex min-h-11 short:min-h-9 items-center gap-0.5 rounded-full px-2 font-semibold text-ink-soft"
+          aria-label={t.login.changeRoom}
         >
           <ChevronLeft className="size-5" strokeWidth={3} />
-          Room
+          {t.login.room}
         </button>
-        <span className="min-w-0 flex-1 truncate text-right font-display text-xl">{roomName}</span>
+        <span className="min-w-0 flex-1 truncate text-end font-display text-xl">{roomName}</span>
       </div>
       {!choices.isFetched ? (
-        <p className="text-center font-semibold text-ink-soft">Finding the room…</p>
+        <p className="text-center font-semibold text-ink-soft">{t.login.findingRoom}</p>
       ) : players ? (
-        <Field label="Who's playing?">
+        <Field label={t.login.whoIsPlaying}>
           <Select name="username" value={username} onChange={(e) => setUsername(e.target.value)} autoFocus>
             <option value="" disabled>
-              Pick your name
+              {t.login.pickYourName}
             </option>
             {players.map((choice) => (
               <option key={choice.username} value={choice.username}>
-                {choiceLabel(choice, players)}
+                {choiceLabel(choice, players, t.login.sameName)}
               </option>
             ))}
           </Select>
         </Field>
       ) : (
-        <Field label="Username">
+        <Field label={t.login.username}>
           <TextInput
             name="username"
             value={username}
@@ -133,7 +169,7 @@ function PlayerStep({ room, onChangeRoom }: { room: string; onChangeRoom: () => 
             autoCapitalize="none"
             autoCorrect="off"
             spellCheck={false}
-            placeholder="auntjo"
+            placeholder="auntjo" // i18n-ignore
             enterKeyHint="next"
             autoFocus
           />
@@ -141,14 +177,14 @@ function PlayerStep({ room, onChangeRoom }: { room: string; onChangeRoom: () => 
       )}
       <div className="flex flex-col gap-1.5">
         <div className="flex items-baseline justify-between gap-2 px-1">
-          <span className="font-display text-lg leading-none">PIN</span>
-          <span className="text-right text-sm font-semibold text-ink-soft">{players ? 'Ask the host for yours' : 'Ask the host for your username and PIN'}</span>
+          <span className="font-display text-lg leading-none">{t.login.pin}</span>
+          <span className="text-end text-sm font-semibold text-ink-soft">{players ? t.login.askHostPin : t.login.askHostUsernameAndPin}</span>
         </div>
         <PinPad value={pin} onChange={setPin} />
       </div>
       <ErrorNote error={attempt.error ?? choices.error} />
       <Button type="submit" size="lg" variant="go" block className="short:min-h-12" disabled={!ready || attempt.isPending}>
-        {attempt.isPending ? 'Checking…' : "Let's play!"}
+        {attempt.isPending ? t.login.checking : t.login.letsPlay}
       </Button>
     </form>
   );

@@ -1,6 +1,7 @@
 import type { Song } from '@playgiving/shared';
 import { useIsPresent } from 'motion/react';
 import { useEffect, useRef } from 'react';
+import { useT } from '../i18n/index.ts';
 import { loadYouTubeApi, type YouTubePlayer } from './ControlledVideo.tsx';
 import { useTakeover } from './takeover.ts';
 
@@ -41,6 +42,7 @@ function FileSong({ url, state, volume }: { url: string; state: SongState; volum
 }
 
 function YouTubeSong({ youtubeId, state, volume }: { youtubeId: string; state: SongState; volume: number }) {
+  const t = useT();
   const box = useRef<HTMLDivElement>(null);
   const player = useRef<YouTubePlayer | null>(null);
   // The player loads after the view does; it catches up to the latest wish once it is ready.
@@ -96,8 +98,8 @@ function YouTubeSong({ youtubeId, state, volume }: { youtubeId: string; state: S
 
   return (
     <div
-      aria-label="Game song"
-      className="pointer-events-none fixed right-[1.5vmin] bottom-[1.5vmin] z-30 aspect-video w-[16vmin] overflow-hidden rounded-[1.2vmin] border-[0.4vmin] border-ink bg-ink shadow-[0_0.6vmin_0_0_var(--color-ink)]"
+      aria-label={t.stage.songPlayer}
+      className="pointer-events-none fixed end-[1.5vmin] bottom-[1.5vmin] z-30 aspect-video w-[16vmin] overflow-hidden rounded-[1.2vmin] border-[0.4vmin] border-ink bg-ink shadow-[0_0.6vmin_0_0_var(--color-ink)]"
     >
       <div ref={box} className="size-full" />
     </div>

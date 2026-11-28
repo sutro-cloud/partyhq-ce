@@ -9,45 +9,14 @@ export const GAME_TYPES = ['countdown', 'stopwatch', 'guess', 'roundrobin', 'hot
 export const GameType = z.enum(GAME_TYPES);
 export type GameType = z.infer<typeof GameType>;
 
-export const GAME_TYPE_INFO: Record<GameType, { label: string; emoji: string; timeLabel: string; summary: string }> = {
-  countdown: {
-    label: 'Countdown',
-    emoji: '⏳',
-    timeLabel: 'Countdown length',
-    summary: 'The timer counts down and the game ends at zero. Tap each team when it finishes.',
-  },
-  stopwatch: {
-    label: 'Stopwatch',
-    emoji: '⏱️',
-    timeLabel: 'Time limit',
-    summary: 'The timer counts up from zero and the game ends at the time limit. Tap each team when it finishes.',
-  },
-  guess: {
-    label: 'Guess the word',
-    emoji: '🗣️',
-    timeLabel: 'Time per team',
-    summary: 'Teams take turns. Draw a word for each team; it shows on the TV, and their stopwatch runs until they guess it or time runs out. The fastest guess wins.',
-  },
-  roundrobin: {
-    label: 'Round robin',
-    emoji: '🤼',
-    timeLabel: 'Time per match',
-    summary: 'Every team plays every other team, two at a time. Tap the winner of each match; the most wins takes 1st, and faster wins break ties.',
-  },
-  hotpotato: {
-    label: 'Hot potato',
-    emoji: '🥔',
-    timeLabel: 'Music plays up to',
-    summary:
-      "Everybody plays. The song stops at a random moment, up to this long; tap whoever is out, then resume. A team is out when all its players are, and the last team standing takes 1st.",
-  },
-  randomaction: {
-    label: 'Random action',
-    emoji: '🎲',
-    timeLabel: 'Time',
-    summary:
-      'Everybody plays. Tap Show action to put a random action from your list on the TV; the same one can come up again. Tap whoever is out; a team is out when all its players are, and the last team standing takes 1st.',
-  },
+/** What a game type looks like; its name and explanation are in each language's catalog (`gameTypes`). */
+export const GAME_TYPE_INFO: Record<GameType, { emoji: string }> = {
+  countdown: { emoji: '⏳' },
+  stopwatch: { emoji: '⏱️' },
+  guess: { emoji: '🗣️' },
+  roundrobin: { emoji: '🤼' },
+  hotpotato: { emoji: '🥔' },
+  randomaction: { emoji: '🎲' },
 };
 
 /**
@@ -118,10 +87,20 @@ export const Checkpoint = z.object({
 });
 export type Checkpoint = z.infer<typeof Checkpoint>;
 
-/** Words and phrases for a Guess the word game. */
+/** Words and phrases for a Guess the word game, or a Random action game's actions and throw-off words. */
 export const WORD_MAX = 80;
-export const WORD_POOL_MAX = 500;
+/** The most words or phrases a Guess the word game holds. */
+export const GUESS_WORDS_MAX = 100;
+/** The most actions a Random action game holds, and the most throw-off words. */
+export const ACTIONS_MAX = 20;
+/** The longest list any game holds; each game type has its own, smaller or equal (`wordLimits`). */
+export const WORD_POOL_MAX = GUESS_WORDS_MAX;
 export const WordPool = z.array(z.string().trim().min(1).max(WORD_MAX)).max(WORD_POOL_MAX);
+
+/** How long a game's word list and throw-off list can be. Types that use neither keep Guess the word's limit. */
+export function wordLimits(type: GameType): { words: number; decoys: number } {
+  return type === 'randomaction' ? { words: ACTIONS_MAX, decoys: ACTIONS_MAX } : { words: GUESS_WORDS_MAX, decoys: ACTIONS_MAX };
+}
 
 /**
  * Whether every team plays at once, or one team at a time with its own timer. Round robin ignores
@@ -131,23 +110,22 @@ export const PLAY_MODES = ['together', 'turns'] as const;
 export const PlayMode = z.enum(PLAY_MODES);
 export type PlayMode = z.infer<typeof PlayMode>;
 
-export const PLAY_MODE_INFO: Record<PlayMode, { label: string; summary: string }> = {
-  together: { label: 'All at once', summary: 'Every team plays at the same time against one clock.' },
-  turns: { label: 'One at a time', summary: 'Teams take turns, each with its own clock. Start each turn from the remote.' },
-};
 
 /** Guess the word started out one team at a time; the others all at once. */
 export const defaultPlayMode = (type: GameType): PlayMode => (type === 'guess' ? 'turns' : 'together');
+
+/**
+ * Whether the TV plays the game's animation. Only games on a shared clock do: a turn of Guess the word shows the word
+ * instead, and round robin and elimination games have screens of their own.
+ */
+export const hasAnimation = (type: GameType, playMode: PlayMode): boolean =>
+  type === 'countdown' || type === 'stopwatch' || (type === 'guess' && playMode === 'together');
 
 /** Whether finishing first is good (a race) or bad (the first team out, say). */
 export const CHECKPOINT_RANKINGS = ['first-wins', 'first-loses'] as const;
 export const CheckpointRanking = z.enum(CHECKPOINT_RANKINGS);
 export type CheckpointRanking = z.infer<typeof CheckpointRanking>;
 
-export const CHECKPOINT_RANKING_INFO: Record<CheckpointRanking, { label: string; summary: string }> = {
-  'first-wins': { label: 'First to finish wins', summary: 'The first team to finish is 1st, the next is 2nd, and so on.' },
-  'first-loses': { label: 'First to finish loses', summary: 'The first team to finish (or drop out) is last; the teams still going at the end share 1st.' },
-};
 
 
 

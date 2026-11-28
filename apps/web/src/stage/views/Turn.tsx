@@ -3,6 +3,7 @@ import { AnimatePresence, motion, useAnimate } from 'motion/react';
 import { useEffect, useRef, useState } from 'react';
 import { useServerNow } from '../../api/live.ts';
 import { lineup } from '../../api/queries.ts';
+import { useT } from '../../i18n/index.ts';
 import { sounds } from '../../lib/audio.ts';
 import { textOn } from '../../lib/color.ts';
 import { cn } from '../../ui/cn.ts';
@@ -38,6 +39,7 @@ function TurnSong({ song, state }: { song: Song; state: TurnState }) {
 }
 
 function GuessView({ state, show, tv, game }: GameViewProps<TurnState>) {
+  const t = useT();
   const now = useServerNow(100);
   const clock = turnClock(state, now);
   const teamId = state.rounds[state.index]![0]!;
@@ -92,7 +94,7 @@ function GuessView({ state, show, tv, game }: GameViewProps<TurnState>) {
         style={{ background: color, color: textOn(color) }}
       >
         <span aria-hidden>{team.emoji}</span>
-        {team.name}'s turn
+        {t.stage.turn.teamTurn(team.name)}
       </motion.div>
 
       {tv && players.length > 0 && (
@@ -113,8 +115,8 @@ function GuessView({ state, show, tv, game }: GameViewProps<TurnState>) {
               exit={{ opacity: 0, y: -30 }}
               className={cn('text-center font-display text-cream ink-outline', tv ? 'text-[7vmin] leading-tight' : 'text-2xl')}
             >
-              🙈 Guesser, turn away from the screen!
-              <p className={cn('font-sans font-semibold ink-outline-thin', tv ? 'mt-[1.5vmin] text-[3.4vmin]' : 'mt-1 text-base')}>The host is drawing a word…</p>
+              🙈 {t.stage.turn.guesserTurnAway}
+              <p className={cn('font-sans font-semibold ink-outline-thin', tv ? 'mt-[1.5vmin] text-[3.4vmin]' : 'mt-1 text-base')}>{t.stage.turn.hostDrawingWord}</p>
             </motion.div>
           ) : (
             <motion.div
@@ -133,7 +135,7 @@ function GuessView({ state, show, tv, game }: GameViewProps<TurnState>) {
             >
               {tv ? (
                 <>
-                  <span className="font-sans text-[3vmin] font-bold tracking-wide text-ink-soft uppercase">{timeup ? "Time's up! The word was" : 'The word is'}</span>
+                  <span className="font-sans text-[3vmin] font-bold tracking-wide text-ink-soft uppercase">{timeup ? t.stage.turn.timeUpWordWas : t.stage.turn.wordIs}</span>
                   <span className={cn('leading-[1.05] break-words', state.word.length > 18 ? 'text-[9vmin]' : 'text-[14vmin]')}>{state.word}</span>
                 </>
               ) : (
@@ -141,8 +143,8 @@ function GuessView({ state, show, tv, game }: GameViewProps<TurnState>) {
                   <span className="text-4xl" aria-hidden>
                     🤫
                   </span>
-                  <span className="text-xl">{timeup ? "Time's up!" : 'The word is on the TV'}</span>
-                  <span className="font-sans text-sm font-semibold text-ink-soft">Phones never show it, so the guesser can't peek.</span>
+                  <span className="text-xl">{timeup ? t.stage.turn.timeUp : t.stage.turn.wordOnTv}</span>
+                  <span className="font-sans text-sm font-semibold text-ink-soft">{t.stage.turn.phonesNeverShow}</span>
                 </>
               )}
             </motion.div>

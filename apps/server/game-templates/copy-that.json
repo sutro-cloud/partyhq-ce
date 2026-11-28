@@ -1,10 +1,76 @@
 {
   "name": "Copy that!",
   "emoji": "🧠",
-  "tagline": "",
   "instructions": "A hidden pyramid of 10 cups, 4 levels, and 4 different colors will be revealed for 5 seconds.\nMemorize the position of each color!\nOnce hidden again, you'll have 1 minute to recreate the exact pyramid.\n\n🥇 1st Place: Most cups in the correct positions.\n🥈 2nd Place: Second most accurate.\n🥉 3rd Place: Third most accurate.\n\nTiebreaker: If teams have the same score, the fastest to finish wins!",
   "type": "countdown",
   "playMode": "together",
+  "playersPerTeam": 1,
+  "materials": [
+    {
+      "name": "A table",
+      "perTeam": false,
+      "translations": {
+        "es": "Una mesa",
+        "de": "Ein Tisch",
+        "fr": "Une table",
+        "pt": "Uma mesa",
+        "ja": "テーブル",
+        "zh": "一张桌子",
+        "hi": "एक मेज़",
+        "ar": "طاولة",
+        "ru": "Стол"
+      },
+      "source": "dcz6qx"
+    },
+    {
+      "name": "4-level pyramid of 10 mixed-color cups",
+      "perTeam": false,
+      "translations": {
+        "es": "Una pirámide de 4 niveles con 10 vasos de distintos colores",
+        "de": "Eine 4-stufige Pyramide aus 10 verschiedenfarbigen Bechern",
+        "fr": "Une pyramide à 4 étages de 10 gobelets de différentes couleurs",
+        "pt": "Uma pirâmide de 4 níveis com 10 copos de várias cores",
+        "ja": "いろいろな色のカップ10個で作る4段のピラミッド",
+        "zh": "用10个不同颜色的杯子搭成的4层金字塔",
+        "hi": "अलग-अलग रंगों के 10 कपों से बना 4 स्तरों का पिरामिड",
+        "ar": "هرم من 4 مستويات مكوّن من 10 أكواب بألوان مختلفة",
+        "ru": "Пирамида в 4 уровня из 10 разноцветных стаканчиков"
+      },
+      "source": "gyqx7z"
+    },
+    {
+      "name": "Cover to hide the pyramid",
+      "perTeam": false,
+      "translations": {
+        "es": "Una cubierta para ocultar la pirámide",
+        "de": "Eine Abdeckung, um die Pyramide zu verstecken",
+        "fr": "Une couverture pour cacher la pyramide",
+        "pt": "Uma cobertura para esconder a pirâmide",
+        "ja": "ピラミッドを隠すための覆い",
+        "zh": "用来遮住金字塔的盖布",
+        "hi": "पिरामिड को छिपाने के लिए एक ढकने वाला कपड़ा",
+        "ar": "غطاء لإخفاء الهرم",
+        "ru": "Покрывало, чтобы спрятать пирамиду"
+      },
+      "source": "1sv4n9x"
+    },
+    {
+      "name": "12 cups, 3 of each color",
+      "perTeam": true,
+      "translations": {
+        "es": "12 vasos, 3 de cada color",
+        "de": "12 Becher, 3 von jeder Farbe",
+        "fr": "12 gobelets, 3 de chaque couleur",
+        "pt": "12 copos, 3 de cada cor",
+        "ja": "カップ12個、各色3個ずつ",
+        "zh": "12个杯子，每种颜色3个",
+        "hi": "12 कप, हर रंग के 3",
+        "ar": "12 كوبًا، 3 من كل لون",
+        "ru": "12 стаканчиков, по 3 каждого цвета"
+      },
+      "source": "2dl46e"
+    }
+  ],
   "durationSec": 60,
   "ranking": "first-wins",
   "words": [],
@@ -13,5 +79,52 @@
   "tags": [
     "memory",
     "cups"
-  ]
+  ],
+  "translations": {
+    "es": {
+      "name": "¡Cópialo!",
+      "instructions": "Se mostrará durante 5 segundos una pirámide oculta de 10 vasos, con 4 niveles y 4 colores diferentes.\n¡Memoriza la posición de cada color!\nCuando vuelva a ocultarse, tendrás 1 minuto para recrear la pirámide exactamente igual.\n\n🥇 1.er puesto: Más vasos en la posición correcta.\n🥈 2.º puesto: Segundo equipo más preciso.\n🥉 3.er puesto: Tercer equipo más preciso.\n\nDesempate: Si varios equipos tienen la misma puntuación, ¡gana el que termine más rápido!",
+      "source": "r666bi"
+    },
+    "de": {
+      "name": "Kopier das!",
+      "instructions": "Eine versteckte Pyramide aus 10 Bechern, mit 4 Ebenen und 4 verschiedenen Farben, wird für 5 Sekunden gezeigt.\nMerkt euch die Position jeder Farbe!\nSobald sie wieder versteckt ist, habt ihr 1 Minute Zeit, die Pyramide genau nachzubauen.\n\n🥇 1. Platz: Die meisten Becher an der richtigen Position.\n🥈 2. Platz: Das Team mit dem zweitgenauesten Ergebnis.\n🥉 3. Platz: Das Team mit dem drittgenauesten Ergebnis.\n\nBei Gleichstand: Haben Teams die gleiche Punktzahl, gewinnt das Team, das am schnellsten fertig ist!",
+      "source": "r666bi"
+    },
+    "fr": {
+      "name": "À copier !",
+      "instructions": "Une pyramide cachée de 10 gobelets, sur 4 niveaux et de 4 couleurs différentes, sera dévoilée pendant 5 secondes.\nMémorisez la position de chaque couleur !\nUne fois la pyramide de nouveau cachée, vous aurez 1 minute pour la reproduire à l'identique.\n\n🥇 1re place : Le plus de gobelets bien placés.\n🥈 2e place : Deuxième équipe la plus précise.\n🥉 3e place : Troisième équipe la plus précise.\n\nEn cas d'égalité : Si des équipes ont le même score, la plus rapide à terminer gagne !",
+      "source": "r666bi"
+    },
+    "pt": {
+      "name": "Copie isso!",
+      "instructions": "Uma pirâmide escondida de 10 copos, com 4 níveis e 4 cores diferentes, será revelada por 5 segundos.\nMemorize a posição de cada cor!\nQuando ela for escondida novamente, você terá 1 minuto para recriar a pirâmide exatamente igual.\n\n🥇 1º lugar: Mais copos nas posições corretas.\n🥈 2º lugar: Segunda equipe mais precisa.\n🥉 3º lugar: Terceira equipe mais precisa.\n\nDesempate: Se as equipes tiverem a mesma pontuação, vence a que terminar mais rápido!",
+      "source": "r666bi"
+    },
+    "ja": {
+      "name": "そのままコピー！",
+      "instructions": "10個のカップを4段に積んだ、4色の隠されたピラミッドが5秒間だけ公開されます。\nそれぞれの色の位置を覚えよう！\n再び隠されたら、1分以内にまったく同じピラミッドを作ろう。\n\n🥇 1位：正しい位置に置けたカップが最も多いチーム。\n🥈 2位：正しい位置に置けたカップが2番目に多いチーム。\n🥉 3位：正しい位置に置けたカップが3番目に多いチーム。\n\n同点の場合：同じ得点のチームがいたら、早く完成させたチームの勝ち！",
+      "source": "r666bi"
+    },
+    "zh": {
+      "name": "照着复制！",
+      "instructions": "一个由10个杯子组成的隐藏金字塔将展示5秒，金字塔有4层、4种不同的颜色。\n记住每种颜色的位置！\n金字塔再次被遮住后，你们有1分钟的时间，一模一样地把它搭出来。\n\n🥇 第1名：放对位置的杯子最多。\n🥈 第2名：放对位置的杯子第二多。\n🥉 第3名：放对位置的杯子第三多。\n\n平分决胜：如果队伍得分相同，最快完成的队伍获胜！",
+      "source": "r666bi"
+    },
+    "hi": {
+      "name": "बिल्कुल वैसा ही बनाओ!",
+      "instructions": "10 कपों का एक छिपा हुआ पिरामिड 5 सेकंड के लिए दिखाया जाएगा। इसमें 4 स्तर और 4 अलग-अलग रंग हैं।\nहर रंग की जगह याद कर लो!\nजब पिरामिड फिर से छिपा दिया जाएगा, तो उसे बिल्कुल वैसा ही बनाने के लिए तुम्हारे पास 1 मिनट होगा।\n\n🥇 1ला स्थान: सबसे ज़्यादा कप सही जगह पर।\n🥈 2रा स्थान: दूसरी सबसे सटीक टीम।\n🥉 3रा स्थान: तीसरी सबसे सटीक टीम।\n\nबराबरी होने पर: अगर टीमों के अंक बराबर हों, तो सबसे जल्दी पूरा करने वाली टीम जीतेगी!",
+      "source": "r666bi"
+    },
+    "ar": {
+      "name": "انسخه تمامًا!",
+      "instructions": "سيُكشف لمدة 5 ثوانٍ عن هرم مخفي من 10 أكواب، يتكوّن من 4 مستويات و4 ألوان مختلفة.\nاحفظوا موقع كل لون!\nبمجرد إخفائه مجددًا، سيكون لديكم 1 دقيقة لإعادة بناء الهرم كما كان تمامًا.\n\n🥇 المركز 1: أكبر عدد من الأكواب في أماكنها الصحيحة.\n🥈 المركز 2: ثاني فريق من حيث الدقة.\n🥉 المركز 3: ثالث فريق من حيث الدقة.\n\nحسم التعادل: إذا تساوت نقاط الفرق، يفوز الفريق الأسرع في الانتهاء!",
+      "source": "r666bi"
+    },
+    "ru": {
+      "name": "Повтори в точности!",
+      "instructions": "Вам на 5 секунд покажут спрятанную пирамиду из 10 стаканчиков: 4 уровня и 4 разных цвета.\nЗапомните, где находится каждый цвет!\nКогда пирамиду снова спрячут, у вас будет 1 минута, чтобы в точности её повторить.\n\n🥇 1-е место: Больше всех стаканчиков на правильных местах.\n🥈 2-е место: Вторая команда по точности.\n🥉 3-е место: Третья команда по точности.\n\nПри равенстве: Если команды набрали одинаковое количество очков, побеждает та, что закончила быстрее!",
+      "source": "r666bi"
+    }
+  }
 }

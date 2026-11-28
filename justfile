@@ -35,6 +35,10 @@ set-password email:
     [[ $password == "$again" ]] || { echo "The two passwords don't match. Nothing changed."; exit 1; }
     NEW_PASSWORD=$password pnpm --silent --filter @playgiving/admin-server set-password "{{email}}"
 
+# Translate the game library's new or edited templates into every language (uses OPENAI_API_KEY; safe to rerun)
+translate-library *args:
+    @pnpm --silent --filter @playgiving/server translate-library {{args}}
+
 # Load teams, players, and games from a JSON file into the running app (safe to rerun)
 seed room file="seed/party.json":
     @pnpm --silent --filter @playgiving/server seed "{{room}}" "{{justfile_directory()}}/{{file}}"

@@ -1,19 +1,15 @@
-import type { Song, SongAudio } from '@playgiving/shared';
+import type { Song } from '@playgiving/shared';
 import { Link2, MonitorPlay, Music, Trash2 } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
+import { getI18n, useT } from '../i18n/index.ts';
 import { Button } from './Button.tsx';
 import { cn } from './cn.ts';
 import { ErrorNote, TextInput } from './fields.tsx';
 import { FileDrop } from './FileDrop.tsx';
 
-const AUDIO_NOTE = {
-  downloading: () => 'Getting the audio from YouTube…',
-  ready: () => 'Audio downloaded: plays from the party server.',
-  failed: (audio: SongAudio) => `${audio.state === 'failed' ? audio.error : ''} Until then it plays in YouTube's player in the TV's corner.`,
-} satisfies Record<SongAudio['state'], (audio: SongAudio) => string>;
-
 /** A song as it reads to the host: an uploaded file's name, or a YouTube video and whether its audio is here. */
 export function SongPreview({ song }: { song: Song }) {
+  const t = useT();
   if (song.kind === 'file') {
     return (
       <>
@@ -28,9 +24,9 @@ export function SongPreview({ song }: { song: Song }) {
       <span className="min-w-0">
         <span className="flex items-center gap-1.5 font-display text-lg">
           <MonitorPlay className="size-5" strokeWidth={2.5} />
-          YouTube video
+          {t.ui.song.youtubeVideo}
         </span>
-        <span className={cn('block text-sm', song.audio.state === 'failed' ? 'font-semibold text-cranberry' : 'text-ink-soft')}>{AUDIO_NOTE[song.audio.state](song.audio)}</span>
+        <span className={cn('block text-sm', song.audio.state === 'failed' ? 'font-semibold text-cranberry' : 'text-ink-soft')}>{song.audio.state === 'downloading' ? t.ui.song.audioDownloading : song.audio.state === 'ready' ? t.ui.song.audioReady : t.ui.song.audioFailed(getI18n().stored(song.audio.error))}</span>
       </span>
     </a>
   );
@@ -57,6 +53,7 @@ export function SongPicker({
   onLink: (url: string, done: () => void) => void;
   onRemove: () => void;
 }) {
+  const t = useT();
   const [link, setLink] = useState('');
   const submit = (event: FormEvent) => {
     event.preventDefault();
@@ -75,8 +72,8 @@ export function SongPicker({
       )}
       <FileDrop
         kind="music"
-        label={song ? 'Upload a different song' : 'Upload a song'}
-        hint="MP3, M4A, MP4, WAV or OGG."
+        label={song ? t.ui.song.uploadDifferent : t.ui.song.upload}
+        hint={t.ui.song.formats}
         icon={<Music className="size-6" strokeWidth={2.75} />}
         busy={busy}
         onFile={onFile}
@@ -86,13 +83,13 @@ export function SongPicker({
         <TextInput
           value={link}
           onChange={(e) => setLink(e.target.value)}
-          placeholder="…or paste a YouTube link"
-          aria-label="YouTube link for the song"
+          placeholder={t.ui.song.linkPlaceholder}
+          aria-label={t.ui.song.linkLabel}
           className="min-w-0 flex-1"
         />
         <Button type="submit" variant="plain" disabled={busy || !link.trim()}>
           <Link2 className="size-5" strokeWidth={2.75} />
-          Use link
+          {t.ui.song.useLink}
         </Button>
       </form>
       <ErrorNote error={error} />

@@ -3,6 +3,7 @@ import { motion } from 'motion/react';
 import { useEffect, useState } from 'react';
 import { textOn } from '../../lib/color.ts';
 import { cn } from '../../ui/cn.ts';
+import { useT } from '../../i18n/index.ts';
 
 const STEP_MS = 1600;
 /** The schedule replays after a beat on the finished picture. */
@@ -13,6 +14,7 @@ const REST_STEPS = 2;
  * circle, and the animation walks through the real schedule, joining each pair as they meet.
  */
 export function RoundRobinExplainer({ teams, durationSec }: { teams: Team[]; durationSec: number }) {
+  const t = useT();
   const schedule = roundRobinSchedule(teams.map((t) => t.id));
   const [step, setStep] = useState(0);
   useEffect(() => {
@@ -24,7 +26,7 @@ export function RoundRobinExplainer({ teams, durationSec }: { teams: Team[]; dur
   if (teams.length < 2) {
     return (
       <p className="rounded-2xl border-2 border-dashed border-ink/40 bg-paper px-3 py-2 font-semibold text-ink-soft">
-        A round robin needs at least two teams in this game. Add teams, or change who plays.
+        {t.remote.roundRobin.needTwoTeams}
       </p>
     );
   }
@@ -40,9 +42,9 @@ export function RoundRobinExplainer({ teams, durationSec }: { teams: Team[]; dur
   const total = formatClock(matches * durationSec * 1000);
 
   return (
-    <div className="flex flex-col gap-3 rounded-2xl border-[3px] border-ink bg-paper p-3" aria-label="How the round robin will run">
+    <div className="flex flex-col gap-3 rounded-2xl border-[3px] border-ink bg-paper p-3" aria-label={t.remote.roundRobin.ariaLabel}>
       <p className="font-semibold">
-        {teams.length} teams → {matches} match{matches === 1 ? '' : 'es'}. Each team plays {teams.length - 1}. Up to {total} in all.
+        {t.remote.roundRobin.summary(teams.length, matches, teams.length - 1, total)}
       </p>
       <div className="relative mx-auto aspect-square w-full max-w-72">
         <svg viewBox="0 0 100 100" className="absolute inset-0 size-full" aria-hidden>
@@ -90,7 +92,7 @@ export function RoundRobinExplainer({ teams, durationSec }: { teams: Team[]; dur
             animate={{ scale: 1, rotate: 0 }}
             transition={{ type: 'spring', stiffness: 420, damping: 14 }}
           >
-            VS
+            {t.remote.roundRobin.versus}
           </motion.span>
         )}
       </div>
@@ -102,15 +104,15 @@ export function RoundRobinExplainer({ teams, durationSec }: { teams: Team[]; dur
               key={`${a}-${b}`}
               className={cn('flex items-center gap-2 rounded-xl px-2 py-1 text-sm font-semibold transition-colors', i === current ? 'bg-gold' : 'text-ink-soft')}
             >
-              <span className="w-16 shrink-0 font-display">Match {i + 1}</span>
+              <span className="w-16 shrink-0 font-display">{t.remote.roundRobin.matchNumber(i + 1)}</span>
               <span className="truncate">
-                {ta.emoji} {ta.name} vs {tb.emoji} {tb.name}
+                {t.remote.roundRobin.matchup(`${ta.emoji} ${ta.name}`, `${tb.emoji} ${tb.name}`)}
               </span>
             </li>
           );
         })}
       </ol>
-      <p className="text-sm text-ink-soft">The most match wins takes 1st. Teams with the same number of wins are split by their total winning time: faster wins rank higher.</p>
+      <p className="text-sm text-ink-soft">{t.remote.roundRobin.rule}</p>
     </div>
   );
 }

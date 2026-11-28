@@ -68,13 +68,13 @@ export const build: SceneFactory = ({ stage, teams, getClock }) => {
     const packing = packTeams(
       teams.map((team) => team.characters.length),
       { x: w * 0.02, y: h * 0.52, w: w * 0.96, h: h * 0.465 },
-      { topRoom: BODY_HEIGHT, rowPitch: ROW_CLEAR, bottomRoom: TAG_HEIGHT + 0.2, maxHeadPx: Math.min(150, h * 0.17), singleRow: true },
+      { topRoom: BODY_HEIGHT, rowPitch: ROW_CLEAR, bottomRoom: TAG_HEIGHT + 0.2, maxHeadPx: Math.min(170, h * 0.2), singleRow: true, cellW: 1.15 },
     );
     headPx = packing.headPx;
     const backFeet = Math.min(...packing.zones.flatMap((zone) => zone.slots.map((slot) => slot.y)), h * 0.9);
     const tableTop = backFeet - headPx * (BODY_HEIGHT + 0.14);
     const zoneW = packing.zones[0]?.w ?? w;
-    const cupW = Math.min((zoneW * 0.8) / ROWS[0]!, (tableTop - h * 0.05) / (ROWS.length * 0.8), headPx * 1.15);
+    const cupW = Math.min((zoneW * 0.8) / ROWS[0]!, (tableTop - h * 0.05) / (ROWS.length * 0.8), headPx * 0.6);
     cup = { w: cupW, h: cupW * 0.8 };
 
     floor.clear().rect(0, tableTop, w, h - tableTop).fill(FLOOR).rect(0, tableTop - 2, w, 0).fill(INK);

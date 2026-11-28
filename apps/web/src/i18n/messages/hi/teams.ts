@@ -1,0 +1,32 @@
+import type { Catalog } from '../en/index.ts';
+
+export const teams: Catalog['teams'] = {
+  needMoreTeams: (players: number, teams: number, max: number) => `${players} खिलाड़ियों को फेंटने के लिए कम से कम ${teams} टीमें चाहिए: एक टीम में ज़्यादा से ज़्यादा ${max} खिलाड़ी होते हैं।`,
+  shuffleConfirm: {
+    title: 'टीमें फेंटें?',
+    body: 'हर खिलाड़ी किसी रैंडम टीम में जाएगा, और टीमें बराबर रहेंगी। अभी की टीमें मिट जाएँगी।',
+    confirm: 'फेंटें',
+  },
+  title: 'टीमें',
+  addTeam: 'टीम',
+  shuffle: 'बराबर बाँटकर मिलाएँ',
+  emptyTitle: 'अभी कोई टीम नहीं',
+  emptyBody: 'कुछ टीमें बनाइए, फिर खिलाड़ियों को खींचकर डालिए या मिला दीजिए।',
+  unassigned: 'बिना टीम वाले',
+  dropHere: 'खिलाड़ियों को यहाँ छोड़ें',
+  noTeam: 'कोई टीम नहीं',
+  moveToTeam: (player) => `${player} को किसी टीम में ले जाएँ`,
+  editTeam: (team) => `${team} बदलें`,
+  editSheetTitle: 'टीम बदलें',
+  newSheetTitle: 'नई टीम',
+  nameFallback: 'टीम का नाम',
+  teamName: 'टीम का नाम',
+  teamNamePlaceholder: 'चटनी एक्सप्रेस',
+  color: 'रंग',
+  colorSwatch: (hex) => `रंग ${hex}`,
+  mascot: 'मैस्कॉट',
+  customMascot: 'अपना मैस्कॉट इमोजी',
+  saveTeam: 'टीम सेव करें',
+  createTeam: 'टीम बनाएँ',
+  deleteTeam: 'टीम डिलीट करें',
+};

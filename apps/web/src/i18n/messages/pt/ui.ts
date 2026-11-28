@@ -1,0 +1,35 @@
+import type { Catalog } from '../en/index.ts';
+
+export const ui: Catalog['ui'] = {
+  moreAbout: (label: string) => `Mais sobre ${label}`,
+  clearSearch: 'Limpar a busca',
+  warmingUp: 'Esquentando o forno…',
+  pin: 'PIN',
+  clearPin: 'Limpar',
+  deleteLastDigit: 'Apagar o último dígito',
+  uploading: 'Enviando…',
+  fileTypeUnsupported: (type) => `Esse tipo de arquivo (${type}) não é aceito aqui.`,
+  fileTooBig: (megabytes) => `Esse arquivo passa de ${megabytes} MB.`,
+  filesSkipped: (skipped, total, reason) => `${skipped} de ${total} ignorados: ${reason}`,
+  emoji: {
+    use: (emoji) => `Usar ${emoji}`,
+    more: 'Mais emojis',
+    pick: (what) => `Escolher ${what.toLowerCase()}`,
+    loading: 'Carregando emojis…',
+    searchPlaceholder: 'Buscar: troféu, torta, bola…',
+    noMatch: (search) => `Nenhum emoji para “${search}”`,
+    tapToPick: 'Toque em um emoji para escolher.',
+  },
+  song: {
+    youtubeVideo: 'Vídeo do YouTube',
+    audioDownloading: 'Pegando o áudio do YouTube…',
+    audioReady: 'Áudio baixado: toca direto do servidor da festa.',
+    audioFailed: (reason) => `${reason} Enquanto isso, toca no player do YouTube, no canto da TV.`,
+    uploadDifferent: 'Enviar outra música',
+    upload: 'Enviar uma música',
+    formats: 'MP3, M4A, MP4, WAV ou OGG.',
+    linkPlaceholder: '…ou cole um link do YouTube',
+    linkLabel: 'Link do YouTube da música',
+    useLink: 'Usar link',
+  },
+};

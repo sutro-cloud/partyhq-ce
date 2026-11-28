@@ -3,7 +3,7 @@ import { createWriteStream, mkdirSync } from 'node:fs';
 import { readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { pipeline } from 'node:stream/promises';
-import { isAcceptedUpload, UPLOAD_KINDS, type UploadKind } from '@playgiving/shared';
+import { isAcceptedUpload, UPLOAD_KINDS, type UploadKind, msg } from '@playgiving/shared';
 import type { FastifyRequest } from 'fastify';
 import { headSheetFiles } from '../avatar/heads.ts';
 import { HttpError } from '../http-error.ts';
@@ -75,11 +75,11 @@ export class Uploads {
     const part = await req.file({ limits: { fileSize: maxBytes, files: 1 } });
     if (!part || part.fieldname !== 'file') {
       part?.file.resume();
-      throw new HttpError(400, 'Attach the file in a form field named "file".');
+      throw new HttpError(400, msg('attachFile'));
     }
     if (!isAcceptedUpload(kind, part.mimetype)) {
       part.file.resume();
-      throw new HttpError(415, `Unsupported ${kind} file type: ${part.mimetype || 'unknown'}.`);
+      throw new HttpError(415, msg('unsupportedFileType', { type: part.mimetype || 'unknown' }));
     }
 
     const { relPath, absPath } = this.target(kind, part.mimetype);
@@ -88,7 +88,7 @@ export class Uploads {
     } catch (error) {
       await rm(absPath, { force: true });
       if ((error as { code?: string }).code === 'FST_REQ_FILE_TOO_LARGE') {
-        throw new HttpError(413, `That file is too large (max ${Math.round(maxBytes / 1024 / 1024)} MB).`);
+        throw new HttpError(413, msg('fileTooLarge', { maxMb: Math.round(maxBytes / 1024 / 1024) }));
       }
       throw error;
     }

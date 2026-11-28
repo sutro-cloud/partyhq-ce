@@ -58,13 +58,14 @@ export const relay: SceneFactory = ({ stage, teams, getClock }) => {
   let geo = { top: 0, laneH: 0, headPx: 40, homes: [] as number[], dropX: 0, slots: [] as { x: number; y: number }[], ballPx: 10, tags: false };
 
   function layout(w: number, h: number): void {
-    const top = h * 0.08;
+    const top = h * 0.1;
     const laneH = (h - top) / lanes.length;
     const biggest = Math.max(1, ...lanes.map((lane) => lane.members.length));
     const room = (w * 0.3) / biggest;
-    const tagHead = laneH / (BODY_HEIGHT + TAG_HEIGHT + 0.15);
+    // Runners may stand a little taller than their lane, heads over the lane behind, to be bigger on the TV.
+    const tagHead = laneH / (BODY_HEIGHT * 0.85 + TAG_HEIGHT + 0.1);
     const tags = tagHead >= MIN_TAG_HEAD_PX && room >= tagHead * 0.85;
-    const headPx = Math.min(tags ? tagHead : laneH / (BODY_HEIGHT + 0.15), w * 0.075, 150);
+    const headPx = Math.min(tags ? tagHead : laneH / (BODY_HEIGHT * 0.85 + 0.1), w * 0.085, 170);
     const spacing = Math.min(headPx * (tags ? 0.9 : 0.7), room);
     const gutter = Math.max(headPx * 0.9, w * 0.035);
     const front = gutter + headPx * 0.7 + (biggest - 1) * spacing;

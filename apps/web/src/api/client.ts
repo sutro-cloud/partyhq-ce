@@ -2,12 +2,14 @@ import {
   ApiError as ApiErrorBody,
   buildPath,
   buildQuery,
+  issueMessage,
   type PathParams,
   type RouteBody,
   type RouteDef,
   type RouteQuery,
   type RouteResponse,
 } from '@playgiving/shared';
+import { getI18n } from '../i18n/store.ts';
 
 export class ApiError extends Error {
   constructor(
@@ -39,10 +41,7 @@ function encodeBody(route: RouteDef, body: unknown): Pick<RequestInit, 'body' | 
     return { body: form };
   }
   const parsed = route.body.safeParse(body);
-  if (!parsed.success) {
-    const issue = parsed.error.issues[0];
-    throw new ApiError(400, issue?.message ?? 'That does not look right.');
-  }
+  if (!parsed.success) throw new ApiError(400, getI18n().message(issueMessage(parsed.error.issues[0]?.message)));
   return { body: JSON.stringify(parsed.data), headers: { 'content-type': 'application/json' } };
 }
 
@@ -54,25 +53,26 @@ export async function call<R extends RouteDef>(route: R, ...args: CallArgs<R>): 
 
   let response: Response;
   try {
-    response = await fetch(url, { method: route.method, credentials: 'same-origin', ...encoded });
+    // The server writes its messages in the language the app shows.
+    response = await fetch(url, { method: route.method, credentials: 'same-origin', ...encoded, headers: { ...encoded.headers, 'x-language': getI18n().language } });
   } catch {
-    throw new ApiError(0, "Can't reach the party server. Check the Wi-Fi.");
+    throw new ApiError(0, getI18n().t.common.errors.unreachable);
   }
 
   const payload: unknown = await response.json().catch(() => null);
   if (!response.ok) {
     const error = ApiErrorBody.safeParse(payload);
-    throw new ApiError(response.status, error.success ? error.data.error : `Something went wrong (${response.status}).`);
+    throw new ApiError(response.status, error.success ? error.data.error : getI18n().t.common.errors.status(response.status));
   }
 
   const parsed = route.response.safeParse(payload);
   if (!parsed.success) {
     console.error(`Contract drift on ${route.method} ${route.path}`, parsed.error.issues);
-    throw new ApiError(response.status, `The server sent an unexpected reply for ${route.method} ${route.path}.`);
+    throw new ApiError(response.status, getI18n().t.common.errors.contractDrift);
   }
   return parsed.data as RouteResponse<R>;
 }
 
 export function errorMessage(error: unknown): string {
-  return error instanceof Error ? error.message : 'Something went wrong.';
+  return error instanceof Error ? error.message : getI18n().t.common.errors.generic;
 }

@@ -244,6 +244,6 @@ describe('avatar generation', () => {
     const restarted = await buildApp({ config: t.config, db: t.db, avatarProvider: null, webDist: null, logger: false });
     await restarted.close();
     const row = t.db.select().from(players).where(eq(players.id, player.id)).get();
-    expect(row).toMatchObject({ avatarJobStatus: 'failed', avatarJobError: 'Interrupted by a server restart' });
+    expect(row).toMatchObject({ avatarJobStatus: 'failed', avatarJobError: 'avatarInterrupted' });
   });
 });

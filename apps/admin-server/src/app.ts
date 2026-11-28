@@ -5,7 +5,7 @@ import fastifyCookie from '@fastify/cookie';
 import fastifyRateLimit from '@fastify/rate-limit';
 import fastifyStatic from '@fastify/static';
 import { createLaunchToken, hashPassword, verifyPassword, type Db } from '@playgiving/db';
-import { adminRoutes } from '@playgiving/shared';
+import { adminRoutes, msg } from '@playgiving/shared';
 import Fastify, { type FastifyReply } from 'fastify';
 import {
   createAccountSession,
@@ -22,7 +22,7 @@ import {
 import { emailAllowed, REPO_ROOT, type AdminConfig } from './config.ts';
 import { googleSignIn, SignInError, type Pending } from './google.ts';
 import { createHandle } from './http.ts';
-import { HttpError } from './http-error.ts';
+import { HttpError, renderFor } from './http-error.ts';
 import { createRoom, deleteRoom, hostOf, listRooms, nameProblem, renameRoom, roomSummary, setHostPin } from './rooms.ts';
 
 export type BuildAdminAppOptions = {
@@ -36,7 +36,6 @@ export type BuildAdminAppOptions = {
 };
 
 const OK = { ok: true } as const;
-const NOT_ALLOWED = "That email isn't on the guest list for this site. Ask whoever runs it to add it.";
 // Checked when the email is unknown, so a miss takes as long as a wrong password.
 const decoyHash = hashPassword('not-a-real-password');
 const PENDING_COOKIE = 'pg_admin_signin';
@@ -53,11 +52,11 @@ export async function buildAdminApp({ config, db, fetch, webDist, logger = true 
   const cookieOptions = { path: '/', httpOnly: true, sameSite: 'lax', secure } as const;
 
   app.setErrorHandler((error: Error & { statusCode?: number }, req, reply) => {
-    if (error instanceof HttpError) return reply.code(error.status).send({ error: error.message });
+    if (error instanceof HttpError) return reply.code(error.status).send({ error: renderFor(req, error.msg), code: error.msg.key });
     const status = error.statusCode ?? 500;
-    if (status >= 400 && status < 500) return reply.code(status).send({ error: error.message });
+    if (status >= 400 && status < 500) return reply.code(status).send({ error: renderFor(req, msg('invalidRequest')), code: 'invalidRequest' });
     req.log.error(error);
-    return reply.code(500).send({ error: 'Something went wrong on the server.' });
+    return reply.code(500).send({ error: renderFor(req, msg('serverError')), code: 'serverError' });
   });
 
   await app.register(fastifyCookie);
@@ -114,12 +113,12 @@ export async function buildAdminApp({ config, db, fetch, webDist, logger = true 
     playUrl: config.playUrl,
   }));
 
-  const passwordsOff = () => new HttpError(403, 'Email sign-in is turned off on this server.');
+  const passwordsOff = () => new HttpError(403, msg('adminPasswordsOff'));
   handle(
     adminRoutes.signUp,
     async ({ body, reply }) => {
       if (!config.passwordAuth) throw passwordsOff();
-      if (!emailAllowed(config.allowedEmails, body.email)) throw new HttpError(403, NOT_ALLOWED);
+      if (!emailAllowed(config.allowedEmails, body.email)) throw new HttpError(403, msg('adminNotOnGuestList'));
       const account = await createPasswordAccount(db, body);
       startSession(reply, account.id);
       return { account: toAccount(account) };
@@ -133,7 +132,7 @@ export async function buildAdminApp({ config, db, fetch, webDist, logger = true 
       const account = passwordAccount(db, body.email);
       const valid = await verifyPassword(body.password, account?.passwordHash ?? (await decoyHash));
       // One message for every miss, so a guess cannot tell an unknown email from a wrong password.
-      if (!account || !valid || !emailAllowed(config.allowedEmails, account.email)) throw new HttpError(401, 'Wrong email or password.');
+      if (!account || !valid || !emailAllowed(config.allowedEmails, account.email)) throw new HttpError(401, msg('adminWrongCredentials'));
       touchLogin(db, account.id);
       startSession(reply, account.id);
       return { account: toAccount(account) };
@@ -149,9 +148,9 @@ export async function buildAdminApp({ config, db, fetch, webDist, logger = true 
   });
 
   handle(adminRoutes.listRooms, ({ account }) => listRooms(db, account.id));
-  handle(adminRoutes.checkRoomName, ({ body }) => {
-    const reason = nameProblem(db, body.name.trim().toLowerCase());
-    return { available: reason === null, reason };
+  handle(adminRoutes.checkRoomName, ({ req, body }) => {
+    const problem = nameProblem(db, body.name.trim().toLowerCase());
+    return { available: problem === null, reason: problem && renderFor(req, problem) };
   });
   handle(adminRoutes.createRoom, async ({ account, body }) => roomSummary(db, await createRoom(db, account, body), account.id));
   handle(adminRoutes.getRoom, ({ account, roomId }) => roomSummary(db, roomId, account.id));
@@ -169,14 +168,14 @@ export async function buildAdminApp({ config, db, fetch, webDist, logger = true 
   });
   handle(adminRoutes.launchRoom, ({ account, roomId, body }) => {
     const host = hostOf(db, roomId, account.id);
-    if (!host) throw new HttpError(409, 'This room has no host to sign in as.');
+    if (!host) throw new HttpError(409, msg('adminNoHostToSignInAs'));
     // The pass rides in the fragment, which browsers never send to a server or in a Referer.
     return { url: `${config.playUrl}/launch?to=${body.to}#${createLaunchToken(db, host.id)}` };
   });
 
   app.setNotFoundHandler(async (req, reply) => {
     const wantsPage = webRoot && req.method === 'GET' && !req.url.startsWith('/api');
-    if (!wantsPage) return reply.code(404).send({ error: 'Not found.' });
+    if (!wantsPage) return reply.code(404).send({ error: renderFor(req, msg('adminNotFound')), code: 'adminNotFound' });
     return reply
       .type('text/html')
       .header('cache-control', 'no-cache')

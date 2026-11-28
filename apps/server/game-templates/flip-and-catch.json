@@ -1,10 +1,60 @@
 {
   "name": "Flip & catch",
   "emoji": "🏓",
-  "tagline": "",
   "instructions": "Pick up a cup, flick the ball into the air, flip the cup, and catch the ball inside!\nMissed? Place the ball back on the upside-down cup and try again.\nKeep going until you've successfully flipped and caught all 9 balls!\n\n🥇 1st Place: First player to complete all 9 cups.\n🥈 2nd Place: Second player to finish.\n🥉 3rd Place: Third player to finish.\n\nTiebreaker: Tied players compete in a one-cup flip-off!",
   "type": "stopwatch",
   "playMode": "together",
+  "playersPerTeam": 1,
+  "materials": [
+    {
+      "name": "A table",
+      "perTeam": false,
+      "translations": {
+        "es": "Una mesa",
+        "de": "Ein Tisch",
+        "fr": "Une table",
+        "pt": "Uma mesa",
+        "ja": "テーブル1台",
+        "zh": "一张桌子",
+        "hi": "एक मेज़",
+        "ar": "طاولة",
+        "ru": "Стол"
+      },
+      "source": "dcz6qx"
+    },
+    {
+      "name": "9 cups",
+      "perTeam": true,
+      "translations": {
+        "es": "9 vasos",
+        "de": "9 Becher",
+        "fr": "9 gobelets",
+        "pt": "9 copos",
+        "ja": "カップ9個",
+        "zh": "9个杯子",
+        "hi": "9 कप",
+        "ar": "9 أكواب",
+        "ru": "9 стаканчиков"
+      },
+      "source": "1bm2mta"
+    },
+    {
+      "name": "9 balls",
+      "perTeam": true,
+      "translations": {
+        "es": "9 pelotas",
+        "de": "9 Bälle",
+        "fr": "9 balles",
+        "pt": "9 bolas",
+        "ja": "ボール9個",
+        "zh": "9个球",
+        "hi": "9 गेंदें",
+        "ar": "9 كرات",
+        "ru": "9 мячиков"
+      },
+      "source": "dxaz0j"
+    }
+  ],
   "durationSec": 300,
   "ranking": "first-wins",
   "words": [],
@@ -14,5 +64,52 @@
     "dexterity",
     "cups",
     "ping-pong-balls"
-  ]
+  ],
+  "translations": {
+    "es": {
+      "name": "Voltea y atrapa",
+      "instructions": "¡Toma un vaso, lanza la pelota al aire, voltea el vaso y atrapa la pelota dentro!\n¿Fallaste? Vuelve a colocar la pelota sobre el vaso boca abajo e inténtalo de nuevo.\n¡Sigue hasta voltear el vaso y atrapar las 9 pelotas!\n\n🥇 1.er lugar: La primera persona en completar los 9 vasos.\n🥈 2.º lugar: La segunda persona en terminar.\n🥉 3.er lugar: La tercera persona en terminar.\n\nDesempate: ¡Las personas empatadas se enfrentan en un duelo con un solo vaso!",
+      "source": "y5usd1"
+    },
+    "de": {
+      "name": "Drehen & Fangen",
+      "instructions": "Nimm einen Becher, schnipp den Ball in die Luft, dreh den Becher um und fang den Ball darin auf!\nDaneben? Leg den Ball zurück auf den umgedrehten Becher und versuch es noch mal.\nMach weiter, bis du alle 9 Bälle nach dem Umdrehen gefangen hast!\n\n🥇 1. Platz: Wer als Erstes alle 9 Becher schafft.\n🥈 2. Platz: Wer als Zweites fertig ist.\n🥉 3. Platz: Wer als Drittes fertig ist.\n\nGleichstand: Die gleichplatzierten Spieler treten in einem Duell mit nur einem Becher an!",
+      "source": "y5usd1"
+    },
+    "fr": {
+      "name": "Retourne et attrape",
+      "instructions": "Prends un gobelet, propulse la balle en l’air, retourne le gobelet et rattrape la balle dedans !\nRaté ? Replace la balle sur le gobelet retourné et réessaie.\nContinue jusqu’à avoir retourné le gobelet et attrapé les 9 balles !\n\n🥇 1re place : La première personne à réussir les 9 gobelets.\n🥈 2e place : La deuxième personne à finir.\n🥉 3e place : La troisième personne à finir.\n\nÉgalité : Les joueurs à égalité s’affrontent dans un duel avec un seul gobelet !",
+      "source": "y5usd1"
+    },
+    "pt": {
+      "name": "Vira e apanha",
+      "instructions": "Pega num copo, lança a bola ao ar, vira o copo e apanha a bola lá dentro!\nFalhaste? Volta a colocar a bola sobre o copo virado para baixo e tenta outra vez.\nContinua até virares o copo e apanhares as 9 bolas!\n\n🥇 1.º lugar: A primeira pessoa a completar os 9 copos.\n🥈 2.º lugar: A segunda pessoa a terminar.\n🥉 3.º lugar: A terceira pessoa a terminar.\n\nDesempate: As pessoas empatadas defrontam-se num duelo com apenas um copo!",
+      "source": "y5usd1"
+    },
+    "ja": {
+      "name": "ひっくり返してキャッチ",
+      "instructions": "カップを持ち、ボールを指ではじいて空中に飛ばし、カップをひっくり返して中でキャッチ！\n失敗したら、逆さまのカップの上にボールを戻して、もう一度挑戦しよう。\nカップをひっくり返して、9個すべてのボールをキャッチするまで続けよう！\n\n🥇 1位：9個すべてのカップを最初にクリアした人。\n🥈 2位：2番目にクリアした人。\n🥉 3位：3番目にクリアした人。\n\n同点決戦：同点の人たちがカップ1個でひっくり返し対決！",
+      "source": "y5usd1"
+    },
+    "zh": {
+      "name": "翻杯接球",
+      "instructions": "拿起杯子，把球弹向空中，翻转杯子，再用杯子接住球！\n没接住？把球放回倒扣的杯子上，再试一次。\n继续挑战，直到成功翻杯并接住全部9个球！\n\n🥇 第1名：第一个完成全部9个杯子的人。\n🥈 第2名：第二个完成的人。\n🥉 第3名：第三个完成的人。\n\n平局决胜：平局的玩家用一个杯子进行翻杯对决！",
+      "source": "y5usd1"
+    },
+    "hi": {
+      "name": "कप पलटो, गेंद पकड़ो",
+      "instructions": "एक कप उठाओ, गेंद को उछालकर हवा में भेजो, कप पलटो और गेंद को उसके अंदर पकड़ो!\nचूक गए? गेंद को उल्टे कप पर वापस रखो और फिर कोशिश करो।\nतब तक खेलते रहो जब तक कप पलटकर सभी 9 गेंदें पकड़ न लो!\n\n🥇 पहला स्थान: सभी 9 कप सबसे पहले पूरे करने वाला खिलाड़ी।\n🥈 दूसरा स्थान: दूसरे नंबर पर पूरा करने वाला खिलाड़ी।\n🥉 तीसरा स्थान: तीसरे नंबर पर पूरा करने वाला खिलाड़ी।\n\nबराबरी होने पर: बराबरी वाले खिलाड़ी एक कप से मुकाबला करेंगे!",
+      "source": "y5usd1"
+    },
+    "ar": {
+      "name": "اقلب والتقط",
+      "instructions": "أمسك كوبًا، وانفض الكرة في الهواء، ثم اقلب الكوب والتقط الكرة بداخله!\nلم تنجح؟ أعد الكرة فوق الكوب المقلوب وحاول مجددًا.\nواصل حتى تنجح في قلب الكوب والتقاط الكرات الـ9 كلها!\n\n🥇 المركز الأول: أول لاعب يُكمل الأكواب الـ9 كلها.\n🥈 المركز الثاني: ثاني لاعب ينتهي.\n🥉 المركز الثالث: ثالث لاعب ينتهي.\n\nحسم التعادل: يتنافس اللاعبون المتعادلون في مواجهة بكوب واحد!",
+      "source": "y5usd1"
+    },
+    "ru": {
+      "name": "Переверни и поймай",
+      "instructions": "Возьми стаканчик, щелчком подбрось шарик, переверни стаканчик и поймай шарик внутрь!\nНе получилось? Верни шарик на перевёрнутый стаканчик и попробуй ещё раз.\nПродолжай, пока не перевернёшь стаканчик и не поймаешь все 9 шариков!\n\n🥇 1-е место: Первый игрок, который справится со всеми 9 стаканчиками.\n🥈 2-е место: Второй игрок, который закончит.\n🥉 3-е место: Третий игрок, который закончит.\n\nПри ничьей: Игроки с одинаковым результатом соревнуются с одним стаканчиком!",
+      "source": "y5usd1"
+    }
+  }
 }

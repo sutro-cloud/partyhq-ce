@@ -1,10 +1,28 @@
 {
   "name": "Jump or Get Stuffed!",
   "emoji": "🦘",
-  "tagline": "",
   "instructions": "Jump RIGHT when you hear “TURKEY!”\nJump LEFT when you hear “GRAVY!”\nJump the wrong way? You're OUT!\n\n🥇 1st Place: Last team standing\n🥈 2nd Place: Second team eliminated\n🥉 3rd Place: First team eliminated",
   "type": "randomaction",
   "playMode": "together",
+  "playersPerTeam": 5,
+  "materials": [
+    {
+      "name": "Tape for a line on the floor",
+      "perTeam": false,
+      "translations": {
+        "es": "Cinta adhesiva para marcar una línea en el suelo",
+        "de": "Klebeband für eine Linie auf dem Boden",
+        "fr": "Du ruban adhésif pour tracer une ligne au sol",
+        "pt": "Fita adesiva para marcar uma linha no chão",
+        "ja": "床に線を引くためのテープ",
+        "zh": "用来在地板上贴一条线的胶带",
+        "hi": "फर्श पर लाइन बनाने के लिए टेप",
+        "ar": "شريط لاصق لعمل خط على الأرض",
+        "ru": "Клейкая лента для линии на полу"
+      },
+      "source": "vux1ac"
+    }
+  ],
   "durationSec": 60,
   "ranking": "first-wins",
   "words": [
@@ -20,5 +38,52 @@
   "tags": [
     "listening",
     "elimination"
-  ]
+  ],
+  "translations": {
+    "es": {
+      "name": "¡Salta o te rellenan!",
+      "instructions": "Salta a la DERECHA cuando oigas “TURKEY!”\nSalta a la IZQUIERDA cuando oigas “GRAVY!”\n¿Saltaste hacia el lado equivocado? ¡Estás FUERA!\n\n🥇 1.er puesto: Último equipo en pie\n🥈 2.º puesto: Segundo equipo eliminado\n🥉 3.er puesto: Primer equipo eliminado",
+      "source": "1df4nzu"
+    },
+    "de": {
+      "name": "Spring oder du wirst gefüllt!",
+      "instructions": "Spring nach RECHTS, wenn du “TURKEY!” hörst!\nSpring nach LINKS, wenn du “GRAVY!” hörst!\nIn die falsche Richtung gesprungen? Du bist RAUS!\n\n🥇 1. Platz: Das letzte Team im Spiel\n🥈 2. Platz: Das zweite ausgeschiedene Team\n🥉 3. Platz: Das erste ausgeschiedene Team",
+      "source": "1df4nzu"
+    },
+    "fr": {
+      "name": "Saute ou tu seras farci !",
+      "instructions": "Saute à DROITE quand tu entends “TURKEY!”\nSaute à GAUCHE quand tu entends “GRAVY!”\nTu as sauté du mauvais côté ? Tu es ÉLIMINÉ !\n\n🥇 1re place : Dernière équipe en jeu\n🥈 2e place : Deuxième équipe éliminée\n🥉 3e place : Première équipe éliminée",
+      "source": "1df4nzu"
+    },
+    "pt": {
+      "name": "Salte ou vire recheio!",
+      "instructions": "Salte para a DIREITA quando ouvir “TURKEY!”\nSalte para a ESQUERDA quando ouvir “GRAVY!”\nSaltou para o lado errado? Está FORA!\n\n🥇 1º lugar: Última equipe em jogo\n🥈 2º lugar: Segunda equipe eliminada\n🥉 3º lugar: Primeira equipe eliminada",
+      "source": "1df4nzu"
+    },
+    "ja": {
+      "name": "ジャンプしないと詰め物に！",
+      "instructions": "“TURKEY!”と聞こえたら右にジャンプ！\n“GRAVY!”と聞こえたら左にジャンプ！\n反対に跳んだら？脱落！\n\n🥇 1位：最後まで残ったチーム\n🥈 2位：2番目に脱落したチーム\n🥉 3位：最初に脱落したチーム",
+      "source": "1df4nzu"
+    },
+    "zh": {
+      "name": "快跳，不然就被塞馅啦！",
+      "instructions": "听到“TURKEY!”就向右跳！\n听到“GRAVY!”就向左跳！\n跳错方向了？你就出局啦！\n\n🥇 第1名：最后留在场上的队伍\n🥈 第2名：第二支被淘汰的队伍\n🥉 第3名：第一支被淘汰的队伍",
+      "source": "1df4nzu"
+    },
+    "hi": {
+      "name": "कूदो, वरना भर दिए जाओगे!",
+      "instructions": "“TURKEY!” सुनते ही दाईं ओर कूदो!\n“GRAVY!” सुनते ही बाईं ओर कूदो!\nगलत दिशा में कूदे? तुम बाहर हो!\n\n🥇 पहला स्थान: आखिर तक टिकी टीम\n🥈 दूसरा स्थान: दूसरी बाहर हुई टीम\n🥉 तीसरा स्थान: पहली बाहर हुई टीम",
+      "source": "1df4nzu"
+    },
+    "ar": {
+      "name": "اقفز وإلا صرت حشوة!",
+      "instructions": "اقفز إلى اليمين عندما تسمع “TURKEY!”\nاقفز إلى اليسار عندما تسمع “GRAVY!”\nقفزت في الاتجاه الخطأ؟ أنت خارج اللعبة!\n\n🥇 المركز 1: آخر فريق يبقى في اللعبة\n🥈 المركز 2: ثاني فريق يخرج من اللعبة\n🥉 المركز 3: أول فريق يخرج من اللعبة",
+      "source": "1df4nzu"
+    },
+    "ru": {
+      "name": "Прыгай, а то нафаршируют!",
+      "instructions": "Прыгай ВПРАВО, когда услышишь “TURKEY!”\nПрыгай ВЛЕВО, когда услышишь “GRAVY!”\nПрыгнул не туда? Ты ВЫБЫВАЕШЬ!\n\n🥇 1-е место: Последняя оставшаяся команда\n🥈 2-е место: Вторая выбывшая команда\n🥉 3-е место: Первая выбывшая команда",
+      "source": "1df4nzu"
+    }
+  }
 }

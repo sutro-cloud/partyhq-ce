@@ -1,5 +1,5 @@
 import { rooms, type accounts, type Db } from '@playgiving/db';
-import type { RouteDef, RouteResponse } from '@playgiving/shared';
+import { issueMessage, msg, type RouteDef, type RouteResponse } from '@playgiving/shared';
 import { and, eq, isNull } from 'drizzle-orm';
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import type { z } from 'zod';
@@ -36,7 +36,7 @@ export function createHandle(app: FastifyInstance, db: Db, usable: (account: Acc
       handler: async (req, reply) => {
         const session = accountForSession(db, req.cookies[SESSION_COOKIE]);
         const account = session && usable(session) ? session : null;
-        if (route.auth !== 'public' && !account) throw new HttpError(401, 'Please sign in first.');
+        if (route.auth !== 'public' && !account) throw new HttpError(401, msg('adminSignInFirst'));
 
         let roomId: string | undefined;
         if (route.path.includes(':id')) {
@@ -47,14 +47,14 @@ export function createHandle(app: FastifyInstance, db: Db, usable: (account: Acc
             .from(rooms)
             .where(and(eq(rooms.id, id), eq(rooms.ownerAccountId, account!.id), isNull(rooms.deletedAt)))
             .get();
-          if (!owned) throw new HttpError(404, 'Room not found.');
+          if (!owned) throw new HttpError(404, msg('adminRoomNotFound'));
           roomId = owned.id;
         }
 
         let body: unknown;
         if (bodySchema) {
           const parsed = bodySchema.safeParse(req.body);
-          if (!parsed.success) throw new HttpError(400, parsed.error.issues[0]?.message ?? 'Invalid request.');
+          if (!parsed.success) throw new HttpError(400, issueMessage(parsed.error.issues[0]?.message));
           body = parsed.data;
         }
         const result = await handler({ req, reply, account, roomId, body } as Ctx<typeof route>);

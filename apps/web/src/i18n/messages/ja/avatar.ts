@@ -1,0 +1,30 @@
+import type { Catalog } from '../en/index.ts';
+
+/** The character studio: photo in, cartoon out, plus the reaction faces. The host sees it too. */
+export const avatar: Catalog['avatar'] = {
+  photo: '写真',
+  avatar: 'アバター',
+  drawing: '描いています…',
+  retakePhoto: '写真を撮り直す・差し替える',
+  takePhoto: '写真を撮る・アップロード',
+  photoHint: '明るくてはっきり写った顔がおすすめです。',
+  fixLabel: '直したいところはある？（任意）',
+  fixHint: 'この1回のイラストだけAIに伝えます。',
+  fixPlaceholder: '目は緑色です',
+  drawingAvatar: 'アバターを描いています…',
+  redraw: 'AIでアバターを描き直す',
+  generate: 'AIでアバターを作る',
+  aiOffHost: 'AIアバターはオフです。.envにOPENAI_API_KEYかGEMINI_API_KEYを追加して、サーバーを再起動してください。完成したアバターは下からアップロードできます。',
+  aiOffPlayer: '今夜はAIのイラストレーターがお休みです。使いたい画像は下からアップロードできます。',
+  needPhotoHost: 'まず写真をアップロードしてください。AIがイラストにします。',
+  needPhotoPlayer: 'まず自撮りしてね。AIがあなたをイラストにします。',
+  failed: (reason) => `アバターを作れませんでした：${reason}`,
+  useStyleForEveryone: 'このスタイルをみんなに使う',
+  everyoneCopiesStyle: 'みんながこのスタイルになりました',
+  uploadFinished: '完成したアバターをアップロード',
+  uploadFinishedHint: 'AIを使わず、自分の画像を使います。',
+  reactionFaces: 'リアクション顔',
+  facesCount: (done, total) => `${total}個中${done}個`,
+  drawMissing: (count) => `足りない顔を${count}個描く`,
+  drawingFaces: '描いています…できた顔から表示されます',
+};

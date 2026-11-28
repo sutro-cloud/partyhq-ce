@@ -37,15 +37,15 @@ export const RoomSummary = z.object({
 });
 export type RoomSummary = z.infer<typeof RoomSummary>;
 
-const PersonName = z.string().trim().min(1, 'Add a name').max(40);
+const PersonName = z.string().trim().min(1, 'adminNameRequired').max(40);
 
-export const Email = z.string().trim().toLowerCase().max(254).pipe(z.email('Use an email address, like you@example.com'));
-export const Password = z.string().min(8, 'Passwords need at least 8 characters').max(128, 'Passwords can be at most 128 characters');
+export const Email = z.string().trim().toLowerCase().max(254).pipe(z.email('adminEmailInvalid'));
+export const Password = z.string().min(8, 'adminPasswordTooShort').max(128, 'adminPasswordTooLong');
 export const SignUpBody = z.object({ email: Email, password: Password });
 /** Who the account is in its rooms. Set once, before the first room. */
 export const HostProfileBody = z.object({ name: PersonName, username: Username });
 /** Any password is worth checking at sign-in: rules can change after an account was made. */
-export const SignInBody = z.object({ email: Email, password: z.string().min(1, 'Type your password').max(128) });
+export const SignInBody = z.object({ email: Email, password: z.string().min(1, 'adminPasswordRequired').max(128) });
 const SignedIn = z.object({ account: Account });
 
 /** The host's name and username are the account's, so only the PIN is per room. */

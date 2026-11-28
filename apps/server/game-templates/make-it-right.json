@@ -1,10 +1,44 @@
 {
   "name": "Make it Right!",
   "emoji": "📦",
-  "tagline": "",
   "instructions": "Four players per team, each assigned to one of 4 boxes containing 3, 4, 5, and 6 items.\nEach box faces the audience, hiding the correct arrangement from the players.\nPlayers must rearrange the duplicate items on top of their boxes to match the arrangement inside.\nThe audience and teammates shout “CORRECT!” when the arrangement matches.\nOnly then can the next player begin!\nThe clock stops when all 4 players complete their boxes.\n\n🥇 1st Place: Fastest team to complete all 4 boxes.\n🥈 2nd Place: Second fastest.\n🥉 3rd Place: Third fastest.\n\nTiebreaker: Tied teams compete with one extra arrangement.",
   "type": "stopwatch",
   "playMode": "turns",
+  "playersPerTeam": 4,
+  "materials": [
+    {
+      "name": "A table",
+      "perTeam": false,
+      "translations": {
+        "es": "Una mesa",
+        "de": "Ein Tisch",
+        "fr": "Une table",
+        "pt": "Uma mesa",
+        "ja": "テーブル1台",
+        "zh": "一张桌子",
+        "hi": "एक मेज़",
+        "ar": "طاولة",
+        "ru": "Стол"
+      },
+      "source": "dcz6qx"
+    },
+    {
+      "name": "Boxes with 2 sets of 3, 4, 5 and 6 items",
+      "perTeam": false,
+      "translations": {
+        "es": "Cajas con 2 juegos de 3, 4, 5 y 6 objetos",
+        "de": "Boxen mit 2 Sets aus 3, 4, 5 und 6 Gegenständen",
+        "fr": "Des boîtes contenant 2 lots de 3, 4, 5 et 6 objets",
+        "pt": "Caixas com 2 conjuntos de 3, 4, 5 e 6 objetos",
+        "ja": "3、4、5、6個のアイテムがそれぞれ2セット入った箱",
+        "zh": "装有2组物品的盒子，每组分别有3、4、5和6件物品",
+        "hi": "3, 4, 5 और 6 चीज़ों के 2 सेट वाले डिब्बे",
+        "ar": "صناديق تحتوي على مجموعتين من 3 و4 و5 و6 أشياء",
+        "ru": "Коробки с 2 наборами из 3, 4, 5 и 6 предметов"
+      },
+      "source": "j4fmbo"
+    }
+  ],
   "durationSec": 300,
   "ranking": "first-wins",
   "words": [],
@@ -13,5 +47,52 @@
   "tags": [
     "puzzle",
     "observation"
-  ]
+  ],
+  "translations": {
+    "es": {
+      "name": "¡Ponlo en orden!",
+      "instructions": "Cuatro jugadores por equipo, cada uno asignado a una de 4 cajas que contienen 3, 4, 5 y 6 objetos.\nCada caja mira hacia el público, de modo que los jugadores no pueden ver la disposición correcta.\nLos jugadores deben ordenar los objetos duplicados encima de sus cajas para que coincidan con la disposición del interior.\nEl público y los compañeros de equipo gritan “CORRECT!” cuando la disposición coincide.\n¡Solo entonces puede empezar el siguiente jugador!\nEl reloj se detiene cuando los 4 jugadores completan sus cajas.\n\n🥇 1.º puesto: El equipo más rápido en completar las 4 cajas.\n🥈 2.º puesto: El segundo más rápido.\n🥉 3.º puesto: El tercero más rápido.\n\nDesempate: Los equipos empatados compiten con una disposición extra.",
+      "source": "2td240"
+    },
+    "de": {
+      "name": "Bring’s in Ordnung!",
+      "instructions": "Vier Spieler pro Team, jeder an einer von 4 Boxen mit 3, 4, 5 beziehungsweise 6 Gegenständen.\nJede Box ist zum Publikum gedreht, sodass die Spieler die richtige Anordnung nicht sehen können.\nDie Spieler müssen die doppelten Gegenstände auf ihren Boxen so anordnen, dass sie zur Anordnung darin passen.\nDas Publikum und die Teammitglieder rufen “CORRECT!”, wenn die Anordnung stimmt.\nErst dann darf der nächste Spieler anfangen!\nDie Zeit stoppt, sobald alle 4 Spieler ihre Boxen fertig haben.\n\n🥇 1. Platz: Das schnellste Team, das alle 4 Boxen schafft.\n🥈 2. Platz: Das zweitschnellste Team.\n🥉 3. Platz: Das drittschnellste Team.\n\nBei Gleichstand: Die punktgleichen Teams treten mit einer zusätzlichen Anordnung gegeneinander an.",
+      "source": "2td240"
+    },
+    "fr": {
+      "name": "Remettez ça en ordre !",
+      "instructions": "Quatre joueurs par équipe, chacun assigné à une des 4 boîtes contenant respectivement 3, 4, 5 et 6 objets.\nChaque boîte est tournée vers le public, de façon à cacher la bonne disposition aux joueurs.\nLes joueurs doivent réorganiser les objets identiques posés sur leur boîte pour reproduire la disposition à l’intérieur.\nLe public et les coéquipiers crient “CORRECT!” quand la disposition est bonne.\nCe n’est qu’alors que le joueur suivant peut commencer !\nLe chrono s’arrête quand les 4 joueurs ont terminé leur boîte.\n\n🥇 1re place : L’équipe la plus rapide à terminer les 4 boîtes.\n🥈 2e place : La deuxième plus rapide.\n🥉 3e place : La troisième plus rapide.\n\nDépartage : Les équipes à égalité s’affrontent sur une disposition supplémentaire.",
+      "source": "2td240"
+    },
+    "pt": {
+      "name": "Coloque em ordem!",
+      "instructions": "Quatro jogadores por equipe, cada um em uma das 4 caixas que contêm 3, 4, 5 e 6 objetos, respectivamente.\nCada caixa fica voltada para o público, escondendo a disposição correta dos jogadores.\nOs jogadores devem reorganizar os objetos duplicados em cima de suas caixas para reproduzir a disposição de dentro.\nO público e os colegas de equipe gritam “CORRECT!” quando a disposição estiver certa.\nSó então o próximo jogador pode começar!\nO cronômetro para quando os 4 jogadores terminarem suas caixas.\n\n🥇 1º lugar: A equipe mais rápida a completar as 4 caixas.\n🥈 2º lugar: A segunda mais rápida.\n🥉 3º lugar: A terceira mais rápida.\n\nDesempate: As equipes empatadas disputam com uma disposição extra.",
+      "source": "2td240"
+    },
+    "ja": {
+      "name": "正しく並べよう！",
+      "instructions": "各チーム4人。3、4、5、6個のアイテムが入った4つの箱を、それぞれ1人ずつ担当します。\n箱はそれぞれ観客に向いていて、プレイヤーには正しい並びが見えません。\nプレイヤーは箱の上にある同じアイテムを、箱の中と同じ並びになるように並べ替えます。\n並びが合ったら、観客とチームメイトが“CORRECT!”と叫びます。\nそれを聞いてから、次のプレイヤーがスタート！\n4人全員が自分の箱を完成させたら、タイマーストップ。\n\n🥇 1位：4つの箱を最も速く完成させたチーム。\n🥈 2位：2番目に速かったチーム。\n🥉 3位：3番目に速かったチーム。\n\n同点の場合：同点のチームでもう1つの並びに挑戦します。",
+      "source": "2td240"
+    },
+    "zh": {
+      "name": "摆对啦！",
+      "instructions": "每队四名玩家，分别负责4个盒子，里面依次有3、4、5和6个物品。\n每个盒子都面向观众，玩家看不到里面的正确排列。\n玩家必须重新排列盒子上方的相同物品，使其与盒子里的排列一致。\n排列正确时，观众和队友一起喊“CORRECT!”。\n只有这时，下一位玩家才能开始！\n4名玩家全部完成各自的盒子后，计时停止。\n\n🥇 第1名：最快完成全部4个盒子的队伍。\n🥈 第2名：速度第二快的队伍。\n🥉 第3名：速度第三快的队伍。\n\n平局决胜：平局队伍再比拼一次额外的排列。",
+      "source": "2td240"
+    },
+    "hi": {
+      "name": "सही से सजाओ!",
+      "instructions": "हर टीम में चार खिलाड़ी होंगे। हर खिलाड़ी को 4 में से एक डिब्बा मिलेगा, जिनमें क्रमशः 3, 4, 5 और 6 चीज़ें हैं।\nहर डिब्बे का खुला हिस्सा दर्शकों की ओर होगा, ताकि खिलाड़ियों को सही जमावट न दिखे।\nखिलाड़ियों को अपने डिब्बे के ऊपर रखी वैसी ही चीज़ों को अंदर की जमावट से मिलाकर सजाना होगा।\nजमावट सही होने पर दर्शक और टीम के साथी “CORRECT!” चिल्लाएँगे।\nतभी अगला खिलाड़ी शुरू कर सकता है!\nचारों खिलाड़ी अपने डिब्बे पूरे कर लें, तो समय रुक जाएगा।\n\n🥇 पहला स्थान: सभी 4 डिब्बे सबसे तेज़ पूरे करने वाली टीम।\n🥈 दूसरा स्थान: दूसरी सबसे तेज़ टीम।\n🥉 तीसरा स्थान: तीसरी सबसे तेज़ टीम।\n\nटाईब्रेकर: बराबरी वाली टीमें एक अतिरिक्त जमावट में मुकाबला करेंगी।",
+      "source": "2td240"
+    },
+    "ar": {
+      "name": "رتّبها صح!",
+      "instructions": "أربعة لاعبين في كل فريق، يتولى كل لاعب واحدًا من 4 صناديق تحتوي على 3 و4 و5 و6 أشياء على التوالي.\nيواجه كل صندوق الجمهور، بحيث لا يرى اللاعبون الترتيب الصحيح.\nعلى اللاعبين إعادة ترتيب الأشياء المطابقة فوق صناديقهم لتطابق الترتيب في الداخل.\nيهتف الجمهور وأعضاء الفريق “CORRECT!” عندما يتطابق الترتيب.\nعندها فقط يمكن للاعب التالي البدء!\nيتوقف الوقت عندما ينتهي اللاعبون الـ4 من صناديقهم.\n\n🥇 المركز 1: أسرع فريق يُكمل الصناديق الـ4 كلها.\n🥈 المركز 2: ثاني أسرع فريق.\n🥉 المركز 3: ثالث أسرع فريق.\n\nحسم التعادل: تتنافس الفرق المتعادلة على ترتيب إضافي واحد.",
+      "source": "2td240"
+    },
+    "ru": {
+      "name": "Расставь как надо!",
+      "instructions": "В каждой команде по четыре игрока. Каждый отвечает за одну из 4 коробок, в которых лежат соответственно 3, 4, 5 и 6 предметов.\nКаждая коробка повёрнута к зрителям, поэтому игроки не видят правильное расположение предметов.\nИгроки должны расставить такие же предметы на своих коробках так, чтобы их расположение совпало с тем, что внутри.\nКогда расположение совпадёт, зрители и товарищи по команде кричат “CORRECT!”.\nТолько после этого следующий игрок может начинать!\nВремя останавливается, когда все 4 игрока закончат свои коробки.\n\n🥇 1-е место: Команда, которая быстрее всех завершит все 4 коробки.\n🥈 2-е место: Вторая по скорости команда.\n🥉 3-е место: Третья по скорости команда.\n\nПри ничьей: Команды с одинаковым результатом соревнуются в одном дополнительном расположении.",
+      "source": "2td240"
+    }
+  }
 }

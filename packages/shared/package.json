@@ -4,7 +4,9 @@
   "private": true,
   "type": "module",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./messages/*": "./src/i18n/messages/*.ts",
+    "./i18n/all": "./src/i18n/allMessages.ts"
   },
   "scripts": {
     "typecheck": "tsc -p tsconfig.json",

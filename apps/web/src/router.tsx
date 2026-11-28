@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { Navigate, Outlet, ScrollRestoration, createBrowserRouter, useLocation } from 'react-router';
 import { connectLive, disconnectLive } from './api/live.ts';
 import { useMe } from './api/queries.ts';
+import { useLanguageSync, useT } from './i18n/index.ts';
 import { AdminLayout } from './pages/admin/AdminLayout.tsx';
 import { CelebratePage } from './pages/Celebrate.tsx';
 import { GameDetailPage, GamesPage } from './pages/Games.tsx';
@@ -17,10 +18,13 @@ import { ErrorNote } from './ui/fields.tsx';
 import { Loading } from './ui/misc.tsx';
 import { useApplyTheme } from './ui/looks.ts';
 import { useThemeLook } from './ui/theme.ts';
+import { useHomeScreen } from './ui/homeScreen.ts';
 
 function Root() {
+  useLanguageSync();
   const look = useThemeLook();
   useApplyTheme(look);
+  useHomeScreen();
   return (
     <>
       <Backdrop look={look} />
@@ -33,6 +37,7 @@ function Root() {
 
 /** Everything behind login. Owns the socket: it opens once a session exists and closes on logout. */
 function Session() {
+  const t = useT();
   const me = useMe();
   const location = useLocation();
   const playerId = me.data?.id;
@@ -48,7 +53,7 @@ function Session() {
     return (
       <div className="mx-auto flex min-h-dvh max-w-sm flex-col items-center justify-center gap-4 p-6">
         <ErrorNote error={me.error} />
-        <Button onClick={() => void me.refetch()}>Try again</Button>
+        <Button onClick={() => void me.refetch()}>{t.common.tryAgain}</Button>
       </div>
     );
   }

@@ -7,11 +7,12 @@ import { motion } from 'motion/react';
 import { Plus, Settings2 } from 'lucide-react';
 import { roomsQuery, useMe } from '../api.ts';
 import { Loading } from '../brand.tsx';
+import { Interpolate, useI18n, useT } from '../i18n/index.ts';
 import { OpenButtons, RoomCounts, shortUrl } from './parts.tsx';
 
-const madeOn = new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
-
 function RoomCard({ room, playUrl, index }: { room: RoomSummary; playUrl: string; index: number }) {
+  const { t, locale } = useI18n();
+  const madeOn = new Intl.DateTimeFormat(locale, { month: 'short', day: 'numeric', year: 'numeric' });
   return (
     <motion.div
       initial={{ opacity: 0, y: 30, rotate: index % 2 === 0 ? -1.5 : 1.5 }}
@@ -22,14 +23,17 @@ function RoomCard({ room, playUrl, index }: { room: RoomSummary; playUrl: string
         <div className="flex items-start gap-2">
           <div className="min-w-0 flex-1">
             <h2 className="truncate text-3xl">{room.name}</h2>
-            <p className="text-sm text-ink-soft">Made {madeOn.format(room.createdAt)}</p>
+            <p className="text-sm text-ink-soft">{t.rooms.madeOn(madeOn.format(room.createdAt))}</p>
           </div>
           <LinkButton to={`/rooms/${room.id}`} variant="plain" size="sm">
-            <Settings2 className="size-4" /> Manage
+            <Settings2 className="size-4" /> {t.rooms.manage}
           </LinkButton>
         </div>
         <p className="font-semibold">
-          Guests join at <span className="font-bold">{shortUrl(playUrl)}</span> with room <span className="font-bold">{room.name}</span>
+          <Interpolate
+            text={t.rooms.guestsJoin}
+            values={{ url: <span className="font-bold">{shortUrl(playUrl)}</span>, room: <span className="font-bold">{room.name}</span> }}
+          />
         </p>
         <RoomCounts room={room} />
         <div className="mt-auto pt-1">
@@ -41,27 +45,28 @@ function RoomCard({ room, playUrl, index }: { room: RoomSummary; playUrl: string
 }
 
 export function RoomsPage() {
+  const t = useT();
   const rooms = useQuery(roomsQuery);
   const playUrl = useMe().data?.playUrl ?? '';
   return (
     <>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <SectionTitle className="text-4xl">Your rooms</SectionTitle>
+        <SectionTitle className="text-4xl">{t.rooms.title}</SectionTitle>
         <LinkButton to="/rooms/new" variant="go">
-          <Plus className="size-5" /> New room
+          <Plus className="size-5" /> {t.rooms.newRoom}
         </LinkButton>
       </div>
-      {rooms.isPending && <Loading label="Finding your rooms…" />}
+      {rooms.isPending && <Loading label={t.rooms.finding} />}
       {rooms.error && <ErrorNote error={rooms.error} />}
       {rooms.data?.length === 0 && (
         <Panel className="flex flex-col items-center gap-3 py-8 text-center">
           <span className="text-6xl" aria-hidden>
             🦃
           </span>
-          <h2 className="text-3xl">No rooms yet</h2>
-          <p className="max-w-sm text-lg text-ink-soft">A room is one party: its players, teams, games, and scores. Make one, then send everyone its name.</p>
+          <h2 className="text-3xl">{t.rooms.emptyTitle}</h2>
+          <p className="max-w-sm text-lg text-ink-soft">{t.rooms.emptyBody}</p>
           <LinkButton to="/rooms/new" variant="go" size="lg">
-            <Plus className="size-6" /> Make your first room
+            <Plus className="size-6" /> {t.rooms.makeFirst}
           </LinkButton>
         </Panel>
       )}

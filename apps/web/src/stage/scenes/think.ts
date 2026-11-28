@@ -79,11 +79,11 @@ export const think: SceneFactory = ({ stage, teams, getClock }) => {
 
   function layout(w: number, h: number): void {
     dims = { w, h };
-    const top = h * 0.2;
+    const top = h * 0.13;
     const packing = packTeams(
       teams.map((team) => team.characters.length),
       { x: w * 0.02, y: top, w: w * 0.96, h: h * 0.985 - top },
-      { topRoom: BODY_HEIGHT + BUBBLE_ROOM, rowPitch: ROW_CLEAR + BUBBLE_ROOM, bottomRoom: TAG_HEIGHT + 0.2, maxHeadPx: Math.min(150, h * 0.17) },
+      { topRoom: BODY_HEIGHT + BUBBLE_ROOM, rowPitch: ROW_CLEAR + BUBBLE_ROOM, bottomRoom: TAG_HEIGHT + 0.2, maxHeadPx: h * 0.3, cellW: 1.15 },
     );
     headPx = packing.headPx;
     const backFeet = Math.min(...packing.zones.flatMap((zone) => zone.slots.map((slot) => slot.y)), h * 0.82);

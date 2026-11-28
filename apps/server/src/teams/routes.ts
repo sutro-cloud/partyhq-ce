@@ -1,11 +1,12 @@
 import { randomUUID } from 'node:crypto';
-import { routes } from '@playgiving/shared';
+import { routes, msg } from '@playgiving/shared';
 import { and, asc, eq, inArray, max } from 'drizzle-orm';
 import { toPlayer, toTeam } from '../db/mappers.ts';
 import { players, teams } from '@playgiving/db';
 import type { Deps } from '../deps.ts';
 import { OK } from '../http.ts';
-import { HttpError, notFound } from '../http-error.ts';
+import { HttpError } from '../http-error.ts';
+import { requireTeamRoom } from '../players/limits.ts';
 import { applyOrder } from '../order.ts';
 
 export function registerTeamRoutes({ db, handle, realtime }: Deps): void {
@@ -32,7 +33,7 @@ export function registerTeamRoutes({ db, handle, realtime }: Deps): void {
 
   handle(routes.updateTeam, ({ id, body, roomId }) => {
     const current = db.select().from(teams).where(eq(teams.id, id)).get();
-    if (!current) throw notFound('Team');
+    if (!current) throw new HttpError(404, msg('teamNotFound'));
     const changes = {
       ...(body.name !== undefined && { name: body.name }),
       ...(body.color !== undefined && { color: body.color }),
@@ -46,7 +47,7 @@ export function registerTeamRoutes({ db, handle, realtime }: Deps): void {
 
   handle(routes.deleteTeam, ({ id, roomId }) => {
     const deleted = db.delete(teams).where(eq(teams.id, id)).returning({ id: teams.id }).get();
-    if (!deleted) throw notFound('Team');
+    if (!deleted) throw new HttpError(404, msg('teamNotFound'));
     // Players fall back to "no team" and the team's results cascade away.
     realtime.changed(roomId, 'teams');
     realtime.changed(roomId, 'players');
@@ -83,8 +84,9 @@ export function registerTeamRoutes({ db, handle, realtime }: Deps): void {
           .where(and(eq(teams.roomId, roomId), inArray(teams.id, teamIds)))
           .all()
       : [];
-    if (knownPlayers.length !== playerIds.length) throw new HttpError(404, 'One of those players no longer exists.');
-    if (knownTeams.length !== teamIds.length) throw new HttpError(404, 'One of those teams no longer exists.');
+    if (knownPlayers.length !== playerIds.length) throw new HttpError(404, msg('playersGone'));
+    if (knownTeams.length !== teamIds.length) throw new HttpError(404, msg('teamsGone'));
+    requireTeamRoom(db, roomId, body.assignments);
 
     db.transaction((tx) => {
       for (const { playerId, teamId } of body.assignments) {

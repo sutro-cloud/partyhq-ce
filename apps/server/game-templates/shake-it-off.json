@@ -1,10 +1,28 @@
 {
   "name": "Shake it off",
   "emoji": "💃",
-  "tagline": "",
   "instructions": "Two players from each team get 25 Post-it notes each stuck all over their bodies.\nWhen the music starts, dance, jump, and shake to get as many Post-its off as possible!\nNo hands allowed! Only dancing and shaking.\nYou have 1 minute to shake them off!\n\n🥇 1st Place: Team with the fewest Post-its remaining.\n🥈 2nd Place: Team with the second-fewest.\n🥉 3rd Place: Team with the most Post-its remaining.\n\nTiebreaker: Tied teams compete in a 30-second shake-off!",
   "type": "countdown",
   "playMode": "together",
+  "playersPerTeam": 2,
+  "materials": [
+    {
+      "name": "25 Post-its per player",
+      "perTeam": true,
+      "translations": {
+        "es": "25 notas adhesivas por jugador",
+        "de": "25 Haftnotizen pro Spieler",
+        "fr": "25 Post-it par joueur",
+        "pt": "25 notas adesivas por jogador",
+        "ja": "プレイヤー1人につき付箋25枚",
+        "zh": "每位玩家25张便利贴",
+        "hi": "हर खिलाड़ी के लिए 25 चिपकने वाली पर्चियां",
+        "ar": "25 ورقة ملاحظات لاصقة لكل لاعب",
+        "ru": "25 стикеров на игрока"
+      },
+      "source": "14ezlyc"
+    }
+  ],
   "durationSec": 60,
   "ranking": "first-wins",
   "words": [],
@@ -14,5 +32,52 @@
     "dance",
     "music",
     "post-its"
-  ]
+  ],
+  "translations": {
+    "es": {
+      "name": "¡Sacúdetelos!",
+      "instructions": "A dos jugadores de cada equipo se les pegan 25 notas Post-it a cada uno por todo el cuerpo.\nCuando empiece la música, ¡bailen, salten y sacúdanse para quitarse tantos Post-it como puedan!\n¡No se permiten las manos! Solo se vale bailar y sacudirse.\n¡Tienen 1 minuto para sacudírselos!\n\n🥇 1.er lugar: el equipo al que le queden menos Post-it.\n🥈 2.º lugar: el equipo al que le queden los segundos menos.\n🥉 3.er lugar: el equipo al que le queden más Post-it.\n\nDesempate: ¡los equipos empatados compiten sacudiéndose durante 30 segundos!",
+      "source": "11dwbre"
+    },
+    "de": {
+      "name": "Schüttel sie ab!",
+      "instructions": "Zwei Spielern aus jedem Team werden jeweils 25 Post-it-Zettel über den ganzen Körper geklebt.\nSobald die Musik startet, tanzt, springt und schüttelt euch, um möglichst viele Post-its loszuwerden!\nHände sind verboten! Nur Tanzen und Schütteln ist erlaubt.\nIhr habt 1 Minute, um sie abzuschütteln!\n\n🥇 1. Platz: Das Team mit den wenigsten übrigen Post-its.\n🥈 2. Platz: Das Team mit den zweitwenigsten.\n🥉 3. Platz: Das Team mit den meisten übrigen Post-its.\n\nBei Gleichstand: Die punktgleichen Teams treten 30 Sekunden lang zum Schüttel-Duell an!",
+      "source": "11dwbre"
+    },
+    "fr": {
+      "name": "Secouez-les !",
+      "instructions": "On colle 25 Post-it sur tout le corps de chacun des deux joueurs de chaque équipe.\nQuand la musique démarre, dansez, sautez et secouez-vous pour faire tomber un maximum de Post-it !\nInterdiction d'utiliser les mains ! On danse et on se secoue, c'est tout.\nVous avez 1 minute pour les faire tomber !\n\n🥇 1re place : l'équipe à qui il reste le moins de Post-it.\n🥈 2e place : l'équipe à qui il en reste le deuxième plus petit nombre.\n🥉 3e place : l'équipe à qui il reste le plus de Post-it.\n\nEn cas d'égalité : les équipes à égalité s'affrontent dans un duel de 30 secondes !",
+      "source": "11dwbre"
+    },
+    "pt": {
+      "name": "Sacode tudo!",
+      "instructions": "Cole 25 notas Post-it pelo corpo de cada um dos dois jogadores de cada equipe.\nQuando a música começar, dancem, pulem e se sacudam para tirar o máximo de Post-its possível!\nNão vale usar as mãos! Só dançar e se sacudir.\nVocês têm 1 minuto para sacudir tudo!\n\n🥇 1º lugar: a equipe com menos Post-its restantes.\n🥈 2º lugar: a equipe com a segunda menor quantidade.\n🥉 3º lugar: a equipe com mais Post-its restantes.\n\nDesempate: as equipes empatadas disputam um duelo de 30 segundos se sacudindo!",
+      "source": "11dwbre"
+    },
+    "ja": {
+      "name": "振って落とそう！",
+      "instructions": "各チームから2人ずつ、1人につき25枚のPost-itを体中に貼ります。\n音楽が始まったら、踊って、跳んで、体を振って、できるだけたくさんのPost-itを落とそう！\n手を使うのは禁止！踊ったり体を振ったりするだけです。\nPost-itを落とす時間は1分！\n\n🥇 1位：残ったPost-itが一番少ないチーム。\n🥈 2位：残ったPost-itが2番目に少ないチーム。\n🥉 3位：残ったPost-itが一番多いチーム。\n\n同点の場合：同点のチームで30秒間の振り落とし対決！",
+      "source": "11dwbre"
+    },
+    "zh": {
+      "name": "甩掉它！",
+      "instructions": "每队派出两名玩家，每人身上贴满25张Post-it便签。\n音乐响起后，跳舞、蹦跳、摇摆，尽可能多地甩掉Post-it！\n不许用手！只能跳舞和摇摆。\n你们有1分钟把它们甩掉！\n\n🥇 第1名：剩余Post-it最少的队伍。\n🥈 第2名：剩余Post-it第二少的队伍。\n🥉 第3名：剩余Post-it最多的队伍。\n\n平局加赛：平局队伍进行30秒的甩便签对决！",
+      "source": "11dwbre"
+    },
+    "hi": {
+      "name": "झटक कर गिराओ!",
+      "instructions": "हर टीम के दो खिलाड़ियों के पूरे शरीर पर 25-25 Post-it नोट चिपका दिए जाएँगे।\nसंगीत शुरू होते ही नाचो, कूदो और शरीर हिलाकर जितने हो सकें उतने Post-it गिराओ!\nहाथ लगाना मना है! सिर्फ़ नाचना और शरीर हिलाना है।\nइन्हें गिराने के लिए तुम्हारे पास 1 मिनट है!\n\n🥇 पहला स्थान: जिस टीम के सबसे कम Post-it बचे हों।\n🥈 दूसरा स्थान: जिस टीम के दूसरे सबसे कम Post-it बचे हों।\n🥉 तीसरा स्थान: जिस टीम के सबसे ज़्यादा Post-it बचे हों।\n\nटाईब्रेकर: बराबरी पर रही टीमें 30 सेकंड तक झटकने के मुकाबले में भिड़ेंगी!",
+      "source": "11dwbre"
+    },
+    "ar": {
+      "name": "هزّها وطيّرها!",
+      "instructions": "نلصق 25 ورقة Post-it على جسم كل لاعب من لاعبين من كل فريق.\nعندما تبدأ الموسيقى، ارقصوا واقفزوا وهزّوا أجسامكم لإسقاط أكبر عدد ممكن من أوراق Post-it!\nممنوع استخدام اليدين! الرقص والهزّ فقط.\nلديكم 1 دقيقة لإسقاطها!\n\n🥇 المركز 1: الفريق الذي تبقّى عليه أقل عدد من أوراق Post-it.\n🥈 المركز 2: الفريق الذي تبقّى عليه ثاني أقل عدد.\n🥉 المركز 3: الفريق الذي تبقّى عليه أكبر عدد من أوراق Post-it.\n\nكسر التعادل: تتنافس الفرق المتعادلة في تحدّي هزّ لمدة 30 ثانية!",
+      "source": "11dwbre"
+    },
+    "ru": {
+      "name": "Стряхни их!",
+      "instructions": "Двум игрокам из каждой команды наклеивают по 25 стикеров Post-it по всему телу.\nКак только заиграет музыка, танцуйте, прыгайте и тряситесь, чтобы стряхнуть как можно больше стикеров Post-it!\nРуки использовать нельзя! Только танцы и тряска.\nУ вас есть 1 минута, чтобы их стряхнуть!\n\n🥇 1-е место: команда, у которой осталось меньше всего стикеров Post-it.\n🥈 2-е место: команда, у которой осталось второе наименьшее количество.\n🥉 3-е место: команда, у которой осталось больше всего стикеров Post-it.\n\nПри ничьей: команды с одинаковым результатом устраивают 30-секундный поединок по стряхиванию!",
+      "source": "11dwbre"
+    }
+  }
 }

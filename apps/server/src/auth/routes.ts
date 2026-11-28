@@ -1,4 +1,4 @@
-import { routes } from '@playgiving/shared';
+import { routes, msg } from '@playgiving/shared';
 import { and, eq } from 'drizzle-orm';
 import { toPlayer } from '../db/mappers.ts';
 import { consumeLaunchToken, hashPin, players, roomByName, roomNameById, verifyPin } from '@playgiving/db';
@@ -35,7 +35,7 @@ export function registerAuthRoutes({ config, db, handle }: Deps): void {
         : undefined;
       const valid = await verifyPin(body.pin, row?.pinHash ?? (await decoyHash));
       // One message for every miss, so a guess cannot tell a wrong room from a wrong username.
-      if (!row || !valid) throw new HttpError(401, 'Wrong room, username, or PIN.');
+      if (!row || !valid) throw new HttpError(401, msg('wrongLogin'));
 
       signIn(reply, row.id);
       return { player: toPlayer(row) };
@@ -47,11 +47,14 @@ export function registerAuthRoutes({ config, db, handle }: Deps): void {
     routes.loginChoices,
     ({ query }) => {
       const room = roomByName(db, query.room);
-      if (!room || !readSettings(db, room.id).pickNameAtLogin) return { players: null };
+      if (!room) return { players: null, language: null };
+      const { pickNameAtLogin, language } = readSettings(db, room.id);
+      // The language would tell whether a room exists, so only a room that already lists its names shares it.
+      if (!pickNameAtLogin) return { players: null, language: null };
       const rows = db.select({ username: players.username, name: players.name }).from(players).where(eq(players.roomId, room.id)).all();
       // In natural order, the way people read a list of names: "Table 2" before "Table 10".
       const byName = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
-      return { players: rows.sort((a, b) => byName.compare(a.name, b.name) || byName.compare(a.username, b.username)) };
+      return { players: rows.sort((a, b) => byName.compare(a.name, b.name) || byName.compare(a.username, b.username)), language };
     },
     { rateLimit: { max: 30, timeWindow: '1 minute' } },
   );
@@ -61,7 +64,7 @@ export function registerAuthRoutes({ config, db, handle }: Deps): void {
     ({ body, reply }) => {
       const playerId = consumeLaunchToken(db, body.token);
       const row = playerId ? db.select().from(players).where(eq(players.id, playerId)).get() : undefined;
-      if (!row) throw new HttpError(401, 'That link has expired. Open the room again from the admin site.');
+      if (!row) throw new HttpError(401, msg('linkExpired'));
       signIn(reply, row.id);
       return { player: toPlayer(row) };
     },
@@ -79,7 +82,7 @@ export function registerAuthRoutes({ config, db, handle }: Deps): void {
     routes.changePin,
     async ({ body, user, req }) => {
       const row = db.select({ pinHash: players.pinHash }).from(players).where(eq(players.id, user.id)).get();
-      if (!row || !(await verifyPin(body.currentPin, row.pinHash))) throw new HttpError(403, "That's not your current PIN.");
+      if (!row || !(await verifyPin(body.currentPin, row.pinHash))) throw new HttpError(403, msg('wrongCurrentPin'));
       db.update(players)
         .set({ pinHash: await hashPin(body.newPin) })
         .where(eq(players.id, user.id))
@@ -92,9 +95,13 @@ export function registerAuthRoutes({ config, db, handle }: Deps): void {
   );
 
   handle(routes.me, ({ user }) => ({ player: user }));
+  handle(routes.setMyLanguage, ({ user, body }) => {
+    const row = db.update(players).set({ language: body.language }).where(eq(players.id, user.id)).returning().get()!;
+    return { player: toPlayer(row) };
+  });
   handle(routes.getRoom, ({ roomId }) => {
     const name = roomNameById(db, roomId);
-    if (!name) throw new HttpError(404, 'This room is gone.');
+    if (!name) throw new HttpError(404, msg('roomGone'));
     return { name };
   });
 }

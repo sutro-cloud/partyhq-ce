@@ -71,6 +71,8 @@ export type PackOptions = {
   maxHeadPx: number;
   /** Forces every team onto one row of zones (for scenes with something above each team). */
   singleRow?: boolean;
+  /** Head widths between neighbours in a row; below CELL_W, arms overlap and name tags nearly touch. */
+  cellW?: number;
 };
 
 /** Each extra row costs this share of the score, so a slightly smaller single row beats a stack. */
@@ -80,9 +82,10 @@ type TeamFit = { head: number; score: number };
 
 function fitTeam(count: number, w: number, h: number, o: PackOptions): TeamFit {
   let best: TeamFit = { head: 0, score: 0 };
+  const cellW = o.cellW ?? CELL_W;
   for (let cols = 1; cols <= Math.max(1, count); cols++) {
     const rows = Math.ceil(Math.max(1, count) / cols);
-    const head = Math.min(w / (cols * CELL_W), h / (o.topRoom + (rows - 1) * o.rowPitch + o.bottomRoom), o.maxHeadPx);
+    const head = Math.min(w / (cols * cellW), h / (o.topRoom + (rows - 1) * o.rowPitch + o.bottomRoom), o.maxHeadPx);
     const score = head * ROW_PENALTY ** (rows - 1);
     if (score > best.score) best = { head, score };
   }
@@ -105,6 +108,7 @@ export function packTeams(counts: number[], area: Rect, o: PackOptions): Packing
   }
 
   const { head, zoneCols } = best;
+  const cellW = o.cellW ?? CELL_W;
   const zoneRows = Math.ceil(n / zoneCols);
   const zw = area.w / zoneCols;
   const zh = area.h / zoneRows;
@@ -116,7 +120,7 @@ export function packTeams(counts: number[], area: Rect, o: PackOptions): Packing
 
     // At the shared head size a team may fit more per row than its own best fit assumed.
     // The epsilon keeps an exact fit from rounding down to one column too few.
-    const perRow = Math.max(1, Math.floor((zw * 0.9) / (head * CELL_W) + 1e-6));
+    const perRow = Math.max(1, Math.floor((zw * 0.9) / (head * cellW) + 1e-6));
     const rows = Math.ceil(count / perRow);
     // Spread the team evenly over the rows it needs (5 becomes 3 + 2, not 4 + 1).
     const cols = Math.ceil(count / Math.max(1, rows));
@@ -127,7 +131,7 @@ export function packTeams(counts: number[], area: Rect, o: PackOptions): Packing
       const rowCount = row === rows - 1 ? count - row * cols : cols;
       const col = k % cols;
       slots.push({
-        x: zone.x + zone.w / 2 + (col - (rowCount - 1) / 2) * head * CELL_W,
+        x: zone.x + zone.w / 2 + (col - (rowCount - 1) / 2) * head * cellW,
         y: frontY - (rows - 1 - row) * o.rowPitch * head,
       });
     }

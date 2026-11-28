@@ -2,6 +2,7 @@ import { REACTIONS, type LiveClock, type SceneKey } from '@playgiving/shared';
 import { Application } from 'pixi.js';
 import { useEffect, useRef, useState } from 'react';
 import { onReaction } from '../api/live.ts';
+import { useT } from '../i18n/index.ts';
 import { cn } from '../ui/cn.ts';
 import { castKey, type CastTeam } from './cast.ts';
 import { bakeHead } from './heads.ts';
@@ -10,16 +11,26 @@ import { scenes } from './scenes/index.ts';
 
 const MAX_FRAME_MS = 100;
 
+/**
+ * Scenes lay out for a screen up to this size; a bigger one (a 4K TV) draws the same picture scaled up.
+ * Scenes size their lines, name tags and largest heads in pixels, which would otherwise shrink on it.
+ */
+const DESIGN_W = 1920;
+const DESIGN_H = 1080;
+
 export default function SceneCanvas({ scene, cast, getClock, className }: { scene: SceneKey; cast: CastTeam[]; getClock: () => LiveClock; className?: string }) {
   const hostRef = useRef<HTMLDivElement>(null);
   const clockRef = useRef(getClock);
   const castRef = useRef(cast);
+  const t = useT();
+  const reactionsRef = useRef(t.reactions);
   const [failed, setFailed] = useState(false);
   const key = castKey(cast);
 
   useEffect(() => {
     clockRef.current = getClock;
     castRef.current = cast;
+    reactionsRef.current = t.reactions;
   });
 
   useEffect(() => {
@@ -71,12 +82,14 @@ export default function SceneCanvas({ scene, cast, getClock, className }: { scen
           const url = castRef.current.flatMap((t) => t.members).find((m) => m.id === reaction.playerId)?.reactionFaces[reaction.kind];
           const face = url ? await faceFor(reaction.playerId, url) : undefined;
           if (disposed) return;
-          character.puppets.forEach((puppet) => puppet.react(info.move, `${info.emoji} ${reaction.text ?? info.line}`, face));
+          character.puppets.forEach((puppet) => puppet.react(info.move, `${info.emoji} ${reaction.text ?? reactionsRef.current[reaction.kind].line}`, face));
         });
         const tick = () => {
+          const scale = Math.max(1, Math.min(app.screen.width / DESIGN_W, app.screen.height / DESIGN_H));
+          app.stage.scale.set(scale);
           active.update({
-            width: app.screen.width,
-            height: app.screen.height,
+            width: app.screen.width / scale,
+            height: app.screen.height / scale,
             dt: Math.min(app.ticker.deltaMS, MAX_FRAME_MS) / 1000,
           });
           const now = performance.now();
@@ -110,7 +123,7 @@ export default function SceneCanvas({ scene, cast, getClock, className }: { scen
   return (
     <div ref={hostRef} className={cn('relative overflow-hidden [&>canvas]:absolute [&>canvas]:inset-0 [&>canvas]:block', className)}>
       {failed && (
-        <p className="absolute inset-0 flex items-center justify-center p-6 text-center font-display text-2xl text-cream ink-outline">This screen can't draw the game animation.</p>
+        <p className="absolute inset-0 flex items-center justify-center p-6 text-center font-display text-2xl text-cream ink-outline">{t.stage.noAnimation}</p>
       )}
     </div>
   );

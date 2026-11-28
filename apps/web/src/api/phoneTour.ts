@@ -1,12 +1,17 @@
-import { routes, type Player } from '@playgiving/shared';
+import { routes, type Language, type Player } from '@playgiving/shared';
+import { setLanguage } from '../i18n/store.ts';
 import { call } from './client.ts';
 import { meQuery, queryClient } from './queries.ts';
 
 /** The search param the TV's tour gives the phone it shows: the player to show the app as. */
 export const TOUR_PARAM = 'tour';
 
+/** This copy of the app is the phone inside the TV's tour, so it speaks the TV's language. */
+export const IN_TOUR_FRAME = window.parent !== window && new URLSearchParams(window.location.search).has(TOUR_PARAM);
+
 /** What the TV's tour can ask of the phone app inside it. */
-export type PhoneTourControl = { setSignedIn: (signedIn: boolean) => void };
+/** The phone speaks whatever the TV speaks, signed in or not: the TV tells it. */
+export type PhoneTourControl = { setSignedIn: (signedIn: boolean) => void; setLanguage: (language: Language) => void };
 type TourWindow = Window & { playgivingTour?: PhoneTourControl };
 
 export const phoneTourControl = (frame: Window | null | undefined): PhoneTourControl | undefined => (frame as TourWindow | null | undefined)?.playgivingTour;
@@ -28,7 +33,9 @@ export async function startPhoneTour(): Promise<void> {
   const guest: Player = (await call(routes.listPlayers).catch(() => [])).find((p) => p.id === guestId) ?? host;
 
   // `me` never refetches (its staleTime is Infinity), so the guest stays signed in until the tour says otherwise.
-  queryClient.setQueryData(meQuery.queryKey, guest);
+  // The tour speaks the room's language, like the rest of the TV.
+  const tourGuest: Player = { ...guest, language: null };
+  queryClient.setQueryData(meQuery.queryKey, tourGuest);
 
   // The host's list has everyone's celebrations; the guest sees only their own.
   queryClient.getQueryCache().subscribe((event) => {
@@ -39,5 +46,5 @@ export async function startPhoneTour(): Promise<void> {
     }
   });
 
-  (window as TourWindow).playgivingTour = { setSignedIn: (signedIn) => queryClient.setQueryData(meQuery.queryKey, signedIn ? guest : null) };
+  (window as TourWindow).playgivingTour = { setSignedIn: (signedIn) => queryClient.setQueryData(meQuery.queryKey, signedIn ? tourGuest : null), setLanguage: (language) => void setLanguage(language) };
 }

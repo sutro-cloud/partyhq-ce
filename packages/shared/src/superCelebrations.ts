@@ -4,6 +4,10 @@ import { PlayerId, SuperCelebrationId } from './ids.ts';
 /** The longest a super celebration plays on the TV. */
 export const SUPER_CELEBRATION_SECONDS = 6;
 export const SUPER_CELEBRATION_PROMPT_MAX = 400;
+/** The most super celebrations a room keeps, made or on their way; guests delete some to make more. */
+export const SUPER_CELEBRATIONS_MAX = 200;
+/** The most super celebrations one player keeps, made or on their way; they delete some to make more. */
+export const SUPER_CELEBRATIONS_PER_PLAYER_MAX = 10;
 
 /**
  * Where a super celebration stands. It waits its turn in `queued` (`ahead` is how many requests,
@@ -22,9 +26,9 @@ export type SuperCelebrationJob = z.infer<typeof SuperCelebrationJob>;
 /** The one or two players whose characters star in a video. Whoever asks picks them, themselves or not. */
 export const SuperCelebrationCast = z
   .array(PlayerId)
-  .min(1, 'Pick who stars in it')
-  .max(2, 'Pick one or two characters')
-  .refine((ids) => new Set(ids).size === ids.length, 'Pick two different characters');
+  .min(1, 'castRequired')
+  .max(2, 'castMax')
+  .refine((ids) => new Set(ids).size === ids.length, 'castDistinct');
 
 /** A short AI video of one or two characters celebrating in a scene a player described. */
 export const SuperCelebration = z.object({
@@ -47,6 +51,8 @@ export const SuperCelebrationState = z.object({
   enabled: z.boolean(),
   /** The server has a video AI key, so super celebrations can be made at all. */
   available: z.boolean(),
+  /** The host paused them on the TV for now (from the remote): videos can still be made, but none is sent to the TV. */
+  paused: z.boolean(),
   /** The caller's own celebrations, newest first; the host sees everyone's. */
   items: z.array(SuperCelebration),
   /** What the TV plays now and next, in order. */
@@ -54,7 +60,9 @@ export const SuperCelebrationState = z.object({
 });
 export type SuperCelebrationState = z.infer<typeof SuperCelebrationState>;
 
+export const PauseSuperCelebrationsBody = z.object({ paused: z.boolean() });
+
 export const CreateSuperCelebrationBody = z.object({
-  prompt: z.string().trim().min(3, 'Describe the celebration in a few words').max(SUPER_CELEBRATION_PROMPT_MAX),
+  prompt: z.string().trim().min(3, 'celebrationPromptShort').max(SUPER_CELEBRATION_PROMPT_MAX),
   cast: SuperCelebrationCast,
 });

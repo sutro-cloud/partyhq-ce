@@ -1,4 +1,5 @@
-import { Game, GameId, Player, PlayerId, ReactionKind, SceneKey, Team, TeamId, type SongAudio } from '@playgiving/shared';
+import { z } from 'zod';
+import { Game, GameId, GameTranslations, Player, PlayerId, ReactionKind, SceneKey, Team, TeamId, type SongAudio, Material, PlayersPerTeam } from '@playgiving/shared';
 import type { games, players, teams } from '@playgiving/db';
 import { smallUrl } from '../media/smallImages.ts';
 
@@ -17,8 +18,9 @@ export function toPlayer(row: PlayerRow): Player {
     teamId: row.teamId === null ? null : TeamId.parse(row.teamId),
     photoUrl: smallUrl(row.photoPath),
     avatarUrl: smallUrl(row.avatarPath),
-    avatarJob: row.avatarJobStatus === 'failed' ? { status: 'failed', error: row.avatarJobError ?? 'Avatar generation failed.' } : { status: row.avatarJobStatus },
+    avatarJob: row.avatarJobStatus === 'failed' ? { status: 'failed', error: row.avatarJobError ?? 'avatarGenerationFailed' } : { status: row.avatarJobStatus },
     reactionFaces: Object.fromEntries(Object.entries(row.reactionFaces).flatMap(([kind, path]) => (ReactionKind.safeParse(kind).success && path ? [[kind, smallUrl(path)!]] : []))),
+    language: row.language,
   };
 }
 
@@ -29,7 +31,7 @@ export function toTeam(row: TeamRow): Team {
 function toVideo(row: GameRow): Game['video'] {
   if (row.videoKind === 'youtube' && row.videoRef) return { kind: 'youtube', youtubeId: row.videoRef };
   if (row.videoKind === 'instagram' && row.videoRef) {
-    const download = row.videoJob === 'downloading' ? ({ status: 'downloading' } as const) : ({ status: 'failed', error: row.videoJobError ?? 'Not downloaded yet.' } as const);
+    const download = row.videoJob === 'downloading' ? ({ status: 'downloading' } as const) : ({ status: 'failed', error: row.videoJobError ?? 'videoNotDownloaded' } as const);
     return { kind: 'instagram', instagramId: row.videoRef, download };
   }
   const url = row.videoKind === 'file' ? uploadUrl(row.videoRef) : null;
@@ -48,7 +50,6 @@ export function toGame(row: GameRow, { songAudio: audio, speechClip }: GameMedia
     id: GameId.parse(row.id),
     name: row.name,
     emoji: row.emoji,
-    tagline: row.tagline,
     instructions: row.instructions,
     type: row.gameType,
     playMode: row.playMode,
@@ -73,8 +74,11 @@ export function toGame(row: GameRow, { songAudio: audio, speechClip }: GameMedia
         ? { kind: 'youtube', youtubeId: row.musicYoutubeId, audio: audio(row.musicYoutubeId) }
         : null,
     noMusic: row.noMusic,
+    translations: GameTranslations.catch({}).parse(row.translations),
     sortOrder: row.sortOrder,
     completed: row.completed,
     participants: row.participants?.map((id) => PlayerId.parse(id)) ?? null,
+    playersPerTeam: PlayersPerTeam.nullable().catch(null).parse(row.playersPerTeam),
+    materials: z.array(Material).catch([]).parse(row.materials),
   };
 }

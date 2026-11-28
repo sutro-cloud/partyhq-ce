@@ -1,0 +1,32 @@
+import type { Catalog } from '../en/index.ts';
+
+export const teams: Catalog['teams'] = {
+  needMoreTeams: (players: number, teams: number, max: number) => `要打乱 ${players} 名玩家，至少需要 ${teams} 支队伍：每队最多 ${max} 人。`,
+  shuffleConfirm: {
+    title: '要打乱队伍吗？',
+    body: '每位玩家会被随机分到一支队伍，各队人数保持平均。现有的分队会丢失。',
+    confirm: '打乱',
+  },
+  title: '队伍',
+  addTeam: '队伍',
+  shuffle: '平均随机分队',
+  emptyTitle: '还没有队伍',
+  emptyBody: '先建几支队伍，再把玩家拖进来，或者一键随机分队。',
+  unassigned: '未分配',
+  dropHere: '把玩家拖到这里',
+  noTeam: '无队伍',
+  moveToTeam: (player: string) => `把${player}移到某支队伍`,
+  editTeam: (team: string) => `编辑${team}`,
+  editSheetTitle: '编辑队伍',
+  newSheetTitle: '新建队伍',
+  nameFallback: '队名',
+  teamName: '队名',
+  teamNamePlaceholder: '肉汁特快',
+  color: '颜色',
+  colorSwatch: (hex: string) => `颜色 ${hex}`,
+  mascot: '吉祥物',
+  customMascot: '自定义吉祥物表情',
+  saveTeam: '保存队伍',
+  createTeam: '创建队伍',
+  deleteTeam: '删除队伍',
+};

@@ -18,7 +18,7 @@ describe('live show', () => {
 
     expect((await t.call(routes.getLive, { cookie })).body.state).toEqual({ phase: 'lobby' });
     expect((await command({ type: 'video', playing: true })).status).toBe(409);
-    expect((await command({ type: 'overview', gameId: game.id })).body.state).toEqual({ phase: 'overview', gameId: game.id, video: INITIAL_VIDEO_CONTROL });
+    expect((await command({ type: 'overview', gameId: game.id })).body.state).toEqual({ phase: 'overview', gameId: game.id, tiebreak: null, video: INITIAL_VIDEO_CONTROL });
     const controlled = (await command({ type: 'video', playing: true, fullscreen: true, seekBySec: -10 })).body.state;
     expect(controlled.video).toEqual({ playing: true, fullscreen: true, seek: { id: 1, bySec: -10 } });
     expect((await command({ type: 'video', seekBySec: 9999 })).status).toBe(400);
@@ -35,7 +35,7 @@ describe('live show', () => {
     expect(paused.remainingMs).toBeLessThanOrEqual(30_000);
 
     expect((await command({ type: 'resume' })).body.state.phase).toBe('playing');
-    expect((await command({ type: 'finish' })).body.state).toEqual({ phase: 'results', gameId: game.id, checkpoints: [] });
+    expect((await command({ type: 'finish' })).body.state).toEqual({ phase: 'results', gameId: game.id, tiebreak: null, checkpoints: [] });
     expect((await command({ type: 'podium' })).body.state).toEqual({ phase: 'podium' });
   });
 
@@ -140,7 +140,7 @@ describe('live show', () => {
     await t.call(routes.liveCommand, { cookie, body: { type: 'lobby' } });
     const response = await t.call(routes.liveCommand, { cookie, body: { type: 'pause' } });
     expect(response.status).toBe(409);
-    expect(response.body).toEqual({ error: expect.any(String) });
+    expect(response.body).toEqual({ error: 'Nothing is running.', code: 'nothingRunning' });
 
     const unknownGame = await t.call(routes.liveCommand, { cookie, body: { type: 'overview', gameId: 'ghost' } });
     expect(unknownGame.status).toBe(409);
@@ -155,6 +155,6 @@ describe('live show', () => {
   it('resumes on the same screen after a restart', async () => {
     const game = (await t.call(routes.createGame, { cookie, body: { name: 'Persist' } })).body;
     await t.call(routes.liveCommand, { cookie, body: { type: 'overview', gameId: game.id } });
-    expect(new LiveStore(t.db, t.roomId).snapshot().state).toEqual({ phase: 'overview', gameId: game.id, video: INITIAL_VIDEO_CONTROL });
+    expect(new LiveStore(t.db, t.roomId).snapshot().state).toEqual({ phase: 'overview', gameId: game.id, tiebreak: null, video: INITIAL_VIDEO_CONTROL });
   });
 });

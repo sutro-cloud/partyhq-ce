@@ -1,10 +1,76 @@
 {
   "name": "Flip Tac Toe",
   "emoji": "⭕",
-  "tagline": "",
   "instructions": "Two teams compete at a time.\nFlip your water bottle until it lands upright!\nEach successful flip lets you place or move ONE token on the Tic Tac Toe board.\nKeep flipping and moving your tokens until someone gets 3 in a row!\nEvery team plays 2 matches, facing both opposing teams.\n\n🥇 1st Place: Team with the most wins.\n🥈 2nd Place: Team with the second-most wins.\n🥉 3rd Place: Team with the fewest wins.\n\nTiebreaker: If all teams win once, the fastest winning times determine the rankings!",
   "type": "roundrobin",
   "playMode": "together",
+  "playersPerTeam": 2,
+  "materials": [
+    {
+      "name": "A table",
+      "perTeam": false,
+      "translations": {
+        "es": "Una mesa",
+        "de": "Ein Tisch",
+        "fr": "Une table",
+        "pt": "Uma mesa",
+        "ja": "テーブル1台",
+        "zh": "一张桌子",
+        "hi": "एक मेज़",
+        "ar": "طاولة",
+        "ru": "Стол"
+      },
+      "source": "dcz6qx"
+    },
+    {
+      "name": "Tic-tac-toe board",
+      "perTeam": false,
+      "translations": {
+        "es": "Tablero de tres en raya",
+        "de": "Tic-Tac-Toe-Spielfeld",
+        "fr": "Une grille de morpion",
+        "pt": "Tabuleiro de jogo da velha",
+        "ja": "三目並べのボード",
+        "zh": "井字棋棋盘",
+        "hi": "टिक-टैक-टो का बोर्ड",
+        "ar": "لوحة إكس أو",
+        "ru": "Поле для крестиков-ноликов"
+      },
+      "source": "fqcmfi"
+    },
+    {
+      "name": "2 bottles with water",
+      "perTeam": false,
+      "translations": {
+        "es": "2 botellas con agua",
+        "de": "2 Flaschen mit Wasser",
+        "fr": "2 bouteilles d’eau",
+        "pt": "2 garrafas com água",
+        "ja": "水の入ったボトル2本",
+        "zh": "2瓶水",
+        "hi": "पानी की 2 बोतलें",
+        "ar": "2 زجاجات ماء",
+        "ru": "2 бутылки с водой"
+      },
+      "source": "160h9c"
+    },
+    {
+      "name": "4 tokens in the team’s color",
+      "perTeam": true,
+      "translations": {
+        "es": "4 fichas del color del equipo",
+        "de": "4 Spielsteine in der Teamfarbe",
+        "fr": "4 pions de la couleur de l’équipe",
+        "pt": "4 peças na cor da equipe",
+        "ja": "チームカラーのコマ4個",
+        "zh": "4枚队伍颜色的棋子",
+        "hi": "टीम के रंग की 4 गोटियाँ",
+        "ar": "4 قطع بلون الفريق",
+        "ru": "4 фишки цвета команды"
+      },
+      "source": "1sp61v6"
+    }
+  ],
   "durationSec": 180,
   "ranking": "first-wins",
   "words": [],
@@ -13,5 +79,52 @@
   "tags": [
     "head-to-head",
     "bottle-flip"
-  ]
+  ],
+  "translations": {
+    "es": {
+      "name": "Voltea y haz tres en raya",
+      "instructions": "Dos equipos compiten a la vez.\n¡Lanza tu botella de agua hasta que caiga de pie!\nCada lanzamiento exitoso te permite colocar o mover UNA ficha en el tablero de tres en raya.\n¡Sigue lanzando y moviendo tus fichas hasta que alguien consiga 3 en raya!\nCada equipo juega 2 partidas, una contra cada equipo rival.\n\n🥇 1.er lugar: El equipo con más victorias.\n🥈 2.º lugar: El equipo con el segundo mayor número de victorias.\n🥉 3.er lugar: El equipo con menos victorias.\n\nDesempate: Si todos los equipos ganan una vez, ¡los tiempos de victoria más rápidos deciden la clasificación!",
+      "source": "1r4i5j5"
+    },
+    "de": {
+      "name": "Flip Tac Toe",
+      "instructions": "Immer zwei Teams treten gegeneinander an.\nWirf deine Wasserflasche, bis sie aufrecht landet!\nFür jeden erfolgreichen Flip darfst du EINEN Spielstein auf dem Tic-Tac-Toe-Feld setzen oder bewegen.\nFlippe weiter und bewege deine Spielsteine, bis jemand 3 in einer Reihe hat!\nJedes Team spielt 2 Partien und tritt gegen beide gegnerischen Teams an.\n\n🥇 1. Platz: Das Team mit den meisten Siegen.\n🥈 2. Platz: Das Team mit den zweitmeisten Siegen.\n🥉 3. Platz: Das Team mit den wenigsten Siegen.\n\nBei Gleichstand: Gewinnt jedes Team einmal, entscheiden die schnellsten Siegerzeiten über die Platzierung!",
+      "source": "1r4i5j5"
+    },
+    "fr": {
+      "name": "Flip morpion",
+      "instructions": "Deux équipes s'affrontent à la fois.\nLance ta bouteille d'eau jusqu'à ce qu'elle retombe debout !\nChaque lancer réussi te permet de poser ou de déplacer UN pion sur la grille de morpion.\nContinue à lancer et à déplacer tes pions jusqu'à ce que quelqu'un en aligne 3 !\nChaque équipe joue 2 matchs, un contre chacune des équipes adverses.\n\n🥇 1re place : L'équipe qui a le plus de victoires.\n🥈 2e place : L'équipe qui a le deuxième plus grand nombre de victoires.\n🥉 3e place : L'équipe qui a le moins de victoires.\n\nEn cas d'égalité : Si chaque équipe gagne une fois, les temps de victoire les plus rapides déterminent le classement !",
+      "source": "1r4i5j5"
+    },
+    "pt": {
+      "name": "Vira e faz três em linha",
+      "instructions": "Duas equipes competem por vez.\nJogue sua garrafa de água até ela cair em pé!\nCada lançamento bem-sucedido permite colocar ou mover UMA peça no tabuleiro de jogo da velha.\nContinue lançando e movendo suas peças até alguém conseguir 3 em linha!\nCada equipe joga 2 partidas, uma contra cada equipe adversária.\n\n🥇 1º lugar: A equipe com mais vitórias.\n🥈 2º lugar: A equipe com o segundo maior número de vitórias.\n🥉 3º lugar: A equipe com menos vitórias.\n\nDesempate: Se todas as equipes vencerem uma vez, os tempos de vitória mais rápidos definem a classificação!",
+      "source": "1r4i5j5"
+    },
+    "ja": {
+      "name": "ボトルフリップ三目並べ",
+      "instructions": "2チームずつ対戦します。\n水のボトルを投げて、立つまでフリップしよう！\nフリップが成功するたびに、三目並べのボードにコマを1個置くか、1個動かせます。\n誰かが3個並べるまで、フリップとコマの移動を続けよう！\n各チームはほかの2チームとそれぞれ対戦し、合計2試合を行います。\n\n🥇 1位：勝利数が最も多いチーム。\n🥈 2位：勝利数が2番目に多いチーム。\n🥉 3位：勝利数が最も少ないチーム。\n\n同点の場合：全チームが1勝ずつしたら、勝利までのタイムが速い順に順位を決めます！",
+      "source": "1r4i5j5"
+    },
+    "zh": {
+      "name": "翻瓶井字棋",
+      "instructions": "每次由两支队伍对决。\n翻转水瓶，直到它稳稳立住！\n每成功翻瓶一次，就可以在井字棋盘上放置或移动一枚棋子。\n继续翻瓶、移动棋子，直到有人把3枚棋子连成一线！\n每支队伍进行2场比赛，分别对阵另外两支队伍。\n\n🥇 第1名：获胜次数最多的队伍。\n🥈 第2名：获胜次数第二多的队伍。\n🥉 第3名：获胜次数最少的队伍。\n\n平局决胜：如果每支队伍都赢了一次，就按获胜所用时间由短到长排名！",
+      "source": "1r4i5j5"
+    },
+    "hi": {
+      "name": "फ्लिप टिक टैक टो",
+      "instructions": "एक बार में दो टीमें आमने-सामने खेलती हैं।\nअपनी पानी की बोतल को तब तक उछालें, जब तक वह सीधी खड़ी न हो जाए!\nहर सफल फ्लिप पर आप टिक टैक टो बोर्ड पर सिर्फ़ एक गोटी रख या चला सकते हैं।\nफ्लिप करते और गोटियाँ चलाते रहें, जब तक कोई 3 गोटियाँ एक कतार में न लगा दे!\nहर टीम 2 मैच खेलती है, एक-एक दोनों विरोधी टीमों के खिलाफ़।\n\n🥇 पहला स्थान: सबसे ज़्यादा जीत वाली टीम।\n🥈 दूसरा स्थान: जीत के मामले में दूसरे नंबर पर रहने वाली टीम।\n🥉 तीसरा स्थान: सबसे कम जीत वाली टीम।\n\nटाईब्रेकर: अगर हर टीम एक बार जीतती है, तो जीतने में लगे सबसे कम समय के आधार पर रैंकिंग तय होगी!",
+      "source": "1r4i5j5"
+    },
+    "ar": {
+      "name": "اقلب والعب إكس أو",
+      "instructions": "يتنافس فريقان في كل مرة.\nاقلب زجاجة الماء حتى تهبط واقفة!\nكل قلبة ناجحة تتيح لك وضع قطعة واحدة أو تحريكها على لوحة إكس أو.\nواصل قلب الزجاجة وتحريك قطعك حتى يضع أحدكم 3 قطع في صف واحد!\nيلعب كل فريق مباراتين 2، واحدة ضد كل فريق منافس.\n\n🥇 المركز الأول: الفريق صاحب أكبر عدد من الانتصارات.\n🥈 المركز الثاني: الفريق صاحب ثاني أكبر عدد من الانتصارات.\n🥉 المركز الثالث: الفريق صاحب أقل عدد من الانتصارات.\n\nكسر التعادل: إذا فاز كل فريق مرة واحدة، تحدد أسرع أوقات الفوز الترتيب!",
+      "source": "1r4i5j5"
+    },
+    "ru": {
+      "name": "Перевёртыш-крестики-нолики",
+      "instructions": "Одновременно соревнуются две команды.\nПодбрасывайте бутылку с водой, пока она не приземлится стоя!\nПосле каждого удачного броска можно поставить или передвинуть ОДНУ фишку на поле для крестиков-ноликов.\nПродолжайте бросать бутылку и двигать фишки, пока кто-нибудь не соберёт 3 в ряд!\nКаждая команда играет 2 матча — по одному против каждой команды соперников.\n\n🥇 1-е место: Команда с наибольшим числом побед.\n🥈 2-е место: Команда со вторым результатом по числу побед.\n🥉 3-е место: Команда с наименьшим числом побед.\n\nПри ничьей: Если все команды победят по одному разу, места определяются по самому быстрому времени победы!",
+      "source": "1r4i5j5"
+    }
+  }
 }

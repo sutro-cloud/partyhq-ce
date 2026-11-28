@@ -1,0 +1,16 @@
+import type { Catalog } from '../en/index.ts';
+
+export const rooms: Catalog['rooms'] = {
+  title: 'غرفك',
+  newRoom: 'غرفة جديدة',
+  finding: 'جارٍ البحث عن غرفك…',
+  emptyTitle: 'لا غرف بعد',
+  emptyBody: 'الغرفة هي حفلة واحدة: لاعبوها وفرقها وألعابها ونتائجها. اصنع واحدة، ثم أرسل اسمها للجميع.',
+  makeFirst: 'اصنع أول غرفة لك',
+  madeOn: (date: string) => `أُنشئت في ${date}`,
+  manage: 'إدارة',
+  guestsJoin: 'ينضم الضيوف عبر {url} بالغرفة {room}',
+  gamesPlayed: (n: number) => `لُعب ${n}`,
+  openTv: 'افتح التلفاز',
+  hostRemote: 'جهاز تحكم المضيف',
+};

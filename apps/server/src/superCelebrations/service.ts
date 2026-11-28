@@ -8,14 +8,17 @@ import {
   type SuperCelebration,
   type SuperCelebrationOnAir,
   type SuperCelebrationState,
+  msg,
+  SUPER_CELEBRATIONS_MAX,
+  SUPER_CELEBRATIONS_PER_PLAYER_MAX,
 } from '@playgiving/shared';
-import { and, asc, desc, eq, inArray, sql } from 'drizzle-orm';
+import { and, asc, count, desc, eq, inArray, sql } from 'drizzle-orm';
 import sharp from 'sharp';
 import { z } from 'zod';
 import { type Db, players, superCelebrations, teams } from '@playgiving/db';
 import { kvGet, kvSet } from '../db/kv.ts';
 import { uploadUrl } from '../db/mappers.ts';
-import { HttpError, notFound } from '../http-error.ts';
+import { HttpError } from '../http-error.ts';
 import type { Image } from '../avatar/providers.ts';
 import type { Uploads } from '../media/uploads.ts';
 import type { Realtime } from '../realtime/socket.ts';
@@ -27,6 +30,8 @@ type Row = typeof superCelebrations.$inferSelect;
 type CreateBody = z.output<typeof CreateSuperCelebrationBody>;
 
 const ON_AIR_KEY = 'superCelebrationsOnAir';
+/** Set while the host has paused super celebrations on the TV, from the remote. */
+const PAUSED_KEY = 'superCelebrationsPaused';
 /** The TVs hear about a booking and load the video before it starts. */
 const LEAD_MS = 2000;
 /** A breath between two celebrations booked back to back. */
@@ -44,8 +49,8 @@ type Deps = {
   maker: VideoMaker | null;
   /** How many videos are made at once across every room; the rest wait in line. */
   concurrency: number;
-  /** Whether a room's game is underway, when a video taking over the TV would break it up. */
-  gameUnderway: (roomId: string) => boolean;
+  /** Whether a room's TV is showing a game, its detail screen included, which a video taking over would break up. */
+  gameOnTv: (roomId: string) => boolean;
   now?: () => number;
 };
 
@@ -120,7 +125,7 @@ export class SuperCelebrationService {
     const mine = user.role === 'admin' ? eq(superCelebrations.roomId, roomId) : and(eq(superCelebrations.roomId, roomId), eq(superCelebrations.playerId, user.id));
     const rows = db.select().from(superCelebrations).where(mine).orderBy(desc(superCelebrations.createdAt)).all();
     const line = this.line();
-    return { enabled: readSettings(db, roomId).superCelebrations, available: this.available, items: rows.map((row) => this.toApi(row, line)), onAir: this.onAir(roomId) };
+    return { enabled: readSettings(db, roomId).superCelebrations, available: this.available, paused: this.paused(roomId), items: rows.map((row) => this.toApi(row, line)), onAir: this.onAir(roomId) };
   }
 
   create(roomId: string, user: Player, { prompt, cast }: CreateBody): SuperCelebration {
@@ -129,15 +134,19 @@ export class SuperCelebrationService {
     const stars = db.select().from(players).where(inArray(players.id, cast)).all();
     for (const id of cast) {
       const star = stars.find((p) => p.id === id);
-      if (star?.roomId !== roomId) throw new HttpError(400, 'Pick characters from this party.');
-      if (!star.avatarPath) throw new HttpError(409, `${star.name} has no character yet.`);
+      if (star?.roomId !== roomId) throw new HttpError(400, msg('pickFromParty'));
+      if (!star.avatarPath) throw new HttpError(409, msg('starNoCharacter', { name: star.name }));
     }
     const busy = db
       .select({ id: superCelebrations.id })
       .from(superCelebrations)
       .where(and(eq(superCelebrations.playerId, user.id), inArray(superCelebrations.status, ['queued', 'generating'])))
       .get();
-    if (busy) throw new HttpError(409, 'You already have a celebration in the works. Wait for it, or cancel it while it is still in line.');
+    if (busy) throw new HttpError(409, msg('celebrationInProgress'));
+    const { n: yours } = db.select({ n: count() }).from(superCelebrations).where(eq(superCelebrations.playerId, user.id)).get()!;
+    if (yours >= SUPER_CELEBRATIONS_PER_PLAYER_MAX) throw new HttpError(409, msg('celebrationsYoursFull', { max: SUPER_CELEBRATIONS_PER_PLAYER_MAX }));
+    const { n } = db.select({ n: count() }).from(superCelebrations).where(eq(superCelebrations.roomId, roomId)).get()!;
+    if (n >= SUPER_CELEBRATIONS_MAX) throw new HttpError(409, msg('celebrationsFull', { max: SUPER_CELEBRATIONS_MAX }));
 
     const row = db.insert(superCelebrations).values({ id: randomUUID(), roomId, playerId: user.id, cast, prompt, status: 'queued', createdAt: this.now() }).returning().get();
     realtime.changed(roomId, 'superCelebrations');
@@ -149,7 +158,7 @@ export class SuperCelebrationService {
   async remove(roomId: string, user: Player, id: string): Promise<void> {
     const { db, uploads, realtime } = this.deps;
     const row = this.requireOwn(roomId, user, id);
-    if (row.status === 'generating') throw new HttpError(409, "This one is already being made and can't be stopped. You can delete it once it's done.");
+    if (row.status === 'generating') throw new HttpError(409, msg('cantStopGenerating'));
     db.delete(superCelebrations).where(eq(superCelebrations.id, id)).run();
     this.saveBookings(
       roomId,
@@ -165,10 +174,11 @@ export class SuperCelebrationService {
   show(roomId: string, user: Player, id: string): SuperCelebrationState {
     const row = this.requireOwn(roomId, user, id);
     this.requireOn(roomId);
-    if (row.status !== 'ready' || !row.durationMs) throw new HttpError(409, 'This video is not ready yet.');
-    if (this.deps.gameUnderway(roomId)) throw new HttpError(409, 'A game is on right now. Try sending it again once the game is over.');
+    if (row.status !== 'ready' || !row.durationMs) throw new HttpError(409, msg('videoNotReady'));
+    if (this.paused(roomId)) throw new HttpError(409, msg('celebrationsPaused'));
+    if (this.deps.gameOnTv(roomId)) throw new HttpError(409, msg('gameOnTv'));
     const bookings = this.bookings(roomId);
-    if (bookings.some((b) => b.id === id)) throw new HttpError(409, 'This one is already lined up for the TV.');
+    if (bookings.some((b) => b.id === id)) throw new HttpError(409, msg('alreadyLinedUp'));
     const at = this.now();
     const startsAt = Math.max(at + LEAD_MS, ...bookings.map((b) => b.endsAt + GAP_MS));
     this.saveBookings(roomId, [...bookings, { id, startsAt, endsAt: startsAt + row.durationMs }]);
@@ -176,11 +186,26 @@ export class SuperCelebrationService {
     return this.state(roomId, user);
   }
 
-  /** Takes every booking off the TV, the one playing included: a game is starting, and the TV is the game's now. */
+  /** Takes every booking off the TV, the one playing included: a game is up, and the TV is the game's now. */
   clearOnAir(roomId: string): void {
     if (this.bookings(roomId).length === 0) return;
     this.saveBookings(roomId, []);
     this.deps.realtime.changed(roomId, 'superCelebrations');
+  }
+
+  /**
+   * Pauses super celebrations on the TV when they get to be too much, taking off whatever plays or waits, or lets them
+   * back on. Guests can still make videos meanwhile; only sending them to the TV waits.
+   */
+  setPaused(roomId: string, user: Player, paused: boolean): SuperCelebrationState {
+    kvSet(this.deps.db, roomId, PAUSED_KEY, paused);
+    if (paused) this.saveBookings(roomId, []);
+    this.deps.realtime.changed(roomId, 'superCelebrations');
+    return this.state(roomId, user);
+  }
+
+  private paused(roomId: string): boolean {
+    return kvGet(this.deps.db, roomId, PAUSED_KEY) === true;
   }
 
   /** Takes what is playing off the TV; everything booked after it moves up. */
@@ -210,15 +235,15 @@ export class SuperCelebrationService {
   }
 
   private requireOn(roomId: string): void {
-    if (!this.available) throw new HttpError(409, 'Super celebrations need a Google AI Studio key (GEMINI_API_KEY) on the server.');
-    if (!readSettings(this.deps.db, roomId).superCelebrations) throw new HttpError(409, 'The host turned super celebrations off.');
+    if (!this.available) throw new HttpError(409, msg('needsGeminiKey'));
+    if (!readSettings(this.deps.db, roomId).superCelebrations) throw new HttpError(409, msg('celebrationsOff'));
   }
 
   private requireOwn(roomId: string, user: Player, id: string): Row {
     const parsed = SuperCelebrationId.safeParse(id);
     const row = parsed.success ? this.deps.db.select().from(superCelebrations).where(eq(superCelebrations.id, parsed.data)).get() : undefined;
-    if (!row || row.roomId !== roomId) throw notFound('Celebration');
-    if (user.role !== 'admin' && row.playerId !== user.id) throw new HttpError(403, 'That celebration is not yours.');
+    if (!row || row.roomId !== roomId) throw new HttpError(404, msg('celebrationNotFound'));
+    if (user.role !== 'admin' && row.playerId !== user.id) throw new HttpError(403, msg('notYourCelebration'));
     return row;
   }
 
@@ -241,7 +266,7 @@ export class SuperCelebrationService {
           ? { status: 'ready', videoUrl: uploadUrl(row.videoPath)!, durationMs: row.durationMs }
           : row.status === 'generating'
             ? { status: 'generating' }
-            : { status: 'failed', error: row.error ?? 'The video did not work.', blocked: row.blocked };
+            : { status: 'failed', error: row.error ?? 'celebrationFailed', blocked: row.blocked };
     return {
       id: SuperCelebrationId.parse(row.id),
       playerId: PlayerId.parse(row.playerId),
@@ -349,7 +374,7 @@ export class SuperCelebrationService {
     const found = db.select().from(players).where(inArray(players.id, row.cast)).all();
     // In the order they were picked; anyone deleted, or left without a character, since the request drops out.
     const stars = row.cast.flatMap((id) => found.filter((p) => p.id === id && p.avatarPath));
-    if (stars.length === 0) throw new Error('Nobody picked for this video has a character anymore.');
+    if (stars.length === 0) throw new Error('celebrationNobodyLeft');
     const imagesByStar = await Promise.all(stars.map((p) => referencesOf(uploads, p, imagesPerStar(stars.length))));
     const teamIds = stars.flatMap((p) => (p.teamId ? [p.teamId] : []));
     const colors = new Map(

@@ -13,6 +13,7 @@ const rosters = [
 const playing = (checkpoints: { teamId: TeamId; atMs: number }[]): LiveState => ({
   phase: 'playing',
   gameId: pie,
+  tiebreak: null,
   goAt: 0,
   endsAt: 60_000,
   durationMs: 60_000,
@@ -23,6 +24,7 @@ const playing = (checkpoints: { teamId: TeamId; atMs: number }[]): LiveState => 
 const turn = (checkpoints: { teamId: TeamId; atMs: number; round?: number }[], index = 0): LiveState => ({
   phase: 'turn',
   gameId: pie,
+  tiebreak: null,
   rounds: [
     [red, blue],
     [blue, red],
@@ -34,7 +36,7 @@ const turn = (checkpoints: { teamId: TeamId; atMs: number; round?: number }[], i
   durationMs: 60_000,
   checkpoints,
 });
-const action = (outs: { playerId: PlayerId; round: number }[]): LiveState => ({ phase: 'action', gameId: pie, round: 1, action: 'TURKEY!', decoy: false, startedAt: 0, outs, checkpoints: [] });
+const action = (outs: { playerId: PlayerId; round: number }[]): LiveState => ({ phase: 'action', gameId: pie, tiebreak: null, round: 1, action: 'TURKEY!', decoy: false, startedAt: 0, outs, checkpoints: [] });
 
 describe('celebrations', () => {
   it('cheers the last team to finish, not each one', () => {
@@ -42,6 +44,7 @@ describe('celebrations', () => {
     const done: LiveState = {
       phase: 'results',
       gameId: pie,
+      tiebreak: null,
       checkpoints: [
         { teamId: red, atMs: 1000 },
         { teamId: blue, atMs: 2000 },
@@ -49,7 +52,7 @@ describe('celebrations', () => {
     };
     expect(isCelebration(playing([{ teamId: red, atMs: 1000 }]), done, 'stopwatch', rosters)).toBe(true);
     // Ending the game early, with a team still out there, is no celebration.
-    expect(isCelebration(playing([]), { phase: 'results', gameId: pie, checkpoints: [{ teamId: red, atMs: 1000 }] }, 'countdown', rosters)).toBe(false);
+    expect(isCelebration(playing([]), { phase: 'results', gameId: pie, tiebreak: null, checkpoints: [{ teamId: red, atMs: 1000 }] }, 'countdown', rosters)).toBe(false);
   });
 
   it('cheers every guess of a word everybody is guessing', () => {

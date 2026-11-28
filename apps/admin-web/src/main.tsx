@@ -8,14 +8,19 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { RouterProvider } from 'react-router';
 import { queryClient } from './api.ts';
+import { browserLanguage, pickedLanguage, setLanguage } from './i18n/index.ts';
 import { router } from './router.tsx';
 
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <QueryClientProvider client={queryClient}>
-      <MotionConfig reducedMotion="user">
-        <RouterProvider router={router} />
-      </MotionConfig>
-    </QueryClientProvider>
-  </StrictMode>,
-);
+const render = () =>
+  createRoot(document.getElementById('root')!).render(
+    <StrictMode>
+      <QueryClientProvider client={queryClient}>
+        <MotionConfig reducedMotion="user">
+          <RouterProvider router={router} />
+        </MotionConfig>
+      </QueryClientProvider>
+    </StrictMode>,
+  );
+
+// The browser's language loads first, so the first screen is not English for a moment.
+void setLanguage(pickedLanguage() ?? browserLanguage() ?? 'en').finally(render);

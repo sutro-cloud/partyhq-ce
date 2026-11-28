@@ -3,6 +3,7 @@ import { ErrorNote } from '@web/ui/fields.tsx';
 import { Navigate, Outlet, createBrowserRouter } from 'react-router';
 import { useMe } from './api.ts';
 import { Brand, Loading } from './brand.tsx';
+import { useT } from './i18n/index.ts';
 import { NewRoomPage } from './pages/NewRoom.tsx';
 import { RoomPage } from './pages/Room.tsx';
 import { RoomsPage } from './pages/Rooms.tsx';
@@ -11,13 +12,14 @@ import { SignInPage } from './pages/SignIn.tsx';
 
 /** Every page needs a signed-in account; signed out, any address shows the sign-in page. */
 function Signed() {
+  const t = useT();
   const me = useMe();
   if (me.isPending) return <Loading />;
   if (me.isError) {
     return (
       <div className="mx-auto flex min-h-dvh max-w-sm flex-col items-center justify-center gap-4 p-6">
         <ErrorNote error={me.error} />
-        <Button onClick={() => void me.refetch()}>Try again</Button>
+        <Button onClick={() => void me.refetch()}>{t.common.tryAgain}</Button>
       </div>
     );
   }

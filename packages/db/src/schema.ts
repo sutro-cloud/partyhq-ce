@@ -1,4 +1,4 @@
-import type { ReactionKind } from '@playgiving/shared';
+import { LANGUAGES, type GameTranslations, type ReactionKind } from '@playgiving/shared';
 import { sql } from 'drizzle-orm';
 import { check, integer, primaryKey, sqliteTable, text, uniqueIndex } from 'drizzle-orm/sqlite-core';
 
@@ -97,6 +97,8 @@ export const players = sqliteTable(
     reactionFaces: text('reaction_faces', { mode: 'json' }).$type<Partial<Record<ReactionKind, string>>>().notNull().default({}),
     /** The account that made this room in the admin service and plays in it as its host. */
     accountId: text('account_id').references(() => accounts.id, { onDelete: 'set null' }),
+    /** The language the player picked; null follows the room's. */
+    language: text('language', { enum: LANGUAGES }),
     createdAt: createdAt(),
   },
   (table) => [uniqueIndex('players_room_username_unique').on(table.roomId, table.username)],
@@ -107,7 +109,6 @@ export const games = sqliteTable('games', {
   roomId: roomId(),
   name: text('name').notNull(),
   emoji: text('emoji').notNull().default('🏆'),
-  tagline: text('tagline').notNull(),
   instructions: text('instructions').notNull(),
   gameType: text('game_type', { enum: ['countdown', 'stopwatch', 'guess', 'roundrobin', 'hotpotato', 'randomaction'] })
     .notNull()
@@ -143,6 +144,12 @@ export const games = sqliteTable('games', {
   sortOrder: integer('sort_order').notNull(),
   completed: integer('completed', { mode: 'boolean' }).notNull().default(false),
   participants: text('participants', { mode: 'json' }).$type<string[]>(),
+  /** How many players each team sends: a number or `all`; null leaves the game out of random lineups. */
+  playersPerTeam: text('players_per_team', { mode: 'json' }).$type<number | 'all'>(),
+  /** The game's checklist of materials, each with the host's checkmark. */
+  materials: text('materials', { mode: 'json' }).$type<{ id: string; name: string; perTeam: boolean; ready: boolean }[]>().notNull().default([]),
+  /** The name and instructions translated by AI, by language, each with the fingerprint of its source. */
+  translations: text('translations', { mode: 'json' }).$type<GameTranslations>().notNull().default({}),
   createdAt: createdAt(),
 });
 
@@ -159,6 +166,21 @@ export const results = sqliteTable(
   },
   (table) => [primaryKey({ columns: [table.gameId, table.teamId] })],
 );
+
+/** A room game played again to settle teams level on points. It never scores; its places only order the tied teams. */
+export const tiebreaks = sqliteTable('tiebreaks', {
+  id: text('id').primaryKey(),
+  roomId: roomId(),
+  /** Null once the game is deleted: the tiebreaker's result still stands. */
+  gameId: text('game_id').references(() => games.id, { onDelete: 'set null' }),
+  teamIds: text('team_ids', { mode: 'json' }).$type<string[]>().notNull(),
+  /** The points the teams were level on. */
+  points: integer('points').notNull(),
+  participants: text('participants', { mode: 'json' }).$type<string[]>().notNull(),
+  /** Null until the host saves the places. */
+  ranks: text('ranks', { mode: 'json' }).$type<{ teamId: string; rank: number }[]>(),
+  createdAt: createdAt(),
+});
 
 export const sessions = sqliteTable('sessions', {
   tokenHash: text('token_hash').primaryKey(),

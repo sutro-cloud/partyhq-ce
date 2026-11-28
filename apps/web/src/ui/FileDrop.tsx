@@ -1,6 +1,7 @@
 import { UPLOAD_KINDS, isAcceptedUpload, type UploadKind } from '@playgiving/shared';
 import { Upload } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
+import { useT } from '../i18n/index.ts';
 import { cn } from './cn.ts';
 
 const MB = 1024 * 1024;
@@ -27,21 +28,22 @@ export function FileDrop({
   multiple?: boolean;
   className?: string;
 }) {
+  const t = useT();
   const [dragging, setDragging] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
   const { mimes, maxBytes } = UPLOAD_KINDS[kind];
 
   const problemWith = (file: File) =>
     file.type && !isAcceptedUpload(kind, file.type)
-      ? `That file type (${file.type}) isn't supported here.`
+      ? t.ui.fileTypeUnsupported(file.type)
       : file.size > maxBytes
-        ? `That file is over ${Math.round(maxBytes / MB)} MB.`
+        ? t.ui.fileTooBig(Math.round(maxBytes / MB))
         : null;
 
   const take = (list: FileList | null | undefined) => {
     const files = [...(list ?? [])].slice(0, multiple ? undefined : 1);
     const refused = files.filter(problemWith);
-    setProblem(refused.length === 0 ? null : files.length === 1 ? problemWith(refused[0]!) : `Skipped ${refused.length} of ${files.length}: ${problemWith(refused[0]!)}`);
+    setProblem(refused.length === 0 ? null : files.length === 1 ? problemWith(refused[0]!) : t.ui.filesSkipped(refused.length, files.length, problemWith(refused[0]!)!));
     files.filter((file) => !problemWith(file)).forEach(onFile);
   };
 
@@ -81,7 +83,7 @@ export function FileDrop({
         {icon ?? <Upload className="size-6" strokeWidth={2.75} />}
       </span>
       <span className="min-w-0">
-        <span className="block font-display text-lg leading-tight">{busy ? 'Uploading…' : label}</span>
+        <span className="block font-display text-lg leading-tight">{busy ? t.ui.uploading : label}</span>
         <span className={cn('block text-sm', problem ? 'font-semibold text-cranberry' : 'text-ink-soft')}>{problem ?? hint}</span>
       </span>
       {busy && <span className="absolute inset-0 animate-shimmer shimmer" />}

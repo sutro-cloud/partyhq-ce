@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import { useEffect, useRef, type Ref } from 'react';
 import { useServerNow } from '../../api/live.ts';
 import { lineup, type Show } from '../../api/queries.ts';
+import { useT } from '../../i18n/index.ts';
 import { sounds } from '../../lib/audio.ts';
 import { textOn } from '../../lib/color.ts';
 import { cn } from '../../ui/cn.ts';
@@ -21,13 +22,13 @@ const STRIP_AFTER = 3;
 /** Neighbours overlap by this share of a head, so a lineup reads as a crowd. */
 const OVERLAP = 0.25;
 /** A head width (vmin) that leaves room under a cheering team for the schedule and the table. */
-const MAX_HEAD = 18;
+const MAX_HEAD = 25;
 const MAX_SHOWN = 6;
 /** How high a cheering character hops, as a share of its head, so the row leaves that much room above. */
 const HOP = 0.36;
 
 /** Two rows of characters stand in about this many vmin, leaving room for the schedule below on any screen. */
-const TWO_ROW_HEIGHT = 44;
+const TWO_ROW_HEIGHT = 64;
 /** A character stands about this many heads tall; a back row tucks behind the front by ROW_TUCK of that. */
 const CHARACTER_HEIGHT = 2.2;
 const ROW_TUCK = 0.35;
@@ -42,7 +43,7 @@ function lineupFor(count: number, width: number): Lineup {
   const one = Math.min(MAX_HEAD, widthFit(count, width));
   if (count < 3) return { head: one, rows: 1 };
   const two = Math.min(MAX_HEAD, widthFit(Math.ceil(count / 2), width), TWO_ROW_HEIGHT / (CHARACTER_HEIGHT * (2 - ROW_TUCK)));
-  return two > one * 1.15 ? { head: two, rows: 2 } : { head: one, rows: 1 };
+  return two > one * 1.05 ? { head: two, rows: 2 } : { head: one, rows: 1 };
 }
 
 function TeamSide({
@@ -84,7 +85,7 @@ function TeamSide({
           {lines.map((line, r) => (
             <div key={r} className="flex items-end justify-center" style={{ marginTop: r === 0 ? 0 : `${-ROW_TUCK * CHARACTER_HEIGHT * head}vmin` }}>
               {line.map((player, i) => (
-                <div key={player.id} style={{ marginLeft: i === 0 ? 0 : `${-OVERLAP * head}vmin` }}>
+                <div key={player.id} style={{ marginInlineStart: i === 0 ? 0 : `${-OVERLAP * head}vmin` }}>
                   <Character player={player} color={team.color} mood={mood} size={head} unit="vmin" delay={(r * perRow + i) * 0.17} />
                 </div>
               ))}
@@ -101,6 +102,7 @@ function TeamSide({
  * match with each finished match's winner, and the table of wins.
  */
 export function MatchView({ state, show, tv, game }: GameViewProps<TurnState>) {
+  const t = useT();
   const now = useServerNow(100);
   const clock = turnClock(state, now);
   const [a, b] = state.rounds[state.index]!.map((id) => show.teamById.get(id));
@@ -139,7 +141,7 @@ export function MatchView({ state, show, tv, game }: GameViewProps<TurnState>) {
             tv ? 'border-[0.45vmin] px-[2.4vmin] py-[1.2vmin] text-[3.6vmin] shadow-[0_0.7vmin_0_0_var(--color-ink)]' : 'border-2 px-2.5 py-1.5 text-sm',
           )}
         >
-          🤼 {game.name} · Match {state.index + 1} of {state.rounds.length}
+          🤼 {t.stage.match.header(game.name, state.index + 1, state.rounds.length)}
         </p>
         <TimerPill ms={shownMs} hot={timeup} tv={tv} className={tv ? undefined : 'text-xl'} />
       </div>
@@ -157,7 +159,7 @@ export function MatchView({ state, show, tv, game }: GameViewProps<TurnState>) {
           animate={{ scale: [1, 1.15, 1], rotate: [-4, 4, -4] }}
           transition={{ duration: 1.2, repeat: Infinity }}
         >
-          VS
+          {t.stage.match.vs}
         </motion.span>
         {b && <TeamSide team={b} show={show} game={game} tv={tv} mood={clock.stage === 'running' ? 'cheer' : 'happy'} layout={layout} />}
       </motion.div>
@@ -172,7 +174,7 @@ export function MatchView({ state, show, tv, game }: GameViewProps<TurnState>) {
               exit={{ opacity: 0 }}
               className={cn('font-display text-cream ink-outline', tv ? 'text-[7vmin]' : 'text-2xl')}
             >
-              Get ready…
+              {t.stage.turn.getReady}
             </motion.p>
           )}
           {timeup && (
@@ -183,7 +185,7 @@ export function MatchView({ state, show, tv, game }: GameViewProps<TurnState>) {
               exit={{ opacity: 0 }}
               className={cn('font-display text-gold ink-outline', tv ? 'text-[8vmin]' : 'text-2xl')}
             >
-              Time's up! No winner
+              {t.stage.match.timeUpNoWinner}
             </motion.p>
           )}
         </AnimatePresence>
@@ -203,12 +205,12 @@ export function MatchView({ state, show, tv, game }: GameViewProps<TurnState>) {
                   const team = show.teamById.get(id);
                   return (
                     <span key={id} className={cn('flex items-center', win && win.teamId !== id && 'opacity-40')}>
-                      {k > 0 && <span className="mx-[0.4em] text-ink-soft">v</span>}
+                      {k > 0 && <span className="mx-[0.4em] text-ink-soft">{t.stage.match.versus}</span>}
                       {team?.emoji} {team?.name}
                     </span>
                   );
                 })}
-                {win ? <span className="ml-[0.4em]">✓ {formatClock(win.atMs)}</span> : at < state.index ? <span className="ml-[0.4em] text-ink-soft">draw</span> : null}
+                {win ? <span className="ms-[0.4em]">✓ {formatClock(win.atMs)}</span> : at < state.index ? <span className="ms-[0.4em] text-ink-soft">{t.stage.match.draw}</span> : null}
               </span>
             );
           })}
@@ -220,7 +222,7 @@ export function MatchView({ state, show, tv, game }: GameViewProps<TurnState>) {
               layout
               className={cn(
                 'flex items-center rounded-full border-ink font-display leading-none',
-                tv ? 'gap-[1vmin] border-[0.45vmin] py-[0.8vmin] pr-[2vmin] pl-[1.2vmin] text-[3vmin]' : 'gap-1 border-2 py-1 pr-2.5 pl-1.5 text-sm',
+                tv ? 'gap-[1vmin] border-[0.45vmin] py-[0.8vmin] pe-[2vmin] ps-[1.2vmin] text-[3vmin]' : 'gap-1 border-2 py-1 pe-2.5 ps-1.5 text-sm',
               )}
               style={{ background: row.team.color, color: textOn(row.team.color) }}
             >

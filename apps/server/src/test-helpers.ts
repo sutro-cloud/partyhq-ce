@@ -1,3 +1,4 @@
+import type { Translate } from './translation/translator.ts';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
@@ -33,6 +34,7 @@ export async function startTestApp(
     downloadAudio?: DownloadAudio | null;
     speak?: Speak | null;
     makeVideo?: VideoMaker | null;
+    translate?: Translate | null;
     env?: Record<string, string>;
   } = {},
 ) {
@@ -48,6 +50,7 @@ export async function startTestApp(
     downloadAudio: options.downloadAudio ?? null,
     speak: options.speak ?? null,
     makeVideo: options.makeVideo ?? null,
+    translate: options.translate ?? null,
     webDist: null,
     logger: false,
   });

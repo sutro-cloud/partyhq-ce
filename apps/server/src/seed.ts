@@ -152,7 +152,9 @@ const everyone = await call(routes.listPlayers);
 const seeded: string[] = [];
 for (const { players: lineup, ...entry } of seed.games) {
   const existing = games.find((g) => g.name.toLowerCase() === entry.name.toLowerCase());
-  const game = existing ? await call(routes.updateGame, { params: { id: existing.id }, body: entry }) : await call(routes.createGame, { body: entry });
+  // A rerun keeps the checkmarks on materials the file still lists.
+  const materials = entry.materials.map((m) => ({ ...m, ready: existing?.materials.find((had) => had.name === m.name)?.ready ?? false }));
+  const game = existing ? await call(routes.updateGame, { params: { id: existing.id }, body: { ...entry, materials } }) : await call(routes.createGame, { body: entry });
   const participants =
     lineup?.map((username) => {
       const player = everyone.find((p) => p.username === username);

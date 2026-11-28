@@ -1,0 +1,35 @@
+import type { Catalog } from '../en/index.ts';
+
+export const ui: Catalog['ui'] = {
+  moreAbout: (label: string) => `${label} के बारे में और`,
+  clearSearch: 'खोज साफ़ करें',
+  warmingUp: 'तंदूर गरम हो रहा है…',
+  pin: 'पिन',
+  clearPin: 'मिटाएँ',
+  deleteLastDigit: 'आख़िरी अंक मिटाएँ',
+  uploading: 'अपलोड हो रहा है…',
+  fileTypeUnsupported: (type) => `यहाँ यह फ़ाइल प्रकार (${type}) समर्थित नहीं है।`,
+  fileTooBig: (megabytes) => `यह फ़ाइल ${megabytes} MB से बड़ी है।`,
+  filesSkipped: (skipped, total, reason) => `${total} में से ${skipped} छोड़ दी गईं: ${reason}`,
+  emoji: {
+    use: (emoji) => `${emoji} इस्तेमाल करें`,
+    more: 'और इमोजी',
+    pick: (what) => `${what} चुनें`,
+    loading: 'इमोजी लोड हो रहे हैं…',
+    searchPlaceholder: 'खोजें: ट्रॉफ़ी, लड्डू, गेंद…',
+    noMatch: (search) => `“${search}” के लिए कोई इमोजी नहीं`,
+    tapToPick: 'चुनने के लिए किसी इमोजी को दबाएँ।',
+  },
+  song: {
+    youtubeVideo: 'YouTube वीडियो',
+    audioDownloading: 'YouTube से ऑडियो लाया जा रहा है…',
+    audioReady: 'ऑडियो डाउनलोड हो गया: पार्टी सर्वर से बजेगा।',
+    audioFailed: (reason) => `${reason} तब तक यह टीवी के कोने में YouTube के प्लेयर में बजेगा।`,
+    uploadDifferent: 'दूसरा गाना अपलोड करें',
+    upload: 'गाना अपलोड करें',
+    formats: 'MP3, M4A, MP4, WAV या OGG।',
+    linkPlaceholder: '…या YouTube लिंक चिपकाएँ',
+    linkLabel: 'गाने का YouTube लिंक',
+    useLink: 'लिंक इस्तेमाल करें',
+  },
+};

@@ -2,11 +2,12 @@ import { motion } from 'motion/react';
 import { useRef, type Ref } from 'react';
 import { REACTIONS } from '@playgiving/shared';
 import { useLive } from '../../api/live.ts';
+import { useT } from '../../i18n/index.ts';
 import type { Game } from '@playgiving/shared';
 import type { Roster, Show } from '../../api/queries.ts';
 import { textOn } from '../../lib/color.ts';
 import { useMediaQuery } from '../../lib/hooks.ts';
-import { MEDALS, ordinal } from '../../lib/text.ts';
+import { MEDALS } from '../../lib/text.ts';
 import { Avatar } from '../../ui/Avatar.tsx';
 import { useBoxVmin } from '../useBoxVmin.ts';
 import { Sunburst } from '../../ui/Backdrop.tsx';
@@ -18,12 +19,11 @@ import { JoinCard, joinAddress } from '../JoinCard.tsx';
 import { ChatterBubbles, useLobbyChatter, type Chat } from '../LobbyChatter.tsx';
 import { faceFor, moodForPlace, wearingMood, type Mood } from '../moods.ts';
 import { MOVES } from '../ReactionLayer.tsx';
-import { SongPlayer } from '../SongPlayer.tsx';
 import type { StateOf, ViewProps } from '../Stage.tsx';
 
 function WaitingDots() {
   return (
-    <span className="inline-flex gap-[0.18em] pl-[0.1em]" aria-hidden>
+    <span className="inline-flex gap-[0.18em] ps-[0.1em]" aria-hidden>
       {[0, 1, 2].map((i) => (
         <motion.span key={i} className="inline-block" animate={{ y: ['0%', '-35%', '0%'] }} transition={{ duration: 0.9, repeat: Infinity, delay: i * 0.15, ease: 'easeInOut' }}>
           .
@@ -79,6 +79,7 @@ type CardProps = {
 };
 
 function TvRosterCard({ roster, standing, wins, badgeRow, bodyRef, index, fit, chats, faceRef }: CardProps) {
+  const t = useT();
   const { team } = roster;
   // Once a game is scored (`standing` is set), each face matches the team's place.
   const mood = standing ? moodForPlace(standing.place, true) : 'happy';
@@ -105,7 +106,7 @@ function TvRosterCard({ roster, standing, wins, badgeRow, bodyRef, index, fit, c
         className="flex min-h-0 flex-1 flex-wrap content-center items-start justify-center p-[1.6vmin]"
         style={{ columnGap: `${ROSTER_GAP.x}vmin`, rowGap: `${ROSTER_GAP.y}vmin` }}
       >
-        {players.length === 0 && <p className="text-[2.6vmin] text-ink-soft">No players yet</p>}
+        {players.length === 0 && <p className="text-[2.6vmin] text-ink-soft">{t.stage.lobby.noPlayers}</p>}
         {players.map(({ player, chat }) => (
           <div key={player.id} className="flex flex-col items-center gap-[0.4vmin]" style={{ width: `${fit.cell}vmin` }}>
             {/* A chatting player acts out their reaction; the key restarts the move for each new one. */}
@@ -131,17 +132,17 @@ function TvRosterCard({ roster, standing, wins, badgeRow, bodyRef, index, fit, c
         >
           <p className="flex items-center gap-[0.8vmin]" style={{ fontSize: `${FOOTER.line}vmin`, height: `${FOOTER.line}vmin` }}>
             {MEDALS[standing.place - 1] && <span aria-hidden>{MEDALS[standing.place - 1]}</span>}
-            {ordinal(standing.place)} place · {standing.points} pts
+            {t.stage.lobby.placeLine(t.common.ordinal(standing.place), t.common.points(standing.points))}
           </p>
           {badgeRow && (
-            <ul className="flex max-w-full items-center justify-center gap-[0.7vmin] overflow-hidden" style={{ height: `${FOOTER.badge}vmin` }} aria-label="Games won">
+            <ul className="flex max-w-full items-center justify-center gap-[0.7vmin] overflow-hidden" style={{ height: `${FOOTER.badge}vmin` }} aria-label={t.stage.lobby.gamesWon}>
               {wins.map((game) => (
                 <li
                   key={game.id}
                   className="flex shrink-0 items-center justify-center rounded-full border-[0.3vmin] border-ink bg-gold text-[1.8vmin]"
                   style={{ width: `${FOOTER.badge}vmin`, height: `${FOOTER.badge}vmin` }}
-                  title={`Won ${game.name}`}
-                  aria-label={`Won ${game.name}`}
+                  title={t.stage.lobby.wonGame(game.name)}
+                  aria-label={t.stage.lobby.wonGame(game.name)}
                 >
                   {game.emoji}
                 </li>
@@ -155,9 +156,10 @@ function TvRosterCard({ roster, standing, wins, badgeRow, bodyRef, index, fit, c
 }
 
 export function LobbyView({ show, tv }: ViewProps<StateOf<'lobby'>>) {
+  const t = useT();
   const { settings, rosters, standings, results } = show;
   // With the remote open, the host is here and choosing; otherwise the room is waiting for them.
-  const waiting = useLive().hostHere ? 'The host is picking the next game' : 'Waiting for the host';
+  const waiting = useLive().hostHere ? t.stage.lobby.hostPicking : t.stage.lobby.waitingForHost;
   const address = joinAddress();
   const moodOf = (teamId: string): Mood => {
     const standing = standings.find((s) => s.team.id === teamId);
@@ -199,6 +201,7 @@ export function LobbyView({ show, tv }: ViewProps<StateOf<'lobby'>>) {
 }
 
 function TvLobby({ show, waiting, address, moodOf }: { show: Show; waiting: string; address: string | null; moodOf: (teamId: string) => Mood }) {
+  const t = useT();
   const { settings, rosters, standings, results } = show;
   const root = useRef<HTMLDivElement>(null);
   const { chats, faceRef } = useLobbyChatter(rosters, moodOf, root);
@@ -215,14 +218,12 @@ function TvLobby({ show, waiting, address, moodOf }: { show: Show; waiting: stri
   const fit = fitRoster(Math.max(0, ...rosters.map((r) => r.players.length)), longestName, body.w, body.h);
   return (
     <div ref={root} className="absolute inset-0 flex flex-col items-center gap-[2.5vmin] px-[5vmin] pt-[3vmin] pb-[3.5vmin]">
-      {/* The TV lobby plays the host's lobby song, and nothing without one. */}
-      {settings.lobbyMusic && <SongPlayer song={settings.lobbyMusic} state="playing" />}
       <Sunburst className="opacity-70" />
       <Wordmark className={cn('relative shrink-0', compactTitle ? 'text-[min(10vmin,5.6vw)]' : 'text-[min(14vmin,7.8vw)]')} />
       <div className="relative grid min-h-0 w-full flex-1 auto-rows-fr gap-[2.5vmin]" style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }}>
         {rosters.length === 0 && (
           <div className="self-center justify-self-center text-[3vmin]">
-            <Empty emoji="🪑" title="Teams are still being picked" />
+            <Empty emoji="🪑" title={t.stage.lobby.teamsBeingPicked} />
           </div>
         )}
         {rosters.map((roster, i) => {

@@ -2,6 +2,7 @@ import { GALLERY_MAX_PHOTOS, type Settings } from '@playgiving/shared';
 import { ImagePlus, Images, X } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { useApi, useGallery } from '../../api/queries.ts';
+import { useT } from '../../i18n/index.ts';
 import { useConfirm } from '../../ui/Confirm.tsx';
 import { FileDrop } from '../../ui/FileDrop.tsx';
 import { ErrorNote } from '../../ui/fields.tsx';
@@ -13,6 +14,7 @@ import { Panel } from '../../ui/Panel.tsx';
  * Photos past the room's limit are skipped here, with one note, instead of each being refused.
  */
 function useUploadQueue(stored: number) {
+  const t = useT();
   const upload = useApi('uploadGalleryPhoto');
   const waiting = useRef<File[]>([]);
   const running = useRef(false);
@@ -28,7 +30,7 @@ function useUploadQueue(stored: number) {
       try {
         await upload.mutateAsync({ body: file });
       } catch (error) {
-        setFailures((list) => [...list, `${file.name}: ${error instanceof Error ? error.message : 'upload failed'}`]);
+        setFailures((list) => [...list, t.settings.photoFailure(file.name, error instanceof Error ? error.message : t.settings.photoUploadFailed)]);
       }
       setProgress((p) => ({ ...p, done: p.done + 1 }));
     }
@@ -53,6 +55,7 @@ function useUploadQueue(stored: number) {
 
 /** The host's party photos: upload, delete, and whether the TV podium floats them behind the winners. */
 export function PartyPhotos({ settings }: { settings: Settings }) {
+  const t = useT();
   const photos = useGallery().data ?? [];
   const update = useApi('updateSettings');
   const remove = useApi('deleteGalleryPhoto');
@@ -65,9 +68,9 @@ export function PartyPhotos({ settings }: { settings: Settings }) {
     <Panel className="flex flex-col gap-3">
       <h2 className="flex items-center gap-2 text-2xl">
         <Images className="size-6" strokeWidth={2.75} />
-        Party photos
+        {t.settings.photosTitle}
       </h2>
-      <p className="text-ink-soft">Photos from the party for the TV. The server keeps a smaller copy of each one, sized for the TV, and deletes the full-size original.</p>
+      <p className="text-ink-soft">{t.settings.photosBlurb}</p>
 
       <label className="flex cursor-pointer items-start gap-3 rounded-2xl border-[3px] border-ink bg-paper p-3">
         <input
@@ -78,16 +81,16 @@ export function PartyPhotos({ settings }: { settings: Settings }) {
           className="mt-1 size-6 shrink-0 accent-pumpkin"
         />
         <span className="flex flex-col gap-0.5">
-          <span className="font-display text-xl">Float them behind the podium</span>
-          <span className="text-sm font-semibold text-ink-soft">The TV podium drifts these photos across its background while it shows the winners.</span>
-          {settings.podiumPhotos && photos.length === 0 && <span className="text-sm font-semibold text-cranberry">Add some photos to see them there.</span>}
+          <span className="font-display text-xl">{t.settings.photosFloat}</span>
+          <span className="text-sm font-semibold text-ink-soft">{t.settings.photosFloatHint}</span>
+          {settings.podiumPhotos && photos.length === 0 && <span className="text-sm font-semibold text-cranberry">{t.settings.photosAddSome}</span>}
         </span>
       </label>
       <ErrorNote error={update.error} />
 
       {full ? (
         <p className="rounded-2xl border-2 border-dashed border-ink/40 bg-paper px-3 py-2 text-sm font-semibold text-ink-soft">
-          That's the most a room holds ({GALLERY_MAX_PHOTOS}). Delete some to add more.
+          {t.settings.photosFull(GALLERY_MAX_PHOTOS)}
         </p>
       ) : (
         <FileDrop
@@ -95,13 +98,13 @@ export function PartyPhotos({ settings }: { settings: Settings }) {
           multiple
           onFile={add}
           icon={<ImagePlus className="size-6" strokeWidth={2.75} />}
-          label={uploading ? `Uploading ${Math.min(progress.done + 1, progress.total)} of ${progress.total}…` : 'Add photos'}
-          hint={uploading ? 'You can keep adding while these upload.' : 'Pick as many as you like, or drop them here.'}
+          label={uploading ? t.settings.photosUploading(Math.min(progress.done + 1, progress.total), progress.total) : t.settings.photosAdd}
+          hint={uploading ? t.settings.photosKeepAdding : t.settings.photosPickMany}
         />
       )}
       {skipped > 0 && (
         <p className="rounded-2xl border-2 border-cranberry bg-paper px-3 py-2 text-sm font-semibold text-cranberry">
-          A room holds up to {GALLERY_MAX_PHOTOS} photos, so {skipped === 1 ? '1 photo was' : `${skipped} photos were`} left out.
+          {t.settings.photosSkipped(GALLERY_MAX_PHOTOS, skipped)}
         </p>
       )}
       {failures.length > 0 && (
@@ -116,7 +119,7 @@ export function PartyPhotos({ settings }: { settings: Settings }) {
       {photos.length > 0 && (
         <>
           <p className="text-sm font-semibold text-ink-soft">
-            {photos.length} of {GALLERY_MAX_PHOTOS} photos
+            {t.settings.photosCount(photos.length, GALLERY_MAX_PHOTOS)}
           </p>
           <ul className="grid grid-cols-3 gap-2 sm:grid-cols-4 lg:grid-cols-6">
             {photos.map((photo) => (
@@ -124,13 +127,13 @@ export function PartyPhotos({ settings }: { settings: Settings }) {
                 <img src={photo.url} alt="" loading="lazy" decoding="async" className="size-full object-cover" />
                 <button
                   type="button"
-                  aria-label="Delete photo"
-                  className="absolute top-1 right-1 flex size-8 items-center justify-center rounded-full border-2 border-ink bg-cream shadow-hard-sm"
+                  aria-label={t.settings.photoDelete}
+                  className="absolute end-1 top-1 flex size-8 items-center justify-center rounded-full border-2 border-ink bg-cream shadow-hard-sm"
                   onClick={() =>
                     ask({
-                      title: 'Delete this photo?',
+                      title: t.settings.photoDeleteTitle,
                       body: <img src={photo.url} alt="" className="max-h-64 w-full rounded-xl border-2 border-ink object-contain" />,
-                      confirm: 'Delete',
+                      confirm: t.common.delete,
                       variant: 'danger',
                       onConfirm: () => remove.mutate({ params: { id: photo.id } }),
                     })

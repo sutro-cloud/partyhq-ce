@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { routes } from '@playgiving/shared';
+import { msg, routes } from '@playgiving/shared';
 import type { Deps } from '../deps.ts';
 import { OK } from '../http.ts';
 import { HttpError } from '../http-error.ts';
@@ -12,7 +12,7 @@ export function registerReactionRoutes({ db, handle, realtime }: Deps, now: () =
   handle(routes.react, ({ user, body, roomId }) => {
     const at = now();
     const waitMs = (lastAt.get(user.id) ?? -Infinity) + readSettings(db, roomId).reactionCooldownSec * 1000 - at;
-    if (waitMs > 0) throw new HttpError(429, `Easy there! You can react again in ${Math.ceil(waitMs / 1000)}s.`);
+    if (waitMs > 0) throw new HttpError(429, msg('reactCooldown', { seconds: Math.ceil(waitMs / 1000) }));
     lastAt.set(user.id, at);
     realtime.reaction(roomId, { id: randomUUID(), playerId: user.id, kind: body.kind, text: body.text || null, at });
     return OK;

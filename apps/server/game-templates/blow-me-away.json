@@ -1,10 +1,44 @@
 {
   "name": "Blow Me Away!",
   "emoji": "🌬️",
-  "tagline": "",
   "instructions": "Each player starts with 2 Post-it notes stuck to their eye brows.\nYou have 1 minute to blow them off.\nNo hands allowed! Only blowing!\n\n🥇 1st Place: Team with the fewest Post-its remaining.\n🥈 2nd Place: Team with the second-fewest.\n🥉 3rd Place: Team with the most Post-its remaining.",
   "type": "countdown",
   "playMode": "together",
+  "playersPerTeam": 2,
+  "materials": [
+    {
+      "name": "Chairs",
+      "perTeam": false,
+      "translations": {
+        "es": "Sillas",
+        "de": "Stühle",
+        "fr": "Chaises",
+        "pt": "Cadeiras",
+        "ja": "椅子",
+        "zh": "椅子",
+        "hi": "कुर्सियाँ",
+        "ar": "الكراسي",
+        "ru": "Стулья"
+      },
+      "source": "1wcp384"
+    },
+    {
+      "name": "4 Post-its (2 per player)",
+      "perTeam": true,
+      "translations": {
+        "es": "4 notas adhesivas (2 por jugador)",
+        "de": "4 Haftnotizen (2 pro Spieler)",
+        "fr": "4 Post-it (2 par joueur)",
+        "pt": "4 notas adesivas (2 por jogador)",
+        "ja": "付箋4枚（各プレイヤーに2枚）",
+        "zh": "4张便利贴（每位玩家2张）",
+        "hi": "4 चिपकने वाली पर्चियाँ (हर खिलाड़ी के लिए 2)",
+        "ar": "4 أوراق ملاحظات لاصقة (2 لكل لاعب)",
+        "ru": "4 стикера (2 на игрока)"
+      },
+      "source": "1tsg074"
+    }
+  ],
   "durationSec": 60,
   "ranking": "first-wins",
   "words": [],
@@ -13,5 +47,52 @@
   "tags": [
     "no-hands",
     "post-its"
-  ]
+  ],
+  "translations": {
+    "es": {
+      "name": "¡Que salgan volando!",
+      "instructions": "Cada jugador empieza con 2 notas Post-it pegadas a las cejas.\nTienen 1 minuto para quitárselas soplando.\n¡Prohibido usar las manos! ¡Solo vale soplar!\n\n🥇 1.er puesto: el equipo al que le queden menos Post-its.\n🥈 2.º puesto: el equipo al que le queden los segundos menos.\n🥉 3.er puesto: el equipo al que le queden más Post-its.",
+      "source": "iydau7"
+    },
+    "de": {
+      "name": "Pust sie weg!",
+      "instructions": "Jeder Spieler startet mit 2 Post-it-Zetteln auf den Augenbrauen.\nIhr habt 1 Minute, um sie wegzupusten.\nHände verboten! Nur pusten!\n\n🥇 1. Platz: Das Team mit den wenigsten übrigen Post-its.\n🥈 2. Platz: Das Team mit den zweitwenigsten.\n🥉 3. Platz: Das Team mit den meisten übrigen Post-its.",
+      "source": "iydau7"
+    },
+    "fr": {
+      "name": "Soufflez-les tous !",
+      "instructions": "Chaque joueur commence avec 2 Post-it collés sur les sourcils.\nVous avez 1 minute pour les faire tomber en soufflant.\nPas le droit d'utiliser les mains ! On souffle seulement !\n\n🥇 1re place : l'équipe à qui il reste le moins de Post-it.\n🥈 2e place : l'équipe à qui il en reste le moins après elle.\n🥉 3e place : l'équipe à qui il reste le plus de Post-it.",
+      "source": "iydau7"
+    },
+    "pt": {
+      "name": "Sopra e voa!",
+      "instructions": "Cada jogador começa com 2 Post-its colados nas sobrancelhas.\nVocês têm 1 minuto para tirá-los soprando.\nNada de usar as mãos! Só vale soprar!\n\n🥇 1º lugar: a equipe com menos Post-its restantes.\n🥈 2º lugar: a equipe com o segundo menor número.\n🥉 3º lugar: a equipe com mais Post-its restantes.",
+      "source": "iydau7"
+    },
+    "ja": {
+      "name": "吹き飛ばせ！",
+      "instructions": "各プレイヤーは、眉毛に2枚のポスト・イットを貼ってスタート。\n1分以内に息を吹きかけて落としましょう。\n手を使うのは禁止！息を吹きかけるだけ！\n\n🥇 1位：残ったポスト・イットが最も少ないチーム。\n🥈 2位：残ったポスト・イットが2番目に少ないチーム。\n🥉 3位：残ったポスト・イットが最も多いチーム。",
+      "source": "iydau7"
+    },
+    "zh": {
+      "name": "一口吹飞！",
+      "instructions": "每位玩家开始时在眉毛上贴2张Post-it便签。\n你们有1分钟把它们吹下来。\n不许用手！只能吹！\n\n🥇 第1名：剩下的Post-it便签最少的队伍。\n🥈 第2名：剩下的便签第二少的队伍。\n🥉 第3名：剩下的Post-it便签最多的队伍。",
+      "source": "iydau7"
+    },
+    "hi": {
+      "name": "फूँक मारो, उड़ा डालो!",
+      "instructions": "हर खिलाड़ी अपनी भौंहों पर 2 Post-it नोट चिपकाकर शुरू करेगा।\nउन्हें फूँक मारकर उड़ाने के लिए आपके पास 1 मिनट है।\nहाथ लगाने की इजाज़त नहीं! सिर्फ़ फूँक मारें!\n\n🥇 पहला स्थान: जिस टीम के सबसे कम Post-it बचे हों।\n🥈 दूसरा स्थान: जिस टीम के दूसरे सबसे कम बचे हों।\n🥉 तीसरा स्थान: जिस टीम के सबसे ज़्यादा Post-it बचे हों।",
+      "source": "iydau7"
+    },
+    "ar": {
+      "name": "انفخ وطيّرها!",
+      "instructions": "يبدأ كل لاعب بورقتَي Post-it ملتصقتين بحاجبيه.\nلديكم 1 دقيقة لإزالتهما بالنفخ.\nممنوع استخدام اليدين! النفخ فقط!\n\n🥇 المركز الأول: الفريق الذي تبقّى لديه أقل عدد من أوراق Post-it.\n🥈 المركز الثاني: الفريق الذي يليه في أقل عدد من الأوراق المتبقية.\n🥉 المركز الثالث: الفريق الذي تبقّى لديه أكبر عدد من أوراق Post-it.",
+      "source": "iydau7"
+    },
+    "ru": {
+      "name": "Сдуй их прочь!",
+      "instructions": "В начале у каждого игрока на бровях приклеены 2 стикера Post-it.\nУ вас есть 1 минута, чтобы сдуть их.\nРуками помогать нельзя! Только дуйте!\n\n🥇 1-е место: команда, у которой осталось меньше всего стикеров Post-it.\n🥈 2-е место: команда, у которой осталось второе наименьшее количество.\n🥉 3-е место: команда, у которой осталось больше всего стикеров Post-it.",
+      "source": "iydau7"
+    }
+  }
 }

@@ -11,4 +11,5 @@ export function registerSuperCelebrationRoutes({ handle, superCelebrations }: De
   });
   handle(routes.showSuperCelebration, ({ roomId, user, id }) => superCelebrations.show(roomId, user, id));
   handle(routes.skipSuperCelebration, ({ roomId, user }) => superCelebrations.skip(roomId, user));
+  handle(routes.pauseSuperCelebrations, ({ roomId, user, body }) => superCelebrations.setPaused(roomId, user, body.paused));
 }

@@ -11,4 +11,4 @@ export type GalleryPhoto = z.infer<typeof GalleryPhoto>;
 /** Sharp on a 4K TV at the sizes the podium shows photos, at a few hundred KB each. */
 export const GALLERY_MAX_SIDE = 1280;
 /** Per room, so the TV never downloads more than it can show. */
-export const GALLERY_MAX_PHOTOS = 50;
+export const GALLERY_MAX_PHOTOS = 300;

@@ -1,5 +1,9 @@
 import { z } from 'zod';
-import { GameId, PlayerId, TeamId } from './ids.ts';
+import { GameId, PlayerId, TeamId, TiebreakId } from './ids.ts';
+import { GameTranslations, SettingsTranslations } from './i18n/content.ts';
+import { DEFAULT_LANGUAGE, Language } from './i18n/languages.ts';
+import { PlayersPerTeam } from './lineups.ts';
+import { Material } from './materials.ts';
 import { CheckpointRanking, GameType, PlayMode, WordPool } from './gameTypes.ts';
 import { ReactionKind } from './reactions.ts';
 import { SceneKey } from './scenes.ts';
@@ -25,10 +29,12 @@ export const Player = z.object({
   avatarJob: AvatarJob,
   /** The player's own animated face for each reaction, drawn from their avatar. Missing ones fall back to the avatar. */
   reactionFaces: z.partialRecord(ReactionKind, z.string()),
+  /** The language the player picked for their phone; null follows the room's language. */
+  language: Language.nullable(),
 });
 export type Player = z.infer<typeof Player>;
 
-export const HexColor = z.string().regex(/^#[0-9a-fA-F]{6}$/, 'Use a #rrggbb color');
+export const HexColor = z.string().regex(/^#[0-9a-fA-F]{6}$/, 'colorFormat');
 
 export const Team = z.object({
   id: TeamId,
@@ -82,7 +88,6 @@ export const Game = z.object({
   name: z.string(),
   /** The game's badge: on its cards, the TV, and the leaderboard's wins. */
   emoji: z.string(),
-  tagline: z.string(),
   instructions: z.string(),
   type: GameType,
   /** All teams at once, or one at a time. Round robin ignores it. */
@@ -108,6 +113,12 @@ export const Game = z.object({
   completed: z.boolean(),
   /** Who plays this game; null means everyone on a team. */
   participants: z.array(PlayerId).nullable(),
+  /** How many players each team sends, for picking lineups at random; null leaves the game out of that. */
+  playersPerTeam: PlayersPerTeam.nullable(),
+  /** The host's checklist of what the game needs; empty for a game that needs nothing. */
+  materials: z.array(Material),
+  /** The name and instructions in the room's other languages, made by AI from the host's text. */
+  translations: GameTranslations,
 });
 export type Game = z.infer<typeof Game>;
 
@@ -118,9 +129,33 @@ export const GameResult = z.object({
 });
 export type GameResult = z.infer<typeof GameResult>;
 
+/**
+ * A game from the room played again to settle teams tied on points. It never scores: its places only order the teams it
+ * was played for, and only while they are still tied on the points it settled.
+ */
+export const Tiebreak = z.object({
+  id: TiebreakId,
+  /** The room's game that was played; null once that game is deleted, and the result still stands. */
+  gameId: GameId.nullable(),
+  /** The teams that were tied. */
+  teamIds: z.array(TeamId).min(2),
+  /** The points they were tied on. */
+  points: z.number().int(),
+  /** Who played, picked by the host from those teams. */
+  participants: z.array(PlayerId).min(1),
+  /** The places among those teams, once the host saves them. */
+  ranks: z.array(z.object({ teamId: TeamId, rank: z.number().int().min(1) })).nullable(),
+  createdAt: z.number(),
+});
+export type Tiebreak = z.infer<typeof Tiebreak>;
+
 export const JOIN_MESSAGE_MAX = 100;
 
 export const Settings = z.object({
+  /** The room's language: the TV speaks it, phones start in it, and the host writes the games in it. */
+  language: Language,
+  /** The other languages the host's text is translated into, for phones set to them. */
+  translationLanguages: z.array(Language).max(9),
   eventTitle: z.string().min(1).max(60),
   prizeText: z.string().max(200),
   pointsByRank: z.array(z.number().int().min(0).max(1000)).min(1).max(12),
@@ -145,6 +180,8 @@ export const Settings = z.object({
   lobbyMusic: Song.nullable(),
   /** The song for the TV's tour of the app; none means the tour is quiet. */
   tourMusic: Song.nullable(),
+  /** The title, prize, and join message in the translation languages, made by AI. */
+  translations: SettingsTranslations,
 });
 export type Settings = z.infer<typeof Settings>;
 
@@ -152,7 +189,17 @@ export type Settings = z.infer<typeof Settings>;
 export const gameSong = (game: Pick<Game, 'music' | 'noMusic'>, settings: Pick<Settings, 'defaultMusic'>): Song | null =>
   game.noMusic ? null : (game.music ?? settings.defaultMusic);
 
+/**
+ * Where a game's song comes from: its own song, the default from Settings, no music on purpose, or nothing because it
+ * would play the default and Settings has none.
+ */
+export type GameSongSource = 'own' | 'default' | 'off' | 'missing';
+export const gameSongSource = (game: Pick<Game, 'music' | 'noMusic'>, settings: Pick<Settings, 'defaultMusic'>): GameSongSource =>
+  game.noMusic ? 'off' : game.music ? 'own' : settings.defaultMusic ? 'default' : 'missing';
+
 export const DEFAULT_SETTINGS: Settings = {
+  language: DEFAULT_LANGUAGE,
+  translationLanguages: [],
   eventTitle: 'The Hunger Games',
   prizeText: '',
   pointsByRank: [10, 6, 3, 1],
@@ -167,4 +214,5 @@ export const DEFAULT_SETTINGS: Settings = {
   podiumMusic: null,
   lobbyMusic: null,
   tourMusic: null,
+  translations: {},
 };

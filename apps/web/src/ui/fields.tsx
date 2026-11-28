@@ -1,4 +1,6 @@
-import { useId, type ComponentProps, type ReactNode } from 'react';
+import { CircleHelp } from 'lucide-react';
+import { useId, useState, type ComponentProps, type ReactNode } from 'react';
+import { useT } from '../i18n/index.ts';
 import { errorMessage } from '../api/client.ts';
 import { cn } from './cn.ts';
 
@@ -8,9 +10,9 @@ const control =
 export function Field({ label, hint, children, className }: { label: string; hint?: ReactNode; children: ReactNode; className?: string }) {
   return (
     <label className={cn('flex flex-col gap-1.5', className)}>
-      <span className="pl-1 font-display text-lg leading-none">{label}</span>
+      <span className="ps-1 font-display text-lg leading-none">{label}</span>
       {children}
-      {hint && <span className="pl-1 text-sm text-ink-soft">{hint}</span>}
+      {hint && <span className="ps-1 text-sm text-ink-soft">{hint}</span>}
     </label>
   );
 }
@@ -23,11 +25,11 @@ export function ChoiceField({ label, hint, children, className }: { label: strin
   const id = useId();
   return (
     <div role="group" aria-labelledby={id} className={cn('flex flex-col gap-1.5', className)}>
-      <span id={id} className="pl-1 font-display text-lg leading-none">
+      <span id={id} className="ps-1 font-display text-lg leading-none">
         {label}
       </span>
       {children}
-      {hint && <span className="pl-1 text-sm text-ink-soft">{hint}</span>}
+      {hint && <span className="ps-1 text-sm text-ink-soft">{hint}</span>}
     </div>
   );
 }
@@ -41,7 +43,7 @@ export function TextArea({ className, ...rest }: ComponentProps<'textarea'>) {
 }
 
 export function Select({ className, ...rest }: ComponentProps<'select'>) {
-  return <select className={cn(control, 'h-13 appearance-none pr-10', className)} {...rest} />;
+  return <select className={cn(control, 'h-13 appearance-none pe-10', className)} {...rest} />;
 }
 
 export function ErrorNote({ error, className }: { error: unknown; className?: string }) {
@@ -79,6 +81,41 @@ export function Segmented<T extends string>({
           {option.label}
         </button>
       ))}
+    </div>
+  );
+}
+
+/**
+ * A field whose explanation waits behind a help button beside its label, for screens where every line counts.
+ * `children` gets the id to give the control, so the label still names it.
+ */
+export function HelpField({ label, help, children, className }: { label: string; help: ReactNode; children: (id: string) => ReactNode; className?: string }) {
+  const t = useT();
+  const id = useId();
+  const [open, setOpen] = useState(false);
+  return (
+    <div className={cn('flex flex-col gap-1.5', className)}>
+      <div className="flex items-center gap-1 ps-1">
+        <label htmlFor={`${id}-control`} className="font-display text-lg leading-none">
+          {label}
+        </label>
+        <button
+          type="button"
+          aria-expanded={open}
+          aria-controls={`${id}-help`}
+          aria-label={t.ui.moreAbout(label)}
+          onClick={() => setOpen(!open)}
+          className={cn('flex size-8 items-center justify-center rounded-full', open ? 'text-ink' : 'text-ink-soft hover:text-ink')}
+        >
+          <CircleHelp className="size-5" strokeWidth={2.5} />
+        </button>
+      </div>
+      {children(`${id}-control`)}
+      {open && (
+        <p id={`${id}-help`} className="ps-1 text-sm text-ink-soft">
+          {help}
+        </p>
+      )}
     </div>
   );
 }

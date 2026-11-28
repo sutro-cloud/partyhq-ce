@@ -10,10 +10,11 @@ import {
   type LiveGame,
   type LiveResult,
   type LiveSnapshot,
+  type OnGame,
   type Roster,
 } from '@playgiving/shared';
 import { and, asc, eq } from 'drizzle-orm';
-import { type Db, games, players, teams } from '@playgiving/db';
+import { type Db, games, players, teams, tiebreaks } from '@playgiving/db';
 import { kvGet, kvSet } from '../db/kv.ts';
 import { getSong } from '../settings/store.ts';
 
@@ -71,7 +72,7 @@ export class LiveStore {
   }
 
   command(command: LiveCommand): LiveResult {
-    const result = applyLiveCommand(this.state, command, { now: this.now(), game: (gameId) => this.game(gameId), random: Math.random });
+    const result = applyLiveCommand(this.state, command, { now: this.now(), game: (on) => this.game(on), random: Math.random });
     if (result.ok) this.set(result.state);
     return result;
   }
@@ -88,16 +89,26 @@ export class LiveStore {
     for (const listener of this.listeners) listener(snapshot);
   }
 
-  private game(gameId: GameId): LiveGame | null {
+  /** The game as played: its own lineup, or a tiebreaker's players from the tied teams. */
+  private game({ gameId, tiebreak }: OnGame): LiveGame | null {
     const row = this.db
       .select()
       .from(games)
       .where(and(eq(games.id, gameId), eq(games.roomId, this.roomId)))
       .get();
     if (!row) return null;
-    const rosters = this.rosters(row.participants);
+    let rosters = this.rosters(row.participants);
+    if (tiebreak !== null) {
+      const tie = this.db
+        .select()
+        .from(tiebreaks)
+        .where(and(eq(tiebreaks.id, tiebreak), eq(tiebreaks.roomId, this.roomId)))
+        .get();
+      if (tie?.gameId !== gameId) return null;
+      rosters = this.rosters(tie.participants).filter((r) => tie.teamIds.includes(r.teamId));
+    }
     // In an elimination game a team with nobody playing would never go out, and so would win.
-    const teamIds = isElimination(row.gameType) ? rosters.filter((r) => r.playerIds.length > 0).map((r) => r.teamId) : this.teamIds(row.participants, rosters);
+    const teamIds = isElimination(row.gameType) || tiebreak !== null ? rosters.filter((r) => r.playerIds.length > 0).map((r) => r.teamId) : this.teamIds(row.participants, rosters);
     return { type: row.gameType, playMode: row.playMode, durationMs: row.durationSec * 1000, teamIds, words: row.words, decoys: row.decoys, rosters, hasMusic: this.hasMusic(row) };
   }
 
@@ -126,6 +137,6 @@ export class LiveStore {
     const parsed = LiveState.safeParse(kvGet(this.db, this.roomId, KEY));
     if (!parsed.success) return INITIAL_LIVE_STATE;
     const state = parsed.data;
-    return 'gameId' in state && this.game(state.gameId) === null ? INITIAL_LIVE_STATE : state;
+    return 'gameId' in state && this.game(state) === null ? INITIAL_LIVE_STATE : state;
   }
 }

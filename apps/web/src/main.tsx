@@ -9,6 +9,7 @@ import { createRoot } from 'react-dom/client';
 import { RouterProvider } from 'react-router';
 import { startPhoneTour } from './api/phoneTour.ts';
 import { queryClient } from './api/queries.ts';
+import { browserLanguage, pickedLanguage, setLanguage } from './i18n/index.ts';
 import { router } from './router.tsx';
 
 const render = () =>
@@ -23,4 +24,6 @@ const render = () =>
   );
 
 // Inside the TV's tour of the app, the app is shown as a guest from its first page; anywhere else this is instant.
-void startPhoneTour().finally(render);
+// The device's language loads first, so the first screen is not English for a moment.
+const firstLanguage = pickedLanguage() ?? browserLanguage();
+void Promise.all([startPhoneTour(), firstLanguage && setLanguage(firstLanguage)]).finally(render);

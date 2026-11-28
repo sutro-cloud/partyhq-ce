@@ -8,7 +8,8 @@
     "start": "NODE_ENV=production tsx src/index.ts",
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run",
-    "seed": "tsx src/seed.ts"
+    "seed": "tsx src/seed.ts",
+    "translate-library": "tsx src/translateLibrary.ts"
   },
   "dependencies": {
     "@fastify/cookie": "^11",

@@ -1,0 +1,35 @@
+import type { Catalog } from '../en/index.ts';
+
+export const ui: Catalog['ui'] = {
+  moreAbout: (label: string) => `En savoir plus : ${label}`,
+  clearSearch: 'Effacer la recherche',
+  warmingUp: 'On préchauffe le four…',
+  pin: 'PIN',
+  clearPin: 'Effacer',
+  deleteLastDigit: 'Supprimer le dernier chiffre',
+  uploading: 'Envoi en cours…',
+  fileTypeUnsupported: (type: string) => `Ce type de fichier (${type}) n’est pas accepté ici.`,
+  fileTooBig: (megabytes: number) => `Ce fichier dépasse ${megabytes} Mo.`,
+  filesSkipped: (skipped: number, total: number, reason: string) => `${skipped} fichier(s) ignoré(s) sur ${total} : ${reason}`,
+  emoji: {
+    use: (emoji: string) => `Utiliser ${emoji}`,
+    more: 'Plus d’emojis',
+    pick: (what: string) => `Choisir : ${what.toLowerCase()}`,
+    loading: 'Chargement des emojis…',
+    searchPlaceholder: 'Cherche : trophée, tarte, ballon…',
+    noMatch: (search: string) => `Aucun emoji pour « ${search} »`,
+    tapToPick: 'Touche un emoji pour le choisir.',
+  },
+  song: {
+    youtubeVideo: 'Vidéo YouTube',
+    audioDownloading: 'Récupération de l’audio depuis YouTube…',
+    audioReady: 'Audio téléchargé : il est lu depuis le serveur de la fête.',
+    audioFailed: (reason: string) => `${reason} En attendant, il est lu dans le lecteur YouTube, dans un coin de la télé.`,
+    uploadDifferent: 'Envoyer une autre chanson',
+    upload: 'Envoyer une chanson',
+    formats: 'MP3, M4A, MP4, WAV ou OGG.',
+    linkPlaceholder: '…ou colle un lien YouTube',
+    linkLabel: 'Lien YouTube de la chanson',
+    useLink: 'Utiliser le lien',
+  },
+};

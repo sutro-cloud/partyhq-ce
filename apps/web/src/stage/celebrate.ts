@@ -1,6 +1,6 @@
 import { isCelebration, type Game, type LiveState, type PlayerId } from '@playgiving/shared';
 import { useEffect, useRef } from 'react';
-import { lineup, type Show } from '../api/queries.ts';
+import { lineup, liveGame, type Show } from '../api/queries.ts';
 import { celebrationConfetti } from '../lib/confetti.ts';
 
 /** The crowd cheering "yay!" with clapping, made with ElevenLabs sound effects and kept as an app asset. */
@@ -35,7 +35,7 @@ export function useCelebrations(state: LiveState | undefined, show: Show | undef
     const before = previous.current;
     previous.current = state;
     if (!enabled || !before || !state || !show || !('gameId' in state)) return;
-    const game = show.gameById.get(state.gameId);
+    const game = liveGame(show, state);
     if (game && isCelebration(before, state, game.type, rostersOf(show, game))) celebrate();
   }, [enabled, state, show]);
 }

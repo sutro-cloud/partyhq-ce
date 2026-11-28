@@ -97,13 +97,13 @@ export class VideoDownloads {
       db.update(games).set({ videoJob: 'failed', videoJobError: error }).where(eq(games.id, gameId)).run();
       realtime.changed(roomId, 'games');
     };
-    if (!download) return fail('Instagram downloads are off: run `just bootstrap` to install yt-dlp, then save the link again.');
+    if (!download) return fail('instagramDownloadsOff');
 
     const { relPath, absPath } = uploads.reserve('video', 'video/mp4');
     const source = instagramUrl(instagramId);
     try {
       await download(source, absPath);
-      if ((await stat(absPath)).size === 0) throw new Error('The download came back empty.');
+      if ((await stat(absPath)).size === 0) throw new Error('downloadEmpty');
       const roomId = this.stillWants(gameId, instagramId);
       if (!roomId) {
         await rm(absPath, { force: true });

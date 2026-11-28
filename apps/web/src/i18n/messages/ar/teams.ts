@@ -1,0 +1,32 @@
+import type { Catalog } from '../en/index.ts';
+
+export const teams: Catalog['teams'] = {
+  needMoreTeams: (players: number, teams: number, max: number) => `لخلط ${players} لاعبًا تحتاج إلى ${teams} فرق على الأقل: يضم الفريق ${max} لاعبين كحد أقصى.`,
+  shuffleConfirm: {
+    title: 'خلط الفرق؟',
+    body: 'ينتقل كل لاعب إلى فريق عشوائي مع بقاء الفرق متساوية. ستضيع الفرق الحالية.',
+    confirm: 'اخلط',
+  },
+  title: 'الفرق',
+  addTeam: 'فريق',
+  shuffle: 'توزيع متوازن عشوائي',
+  emptyTitle: 'لا فرق بعد',
+  emptyBody: 'أنشئ فريقين أو أكثر، ثم اسحب اللاعبين إليها أو وزّعهم عشوائيًا.',
+  unassigned: 'بلا فريق',
+  dropHere: 'أفلت اللاعبين هنا',
+  noTeam: 'بلا فريق',
+  moveToTeam: (player: string) => `انقل ${player} إلى فريق`,
+  editTeam: (team: string) => `تعديل ${team}`,
+  editSheetTitle: 'تعديل الفريق',
+  newSheetTitle: 'فريق جديد',
+  nameFallback: 'اسم الفريق',
+  teamName: 'اسم الفريق',
+  teamNamePlaceholder: 'قطار المرق',
+  color: 'اللون',
+  colorSwatch: (hex: string) => `اللون ${hex}`,
+  mascot: 'التميمة',
+  customMascot: 'رمز تعبيري مخصص للتميمة',
+  saveTeam: 'حفظ الفريق',
+  createTeam: 'إنشاء الفريق',
+  deleteTeam: 'حذف الفريق',
+};

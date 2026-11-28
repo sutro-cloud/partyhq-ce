@@ -1,10 +1,92 @@
 {
   "name": "Mission Pencil Possible",
   "emoji": "✏️",
-  "tagline": "",
   "instructions": "Two teammates hold opposite ends of a string, with a pencil hanging from it by a binder clip.\nWork together to tilt and adjust the string, guiding the pencil toward the bottle.\nCarefully lower the pencil into the bottle!\n\n🥇 1st Place: First team to get the pencil into the bottle.\n🥈 2nd Place: Second team to succeed.\n🥉 3rd Place: Third team to succeed.",
   "type": "stopwatch",
   "playMode": "together",
+  "playersPerTeam": 2,
+  "materials": [
+    {
+      "name": "Floor marks",
+      "perTeam": false,
+      "translations": {
+        "es": "Marcas en el suelo",
+        "de": "Bodenmarkierungen",
+        "fr": "Marques au sol",
+        "pt": "Marcas no chão",
+        "ja": "床の印",
+        "zh": "地面标记",
+        "hi": "फ़र्श पर निशान",
+        "ar": "علامات على الأرض",
+        "ru": "Отметки на полу"
+      },
+      "source": "5kw87a"
+    },
+    {
+      "name": "String",
+      "perTeam": true,
+      "translations": {
+        "es": "Cordel",
+        "de": "Schnur",
+        "fr": "Ficelle",
+        "pt": "Barbante",
+        "ja": "ひも",
+        "zh": "绳子",
+        "hi": "डोरी",
+        "ar": "خيط",
+        "ru": "Бечёвка"
+      },
+      "source": "1qwvulr"
+    },
+    {
+      "name": "Binder clip",
+      "perTeam": true,
+      "translations": {
+        "es": "Pinza sujetapapeles",
+        "de": "Foldback-Klammer",
+        "fr": "Pince à papier",
+        "pt": "Prendedor de papel",
+        "ja": "ダブルクリップ",
+        "zh": "长尾夹",
+        "hi": "बाइंडर क्लिप",
+        "ar": "مشبك أوراق",
+        "ru": "Зажим для бумаг"
+      },
+      "source": "1049sho"
+    },
+    {
+      "name": "Pencil",
+      "perTeam": true,
+      "translations": {
+        "es": "Lápiz",
+        "de": "Bleistift",
+        "fr": "Crayon",
+        "pt": "Lápis",
+        "ja": "鉛筆",
+        "zh": "铅笔",
+        "hi": "पेंसिल",
+        "ar": "قلم رصاص",
+        "ru": "Карандаш"
+      },
+      "source": "1tivfsr"
+    },
+    {
+      "name": "Bottle",
+      "perTeam": true,
+      "translations": {
+        "es": "Botella",
+        "de": "Flasche",
+        "fr": "Bouteille",
+        "pt": "Garrafa",
+        "ja": "ボトル",
+        "zh": "瓶子",
+        "hi": "बोतल",
+        "ar": "زجاجة",
+        "ru": "Бутылка"
+      },
+      "source": "1u90uwm"
+    }
+  ],
   "durationSec": 300,
   "ranking": "first-wins",
   "words": [],
@@ -14,5 +96,52 @@
     "teamwork",
     "balance",
     "string"
-  ]
+  ],
+  "translations": {
+    "es": {
+      "name": "Misión Lápiz Posible",
+      "instructions": "Dos compañeros sujetan los extremos opuestos de una cuerda, con un lápiz colgando de ella mediante una pinza sujetapapeles.\nTrabajen juntos para inclinar y ajustar la cuerda, guiando el lápiz hacia la botella.\n¡Bajen el lápiz con cuidado hasta meterlo en la botella!\n\n🥇 1.er puesto: El primer equipo en meter el lápiz en la botella.\n🥈 2.º puesto: El segundo equipo en lograrlo.\n🥉 3.er puesto: El tercer equipo en lograrlo.",
+      "source": "1tx95y3"
+    },
+    "de": {
+      "name": "Mission Bleistift möglich",
+      "instructions": "Zwei Teammitglieder halten die gegenüberliegenden Enden einer Schnur, an der ein Bleistift mit einer Foldback-Klammer hängt.\nNeigt und bewegt die Schnur gemeinsam, um den Bleistift zur Flasche zu führen.\nLasst den Bleistift vorsichtig in die Flasche sinken!\n\n🥇 1. Platz: Das erste Team, das den Bleistift in die Flasche bekommt.\n🥈 2. Platz: Das zweite Team, dem es gelingt.\n🥉 3. Platz: Das dritte Team, dem es gelingt.",
+      "source": "1tx95y3"
+    },
+    "fr": {
+      "name": "Mission Crayon Possible",
+      "instructions": "Deux coéquipiers tiennent chacun une extrémité d'une ficelle, à laquelle un crayon est suspendu par une pince à dessin.\nEnsemble, inclinez et ajustez la ficelle pour guider le crayon vers la bouteille.\nFaites doucement descendre le crayon dans la bouteille !\n\n🥇 1re place : La première équipe à mettre le crayon dans la bouteille.\n🥈 2e place : La deuxième équipe à y parvenir.\n🥉 3e place : La troisième équipe à y parvenir.",
+      "source": "1tx95y3"
+    },
+    "pt": {
+      "name": "Missão Lápis Possível",
+      "instructions": "Dois colegas de equipe seguram as pontas opostas de um barbante, com um lápis pendurado nele por uma presilha de papel.\nTrabalhem juntos para inclinar e ajustar o barbante, guiando o lápis até a garrafa.\nAbaixem o lápis com cuidado até colocá-lo dentro da garrafa!\n\n🥇 1º lugar: A primeira equipe a colocar o lápis na garrafa.\n🥈 2º lugar: A segunda equipe a conseguir.\n🥉 3º lugar: A terceira equipe a conseguir.",
+      "source": "1tx95y3"
+    },
+    "ja": {
+      "name": "ミッション：鉛筆を入れろ！",
+      "instructions": "2人のチームメイトがひもの両端を持ち、ダブルクリップで鉛筆をひもからつるします。\n2人でひもを傾けたり調整したりして、鉛筆をボトルの方へ導きましょう。\n鉛筆をそっと下ろして、ボトルに入れよう！\n\n🥇 1位：最初に鉛筆をボトルに入れたチーム。\n🥈 2位：2番目に成功したチーム。\n🥉 3位：3番目に成功したチーム。",
+      "source": "1tx95y3"
+    },
+    "zh": {
+      "name": "铅笔任务：不可能变可能",
+      "instructions": "两名队友分别握住绳子的两端，绳子上用长尾夹吊着一支铅笔。\n一起倾斜和调整绳子，引导铅笔靠近瓶子。\n小心地把铅笔放进瓶子里！\n\n🥇 第1名：最先把铅笔放进瓶子的队伍。\n🥈 第2名：第二支成功的队伍。\n🥉 第3名：第三支成功的队伍。",
+      "source": "1tx95y3"
+    },
+    "hi": {
+      "name": "मिशन पेंसिल पॉसिबल",
+      "instructions": "टीम के दो खिलाड़ी डोरी के दोनों सिरे पकड़ें। डोरी पर बाइंडर क्लिप से एक पेंसिल लटकी हो।\nमिलकर डोरी को झुकाएँ और संभालें, ताकि पेंसिल बोतल की ओर जाए।\nपेंसिल को धीरे-धीरे बोतल में उतारें!\n\n🥇 पहला स्थान: पेंसिल को सबसे पहले बोतल में डालने वाली टीम।\n🥈 दूसरा स्थान: ऐसा करने वाली दूसरी टीम।\n🥉 तीसरा स्थान: ऐसा करने वाली तीसरी टीम।",
+      "source": "1tx95y3"
+    },
+    "ar": {
+      "name": "مهمة القلم الممكنة",
+      "instructions": "يمسك لاعبان من الفريق طرفي خيط متقابلين، ويتدلى منه قلم رصاص مثبت بمشبك أوراق.\nتعاونا لإمالة الخيط وضبطه، ووجّها القلم نحو الزجاجة.\nأنزلا القلم بحذر داخل الزجاجة!\n\n🥇 المركز 1: أول فريق ينجح في إدخال القلم في الزجاجة.\n🥈 المركز 2: ثاني فريق ينجح في ذلك.\n🥉 المركز 3: ثالث فريق ينجح في ذلك.",
+      "source": "1tx95y3"
+    },
+    "ru": {
+      "name": "Миссия выполнима: карандаш",
+      "instructions": "Два участника команды держат верёвку за противоположные концы, а к ней с помощью зажима для бумаги подвешен карандаш.\nВместе наклоняйте и двигайте верёвку, направляя карандаш к бутылке.\nОсторожно опустите карандаш в бутылку!\n\n🥇 1-е место: Первая команда, опустившая карандаш в бутылку.\n🥈 2-е место: Вторая команда, которой это удалось.\n🥉 3-е место: Третья команда, которой это удалось.",
+      "source": "1tx95y3"
+    }
+  }
 }

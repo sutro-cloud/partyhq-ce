@@ -1,20 +1,24 @@
 import { z } from 'zod';
-import { PlayerId, TeamId } from './ids.ts';
+import { GameId, PlayerId, TeamId } from './ids.ts';
+import { GameTranslations, TranslationStatus } from './i18n/content.ts';
+import { Language } from './i18n/languages.ts';
+import { MAX_PLAYERS, PlayersPerTeam } from './lineups.ts';
+import { MATERIALS_MAX, MaterialEdit, MaterialSpec } from './materials.ts';
 import { LiveCommand, LiveSnapshot } from './live.ts';
 import { ReactionBody } from './reactions.ts';
-import { CreateSuperCelebrationBody, SuperCelebration, SuperCelebrationState } from './superCelebrations.ts';
+import { CreateSuperCelebrationBody, PauseSuperCelebrationsBody, SuperCelebration, SuperCelebrationState } from './superCelebrations.ts';
 import { GalleryPhoto } from './gallery.ts';
 import { parseVideoLink } from './media.ts';
-import { DurationSec, Game, GameResult, HexColor, Player, Role, Settings, Team } from './models.ts';
+import { DurationSec, Game, GameResult, HexColor, Player, Role, Settings, Team, Tiebreak } from './models.ts';
 import { CheckpointRanking, GameType, PlayMode, WordPool } from './gameTypes.ts';
 import { SceneKey } from './scenes.ts';
-import { CustomTheme, GenerateThemeBody, SetThemeBody, ThemeState } from './theme.ts';
+import { CustomTheme, GenerateThemeBody, SetThemeBody, ThemeState, WebManifest } from './theme.ts';
 
 export const Username = z
   .string()
   .trim()
   .toLowerCase()
-  .regex(/^[a-z0-9._-]{2,24}$/, 'Usernames are 2–24 letters, numbers, dots, dashes or underscores');
+  .regex(/^[a-z0-9._-]{2,24}$/, 'usernameFormat');
 /** A party's room, typed at login next to the username. Like a username, case does not matter. */
 /** The search param on the login link that types the room's name in for the guest. */
 export const ROOM_PARAM = 'room';
@@ -23,13 +27,13 @@ export const RoomName = z
   .string()
   .trim()
   .toLowerCase()
-  .regex(/^[a-z0-9._-]{2,32}$/, 'Room names are 2–32 letters, numbers, dots, dashes or underscores');
-export const Pin = z.string().regex(/^\d{4,6}$/, 'PIN must be 4–6 digits');
+  .regex(/^[a-z0-9._-]{2,32}$/, 'roomNameFormat');
+export const Pin = z.string().regex(/^\d{4,6}$/, 'pinFormat');
 const Name = z.string().trim().min(1).max(40);
 const VideoUrl = z
   .string()
   .trim()
-  .refine((url) => parseVideoLink(url) !== null, 'Use a YouTube or Instagram video link');
+  .refine((url) => parseVideoLink(url) !== null, 'videoLinkRequired');
 
 export const LoginBody = z.object({ room: RoomName, username: Username, pin: Pin });
 export const LoginChoicesQuery = z.object({ room: RoomName });
@@ -37,10 +41,13 @@ export const LoginChoicesQuery = z.object({ room: RoomName });
  * Who can log in to a room, when its host lets guests pick their name. Null for every other room, an unknown one
  * included, so the answer never tells whether a room exists.
  */
-export const LoginChoices = z.object({ players: z.array(z.object({ username: z.string(), name: z.string() })).nullable() });
+/** `language` is the room's, so the login page can speak it before anyone signs in; like the names, only for a room that lists them. */
+export const LoginChoices = z.object({ players: z.array(z.object({ username: z.string(), name: z.string() })).nullable(), language: Language.nullable() });
 export type LoginChoices = z.infer<typeof LoginChoices>;
 /** A player changing their own PIN proves they know the current one; the host resets anyone's from Players. */
 export const ChangePinBody = z.object({ currentPin: Pin, newPin: Pin });
+/** The player's own language; null follows the room's. */
+export const SetMyLanguageBody = z.object({ language: Language.nullable() });
 /** The single-use pass the admin service puts in an "Open room" link. */
 export const LaunchBody = z.object({ token: z.string().min(20).max(200) });
 
@@ -76,7 +83,6 @@ const GameEmoji = z.string().trim().min(1).max(16);
 export const CreateGameBody = z.object({
   name: Name,
   emoji: GameEmoji.default(DEFAULT_GAME_EMOJI),
-  tagline: z.string().max(120).default(''),
   instructions: z.string().max(4000).default(''),
   type: GameType.default('countdown'),
   /** Defaults by type: one at a time for Guess the word, all at once otherwise. */
@@ -87,18 +93,22 @@ export const CreateGameBody = z.object({
   decoys: WordPool.default([]),
   scene: SceneKey.default('race'),
   videoUrl: VideoUrl.nullable().default(null),
+  playersPerTeam: PlayersPerTeam.nullable().default(null),
+  materials: z.array(MaterialSpec).max(MATERIALS_MAX).default([]),
 });
 /** Optional words for the AI about this one drawing, such as "Her eyes are green". */
 export const GenerateAvatarBody = z.object({ instructions: z.string().trim().max(300).optional() }).optional();
 
 /** A library template's id, which is its file's name: `stache-and-dash` for `stache-and-dash.json`. */
-export const GameTemplateId = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, 'Template ids are lowercase words joined by dashes').max(60);
-const TemplateTag = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, 'Tags are lowercase words joined by dashes').max(24);
+export const GameTemplateId = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, 'templateIdFormat').max(60);
+const TemplateTag = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, 'templateTagFormat').max(24);
 /**
  * A ready-made game in the library: how to set one up, with nothing from a room in it (no players,
  * results, or uploads; videos are links). A template file holds everything but the id.
  */
-export const GameTemplateFile = CreateGameBody.extend({ playMode: PlayMode, tags: z.array(TemplateTag).max(8) }).strict();
+/** `translations` are the library's own, into every other language, each fingerprinted against the English text (`just translate-library` keeps them up to date). */
+/** A library game says how many players each team sends, so a room can pick its lineups at random. */
+export const GameTemplateFile = CreateGameBody.extend({ playMode: PlayMode, playersPerTeam: PlayersPerTeam, tags: z.array(TemplateTag).max(8), translations: GameTranslations.default({}) }).strict();
 export const GameTemplate = GameTemplateFile.extend({ id: GameTemplateId });
 export type GameTemplate = z.infer<typeof GameTemplate>;
 /** Every filter is optional; `q` matches words anywhere in a template, ignoring case and accents. */
@@ -118,7 +128,6 @@ export const UpdateGameBody = z.object({
   name: Name.optional(),
   emoji: GameEmoji.optional(),
   noMusic: z.boolean().optional(),
-  tagline: z.string().max(120).optional(),
   instructions: z.string().max(4000).optional(),
   type: GameType.optional(),
   playMode: PlayMode.optional(),
@@ -129,7 +138,10 @@ export const UpdateGameBody = z.object({
   scene: SceneKey.optional(),
   videoUrl: VideoUrl.nullable().optional(),
   completed: z.boolean().optional(),
-  participants: z.array(PlayerId).max(500).nullable().optional(),
+  participants: z.array(PlayerId).max(MAX_PLAYERS).nullable().optional(),
+  playersPerTeam: PlayersPerTeam.nullable().optional(),
+  /** The whole checklist, replacing the old one. */
+  materials: z.array(MaterialEdit).max(MATERIALS_MAX).optional(),
 });
 export const ReorderBody = z.object({ ids: z.array(z.string().min(1)) });
 
@@ -137,8 +149,22 @@ export const SubmitResultsBody = z.object({
   ranks: z.array(z.object({ teamId: TeamId, rank: z.number().int().min(1) })).min(1),
 });
 
+/** The host's own translation of a game into one language, written or fixed by hand. */
+export const SetGameTranslationBody = z.object({
+  language: Language,
+  name: z.string().trim().min(1, 'translationNameRequired').max(80),
+  instructions: z.string().trim().max(5000),
+});
+
+/** Plays a room game to settle teams level on points, with the players the host picked from those teams. */
+export const StartTiebreakBody = z.object({
+  gameId: GameId,
+  teamIds: z.array(TeamId).min(2).max(100),
+  participants: z.array(PlayerId).min(1).max(MAX_PLAYERS),
+});
+
 /** The songs in Settings change through their own upload and link routes. */
-export const UpdateSettingsBody = Settings.omit({ defaultMusic: true, podiumMusic: true, lobbyMusic: true, tourMusic: true }).partial();
+export const UpdateSettingsBody = Settings.omit({ defaultMusic: true, podiumMusic: true, lobbyMusic: true, tourMusic: true, translations: true }).partial();
 
 /** A YouTube link (or id) to play as a song. */
 export const SongLinkBody = z.object({ url: z.string().trim().min(1).max(500) });
@@ -193,6 +219,7 @@ export const routes = {
   logout: route({ method: 'POST', path: '/api/auth/logout', auth: 'user', response: Ok }),
   changePin: route({ method: 'POST', path: '/api/auth/pin', auth: 'user', body: ChangePinBody, response: Ok }),
   me: route({ method: 'GET', path: '/api/auth/me', auth: 'user', response: MeResponse }),
+  setMyLanguage: route({ method: 'PUT', path: '/api/auth/me/language', auth: 'user', body: SetMyLanguageBody, response: MeResponse }),
   getRoom: route({ method: 'GET', path: '/api/room', auth: 'user', response: RoomInfo }),
 
   listPlayers: route({ method: 'GET', path: '/api/players', auth: 'user', response: z.array(Player) }),
@@ -209,9 +236,16 @@ export const routes = {
   headSheets: route({ method: 'POST', path: '/api/heads', auth: 'user', body: HeadSheetsBody, response: z.array(HeadSheet.nullable()) }),
   /** Public, so the login screen and a TV that has not signed in yet are already dressed for the party. */
   getTheme: route({ method: 'GET', path: '/api/theme', auth: 'public', response: ThemeState }),
+  /**
+   * The web manifest for adding the app to a home screen: the signed-in room's name, and icons from its theme. Each
+   * room has its own `id`, so a phone can keep two rooms side by side.
+   */
+  getAppManifest: route({ method: 'GET', path: '/api/app/manifest.webmanifest', auth: 'public', response: WebManifest }),
   setTheme: route({ method: 'PUT', path: '/api/theme', auth: 'admin', body: SetThemeBody, response: ThemeState }),
   /** Starts drawing a custom theme's logo and colours from a description; returns at once with status `generating`. */
   generateTheme: route({ method: 'POST', path: '/api/theme/custom', auth: 'admin', body: GenerateThemeBody, response: CustomTheme }),
+  /** Deletes the custom theme: its picture, colours, and description. Screens wearing it go back to Thanksgiving. */
+  clearCustomTheme: route({ method: 'DELETE', path: '/api/theme/custom', auth: 'admin', response: ThemeState }),
   getAvatarStyle: route({ method: 'GET', path: '/api/avatar-style', auth: 'user', response: AvatarStyle }),
   setAvatarStyle: route({ method: 'PUT', path: '/api/avatar-style', auth: 'admin', body: SetAvatarStyleBody, response: AvatarStyle }),
 
@@ -231,6 +265,15 @@ export const routes = {
   createGameFromTemplate: route({ method: 'POST', path: '/api/games/from-template', auth: 'admin', body: FromTemplateBody, response: Game }),
   updateGame: route({ method: 'PATCH', path: '/api/games/:id', auth: 'admin', body: UpdateGameBody, response: Game }),
   deleteGame: route({ method: 'DELETE', path: '/api/games/:id', auth: 'admin', response: Ok }),
+  /** Saves the host's own translation into one language; the AI never replaces it. */
+  setGameTranslation: route({ method: 'PUT', path: '/api/games/:id/translation', auth: 'admin', body: SetGameTranslationBody, response: Game }),
+  /** Drops every translation of the game, the host's own included, so the AI translates it afresh. */
+  regenerateGameTranslations: route({ method: 'POST', path: '/api/games/:id/translations/regenerate', auth: 'admin', response: Game }),
+  /**
+   * Picks new lineups at random for every game that says how many players each team sends, leaving out completed games
+   * and the one on the TV. Players who have played least go first.
+   */
+  dealLineups: route({ method: 'POST', path: '/api/games/lineups/deal', auth: 'admin', response: z.array(Game) }),
   reorderGames: route({ method: 'PUT', path: '/api/games/order', auth: 'admin', body: ReorderBody, response: z.array(Game) }),
   uploadGameVideo: route({ method: 'POST', path: '/api/games/:id/video', auth: 'admin', body: 'multipart', response: Game }),
   deleteGameVideo: route({ method: 'DELETE', path: '/api/games/:id/video', auth: 'admin', response: Game }),
@@ -244,6 +287,18 @@ export const routes = {
   clearResults: route({ method: 'DELETE', path: '/api/games/:id/results', auth: 'admin', response: Ok }),
   /** Clears every result and marks every game not completed: a fresh start for the scoreboard. */
   clearAllResults: route({ method: 'DELETE', path: '/api/results', auth: 'admin', response: Ok }),
+
+  /** Every tiebreaker played or set up in the room, oldest first. */
+  listTiebreaks: route({ method: 'GET', path: '/api/tiebreaks', auth: 'user', response: z.array(Tiebreak) }),
+  /** Sets up a tiebreaker and puts its game's overview on the TV. */
+  startTiebreak: route({ method: 'POST', path: '/api/tiebreaks', auth: 'admin', body: StartTiebreakBody, response: LiveSnapshot }),
+  /** Saves a tiebreaker's places. They order the tied teams and score no points. */
+  submitTiebreakResults: route({ method: 'PUT', path: '/api/tiebreaks/:id/results', auth: 'admin', body: SubmitResultsBody, response: Tiebreak }),
+
+  /** Where the AI translations of the host's text stand. */
+  getTranslationStatus: route({ method: 'GET', path: '/api/translations', auth: 'admin', response: TranslationStatus }),
+  /** Translates whatever is missing or out of date now, instead of waiting for the next edit. */
+  runTranslations: route({ method: 'POST', path: '/api/translations/run', auth: 'admin', response: TranslationStatus }),
 
   getSettings: route({ method: 'GET', path: '/api/settings', auth: 'user', response: Settings }),
   updateSettings: route({ method: 'PATCH', path: '/api/settings', auth: 'admin', body: UpdateSettingsBody, response: Settings }),
@@ -281,6 +336,8 @@ export const routes = {
   showSuperCelebration: route({ method: 'POST', path: '/api/super-celebrations/:id/show', auth: 'user', response: SuperCelebrationState }),
   /** The host takes whatever is on the TV off it; anything booked after it moves up. */
   skipSuperCelebration: route({ method: 'POST', path: '/api/super-celebrations/skip', auth: 'admin', response: SuperCelebrationState }),
+  /** Pauses super celebrations on the TV (taking off whatever plays), or lets them back on. */
+  pauseSuperCelebrations: route({ method: 'PUT', path: '/api/super-celebrations/paused', auth: 'admin', body: PauseSuperCelebrationsBody, response: SuperCelebrationState }),
 } as const;
 
 export type Routes = typeof routes;

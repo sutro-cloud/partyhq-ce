@@ -1,0 +1,35 @@
+import type { Catalog } from '../en/index.ts';
+
+export const ui: Catalog['ui'] = {
+  moreAbout: (label: string) => `Подробнее: ${label}`,
+  clearSearch: 'Очистить поиск',
+  warmingUp: 'Разогреваем духовку…',
+  pin: 'PIN',
+  clearPin: 'Сбросить',
+  deleteLastDigit: 'Удалить последнюю цифру',
+  uploading: 'Загружаем…',
+  fileTypeUnsupported: (type: string) => `Этот тип файла (${type}) здесь не поддерживается.`,
+  fileTooBig: (megabytes: number) => `Файл больше ${megabytes} МБ.`,
+  filesSkipped: (skipped: number, total: number, reason: string) => `Пропущено ${skipped} из ${total}: ${reason}`,
+  emoji: {
+    use: (emoji: string) => `Выбрать ${emoji}`,
+    more: 'Ещё эмодзи',
+    pick: (what: string) => `Выбери: ${what.toLowerCase()}`,
+    loading: 'Загружаем эмодзи…',
+    searchPlaceholder: 'Поиск: кубок, пирог, мяч…',
+    noMatch: (search: string) => `Нет эмодзи по запросу «${search}»`,
+    tapToPick: 'Нажми на эмодзи, чтобы выбрать его.',
+  },
+  song: {
+    youtubeVideo: 'Видео YouTube',
+    audioDownloading: 'Получаем звук с YouTube…',
+    audioReady: 'Звук скачан: играет с сервера вечеринки.',
+    audioFailed: (reason: string) => `${reason} Пока что песня играет в плеере YouTube в углу ТВ.`,
+    uploadDifferent: 'Загрузить другую песню',
+    upload: 'Загрузить песню',
+    formats: 'MP3, M4A, MP4, WAV или OGG.',
+    linkPlaceholder: '…или вставь ссылку на YouTube',
+    linkLabel: 'Ссылка на YouTube для песни',
+    useLink: 'Использовать ссылку',
+  },
+};

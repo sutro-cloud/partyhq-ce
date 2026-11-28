@@ -1,6 +1,8 @@
 import { z } from 'zod';
 import { Checkpoint, roundRobinSchedule, type GameType, type PlayMode } from './gameTypes.ts';
-import { GameId, PlayerId, TeamId } from './ids.ts';
+import { GameId, PlayerId, TeamId, TiebreakId } from './ids.ts';
+import { Language } from './i18n/languages.ts';
+import { msg, type Msg } from './i18n/messages.ts';
 
 export const COUNTDOWN_MS = 3000;
 
@@ -33,12 +35,22 @@ export type TurnTimer = z.infer<typeof TurnTimer>;
 /** Who is out of an elimination game, and in which round. */
 const Outs = z.array(z.object({ playerId: PlayerId, round: z.number().int().min(0) }));
 
+/** Set while the game is played as a tiebreaker: only the tiebreaker's players play, and its places settle a tie instead of scoring. */
+const OnTiebreak = TiebreakId.nullable().default(null);
+
+/**
+ * A language the host picked for the TV on this screen only, for guests who speak another one. A screen built anew
+ * leaves it out, so moving to another screen always brings the TV back to the room's language.
+ */
+const ScreenLanguage = Language.nullable().optional();
+
 export const LiveState = z.discriminatedUnion('phase', [
-  z.object({ phase: z.literal('lobby') }),
-  z.object({ phase: z.literal('overview'), gameId: GameId, video: VideoControl.default(INITIAL_VIDEO_CONTROL) }),
+  z.object({ phase: z.literal('lobby'), language: ScreenLanguage }),
+  z.object({ phase: z.literal('overview'), gameId: GameId, tiebreak: OnTiebreak, video: VideoControl.default(INITIAL_VIDEO_CONTROL), language: ScreenLanguage }),
   z.object({
     phase: z.literal('playing'),
     gameId: GameId,
+    tiebreak: OnTiebreak,
     goAt: z.number(),
     endsAt: z.number(),
     durationMs: z.number(),
@@ -50,6 +62,7 @@ export const LiveState = z.discriminatedUnion('phase', [
   z.object({
     phase: z.literal('paused'),
     gameId: GameId,
+    tiebreak: OnTiebreak,
     remainingMs: z.number(),
     durationMs: z.number(),
     checkpoints: z.array(Checkpoint).default([]),
@@ -64,6 +77,7 @@ export const LiveState = z.discriminatedUnion('phase', [
   z.object({
     phase: z.literal('turn'),
     gameId: GameId,
+    tiebreak: OnTiebreak,
     /** Who plays each round, in order, and which round is on. */
     rounds: z.array(z.array(TeamId).min(1)),
     index: z.number().int().min(0),
@@ -83,6 +97,7 @@ export const LiveState = z.discriminatedUnion('phase', [
   z.object({
     phase: z.literal('potato'),
     gameId: GameId,
+    tiebreak: OnTiebreak,
     round: z.number().int().min(0),
     playedMs: z.number(),
     resumedAt: z.number(),
@@ -99,6 +114,7 @@ export const LiveState = z.discriminatedUnion('phase', [
   z.object({
     phase: z.literal('action'),
     gameId: GameId,
+    tiebreak: OnTiebreak,
     /** How many actions have been shown. */
     round: z.number().int().min(0),
     /** The action on the TV, or null before the first. */
@@ -111,10 +127,10 @@ export const LiveState = z.discriminatedUnion('phase', [
     checkpoints: z.array(Checkpoint),
   }),
   /** Checkpoints carry over so the remote can suggest the places. */
-  z.object({ phase: z.literal('results'), gameId: GameId, checkpoints: z.array(Checkpoint).default([]) }),
+  z.object({ phase: z.literal('results'), gameId: GameId, tiebreak: OnTiebreak, checkpoints: z.array(Checkpoint).default([]) }),
   z.object({ phase: z.literal('podium') }),
   /** The TV walks guests through the app on a phone, on a loop, until the host moves on. */
-  z.object({ phase: z.literal('tour') }),
+  z.object({ phase: z.literal('tour'), language: ScreenLanguage }),
 ]);
 export type LiveState = z.infer<typeof LiveState>;
 export type LivePhase = LiveState['phase'];
@@ -123,15 +139,21 @@ export type LivePhase = LiveState['phase'];
 export const gameUnderway = (state: LiveState): state is Extract<LiveState, { phase: 'playing' | 'paused' | 'turn' | 'potato' | 'action' }> =>
   state.phase === 'playing' || state.phase === 'paused' || state.phase === 'turn' || state.phase === 'potato' || state.phase === 'action';
 
+/** From a game's detail screen to its results, the TV is the game's: people are reading the rules or playing, and nothing else takes it over. */
+export const gameOnTv = (state: LiveState): boolean => state.phase === 'overview' || gameUnderway(state);
+
 export const LiveCommand = z.discriminatedUnion('type', [
   z.object({ type: z.literal('lobby') }),
-  z.object({ type: z.literal('overview'), gameId: GameId }),
+  /** With `tiebreak`, the game is played to settle that tie; the server sets it when the host starts one. */
+  z.object({ type: z.literal('overview'), gameId: GameId, tiebreak: TiebreakId.nullable().optional() }),
   z.object({ type: z.literal('start') }),
   z.object({ type: z.literal('pause') }),
   z.object({ type: z.literal('resume') }),
   z.object({ type: z.literal('finish') }),
   z.object({ type: z.literal('podium') }),
   z.object({ type: z.literal('tour') }),
+  /** The lobby, a game's details, or the tour: show this screen in another language; null goes back to the room's. */
+  z.object({ type: z.literal('tvLanguage'), language: Language.nullable() }),
   /** Guess the word: show a word from the pool and start the team's stopwatch. */
   z.object({ type: z.literal('draw') }),
   /** Guess the word: swap the word on screen for a new one; the stopwatch keeps running. */
@@ -188,28 +210,32 @@ export type LiveGame = {
 
 export type Roster = { teamId: TeamId; playerIds: PlayerId[] };
 
+/** Which game is on, and whether it is played as a tiebreaker. Every game phase carries both. */
+export type OnGame = { gameId: GameId; tiebreak: TiebreakId | null };
+const onGame = ({ gameId, tiebreak }: OnGame): OnGame => ({ gameId, tiebreak });
+
 export type LiveEnv = {
   now: number;
-  /** The game, or null when it no longer exists. */
-  game: (gameId: GameId) => LiveGame | null;
+  /** The game as played, a tiebreaker's lineup included, or null when the game (or the tiebreaker) no longer exists. */
+  game: (on: OnGame) => LiveGame | null;
   /** In [0, 1); words are drawn with it, so tests can make draws predictable. */
   random: () => number;
 };
 
-export type LiveResult = { ok: true; state: LiveState } | { ok: false; error: string };
+export type LiveResult = { ok: true; state: LiveState } | { ok: false; error: Msg };
 
 type Handlers = {
   [T in LiveCommand['type']]: (state: LiveState, command: Extract<LiveCommand, { type: T }>, env: LiveEnv) => LiveResult;
 };
 
 const ok = (state: LiveState): LiveResult => ({ ok: true, state });
-const fail = (error: string): LiveResult => ({ ok: false, error });
+const fail = (error: Msg): LiveResult => ({ ok: false, error });
 
 type Carried = { checkpoints: Checkpoint[]; word: string | null; used: string[] };
 
-function startPlaying(gameId: GameId, durationMs: number, remainingMs: number, now: number, carried: Carried): LiveState {
+function startPlaying(on: OnGame, durationMs: number, remainingMs: number, now: number, carried: Carried): LiveState {
   const goAt = now + COUNTDOWN_MS;
-  return { phase: 'playing', gameId, goAt, endsAt: goAt + remainingMs, durationMs, ...carried };
+  return { phase: 'playing', ...onGame(on), goAt, endsAt: goAt + remainingMs, durationMs, ...carried };
 }
 
 const FRESH: Carried = { checkpoints: [], word: null, used: [] };
@@ -219,16 +245,16 @@ type Turn = Extract<LiveState, { phase: 'turn' }>;
 const isRunning = (state: LiveState): state is Running => state.phase === 'playing' || state.phase === 'paused';
 
 /** A word nobody has seen this game (nor the one on screen), or null when the pool is used up. */
-function drawWord(state: { gameId: GameId; word: string | null; used: string[] }, env: LiveEnv): string | null {
+function drawWord(state: OnGame & { word: string | null; used: string[] }, env: LiveEnv): string | null {
   const seen = new Set([...state.used, ...(state.word ? [state.word] : [])]);
-  const fresh = (env.game(state.gameId)?.words ?? []).filter((word) => !seen.has(word));
+  const fresh = (env.game(state)?.words ?? []).filter((word) => !seen.has(word));
   return fresh.length ? fresh[Math.floor(env.random() * fresh.length)]! : null;
 }
-const NO_WORDS = 'Every word in the pool has been used. Add more words to the game.';
+const NO_WORDS = msg('noWordsLeft');
 
 /** The next round, waiting for its word or its start; after the last one, the results. */
 function nextTurn(state: Turn, checkpoints: Turn['checkpoints']): LiveState {
-  if (state.index + 1 >= state.rounds.length) return { phase: 'results', gameId: state.gameId, checkpoints };
+  if (state.index + 1 >= state.rounds.length) return { phase: 'results', ...onGame(state), checkpoints };
   return { ...state, index: state.index + 1, word: null, timer: { state: 'idle' }, checkpoints };
 }
 
@@ -236,21 +262,21 @@ type Potato = Extract<LiveState, { phase: 'potato' }>;
 type Elimination = Extract<LiveState, { phase: 'potato' | 'action' }>;
 const isElimination = (state: LiveState): state is Elimination => state.phase === 'potato' || state.phase === 'action';
 
-const EMPTY_LIST = { words: 'Add some actions to this game first.', decoys: 'Add some throw-off words to this game first.' };
+const EMPTY_LIST = { words: msg('addActionsFirst'), decoys: msg('addThrowOffWordsFirst') };
 
 /**
  * A new round of random action with a word from one list: the actions, or the throw-off words.
  * Any word, every time, so the same one can come up twice in a row.
  */
 function showFrom(list: 'words' | 'decoys', state: LiveState, env: LiveEnv): LiveResult {
-  if (state.phase !== 'action') return fail('Actions are shown in random action.');
-  const game = env.game(state.gameId);
+  if (state.phase !== 'action') return fail(msg('actionsShownInRandomAction'));
+  const game = env.game(state);
   const pool = game?.[list] ?? [];
   if (!game || pool.length === 0) return fail(EMPTY_LIST[list]);
   if (teamsLeft(state.outs, game.rosters).length <= 1) return fail(ONE_LEFT);
   return ok({ ...state, round: state.round + 1, action: pool[Math.floor(env.random() * pool.length)]!, decoy: list === 'decoys' });
 }
-const ONE_LEFT = 'Only one team is left. See the results.';
+const ONE_LEFT = msg('oneTeamLeft');
 
 /** A stretch of music lasts between a third of the most and the most, and never under three seconds. */
 function stretchMs(maxMs: number, env: LiveEnv): number {
@@ -279,12 +305,12 @@ function withOuts(state: Elimination, outs: Elimination['outs'], rosters: readon
   return { ...state, outs, checkpoints: [...kept, ...fresh] };
 }
 
-const NOT_ELIMINATION = 'Players go out in hot potato and random action.';
+const NOT_ELIMINATION = msg('eliminationOnly');
 
-function eliminationRosters(state: Elimination, playerId: PlayerId, env: LiveEnv): Roster[] | string {
-  if (state.phase === 'potato' && env.now < state.stopsAt) return 'Wait for the music to stop.';
-  const rosters = env.game(state.gameId)?.rosters ?? [];
-  return rosters.some((r) => r.playerIds.includes(playerId)) ? rosters : "That player isn't in this game.";
+function eliminationRosters(state: Elimination, playerId: PlayerId, env: LiveEnv): Roster[] | Msg {
+  if (state.phase === 'potato' && env.now < state.stopsAt) return msg('waitForMusicStop');
+  const rosters = env.game(state)?.rosters ?? [];
+  return rosters.some((r) => r.playerIds.includes(playerId)) ? rosters : msg('playerNotInGame');
 }
 
 const enoughTeams = (game: LiveGame) => game.rosters.filter((r) => r.playerIds.length > 0).length >= 2;
@@ -293,148 +319,152 @@ const handlers: Handlers = {
   lobby: () => ok({ phase: 'lobby' }),
   podium: () => ok({ phase: 'podium' }),
   tour: () => ok({ phase: 'tour' }),
-  overview: (_state, { gameId }, env) =>
-    env.game(gameId) === null ? fail('That game no longer exists.') : ok({ phase: 'overview', gameId, video: INITIAL_VIDEO_CONTROL }),
+  overview: (_state, { gameId, tiebreak = null }, env) =>
+    env.game({ gameId, tiebreak }) === null ? fail(msg('gameGone')) : ok({ phase: 'overview', gameId, tiebreak, video: INITIAL_VIDEO_CONTROL }),
   start: (state, _command, env) => {
-    if (state.phase === 'lobby' || state.phase === 'podium' || state.phase === 'tour') return fail('Pick a game first.');
-    const game = env.game(state.gameId);
-    if (game === null) return fail('That game no longer exists.');
-    if (game.type === 'guess' && game.words.length === 0) return fail('Add some words to this game first.');
+    if (state.phase === 'lobby' || state.phase === 'podium' || state.phase === 'tour') return fail(msg('pickGameFirst'));
+    const game = env.game(state);
+    if (game === null) return fail(msg('gameGone'));
+    if (game.type === 'guess' && game.words.length === 0) return fail(msg('addWordsFirst'));
     if (game.type === 'hotpotato') {
-      if (!game.hasMusic) return fail('Hot potato needs a song: give the game one, or set a default song in Settings.');
-      if (!enoughTeams(game)) return fail('Hot potato needs at least two teams with players.');
+      if (!game.hasMusic) return fail(msg('potatoNeedsSong'));
+      if (!enoughTeams(game)) return fail(msg('potatoNeedsTeams'));
       const maxStretchMs = game.durationMs;
-      return ok({ phase: 'potato', gameId: state.gameId, round: 0, playedMs: 0, resumedAt: env.now, stopsAt: env.now + stretchMs(maxStretchMs, env), maxStretchMs, outs: [], checkpoints: [] });
+      return ok({ phase: 'potato', ...onGame(state), round: 0, playedMs: 0, resumedAt: env.now, stopsAt: env.now + stretchMs(maxStretchMs, env), maxStretchMs, outs: [], checkpoints: [] });
     }
     if (game.type === 'randomaction') {
-      if (game.words.length === 0) return fail('Add some actions to this game first.');
-      if (!enoughTeams(game)) return fail('Random action needs at least two teams with players.');
-      return ok({ phase: 'action', gameId: state.gameId, round: 0, action: null, decoy: false, startedAt: env.now, outs: [], checkpoints: [] });
+      if (game.words.length === 0) return fail(msg('addActionsFirst'));
+      if (!enoughTeams(game)) return fail(msg('actionNeedsTeams'));
+      return ok({ phase: 'action', ...onGame(state), round: 0, action: null, decoy: false, startedAt: env.now, outs: [], checkpoints: [] });
     }
     let rounds: TeamId[][];
     if (game.type === 'roundrobin') {
-      if (game.teamIds.length < 2) return fail('A round robin needs at least two teams playing.');
+      if (game.teamIds.length < 2) return fail(msg('roundRobinNeedsTeams'));
       rounds = roundRobinSchedule(game.teamIds);
     } else if (game.playMode === 'turns') {
-      if (game.teamIds.length === 0) return fail('No teams are playing this game.');
+      if (game.teamIds.length === 0) return fail(msg('noTeamsPlaying'));
       rounds = game.teamIds.map((teamId) => [teamId]);
     } else {
       // Every team at once; a Guess the word game puts one word in front of everybody.
-      const word = game.type === 'guess' ? drawWord({ gameId: state.gameId, word: null, used: [] }, env) : null;
-      return ok(startPlaying(state.gameId, game.durationMs, game.durationMs, env.now, { checkpoints: [], word, used: word ? [word] : [] }));
+      const word = game.type === 'guess' ? drawWord({ ...onGame(state), word: null, used: [] }, env) : null;
+      return ok(startPlaying(state, game.durationMs, game.durationMs, env.now, { checkpoints: [], word, used: word ? [word] : [] }));
     }
-    return ok({ phase: 'turn', gameId: state.gameId, rounds, index: 0, word: null, used: [], timer: { state: 'idle' }, durationMs: game.durationMs, checkpoints: [] });
+    return ok({ phase: 'turn', ...onGame(state), rounds, index: 0, word: null, used: [], timer: { state: 'idle' }, durationMs: game.durationMs, checkpoints: [] });
   },
   pause: (state, _command, env) => {
     // Hot potato: the host stops the music now, rather than waiting for the random moment.
-    if (state.phase === 'potato') return env.now < state.stopsAt ? ok({ ...state, stopsAt: env.now }) : fail('The music has already stopped.');
+    if (state.phase === 'potato') return env.now < state.stopsAt ? ok({ ...state, stopsAt: env.now }) : fail(msg('musicStopped'));
     if (state.phase === 'turn') {
-      if (state.timer.state !== 'running') return fail('Nothing is running.');
+      if (state.timer.state !== 'running') return fail(msg('nothingRunning'));
       const remainingMs = state.timer.endsAt - env.now;
-      if (remainingMs <= 0) return fail("Time's already up.");
+      if (remainingMs <= 0) return fail(msg('timeAlreadyUp'));
       return ok({ ...state, timer: { state: 'paused', remainingMs } });
     }
-    if (state.phase !== 'playing') return fail('Nothing is running.');
+    if (state.phase !== 'playing') return fail(msg('nothingRunning'));
     const remainingMs = state.endsAt - Math.max(env.now, state.goAt);
-    if (remainingMs <= 0) return fail("Time's already up.");
-    return ok({ phase: 'paused', gameId: state.gameId, remainingMs, durationMs: state.durationMs, checkpoints: state.checkpoints, word: state.word, used: state.used });
+    if (remainingMs <= 0) return fail(msg('timeAlreadyUp'));
+    return ok({ phase: 'paused', ...onGame(state), remainingMs, durationMs: state.durationMs, checkpoints: state.checkpoints, word: state.word, used: state.used });
   },
   resume: (state, _command, env) => {
     if (state.phase === 'potato') {
-      if (env.now < state.stopsAt) return fail('The music is still playing.');
-      if (teamsLeft(state.outs, env.game(state.gameId)?.rosters ?? []).length <= 1) return fail(ONE_LEFT);
+      if (env.now < state.stopsAt) return fail(msg('musicStillPlaying'));
+      if (teamsLeft(state.outs, env.game(state)?.rosters ?? []).length <= 1) return fail(ONE_LEFT);
       const playedMs = state.playedMs + (state.stopsAt - state.resumedAt);
       return ok({ ...state, round: state.round + 1, playedMs, resumedAt: env.now, stopsAt: env.now + stretchMs(state.maxStretchMs, env) });
     }
     if (state.phase === 'turn' && state.timer.state === 'paused') return ok({ ...state, timer: { state: 'running', endsAt: env.now + state.timer.remainingMs } });
-    if (state.phase !== 'paused') return fail('Nothing is paused.');
-    return ok(startPlaying(state.gameId, state.durationMs, state.remainingMs, env.now, { checkpoints: state.checkpoints, word: state.word, used: state.used }));
+    if (state.phase !== 'paused') return fail(msg('nothingPaused'));
+    return ok(startPlaying(state, state.durationMs, state.remainingMs, env.now, { checkpoints: state.checkpoints, word: state.word, used: state.used }));
+  },
+  tvLanguage: (state, { language }) => {
+    if (state.phase !== 'lobby' && state.phase !== 'overview' && state.phase !== 'tour') return fail(msg('tvLanguageNotHere'));
+    return ok({ ...state, language });
   },
   video: (state, { playing, fullscreen, seekBySec }) => {
-    if (state.phase !== 'overview') return fail('The video only plays on the game overview.');
+    if (state.phase !== 'overview') return fail(msg('videoOnOverviewOnly'));
     const { video } = state;
     const seek = seekBySec ? { id: (video.seek?.id ?? 0) + 1, bySec: seekBySec } : video.seek;
     return ok({ ...state, video: { playing: playing ?? video.playing, fullscreen: fullscreen ?? video.fullscreen, seek } });
   },
   finish: (state) => {
-    if (!isRunning(state) && state.phase !== 'turn' && !isElimination(state)) return fail('Nothing is running.');
-    return ok({ phase: 'results', gameId: state.gameId, checkpoints: state.checkpoints });
+    if (!isRunning(state) && state.phase !== 'turn' && !isElimination(state)) return fail(msg('nothingRunning'));
+    return ok({ phase: 'results', ...onGame(state), checkpoints: state.checkpoints });
   },
   draw: (state, _command, env) => {
-    if (state.phase !== 'turn' || env.game(state.gameId)?.type !== 'guess') return fail('Draw words in a Guess the word game.');
-    if (state.timer.state !== 'idle') return fail('This team already has a word.');
+    if (state.phase !== 'turn' || env.game(state)?.type !== 'guess') return fail(msg('drawWordsInGuess'));
+    if (state.timer.state !== 'idle') return fail(msg('teamHasWord'));
     const word = drawWord(state, env);
     if (!word) return fail(NO_WORDS);
     return ok({ ...state, word, used: [...state.used, word], timer: { state: 'running', endsAt: env.now + state.durationMs } });
   },
   redraw: (state, _command, env) => {
     if (isRunning(state) && state.word !== null) {
-      if (liveClock(state, env.now).stage === 'timeup') return fail("Time's up.");
+      if (liveClock(state, env.now).stage === 'timeup') return fail(msg('timeUp'));
       const word = drawWord(state, env);
       return word ? ok({ ...state, word, used: [...state.used, word] }) : fail(NO_WORDS);
     }
-    if (state.phase !== 'turn' || state.timer.state === 'idle') return fail('Draw a word first.');
-    if (turnClock(state, env.now).stage === 'timeup') return fail("This team's time is up.");
+    if (state.phase !== 'turn' || state.timer.state === 'idle') return fail(msg('drawWordFirst'));
+    if (turnClock(state, env.now).stage === 'timeup') return fail(msg('teamTimeUp'));
     const word = drawWord(state, env);
     if (!word) return fail(NO_WORDS);
     return ok({ ...state, word, used: [...state.used, word] });
   },
   guessed: (state, _command, env) => {
-    if (state.phase !== 'turn' || state.timer.state === 'idle') return fail('Draw a word first.');
+    if (state.phase !== 'turn' || state.timer.state === 'idle') return fail(msg('drawWordFirst'));
     const clock = turnClock(state, env.now);
-    if (clock.stage === 'timeup') return fail("This team's time is up.");
+    if (clock.stage === 'timeup') return fail(msg('teamTimeUp'));
     const atMs = clock.stage === 'draw' ? 0 : clock.elapsedMs;
     return ok(nextTurn(state, [...state.checkpoints, { teamId: state.rounds[state.index]![0]!, atMs }]));
   },
   startRound: (state, _command, env) => {
-    if (state.phase !== 'turn') return fail('Nothing is waiting to start.');
-    if (env.game(state.gameId)?.type === 'guess') return fail('Draw a word to start the turn.');
-    if (state.timer.state !== 'idle') return fail('This round has already started.');
+    if (state.phase !== 'turn') return fail(msg('nothingWaitingToStart'));
+    if (env.game(state)?.type === 'guess') return fail(msg('drawWordToStart'));
+    if (state.timer.state !== 'idle') return fail(msg('roundAlreadyStarted'));
     return ok({ ...state, timer: { state: 'running', endsAt: env.now + state.durationMs } });
   },
   won: (state, { teamId }, env) => {
-    if (state.phase !== 'turn' || state.timer.state === 'idle') return fail('Start the round first.');
-    if (!state.rounds[state.index]!.includes(teamId)) return fail("That team isn't playing this round.");
+    if (state.phase !== 'turn' || state.timer.state === 'idle') return fail(msg('startRoundFirst'));
+    if (!state.rounds[state.index]!.includes(teamId)) return fail(msg('teamNotInRound'));
     const clock = turnClock(state, env.now);
     const atMs = clock.stage === 'timeup' ? clock.durationMs : clock.stage === 'draw' ? 0 : clock.elapsedMs;
     return ok(nextTurn(state, [...state.checkpoints, { teamId, atMs, round: state.index }]));
   },
   nextTurn: (state) => {
-    if (state.phase !== 'turn') return fail('Only Guess the word games take turns.');
+    if (state.phase !== 'turn') return fail(msg('onlyGuessTakesTurns'));
     return ok(nextTurn(state, state.checkpoints));
   },
   checkpoint: (state, { teamId }, env) => {
-    if (!isRunning(state)) return fail('Nothing is running.');
+    if (!isRunning(state)) return fail(msg('nothingRunning'));
     const clock = liveClock(state, env.now);
-    if (clock.stage === 'countdown') return fail('Wait for GO.');
-    const teams = env.game(state.gameId)?.teamIds ?? [];
-    if (!teams.includes(teamId)) return fail("That team isn't playing this game.");
+    if (clock.stage === 'countdown') return fail(msg('waitForGo'));
+    const teams = env.game(state)?.teamIds ?? [];
+    if (!teams.includes(teamId)) return fail(msg('teamNotInGame'));
     if (state.checkpoints.some((c) => c.teamId === teamId)) return ok(state);
     const atMs = clock.stage === 'timeup' ? clock.durationMs : clock.elapsedMs;
     const checkpoints = [...state.checkpoints, { teamId, atMs }];
     const everyone = teams.every((id) => checkpoints.some((c) => c.teamId === id));
-    return ok(everyone ? { phase: 'results', gameId: state.gameId, checkpoints } : { ...state, checkpoints });
+    return ok(everyone ? { phase: 'results', ...onGame(state), checkpoints } : { ...state, checkpoints });
   },
   showAction: (state, _command, env) => showFrom('words', state, env),
   showDecoy: (state, _command, env) => showFrom('decoys', state, env),
   out: (state, { playerId }, env) => {
     if (!isElimination(state)) return fail(NOT_ELIMINATION);
     const rosters = eliminationRosters(state, playerId, env);
-    if (typeof rosters === 'string') return fail(rosters);
-    if (state.outs.some((o) => o.playerId === playerId)) return fail('That player is already out.');
+    if (!Array.isArray(rosters)) return fail(rosters);
+    if (state.outs.some((o) => o.playerId === playerId)) return fail(msg('playerAlreadyOut'));
     return ok(withOuts(state, [...state.outs, { playerId, round: state.round }], rosters, env));
   },
   backIn: (state, { playerId }, env) => {
     if (!isElimination(state)) return fail(NOT_ELIMINATION);
     const rosters = eliminationRosters(state, playerId, env);
-    if (typeof rosters === 'string') return fail(rosters);
+    if (!Array.isArray(rosters)) return fail(rosters);
     const out = state.outs.find((o) => o.playerId === playerId);
-    if (!out) return fail("That player isn't out.");
-    if (out.round !== state.round) return fail('They went out in an earlier round.');
+    if (!out) return fail(msg('playerNotOut'));
+    if (out.round !== state.round) return fail(msg('wentOutEarlier'));
     return ok(withOuts(state, state.outs.filter((o) => o !== out), rosters, env));
   },
   uncheckpoint: (state, { teamId }) => {
-    if (!isRunning(state)) return fail('Nothing is running.');
+    if (!isRunning(state)) return fail(msg('nothingRunning'));
     return ok({ ...state, checkpoints: state.checkpoints.filter((c) => c.teamId !== teamId) });
   },
 };

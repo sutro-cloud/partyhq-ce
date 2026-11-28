@@ -1,8 +1,13 @@
 import {
+  GAME_TRANSLATED_FIELDS,
+  SETTINGS_TRANSLATED_FIELDS,
   computeStandings,
+  localized,
   isElimination,
   routes,
   type DataEntity,
+  type Language,
+  type LiveState,
   type Game,
   type GameId,
   type GameResult,
@@ -15,9 +20,12 @@ import {
   type Standing,
   type Team,
   type TeamId,
+  type Tiebreak,
+  type TiebreakId,
 } from '@playgiving/shared';
 import { MutationCache, QueryCache, QueryClient, queryOptions, useMutation, useQueries, useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
+import { useI18n } from '../i18n/store.ts';
 import { ApiError, call, type CallOptions } from './client.ts';
 
 const ME_KEY = ['me'] as const;
@@ -40,7 +48,9 @@ export const entityQueries = {
   teams: queryOptions({ queryKey: ['teams'], queryFn: () => call(routes.listTeams) }),
   games: queryOptions({ queryKey: ['games'], queryFn: () => call(routes.listGames) }),
   results: queryOptions({ queryKey: ['results'], queryFn: () => call(routes.listResults) }),
+  tiebreaks: queryOptions({ queryKey: ['tiebreaks'], queryFn: () => call(routes.listTiebreaks) }),
   settings: queryOptions({ queryKey: ['settings'], queryFn: () => call(routes.getSettings) }),
+  translations: queryOptions({ queryKey: ['translations'], queryFn: () => call(routes.getTranslationStatus) }),
   avatarStyle: queryOptions({ queryKey: ['avatarStyle'], queryFn: () => call(routes.getAvatarStyle) }),
   theme: queryOptions({ queryKey: ['theme'], queryFn: () => call(routes.getTheme) }),
   superCelebrations: queryOptions({ queryKey: ['superCelebrations'], queryFn: () => call(routes.getSuperCelebrations) }),
@@ -88,6 +98,7 @@ const TOUCHES: Partial<Record<RouteName, readonly DataEntity[]>> = {
   generatePlayerReactions: ['players'],
   setTheme: ['theme'],
   generateTheme: ['theme'],
+  clearCustomTheme: ['theme'],
   setAvatarStyle: ['avatarStyle'],
   createTeam: ['teams'],
   updateTeam: ['teams'],
@@ -96,9 +107,13 @@ const TOUCHES: Partial<Record<RouteName, readonly DataEntity[]>> = {
   assignTeams: ['players'],
   createGame: ['games'],
   createGameFromTemplate: ['games'],
-  updateGame: ['games'],
+  updateGame: ['games', 'translations'],
+  setGameTranslation: ['games', 'translations'],
+  regenerateGameTranslations: ['games', 'translations'],
+  runTranslations: ['translations'],
   deleteGame: ['games', 'results'],
   reorderGames: ['games'],
+  dealLineups: ['games'],
   uploadGameVideo: ['games'],
   deleteGameVideo: ['games'],
   uploadGameMusic: ['games'],
@@ -119,7 +134,7 @@ const TOUCHES: Partial<Record<RouteName, readonly DataEntity[]>> = {
   submitResults: ['results', 'games'],
   clearResults: ['results', 'games'],
   clearAllResults: ['results', 'games'],
-  updateSettings: ['settings', 'theme', 'superCelebrations'],
+  updateSettings: ['settings', 'theme', 'superCelebrations', 'translations'],
   createSuperCelebration: ['superCelebrations'],
   deleteSuperCelebration: ['superCelebrations'],
   showSuperCelebration: ['superCelebrations'],
@@ -152,12 +167,19 @@ export const useSuperCelebrations = () => useQuery(entityQueries.superCelebratio
 
 export type Roster = { team: Team; players: Player[] };
 
-/** Everything the show needs, with the lookups every screen would otherwise rebuild. */
+/**
+ * Everything the show needs, with the lookups every screen would otherwise rebuild. Game names,
+ * instructions, and the party's title, prize, and join message are in the reader's language when the host's text has
+ * been translated into it; screens that edit them read the raw queries instead.
+ */
 export type Show = {
   players: Player[];
   teams: Team[];
   games: Game[];
   results: GameResult[];
+  /** Games played again to settle ties on points, oldest first. */
+  tiebreaks: Tiebreak[];
+  tiebreakById: Map<TiebreakId, Tiebreak>;
   settings: Settings;
   rosters: Roster[];
   standings: Standing[];
@@ -171,23 +193,41 @@ export type Show = {
   winsByTeam: Map<TeamId, Game[]>;
 };
 
-function buildShow(players: Player[], teams: Team[], games: Game[], results: GameResult[], settings: Settings): Show {
+function buildShow(players: Player[], teams: Team[], games: Game[], results: GameResult[], tiebreaks: Tiebreak[], roomSettings: Settings, language: Language): Show {
   const sortedTeams = [...teams].sort((a, b) => a.sortOrder - b.sortOrder);
-  const sortedGames = [...games].sort((a, b) => a.sortOrder - b.sortOrder);
+  const sortedGames = [...games].sort((a, b) => a.sortOrder - b.sortOrder).map((game) => localized(game, GAME_TRANSLATED_FIELDS, language, roomSettings.language));
+  const settings = localized(roomSettings, SETTINGS_TRANSLATED_FIELDS, language, roomSettings.language);
   return {
     players,
     teams: sortedTeams,
     games: sortedGames,
     results,
+    tiebreaks,
+    tiebreakById: new Map(tiebreaks.map((t) => [t.id, t])),
     settings,
     rosters: sortedTeams.map((team) => ({ team, players: players.filter((p) => p.teamId === team.id) })),
-    standings: computeStandings(sortedTeams, results, settings.pointsByRank),
+    standings: computeStandings(sortedTeams, results, settings.pointsByRank, tiebreaks),
     gameById: new Map(sortedGames.map((g) => [g.id, g])),
     teamById: new Map(sortedTeams.map((t) => [t.id, t])),
     completedGameIds: new Set(sortedGames.filter((g) => g.completed).map((g) => g.id)),
     scoredGameIds: new Set(results.map((r) => r.gameId)),
     winsByTeam: new Map(sortedTeams.map((team) => [team.id, sortedGames.filter((game) => results.some((r) => r.gameId === game.id && r.teamId === team.id && r.rank === 1))])),
   };
+}
+
+type GameState = Extract<LiveState, { gameId: unknown }>;
+
+/**
+ * The game on the TV as it is being played. A tiebreaker plays it with the players the host picked from the tied
+ * teams, so its lineup stands in for the game's own. Undefined once the game is deleted.
+ */
+export function liveGame(show: Show, state: GameState): Game | undefined {
+  const game = show.gameById.get(state.gameId);
+  const tiebreak = state.tiebreak === null ? undefined : show.tiebreakById.get(state.tiebreak);
+  if (!game || !tiebreak) return game;
+  const tied = new Set<string>(tiebreak.teamIds);
+  const picked = new Set<string>(tiebreak.participants);
+  return { ...game, participants: show.players.filter((p) => picked.has(p.id) && p.teamId !== null && tied.has(p.teamId)).map((p) => p.id) };
 }
 
 /** The teams and players taking part in one game: everyone on a team unless the host picked a lineup. */
@@ -199,9 +239,10 @@ export function lineup(show: Show, game: Game): Roster[] {
 }
 
 export function useShow(): Show | undefined {
-  const [players, teams, games, results, settings] = useQueries({
-    queries: [entityQueries.players, entityQueries.teams, entityQueries.games, entityQueries.results, entityQueries.settings],
+  const [players, teams, games, results, tiebreaks, settings] = useQueries({
+    queries: [entityQueries.players, entityQueries.teams, entityQueries.games, entityQueries.results, entityQueries.tiebreaks, entityQueries.settings],
   });
-  const [p, t, g, r, s] = [players.data, teams.data, games.data, results.data, settings.data];
-  return useMemo(() => (p && t && g && r && s ? buildShow(p, t, g, r, s) : undefined), [p, t, g, r, s]);
+  const { language } = useI18n();
+  const [p, t, g, r, tb, s] = [players.data, teams.data, games.data, results.data, tiebreaks.data, settings.data];
+  return useMemo(() => (p && t && g && r && tb && s ? buildShow(p, t, g, r, tb, s, language) : undefined), [p, t, g, r, tb, s, language]);
 }

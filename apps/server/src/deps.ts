@@ -10,6 +10,7 @@ import type { SpeechClips } from './media/speech.ts';
 import type { Realtime } from './realtime/socket.ts';
 import type { SuperCelebrationService } from './superCelebrations/service.ts';
 import type { ThemeService } from './theme/service.ts';
+import type { TranslationService } from './translation/service.ts';
 import type { GameTemplate } from '@playgiving/shared';
 
 export type Deps = {
@@ -26,5 +27,6 @@ export type Deps = {
   songAudio: SongAudioDownloads;
   speech: SpeechClips;
   superCelebrations: SuperCelebrationService;
+  translations: TranslationService;
   handle: Handle;
 };

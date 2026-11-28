@@ -7,7 +7,9 @@
     "dev": "vite",
     "build": "tsc -p tsconfig.json && vite build",
     "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.node.json",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "check:labels": "node scripts/check-labels.ts",
+    "test": "node scripts/check-labels.ts && node ../web/scripts/check-catalogs.ts ."
   },
   "dependencies": {
     "@fontsource-variable/fredoka": "^5.3.0",

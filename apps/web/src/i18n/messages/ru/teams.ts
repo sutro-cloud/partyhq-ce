@@ -1,0 +1,32 @@
+import type { Catalog } from '../en/index.ts';
+
+export const teams: Catalog['teams'] = {
+  needMoreTeams: (players: number, teams: number, max: number) => `Чтобы перемешать игроков (${players}), нужно хотя бы ${teams} команд(ы): в команде не больше ${max} игроков.`,
+  shuffleConfirm: {
+    title: 'Перемешать команды?',
+    body: 'Каждый игрок попадёт в случайную команду, команды останутся равными. Нынешний состав команд пропадёт.',
+    confirm: 'Перемешать',
+  },
+  title: 'Команды',
+  addTeam: 'Команда',
+  shuffle: 'Перемешать поровну',
+  emptyTitle: 'Команд пока нет',
+  emptyBody: 'Создай пару команд, потом перетащи игроков или перемешай их.',
+  unassigned: 'Без команды',
+  dropHere: 'Перетащи игроков сюда',
+  noTeam: 'Без команды',
+  moveToTeam: (player: string) => `Перенести игрока ${player} в команду`,
+  editTeam: (team: string) => `Изменить: ${team}`,
+  editSheetTitle: 'Изменить команду',
+  newSheetTitle: 'Новая команда',
+  nameFallback: 'Название команды',
+  teamName: 'Название команды',
+  teamNamePlaceholder: 'Подливочный экспресс',
+  color: 'Цвет',
+  colorSwatch: (hex: string) => `Цвет ${hex}`,
+  mascot: 'Талисман',
+  customMascot: 'Свой эмодзи-талисман',
+  saveTeam: 'Сохранить команду',
+  createTeam: 'Создать команду',
+  deleteTeam: 'Удалить команду',
+};

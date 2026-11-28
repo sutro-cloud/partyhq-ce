@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import { useEffect, useMemo, useRef } from 'react';
 import { serverNow, useServerNow } from '../../api/live.ts';
 import { lineup, type Show } from '../../api/queries.ts';
+import { useT } from '../../i18n/index.ts';
 import { textOn } from '../../lib/color.ts';
 import { sounds } from '../../lib/audio.ts';
 import { cn } from '../../ui/cn.ts';
@@ -76,7 +77,8 @@ function Countdown({ label, tv, go = false }: { label: string; tv: boolean; go?:
  * during the 3, 2, 1, a reminder to the guessers to turn away. Phones never show the word.
  */
 function SharedWordCard({ word, counting, tv }: { word: string; counting: boolean; tv: boolean }) {
-  const text = counting ? '🙈 Guessers, turn away!' : tv ? word : '🤫 The word is on the TV';
+  const t = useT();
+  const text = counting ? `🙈 ${t.stage.playing.guessersTurnAway}` : tv ? word : `🤫 ${t.stage.playing.wordOnTv}`;
   return (
     <div className="absolute inset-x-0 top-[22%] flex justify-center">
       <motion.div
@@ -114,8 +116,8 @@ function FinishBoard({ state, game, show, tv }: { state: PlayState; game: Game; 
             className={cn(
               'flex items-center rounded-full border-ink font-display leading-none',
               tv
-                ? 'gap-[1vmin] border-[0.45vmin] py-[0.8vmin] pr-[2.2vmin] pl-[1.2vmin] text-[3.4vmin] shadow-[0_0.7vmin_0_0_var(--color-ink)]'
-                : 'gap-1 border-2 py-1 pr-2.5 pl-1.5 text-sm',
+                ? 'gap-[1vmin] border-[0.45vmin] py-[0.8vmin] pe-[2.2vmin] ps-[1.2vmin] text-[3.4vmin] shadow-[0_0.7vmin_0_0_var(--color-ink)]'
+                : 'gap-1 border-2 py-1 pe-2.5 ps-1.5 text-sm',
             )}
             style={{ background: team.color, color: textOn(team.color) }}
           >
@@ -131,6 +133,7 @@ function FinishBoard({ state, game, show, tv }: { state: PlayState; game: Game; 
 }
 
 function PlayOverlay({ state, game, show, tv }: { state: PlayState; game: Game; show: Show; tv: boolean }) {
+  const t = useT();
   const now = useServerNow(100);
   const clock = liveClock(state, now);
   useGameCues(clock, game.type, tv);
@@ -148,16 +151,12 @@ function PlayOverlay({ state, game, show, tv }: { state: PlayState; game: Game; 
       <div className={cn('absolute inset-x-0 top-0 flex items-start', tv ? 'justify-center p-[2.2vmin]' : 'justify-end p-2')}>
         <TimerPill ms={shownMs} hot={hot} tv={tv} className={tv ? undefined : 'text-2xl'} />
       </div>
-      <p
-        className={cn(
-          'absolute top-0 left-0 truncate rounded-full border-ink bg-gold font-display leading-none',
-          tv
-            ? 'm-[2.6vmin] max-w-[32%] border-[0.45vmin] px-[2.4vmin] py-[1.2vmin] text-[3.6vmin] shadow-[0_0.7vmin_0_0_var(--color-ink)]'
-            : 'm-2.5 max-w-[55%] border-2 px-2.5 py-1.5 text-sm',
-        )}
-      >
-        {game.name}
-      </p>
+      {/* A phone names the game above its card, in Happening now. */}
+      {tv && (
+        <p className="absolute start-0 top-0 m-[2.6vmin] max-w-[32%] truncate rounded-full border-[0.45vmin] border-ink bg-gold px-[2.4vmin] py-[1.2vmin] font-display text-[3.6vmin] leading-none shadow-[0_0.7vmin_0_0_var(--color-ink)]">
+          {game.name}
+        </p>
+      )}
 
       <FinishBoard state={state} game={game} show={show} tv={tv} />
       {state.word && <SharedWordCard word={state.word} counting={clock.stage === 'countdown'} tv={tv} />}
@@ -165,7 +164,7 @@ function PlayOverlay({ state, game, show, tv }: { state: PlayState; game: Game; 
       <div className="absolute inset-0 flex items-center justify-center">
         <AnimatePresence>
           {clock.stage === 'countdown' && <Countdown key={clock.count} label={String(clock.count)} tv={tv} />}
-          {showGo && <Countdown key="go" label="GO!" tv={tv} go />}
+          {showGo && <Countdown key="go" label={t.stage.playing.go} tv={tv} go />}
         </AnimatePresence>
       </div>
 
@@ -184,7 +183,7 @@ function PlayOverlay({ state, game, show, tv }: { state: PlayState; game: Game; 
               transition={{ type: 'spring', stiffness: 400, damping: 14 }}
             >
               <Pause className={tv ? 'size-[10vmin]' : 'size-9'} strokeWidth={3} fill="currentColor" />
-              PAUSED
+              {t.stage.playing.paused}
             </motion.p>
           </motion.div>
         )}
@@ -199,11 +198,7 @@ function PlayOverlay({ state, game, show, tv }: { state: PlayState; game: Game; 
             <div className={cn('relative flex items-center justify-center', tv ? 'h-[62vmin] w-[112vmin]' : 'h-44 w-[19rem]')}>
               <div className="absolute inset-0 bg-ink" style={{ clipPath: SPLAT_SHAPE }} />
               <div className={cn('absolute bg-cranberry', tv ? 'inset-[1.4vmin]' : 'inset-1.5')} style={{ clipPath: SPLAT_SHAPE }} />
-              <p className={cn('relative text-center font-display leading-[0.9] text-gold ink-outline', tv ? 'text-[17vmin]' : 'text-5xl')}>
-                TIME'S
-                <br />
-                UP!
-              </p>
+              <p className={cn('relative text-center font-display leading-[0.9] whitespace-pre-line text-gold ink-outline', tv ? 'text-[17vmin]' : 'text-5xl')}>{t.stage.playing.timeUp}</p>
             </div>
           </motion.div>
         )}

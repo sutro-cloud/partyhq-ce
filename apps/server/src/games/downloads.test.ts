@@ -1,7 +1,7 @@
 import { existsSync } from 'node:fs';
 import { writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { routes } from '@playgiving/shared';
+import { englishMessages, msg, renderMessage, routes } from '@playgiving/shared';
 import { eq } from 'drizzle-orm';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { buildApp } from '../app.ts';
@@ -80,7 +80,8 @@ describe('Instagram downloads', () => {
     const { t, cookie, game, settled } = await setup(null);
     await t.call(routes.updateGame, { cookie, params: { id: game.id }, body: { videoUrl: REEL } });
     const video = (await settled()).video;
-    expect(video.download.error).toMatch(/just bootstrap/);
+    expect(video.download.error).toBe('instagramDownloadsOff');
+    expect(renderMessage(englishMessages, msg('instagramDownloadsOff'))).toMatch(/just bootstrap/);
   });
 
   it('resumes a download that a restart interrupted', async () => {

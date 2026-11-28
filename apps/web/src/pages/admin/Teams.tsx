@@ -10,14 +10,16 @@ import {
   useSensors,
   type DragEndEvent,
 } from '@dnd-kit/core';
-import { TEAM_COLORS, type Player, type PlayerId, type Team, type TeamId } from '@playgiving/shared';
+import { MAX_TEAM_SIZE, TEAM_COLORS, type Player, type PlayerId, type Team, type TeamId } from '@playgiving/shared';
 import { ArrowLeftRight, Pencil, Plus, Shuffle, Trash2 } from 'lucide-react';
 import { useState, type FormEvent, type ReactNode } from 'react';
 import { entityQueries, queryClient, useApi, usePlayers, useTeams } from '../../api/queries.ts';
 import { lighten, textOn } from '../../lib/color.ts';
+import { useT } from '../../i18n/index.ts';
 import { dealEvenly } from '../../lib/ranking.ts';
 import { Avatar } from '../../ui/Avatar.tsx';
 import { Button } from '../../ui/Button.tsx';
+import { useConfirm } from '../../ui/Confirm.tsx';
 import { cn } from '../../ui/cn.ts';
 import { ErrorNote, Field, TextInput } from '../../ui/fields.tsx';
 import { Empty, Loading } from '../../ui/misc.tsx';
@@ -37,12 +39,14 @@ function useAssign() {
     queryClient.setQueryData(entityQueries.players.queryKey, (players) =>
       players?.map((p) => (target.has(p.id) ? { ...p, teamId: target.get(p.id) ?? null } : p)),
     );
-    assign.mutate({ body: { assignments } });
+    // Refused (a team is full, say): back to how the server has it, and the error says why.
+    assign.mutate({ body: { assignments } }, { onError: () => void queryClient.invalidateQueries({ queryKey: entityQueries.players.queryKey }) });
   };
   return { move, error: assign.error, busy: assign.isPending };
 }
 
 function TeamForm({ team, taken, onDone }: { team?: Team; taken: string[]; onDone: () => void }) {
+  const t = useT();
   const create = useApi('createTeam');
   const update = useApi('updateTeam');
   const remove = useApi('deleteTeam');
@@ -62,19 +66,19 @@ function TeamForm({ team, taken, onDone }: { team?: Team; taken: string[]; onDon
     <form onSubmit={submit} className="flex flex-col gap-4">
       <div className="flex items-center justify-center gap-2 rounded-2xl border-[3px] border-ink py-4 font-display text-3xl" style={{ background: color, color: textOn(color) }}>
         <span aria-hidden>{emoji}</span>
-        {name || 'Team name'}
+        {name || t.teams.nameFallback}
       </div>
-      <Field label="Team name">
-        <TextInput value={name} onChange={(e) => setName(e.target.value)} placeholder="Gravy Train" maxLength={40} autoFocus={!team} />
+      <Field label={t.teams.teamName}>
+        <TextInput value={name} onChange={(e) => setName(e.target.value)} placeholder={t.teams.teamNamePlaceholder} maxLength={40} autoFocus={!team} />
       </Field>
       <fieldset className="flex flex-col gap-1.5">
-        <legend className="mb-1.5 pl-1 font-display text-lg leading-none">Color</legend>
+        <legend className="mb-1.5 ps-1 font-display text-lg leading-none">{t.teams.color}</legend>
         <div className="grid grid-cols-4 gap-2.5">
           {TEAM_COLORS.map((swatch) => (
             <button
               key={swatch}
               type="button"
-              aria-label={`Color ${swatch}`}
+              aria-label={t.teams.colorSwatch(swatch)}
               aria-pressed={swatch === color}
               onClick={() => setColor(swatch)}
               className={cn('h-12 rounded-full border-[3px] border-ink transition-transform', swatch === color ? 'scale-105 shadow-hard-sm ring-4 ring-paper' : 'opacity-75')}
@@ -84,7 +88,7 @@ function TeamForm({ team, taken, onDone }: { team?: Team; taken: string[]; onDon
         </div>
       </fieldset>
       <fieldset className="flex flex-col gap-1.5">
-        <legend className="mb-1.5 pl-1 font-display text-lg leading-none">Mascot</legend>
+        <legend className="mb-1.5 ps-1 font-display text-lg leading-none">{t.teams.mascot}</legend>
         <div className="grid grid-cols-6 gap-2">
           {EMOJI_IDEAS.map((idea) => (
             <button
@@ -98,16 +102,16 @@ function TeamForm({ team, taken, onDone }: { team?: Team; taken: string[]; onDon
             </button>
           ))}
         </div>
-        <TextInput value={emoji} onChange={(e) => setEmoji(e.target.value)} aria-label="Custom mascot emoji" maxLength={16} className="mt-1" />
+        <TextInput value={emoji} onChange={(e) => setEmoji(e.target.value)} aria-label={t.teams.customMascot} maxLength={16} className="mt-1" />
       </fieldset>
       <ErrorNote error={create.error ?? update.error ?? remove.error} />
       <Button type="submit" variant="go" size="lg" block disabled={busy || !name.trim()}>
-        {team ? 'Save team' : 'Create team'}
+        {team ? t.teams.saveTeam : t.teams.createTeam}
       </Button>
       {team && (
         <Button variant="plain" disabled={busy} onClick={() => remove.mutate({ params: { id: team.id } }, { onSuccess: onDone })}>
           <Trash2 className="size-5" strokeWidth={2.75} />
-          Delete team
+          {t.teams.deleteTeam}
         </Button>
       )}
     </form>
@@ -115,8 +119,9 @@ function TeamForm({ team, taken, onDone }: { team?: Team; taken: string[]; onDon
 }
 
 function PlayerChip({ player, color, teams, onMove, dragging = false }: { player: Player; color?: string; teams?: Team[]; onMove?: (teamId: TeamId | null) => void; dragging?: boolean }) {
+  const t = useT();
   return (
-    <div className={cn('flex min-h-14 items-center gap-2 rounded-full border-[2.5px] border-ink bg-paper py-0.5 pr-1 pl-1', dragging ? 'rotate-3 shadow-hard' : 'shadow-hard-sm')}>
+    <div className={cn('flex min-h-14 items-center gap-2 rounded-full border-[2.5px] border-ink bg-paper py-0.5 pe-1 ps-1', dragging ? 'rotate-3 shadow-hard' : 'shadow-hard-sm')}>
       <Avatar player={player} color={color} size="2.75rem" />
       <span className="min-w-0 flex-1 truncate font-display text-lg leading-none">{player.name}</span>
       {teams && onMove && (
@@ -124,7 +129,7 @@ function PlayerChip({ player, color, teams, onMove, dragging = false }: { player
           <ArrowLeftRight className="size-4" strokeWidth={3} />
           {/* The native picker is the no-drag path: it covers the icon so a tap opens it. */}
           <select
-            aria-label={`Move ${player.name} to a team`}
+            aria-label={t.teams.moveToTeam(player.name)}
             className="absolute inset-0 size-full cursor-pointer opacity-0"
             value={player.teamId ?? UNASSIGNED}
             onPointerDown={(e) => e.stopPropagation()}
@@ -132,7 +137,7 @@ function PlayerChip({ player, color, teams, onMove, dragging = false }: { player
             onMouseDown={(e) => e.stopPropagation()}
             onChange={(e) => onMove(e.target.value === UNASSIGNED ? null : (e.target.value as TeamId))}
           >
-            <option value={UNASSIGNED}>No team</option>
+            <option value={UNASSIGNED}>{t.teams.noTeam}</option>
             {teams.map((team) => (
               <option key={team.id} value={team.id}>
                 {team.emoji} {team.name}
@@ -155,6 +160,7 @@ function DraggablePlayer({ player, color, teams, onMove }: { player: Player; col
 }
 
 function Column({ id, header, tint, count, children }: { id: string; header: ReactNode; tint: string; count: number; children: ReactNode }) {
+  const t = useT();
   const { setNodeRef, isOver } = useDroppable({ id });
   return (
     <section
@@ -165,13 +171,15 @@ function Column({ id, header, tint, count, children }: { id: string; header: Rea
       {header}
       <ul className="flex min-h-20 flex-col gap-2 p-2.5">
         {children}
-        {count === 0 && <li className="flex min-h-14 list-none items-center justify-center rounded-full border-[2.5px] border-dashed border-ink/40 text-sm font-semibold text-ink-soft">Drop players here</li>}
+        {count === 0 && <li className="flex min-h-14 list-none items-center justify-center rounded-full border-[2.5px] border-dashed border-ink/40 text-sm font-semibold text-ink-soft">{t.teams.dropHere}</li>}
       </ul>
     </section>
   );
 }
 
 export function TeamsPage() {
+  const t = useT();
+  const [confirmSheet, ask] = useConfirm();
   const players = usePlayers().data;
   const teamsData = useTeams().data;
   const { move, error } = useAssign();
@@ -186,7 +194,7 @@ export function TeamsPage() {
 
   if (!players || !teamsData) return <Loading />;
   const teams = [...teamsData].sort((a, b) => a.sortOrder - b.sortOrder);
-  const unassigned = players.filter((p) => !p.teamId || !teams.some((t) => t.id === p.teamId));
+  const unassigned = players.filter((p) => !p.teamId || !teams.some((x) => x.id === p.teamId));
   const dragging = players.find((p) => p.id === draggingId);
 
   const onDragEnd = ({ active, over }: DragEndEvent) => {
@@ -197,27 +205,35 @@ export function TeamsPage() {
     if (teamId !== player.teamId) move([{ playerId: player.id, teamId }]);
   };
 
+  // An even deal fits only while every team can stay within the limit.
+  const tooFewTeams = players.length > teams.length * MAX_TEAM_SIZE;
   const shuffle = () => move(dealEvenly(players, teams).map(({ player, team }) => ({ playerId: player.id, teamId: team.id })));
 
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <SectionTitle className="text-4xl">Teams</SectionTitle>
+        <SectionTitle className="text-4xl">{t.teams.title}</SectionTitle>
         <div className="flex gap-2.5">
-          <Button variant="gold" disabled={teams.length === 0 || players.length === 0} onClick={shuffle}>
+          <Button
+            variant="gold"
+            disabled={teams.length === 0 || players.length === 0 || tooFewTeams}
+            onClick={() => ask({ title: t.teams.shuffleConfirm.title, body: t.teams.shuffleConfirm.body, confirm: t.teams.shuffleConfirm.confirm, onConfirm: shuffle })}
+          >
             <Shuffle className="size-5" strokeWidth={2.75} />
-            Shuffle evenly
+            {t.teams.shuffle}
           </Button>
           <Button onClick={() => setForm({})}>
             <Plus className="size-5" strokeWidth={3} />
-            Team
+            {t.teams.addTeam}
           </Button>
         </div>
       </div>
+      {teams.length > 0 && tooFewTeams && <p className="ps-1 text-sm font-semibold text-cream ink-outline-thin">{t.teams.needMoreTeams(players.length, Math.ceil(players.length / MAX_TEAM_SIZE), MAX_TEAM_SIZE)}</p>}
       <ErrorNote error={error} />
+      {confirmSheet}
       {teams.length === 0 && (
-        <Empty emoji="🚩" title="No teams yet">
-          Create a couple of teams, then drag players in or shuffle.
+        <Empty emoji="🚩" title={t.teams.emptyTitle}>
+          {t.teams.emptyBody}
         </Empty>
       )}
 
@@ -229,7 +245,7 @@ export function TeamsPage() {
             count={unassigned.length}
             header={
               <header className="flex min-h-14 items-center gap-2 border-b-[3px] border-ink bg-oat px-4 font-display text-xl">
-                <span className="flex-1">Unassigned</span>
+                <span className="flex-1">{t.teams.unassigned}</span>
                 <span className="tabular-nums">{unassigned.length}</span>
               </header>
             }
@@ -247,13 +263,15 @@ export function TeamsPage() {
                 tint={lighten(team.color, 0.72)}
                 count={members.length}
                 header={
-                  <header className="flex min-h-14 items-center gap-2 border-b-[3px] border-ink py-1 pr-1.5 pl-4 font-display text-xl" style={{ background: team.color, color: textOn(team.color) }}>
+                  <header className="flex min-h-14 items-center gap-2 border-b-[3px] border-ink py-1 pe-1.5 ps-4 font-display text-xl" style={{ background: team.color, color: textOn(team.color) }}>
                     <span aria-hidden>{team.emoji}</span>
                     <span className="min-w-0 flex-1 truncate">{team.name}</span>
-                    <span className="tabular-nums">{members.length}</span>
+                    <span className="tabular-nums">
+                      {members.length}/{MAX_TEAM_SIZE}
+                    </span>
                     <button
                       type="button"
-                      aria-label={`Edit ${team.name}`}
+                      aria-label={t.teams.editTeam(team.name)}
                       onClick={() => setForm({ team })}
                       className="flex size-12 items-center justify-center rounded-full border-2 border-ink bg-paper text-ink"
                     >
@@ -269,11 +287,11 @@ export function TeamsPage() {
             );
           })}
         </div>
-        <DragOverlay>{dragging && <PlayerChip player={dragging} color={teams.find((t) => t.id === dragging.teamId)?.color} dragging />}</DragOverlay>
+        <DragOverlay>{dragging && <PlayerChip player={dragging} color={teams.find((x) => x.id === dragging.teamId)?.color} dragging />}</DragOverlay>
       </DndContext>
 
-      <Sheet open={form !== null} onClose={() => setForm(null)} title={form?.team ? 'Edit team' : 'New team'}>
-        {form && <TeamForm key={form.team?.id ?? 'new'} team={form.team} taken={teams.map((t) => t.color)} onDone={() => setForm(null)} />}
+      <Sheet open={form !== null} onClose={() => setForm(null)} title={form?.team ? t.teams.editSheetTitle : t.teams.newSheetTitle}>
+        {form && <TeamForm key={form.team?.id ?? 'new'} team={form.team} taken={teams.map((x) => x.color)} onDone={() => setForm(null)} />}
       </Sheet>
     </div>
   );

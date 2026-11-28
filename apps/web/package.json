@@ -7,7 +7,9 @@
     "dev": "vite",
     "build": "tsc -p tsconfig.json && vite build",
     "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.node.json",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "check:labels": "node scripts/check-labels.ts",
+    "test": "node scripts/check-labels.ts && node scripts/check-catalogs.ts"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",

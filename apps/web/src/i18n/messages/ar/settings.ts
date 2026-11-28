@@ -1,0 +1,162 @@
+import type { Catalog } from '../en/index.ts';
+import { pluralizer } from '../../plural.ts';
+
+const plural = pluralizer('ar');
+
+export const settings: Catalog['settings'] = {
+  themeClear: 'مسح السمة المخصصة',
+  themeClearTitle: 'مسح السمة المخصصة؟',
+  themeClearBody: 'تُحذف صورتها وألوانها ووصفها. يمكنك وصف سمة جديدة في أي وقت.',
+  themeClearBodyActive: 'تُحذف صورتها وألوانها ووصفها، وتعود كل الشاشات إلى سمة عيد الشكر. يمكنك وصف سمة جديدة في أي وقت.',
+  partyTitle: 'الحفلة',
+  songsTitle: 'الأغاني',
+  title: 'الإعدادات',
+  saveSettings: 'حفظ الإعدادات',
+
+  languageTitle: 'اللغة',
+  roomLanguage: 'لغة الغرفة',
+  roomLanguageHint: 'يتحدثها التلفاز، وتبدأ بها الهواتف، وتُكتب بها الألعاب.',
+  translateInto: 'ترجمة محتوى الألعاب إلى',
+  translationsReady: 'كل الترجمات محدّثة.',
+  translating: (left: number) =>
+    plural(left, {
+      zero: 'جارٍ الترجمة… لا شيء متبقٍ.',
+      one: 'جارٍ الترجمة… بقيت قطعة واحدة.',
+      two: 'جارٍ الترجمة… بقيت قطعتان.',
+      few: 'جارٍ الترجمة… بقيت # قطع.',
+      many: 'جارٍ الترجمة… بقيت # قطعة.',
+      other: 'جارٍ الترجمة… بقيت # قطعة.',
+    }),
+  translationsWaiting: (left: number) =>
+    plural(left, {
+      zero: 'لا قطع تنتظر الترجمة.',
+      one: 'قطعة واحدة تنتظر الترجمة.',
+      two: 'قطعتان تنتظران الترجمة.',
+      few: '# قطع تنتظر الترجمة.',
+      many: '# قطعة تنتظر الترجمة.',
+      other: '# قطعة تنتظر الترجمة.',
+    }),
+  translationFailed: (reason: string) => `توقفت الترجمة: ${reason}`,
+  translationUnavailable: 'تحتاج الترجمة إلى مفتاح OpenAI (OPENAI_API_KEY) على الخادم. وإلى ذلك الحين تعرض الهواتف بلغات أخرى كلماتك أنت.',
+  translateNow: 'ترجم الآن',
+  translateIntoHint:
+    'تُترجم أسماء الألعاب وتعليماتها، وعنوان الحفلة وجائزتها ورسالة الانضمام، بالذكاء الاصطناعي إلى هذه اللغات للهواتف المضبوطة عليها. لا تُترجم كلمات الألعاب وحركاتها أبدًا.',
+
+  eventTitle: 'عنوان الحدث',
+  eventTitleHint: 'العنوان الكبير المتمايل على التلفاز.',
+  prize: 'الجائزة',
+  prizeHint: 'تظهر على منصة تتويج الفائز.',
+  prizePlaceholder: 'أول اختيار من الفطائر',
+  reactionCooldown: 'مهلة التفاعل',
+  reactionCooldownHint: 'عدد الثواني التي ينتظرها كل هاتف بين تفاعل وآخر على التلفاز. 0 يعني بلا انتظار.',
+  secondsUnit: 'ث',
+  superCelebrations: 'الاحتفالات الخارقة',
+  superCelebrationsHint:
+    'يستطيع اللاعبون صنع فيديو قصير بالذكاء الاصطناعي لشخصياتهم وهي تحتفل، وإرساله إلى التلفاز ليُعرض بملء الشاشة.',
+  superCelebrationsOff: 'ليس لدى الخادم GEMINI_API_KEY، فلا يستطيع أحد صنع احتفال بعد.',
+
+  pointsTitle: 'النقاط حسب المركز',
+  pointsBlurb:
+    'كل لعبة توزّع النقاط بالطريقة نفسها: يأخذ كل فريق نقاط المركز الذي حلّ فيه في تلك اللعبة. حدّد هنا قيمة كل مركز بالنقاط، وتُجمع على لوحة الصدارة.',
+  points: (n: number) =>
+    plural(n, { zero: '# نقطة', one: 'نقطة واحدة', two: 'نقطتان', few: '# نقاط', many: '# نقطة', other: '# نقطة' }),
+  exampleOnePlace: 'في كل لعبة، الفريق الذي يحتل {first} يحصل على {firstPoints}.',
+  exampleTwoPlaces: 'في كل لعبة، الفريق الذي يحتل {first} يحصل على {firstPoints}، والفريق الذي يحتل {second} يحصل على {secondPoints}.',
+  exampleTies: 'الفرق المتعادلة تتشارك المركز وتأخذ نقاطه كلها. ويتخطى الفريق التالي مركزًا (فريقان تعادلا في المركز الأول، ثم الثالث).',
+  exampleBelow: 'المراكز بعد آخر مركز في القائمة تأخذ 0 نقطة.',
+  exampleRecalculates: 'تغيير هذه القيم يحدّث نتائج الألعاب التي لُعبت بالفعل.',
+  pointsForPlace: (place: string) => `نقاط ${place}`,
+  pointsUnit: 'نقطة',
+  removePlace: 'إزالة المركز',
+  addPlace: 'إضافة مركز',
+
+  joiningTitle: 'الانضمام إلى الحفلة',
+  joiningBlurb: 'لحفلة على شبكة Wi-Fi الخاصة بك: يمسح الضيوف رمز التلفاز للاتصال بالإنترنت، ثم يسجّلون الدخول.',
+  wifiName: 'اسم شبكة Wi-Fi',
+  wifiNameHint: 'يظهر في صالة التلفاز مع رمز QR للانضمام إليها. اتركه فارغًا ليختفي.',
+  wifiNamePlaceholder: 'بيت الأصدقاء',
+  wifiPassword: 'كلمة مرور Wi-Fi',
+  wifiPasswordHint: 'يراها كل من في الغرفة على التلفاز. اتركها فارغة لشبكة مفتوحة.',
+  joinMessage: 'رسالة على التلفاز',
+  joinMessageHint: (length: number, max: number) => `تظهر تحت عنوان اللعبة، بعد Wi-Fi. ${length}/${max}`,
+  joinMessagePlaceholder: 'خذ طبقًا، ثم اختر اسمك!',
+  pickNameAtLogin: 'اختيار الاسم عند الدخول',
+  pickNameAtLoginHint:
+    'بعد اسم الغرفة، يختار الضيوف أنفسهم من قائمة بأسماء الجميع، فلا يحتاجون إلا إلى الغرفة ورمزهم السري. يستطيع كل من يعرف اسم الغرفة رؤية القائمة.',
+
+  songs: {
+    defaultMusic: {
+      title: 'الأغنية الافتراضية',
+      blurb: 'تُشغَّل في كل لعبة ليست لها أغنية خاصة. ما زال بإمكان اللعبة اختيار أغنيتها، أو إيقاف الموسيقى.',
+      remove: 'إزالة الأغنية الافتراضية',
+    },
+    podiumMusic: {
+      title: 'أغنية منصة التتويج',
+      blurb: 'تُشغَّل على التلفاز بينما تعرض المنصة الفائزين. دون أغنية هنا، لا موسيقى على المنصة.',
+      remove: 'إزالة أغنية منصة التتويج',
+    },
+    lobbyMusic: {
+      title: 'أغنية الصالة',
+      blurb: 'تُشغَّل على التلفاز في الصالة وتستمر في صفحة تفاصيل اللعبة، وتتوقف مؤقتًا أثناء تشغيل فيديو اللعبة. دون أغنية هنا، تبقى الصالة هادئة.',
+      remove: 'إزالة أغنية الصالة',
+    },
+    tourMusic: {
+      title: 'أغنية الجولة',
+      blurb: 'تُشغَّل على التلفاز بينما يعرض كيفية استخدام التطبيق. دون أغنية هنا، تبقى الجولة هادئة.',
+      remove: 'إزالة أغنية الجولة',
+    },
+  },
+
+  themeTitle: 'السمة',
+  themeBlurb: 'تغيّر الخلفية والألوان والتميمة على كل الشاشات فورًا.',
+  themeThanksgiving: 'عيد الشكر',
+  themeChristmas: 'عيد الميلاد',
+  themeCustom: 'مخصصة',
+  themeDescribe: 'صِف سمة مخصصة',
+  themeDescribeHint: 'يرسم الذكاء الاصطناعي تميمة من هذا الوصف، وتُستخرج الألوان من التميمة. تُفعَّل عندما تجهز.',
+  themePlaceholder: 'ليلة هالوين مخيفة مع يقطينة مصاص دماء متجهمة',
+  themeNeedsAi: 'السمات المخصصة تحتاج إلى الذكاء الاصطناعي. أضف OPENAI_API_KEY أو GEMINI_API_KEY إلى ملف .env وأعد تشغيل الخادم.',
+  themeFailed: (reason: string) => `لم تنجح السمة: ${reason}`,
+  themeDrawing: 'جارٍ رسم سمتك… نحو دقيقة',
+  themeRegenerate: 'أنشئ سمة مخصصة جديدة',
+  themeGenerate: 'أنشئ سمة مخصصة',
+
+  photosTitle: 'صور الحفلة',
+  photosBlurb: 'صور من الحفلة للتلفاز. يحتفظ الخادم بنسخة أصغر من كل صورة بحجم مناسب للتلفاز، ويحذف الأصل كامل الحجم.',
+  photosFloat: 'اجعلها تطفو خلف منصة التتويج',
+  photosFloatHint: 'تجعل منصة التلفاز هذه الصور تنساب عبر خلفيتها بينما تعرض الفائزين.',
+  photosAddSome: 'أضف بعض الصور لتراها هناك.',
+  photosFull: (max: number) => `هذا أقصى ما تتسع له الغرفة (${max}). احذف بعضها لإضافة المزيد.`,
+  photosAdd: 'إضافة صور',
+  photosUploading: (current: number, total: number) => `جارٍ رفع ${current} من ${total}…`,
+  photosKeepAdding: 'يمكنك مواصلة الإضافة أثناء رفع هذه.',
+  photosPickMany: 'اختر ما تشاء من الصور، أو أفلتها هنا.',
+  photosSkipped: (max: number, skipped: number) =>
+    plural(skipped, {
+      zero: `تتسع الغرفة لما يصل إلى ${max} صورة، فلم تُترك أي صورة.`,
+      one: `تتسع الغرفة لما يصل إلى ${max} صورة، فتُركت صورة واحدة.`,
+      two: `تتسع الغرفة لما يصل إلى ${max} صورة، فتُركت صورتان.`,
+      few: `تتسع الغرفة لما يصل إلى ${max} صورة، فتُركت # صور.`,
+      many: `تتسع الغرفة لما يصل إلى ${max} صورة، فتُركت # صورة.`,
+      other: `تتسع الغرفة لما يصل إلى ${max} صورة، فتُركت # صورة.`,
+    }),
+  photosCount: (count: number, max: number) => `${count} من ${max} صورة`,
+  photoFailure: (file: string, reason: string) => `${file}: ${reason}`,
+  photoUploadFailed: 'فشل الرفع',
+  photoDelete: 'حذف الصورة',
+  photoDeleteTitle: 'حذف هذه الصورة؟',
+
+  resetTitle: 'تصفير النتائج',
+  resetBlurb: 'مسح نتائج لعبة يزيل نقاطها ويضعها في حالة «غير مكتملة»، فيمكنك لعبها من جديد.',
+  resetNone: 'لا لعبة لها نتائج بعد.',
+  resetGameLabel: (game: string) => `صفّر نتائج ${game}`,
+  resetGameTitle: (game: string) => `تصفير ${game}؟`,
+  resetGameBody: 'تُزال نتائجها ونقاطها من لوحة الصدارة، وتُوضع في حالة «غير مكتملة».',
+  reset: 'تصفير',
+  resetScores: 'تصفير النتائج',
+  resetAll: 'تصفير كل النتائج',
+  resetAllTitle: 'تصفير كل النتائج؟',
+  resetAllBody: 'تُمحى نتائج كل لعبة ونقاطها، وتُوضع كل الألعاب في حالة «غير مكتملة». تبدأ لوحة الصدارة من الصفر. لا يمكن التراجع عن هذا.',
+  typeToConfirm: (word: string) => `اكتب ${word} للتأكيد`,
+  resetEverything: 'صفّر كل شيء',
+};

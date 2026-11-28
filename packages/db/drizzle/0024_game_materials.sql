@@ -1,0 +1,1 @@
+ALTER TABLE `games` ADD `materials` text DEFAULT '[]' NOT NULL;

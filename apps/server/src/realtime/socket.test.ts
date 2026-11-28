@@ -52,7 +52,7 @@ describe('realtime', () => {
     const game = (await t.call(routes.createGame, { cookie, body: { name: 'Live Game' } })).body;
     const live = once<{ state: { phase: string } }>(socket, 'live:state');
     await t.call(routes.liveCommand, { cookie, body: { type: 'overview', gameId: game.id } });
-    expect((await live).state).toEqual({ phase: 'overview', gameId: game.id, video: INITIAL_VIDEO_CONTROL });
+    expect((await live).state).toEqual({ phase: 'overview', gameId: game.id, tiebreak: null, video: INITIAL_VIDEO_CONTROL });
   });
 
   it('broadcasts a player reaction to every screen and enforces the cooldown', async () => {

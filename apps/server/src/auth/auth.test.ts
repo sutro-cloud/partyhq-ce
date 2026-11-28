@@ -1,3 +1,4 @@
+import { SHARED_MESSAGES } from '@playgiving/shared/i18n/all';
 import { routes } from '@playgiving/shared';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { startTestApp, type TestApp } from '../test-helpers.ts';
@@ -68,8 +69,8 @@ describe('auth', () => {
       await app.call(routes.createPlayer, { cookie: host, body: { name: 'Ann', username: 'ann', pin: '4321' } });
       const choices = async (room: string) => (await app.call(routes.loginChoices, { query: { room } })).body;
 
-      expect(await choices('rc2026')).toEqual({ players: null });
-      expect(await choices('no-such-room')).toEqual({ players: null });
+      expect(await choices('rc2026')).toEqual({ players: null, language: null });
+      expect(await choices('no-such-room')).toEqual({ players: null, language: null });
       await app.call(routes.updateSettings, { cookie: host, body: { pickNameAtLogin: true } });
       expect(await choices('RC2026')).toEqual({
         players: [
@@ -77,8 +78,9 @@ describe('auth', () => {
           { username: 'host', name: 'Host' },
           { username: 'zed', name: 'Zed' },
         ],
+        language: 'en',
       });
-      expect(await choices('no-such-room')).toEqual({ players: null });
+      expect(await choices('no-such-room')).toEqual({ players: null, language: null });
       // A picked name logs in like a typed one.
       expect((await app.call(routes.login, { body: { room: 'rc2026', username: 'ann', pin: '4321' } })).status).toBe(200);
     } finally {
@@ -134,7 +136,17 @@ describe('auth', () => {
   it('returns the first validation message for a malformed login', async () => {
     const response = await t.call(routes.login, { body: { room: 'rc2026', username: 'host', pin: 'abc' } });
     expect(response.status).toBe(400);
-    expect(response.body).toEqual({ error: 'PIN must be 4–6 digits' });
+    expect(response.body).toEqual({ error: 'PIN must be 4–6 digits', code: 'pinFormat' });
+  });
+
+  it('renders a refusal in the language the request names and keeps its code', async () => {
+    const response = await t.call(routes.listPlayers, { headers: { 'x-language': 'es' } });
+    expect(response.status).toBe(401);
+    expect(response.body).toEqual({ error: SHARED_MESSAGES.es.loginRequired, code: 'loginRequired' });
+    expect(response.body.error).not.toBe(SHARED_MESSAGES.en.loginRequired);
+    // Without the header, the browser's own preference decides, and English is the last resort.
+    expect((await t.call(routes.listPlayers, { headers: { 'accept-language': 'ja-JP,ja;q=0.9' } })).body.error).toBe(SHARED_MESSAGES.ja.loginRequired);
+    expect((await t.call(routes.listPlayers, { headers: { 'accept-language': 'sv' } })).body.error).toBe(SHARED_MESSAGES.en.loginRequired);
   });
 
   it('answers 401 when logged out and 403 when a player hits an admin route', async () => {
@@ -148,7 +160,7 @@ describe('auth', () => {
     expect((await t.call(routes.listPlayers, { cookie: patCookie })).status).toBe(200);
     const forbidden = await t.call(routes.createTeam, { cookie: patCookie, body: { name: 'Reds', color: '#ff0000' } });
     expect(forbidden.status).toBe(403);
-    expect(forbidden.body).toEqual({ error: expect.any(String) });
+    expect(forbidden.body).toEqual({ error: 'Only the host can do that.', code: 'hostOnly' });
   });
 
   it('ends the session on logout', async () => {
@@ -187,7 +199,7 @@ describe('auth', () => {
       expect(statuses.slice(0, 10).every((s) => s === 401)).toBe(true);
       expect(statuses.slice(10)).toEqual([429, 429]);
       const blocked = await limited.call(routes.login, { body: { room: 'rc2026', username: 'host', pin: '0000' } });
-      expect(blocked.body).toEqual({ error: expect.stringMatching(/too many/i) });
+      expect(blocked.body).toEqual({ error: expect.stringMatching(/too many/i), code: 'tooManyAttempts' });
     } finally {
       await limited.stop();
     }

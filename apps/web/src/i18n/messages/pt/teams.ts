@@ -1,0 +1,32 @@
+import type { Catalog } from '../en/index.ts';
+
+export const teams: Catalog['teams'] = {
+  needMoreTeams: (players: number, teams: number, max: number) => `Para misturar ${players} jogadores são precisas pelo menos ${teams} equipes: cada equipe tem no máximo ${max}.`,
+  shuffleConfirm: {
+    title: 'Misturar as equipes?',
+    body: 'Cada jogador vai para uma equipe aleatória, mantendo as equipes equilibradas. As equipes atuais se perdem.',
+    confirm: 'Misturar',
+  },
+  title: 'Equipes',
+  addTeam: 'Equipe',
+  shuffle: 'Sortear por igual',
+  emptyTitle: 'Ainda sem equipes',
+  emptyBody: 'Crie algumas equipes e depois arraste os jogadores ou sorteie.',
+  unassigned: 'Sem equipe',
+  dropHere: 'Solte os jogadores aqui',
+  noTeam: 'Sem equipe',
+  moveToTeam: (player) => `Mover ${player} para uma equipe`,
+  editTeam: (team) => `Editar ${team}`,
+  editSheetTitle: 'Editar equipe',
+  newSheetTitle: 'Nova equipe',
+  nameFallback: 'Nome da equipe',
+  teamName: 'Nome da equipe',
+  teamNamePlaceholder: 'Os Farofeiros',
+  color: 'Cor',
+  colorSwatch: (hex) => `Cor ${hex}`,
+  mascot: 'Mascote',
+  customMascot: 'Emoji de mascote personalizado',
+  saveTeam: 'Salvar equipe',
+  createTeam: 'Criar equipe',
+  deleteTeam: 'Excluir equipe',
+};

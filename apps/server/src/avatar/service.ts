@@ -1,9 +1,9 @@
-import { isAcceptedUpload, REACTION_KEYS, type ReactionKind } from '@playgiving/shared';
+import { isAcceptedUpload, REACTION_KEYS, type ReactionKind, msg } from '@playgiving/shared';
 import { and, eq } from 'drizzle-orm';
 import sharp from 'sharp';
 import { type Db, players } from '@playgiving/db';
 import type { PlayerRow } from '../db/mappers.ts';
-import { HttpError, notFound } from '../http-error.ts';
+import { HttpError } from '../http-error.ts';
 import type { Uploads } from '../media/uploads.ts';
 import type { Realtime } from '../realtime/socket.ts';
 import { HeadSheets } from './heads.ts';
@@ -68,8 +68,8 @@ export class AvatarService {
         .from(players)
         .where(and(eq(players.id, playerId), eq(players.roomId, roomId)))
         .get();
-      if (!player) throw notFound('Player');
-      if (!player.avatarPath) throw new HttpError(409, 'This player has no avatar yet.');
+      if (!player) throw new HttpError(404, msg('playerNotFound'));
+      if (!player.avatarPath) throw new HttpError(409, msg('playerNoAvatar'));
       await this.style.adopt(roomId, await this.deps.uploads.read(player.avatarPath));
     }
     this.deps.realtime.changed(roomId, 'avatarStyle');
@@ -81,19 +81,19 @@ export class AvatarService {
 
   /** A restart kills in-flight provider calls, so their jobs would otherwise spin forever. */
   failInterruptedJobs(): void {
-    this.deps.db.update(players).set({ avatarJobStatus: 'failed', avatarJobError: 'Interrupted by a server restart' }).where(eq(players.avatarJobStatus, 'generating')).run();
+    this.deps.db.update(players).set({ avatarJobStatus: 'failed', avatarJobError: 'avatarInterrupted' }).where(eq(players.avatarJobStatus, 'generating')).run();
   }
 
   /** Marks the job as generating and returns at once. The provider call finishes in the background. */
   start(playerId: string, instructions?: string): PlayerRow {
     const { db, provider, realtime } = this.deps;
     const player = db.select().from(players).where(eq(players.id, playerId)).get();
-    if (!player) throw notFound('Player');
-    if (!player.photoPath) throw new HttpError(409, 'Upload a photo of this player first.');
+    if (!player) throw new HttpError(404, msg('playerNotFound'));
+    if (!player.photoPath) throw new HttpError(409, msg('uploadPhotoFirst'));
     if (!provider) {
-      throw new HttpError(409, 'No AI provider is set up. Add OPENAI_API_KEY or GEMINI_API_KEY to .env, or upload an avatar image instead.');
+      throw new HttpError(409, msg('noAiProviderForAvatar'));
     }
-    if (player.avatarJobStatus === 'generating') throw new HttpError(409, 'An avatar is already being generated for this player.');
+    if (player.avatarJobStatus === 'generating') throw new HttpError(409, msg('avatarAlreadyGenerating'));
 
     const updated = db.update(players).set({ avatarJobStatus: 'generating', avatarJobError: null }).where(eq(players.id, playerId)).returning().get();
     realtime.changed(player.roomId, 'players');
@@ -108,9 +108,9 @@ export class AvatarService {
   startReactions(playerId: string): PlayerRow {
     const { db, provider } = this.deps;
     const player = db.select().from(players).where(eq(players.id, playerId)).get();
-    if (!player) throw notFound('Player');
-    if (!player.avatarPath) throw new HttpError(409, 'Make an avatar first. Reaction faces are drawn from it.');
-    if (!provider) throw new HttpError(409, 'No AI provider is set up. Add OPENAI_API_KEY or GEMINI_API_KEY to .env.');
+    if (!player) throw new HttpError(404, msg('playerNotFound'));
+    if (!player.avatarPath) throw new HttpError(409, msg('makeAvatarFirst'));
+    if (!provider) throw new HttpError(409, msg('noAiProviderForFaces'));
     for (const kind of REACTION_KEYS) {
       if (!player.reactionFaces[kind]) this.queueReaction({ playerId, kind, avatarPath: player.avatarPath });
     }

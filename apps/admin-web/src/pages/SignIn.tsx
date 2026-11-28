@@ -7,13 +7,7 @@ import { motion } from 'motion/react';
 import { useState, type FormEvent } from 'react';
 import { passwordSignIn } from '../api.ts';
 import { Title } from '../brand.tsx';
-
-const PROBLEMS: Record<string, string> = {
-  'not-allowed': "That Google account isn't on the guest list for this site. Ask whoever runs it to add your email.",
-  cancelled: 'Sign-in was cancelled. Give it another go.',
-  failed: "Google sign-in didn't finish. Please try again.",
-  unconfigured: 'Google sign-in is not set up on this server yet.',
-};
+import { LanguagePicker, useT } from '../i18n/index.ts';
 
 function GoogleG() {
   return (
@@ -32,6 +26,7 @@ function GoogleG() {
 type Mode = 'signIn' | 'signUp';
 
 function PasswordForm() {
+  const t = useT();
   const [mode, setMode] = useState<Mode>('signIn');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -44,7 +39,7 @@ function PasswordForm() {
   };
 
   return (
-    <form onSubmit={submit} className="flex flex-col gap-4 text-left">
+    <form onSubmit={submit} className="flex flex-col gap-4 text-start">
       <Segmented
         value={mode}
         onChange={(next) => {
@@ -52,11 +47,11 @@ function PasswordForm() {
           attempt.reset();
         }}
         options={[
-          { value: 'signIn', label: 'Sign in' },
-          { value: 'signUp', label: 'Create account' },
+          { value: 'signIn', label: t.signIn.signIn },
+          { value: 'signUp', label: t.signIn.createAccount },
         ]}
       />
-      <Field label="Email">
+      <Field label={t.signIn.email}>
         <TextInput
           type="email"
           value={email}
@@ -64,27 +59,37 @@ function PasswordForm() {
           autoComplete={signingUp ? 'email' : 'username'}
           autoCapitalize="none"
           spellCheck={false}
-          placeholder="you@example.com"
+          placeholder="you@example.com" // i18n-ignore
         />
       </Field>
-      <Field label="Password" hint={signingUp ? 'At least 8 characters.' : undefined}>
+      <Field label={t.signIn.password} hint={signingUp ? t.signIn.passwordHint : undefined}>
         <TextInput type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete={signingUp ? 'new-password' : 'current-password'} />
       </Field>
       <ErrorNote error={attempt.error} />
       <Button type="submit" variant="go" size="lg" block disabled={!ready || attempt.isPending}>
-        {signingUp ? 'Create account' : 'Sign in'}
+        {signingUp ? t.signIn.createAccount : t.signIn.signIn}
       </Button>
     </form>
   );
 }
 
 export function SignInPage({ googleReady, passwordAuth }: { googleReady: boolean; passwordAuth: boolean }) {
+  const t = useT();
+  const problems: Record<string, string> = {
+    'not-allowed': t.signIn.problems.notAllowed,
+    cancelled: t.signIn.problems.cancelled,
+    failed: t.signIn.problems.failed,
+    unconfigured: t.signIn.problems.unconfigured,
+  };
   const problem = new URLSearchParams(window.location.search).get('signin');
-  const message = problem ? PROBLEMS[problem] : googleReady || passwordAuth ? null : 'No way to sign in is set up on this server yet. See docs/google-oauth.md.';
+  const message = problem ? problems[problem] : googleReady || passwordAuth ? null : t.signIn.nothingSetUp;
   return (
     <div className="mx-auto flex min-h-dvh w-full max-w-md flex-col items-center justify-center gap-5 px-4 py-6">
+      <div className="self-end">
+        <LanguagePicker />
+      </div>
       <Title className="text-6xl sm:text-7xl" />
-      <p className="text-center font-display text-2xl text-cream ink-outline">Host HQ</p>
+      <p className="text-center font-display text-2xl text-cream ink-outline">{t.common.hostHq}</p>
       <motion.div
         className="w-full"
         initial={{ y: 40, opacity: 0, rotate: -2 }}
@@ -92,8 +97,8 @@ export function SignInPage({ googleReady, passwordAuth }: { googleReady: boolean
         transition={{ type: 'spring', stiffness: 240, damping: 18 }}
       >
         <Panel className="flex flex-col gap-4 p-5 text-center">
-          <h2 className="text-3xl">Run your own party</h2>
-          <p className="text-lg text-ink-soft">Make a room, get everyone on their phones, and run the show from the TV.</p>
+          <h2 className="text-3xl">{t.signIn.heading}</h2>
+          <p className="text-lg text-ink-soft">{t.signIn.intro}</p>
           {message && (
             <p role="alert" className="rounded-2xl border-[2.5px] border-ink bg-gold px-4 py-2.5 font-semibold">
               {message}
@@ -103,7 +108,7 @@ export function SignInPage({ googleReady, passwordAuth }: { googleReady: boolean
           {passwordAuth && googleReady && (
             <div className="flex items-center gap-3 font-display text-lg text-ink-soft" aria-hidden>
               <span className="h-[3px] flex-1 rounded-full bg-ink/15" />
-              or
+              {t.signIn.or}
               <span className="h-[3px] flex-1 rounded-full bg-ink/15" />
             </div>
           )}
@@ -113,7 +118,7 @@ export function SignInPage({ googleReady, passwordAuth }: { googleReady: boolean
               className="inline-flex min-h-16 items-center justify-center gap-3 rounded-full border-[3px] border-ink bg-paper px-7 font-display text-2xl leading-none shadow-[0_6px_0_0_var(--color-ink)] transition-[box-shadow,translate] duration-75 hover:brightness-105 active:translate-y-[5px] active:shadow-[0_1px_0_0_var(--color-ink)]"
             >
               <GoogleG />
-              Sign in with Google
+              {t.signIn.withGoogle}
             </a>
           )}
         </Panel>

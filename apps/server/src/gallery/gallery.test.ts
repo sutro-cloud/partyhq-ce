@@ -1,7 +1,7 @@
 import { existsSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { randomUUID } from 'node:crypto';
-import { hashPin, players, rooms } from '@playgiving/db';
+import { galleryPhotos, hashPin, players, rooms } from '@playgiving/db';
 import { GALLERY_MAX_PHOTOS, routes } from '@playgiving/shared';
 import { eq } from 'drizzle-orm';
 import sharp from 'sharp';
@@ -74,10 +74,13 @@ describe('party photos', () => {
     const tiny = await sharp({ create: { width: 4, height: 4, channels: 3, background: '#fff' } })
       .png()
       .toBuffer();
-    for (let i = 0; i < GALLERY_MAX_PHOTOS; i++) expect((await t.call(routes.uploadGalleryPhoto, { cookie, body: file('a.png', 'image/png', tiny) })).status).toBe(200);
+    // All but the last photo go straight into the table: uploading hundreds would only test the upload rate limit.
+    for (let i = 0; i < GALLERY_MAX_PHOTOS - 1; i++) t.db.insert(galleryPhotos).values({ id: randomUUID(), roomId: t.roomId, path: `gallery/filler-${i}.webp`, width: 4, height: 4 }).run();
+    expect((await t.call(routes.uploadGalleryPhoto, { cookie, body: file('a.png', 'image/png', tiny) })).status).toBe(200);
     const over = await t.call(routes.uploadGalleryPhoto, { cookie, body: file('a.png', 'image/png', tiny) });
     expect(over.status).toBe(409);
-    expect(galleryFiles()).toHaveLength(GALLERY_MAX_PHOTOS);
+    // The refused upload leaves no file behind: only the one that got in is on disk.
+    expect(galleryFiles()).toHaveLength(1);
   });
 
   it('goes with its room', async () => {

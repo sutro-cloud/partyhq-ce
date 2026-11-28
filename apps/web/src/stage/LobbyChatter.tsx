@@ -2,6 +2,7 @@ import { REACTIONS, type ReactionKind } from '@playgiving/shared';
 import { AnimatePresence, motion } from 'motion/react';
 import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react';
 import type { Roster } from '../api/queries.ts';
+import { useT, type Catalog } from '../i18n/index.ts';
 import type { Mood } from './moods.ts';
 
 /** A player saying something in the lobby: which face they pull, what they say, and where their face sits on the screen. */
@@ -11,19 +12,6 @@ export type Chat = { id: number; playerId: string; kind: ReactionKind; text: str
 const CHAT_EVERY_MS = 6000;
 const SHOW_MS = 3800;
 const FIRST_CHAT_MS = 1800;
-
-/** `{team}` is the speaker's team, `{rival}` a player on another team, `{rivalTeam}` another team. */
-const LINES: Record<ReactionKind, string[]> = {
-  cheer: ["Let's gooo!", '{team} all the way!', 'Bring it on!', 'I was born for this!', 'Game time, baby!'],
-  laugh: ['HAHAHA!', "Did you see {rival}'s face?", "I can't stop laughing!", 'Who invited {rival}?', 'This is gonna be good.'],
-  flex: ['Too easy.', "That trophy's mine.", 'Nobody beats {team}.', 'Been practicing all year.', 'Warming up… done.'],
-  taunt: ['Too slow!', 'Nice try, {rivalTeam}!', "You're going down, {rival}!", 'Catch me if you can!', 'Scared, {rival}?'],
-  dance: ['Watch these moves!', 'Who put the music on?', 'Pre-game dance!', 'Turkey trot time!', 'Feel the rhythm, {rival}!'],
-  shock: ['NO WAY!', 'Wait, we play THAT?', 'Who ate all the pie?!', '{rival} is here?!', 'Did the turkey just move?'],
-  love: ['Happy Thanksgiving!', 'Love you all!', 'So thankful for {team}!', 'Best party ever!', 'Pass the pie, please.'],
-  sad: ['Nooo…', "I'm still too full…", 'Can we get a rematch?', 'Where did the pie go?', '{rivalTeam} got lucky.'],
-  cry: ['*sobbing*', "We'll be back!", 'Is it over yet?', 'I want my mom.', 'Someone hug me.'],
-};
 
 /** What a team feels like saying, by where it stands: winners gloat, the rest grumble. */
 const KINDS_BY_MOOD: Record<Mood, ReactionKind[]> = {
@@ -35,12 +23,13 @@ const KINDS_BY_MOOD: Record<Mood, ReactionKind[]> = {
 
 const sample = <T,>(items: readonly T[]): T | undefined => items[Math.floor(Math.random() * items.length)];
 
-function say(kind: ReactionKind, roster: Roster, rosters: Roster[]): string {
+/** `{team}` is the speaker's team, `{rival}` a player on another team, `{rivalTeam}` another team. */
+function say(t: Catalog, kind: ReactionKind, roster: Roster, rosters: Roster[]): string {
   const others = rosters.filter((r) => r.team.id !== roster.team.id);
   const rival = sample(others.flatMap((r) => r.players));
   const rivalTeam = sample(others)?.team;
-  const lines = LINES[kind].filter((line) => (!line.includes('{rival}') || rival) && (!line.includes('{rivalTeam}') || rivalTeam));
-  return (sample(lines) ?? REACTIONS[kind].line)
+  const lines = t.stage.chatter[kind].filter((line) => (!line.includes('{rival}') || rival) && (!line.includes('{rivalTeam}') || rivalTeam));
+  return (sample(lines) ?? t.reactions[kind].line)
     .replace('{team}', roster.team.name)
     .replace('{rival}', rival?.name ?? '')
     .replace('{rivalTeam}', rivalTeam?.name ?? '');
@@ -60,10 +49,11 @@ async function preload(url: string | undefined) {
  * right above it.
  */
 export function useLobbyChatter(rosters: Roster[], moodOf: (teamId: string) => Mood, root: RefObject<HTMLElement | null>) {
+  const t = useT();
   const faces = useRef(new Map<string, HTMLElement>());
   const [chats, setChats] = useState<Chat[]>([]);
-  const latest = useRef({ rosters, moodOf });
-  latest.current = { rosters, moodOf };
+  const latest = useRef({ rosters, moodOf, t });
+  latest.current = { rosters, moodOf, t };
 
   useEffect(() => {
     let alive = true;
@@ -80,7 +70,7 @@ export function useLobbyChatter(rosters: Roster[], moodOf: (teamId: string) => M
     };
 
     const start = async () => {
-      const { rosters, moodOf } = latest.current;
+      const { rosters, moodOf, t } = latest.current;
       const everyone = rosters.flatMap((roster) => roster.players.map((player) => ({ player, roster })));
       if (active.size > 0) return;
       const pick = sample(everyone.filter(({ player }) => !active.has(player.id) && !recent.includes(player.id)));
@@ -97,7 +87,7 @@ export function useLobbyChatter(rosters: Roster[], moodOf: (teamId: string) => M
       const face = faces.current.get(player.id)?.getBoundingClientRect();
       const box = root.current?.getBoundingClientRect();
       if (!alive || !face || !box) return void active.delete(player.id);
-      const chat: Chat = { id: nextId++, playerId: player.id, kind, text: say(kind, roster, rosters), x: face.left + face.width / 2 - box.left, y: face.top - box.top };
+      const chat: Chat = { id: nextId++, playerId: player.id, kind, text: say(t, kind, roster, rosters), x: face.left + face.width / 2 - box.left, y: face.top - box.top };
       setChats((current) => [...current, chat]);
       later(() => {
         active.delete(player.id);
@@ -150,7 +140,7 @@ function Bubble({ chat }: { chat: Chat }) {
         transition={{ type: 'spring', stiffness: 420, damping: 15 }}
       >
         <span className="line-clamp-2">
-          <span className="mr-[0.7vmin]">{REACTIONS[chat.kind].emoji}</span>
+          <span className="me-[0.7vmin]">{REACTIONS[chat.kind].emoji}</span>
           {chat.text}
         </span>
         <span

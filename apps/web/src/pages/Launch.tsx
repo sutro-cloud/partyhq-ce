@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { launch } from '../api/session.ts';
+import { getI18n, useT } from '../i18n/index.ts';
 import { LinkButton } from '../ui/Button.tsx';
 import { ErrorNote } from '../ui/fields.tsx';
 import { Loading } from '../ui/misc.tsx';
@@ -11,6 +12,7 @@ import { Panel } from '../ui/Panel.tsx';
  * once and wiped from the address bar, so a reload or a shared link cannot reuse it.
  */
 export function LaunchPage() {
+  const t = useT();
   const navigate = useNavigate();
   const [error, setError] = useState<unknown>(null);
   // React runs effects twice in dev; the pass only works once.
@@ -23,7 +25,7 @@ export function LaunchPage() {
     const to = new URLSearchParams(window.location.search).get('to') === 'tv' ? '/tv' : '/';
     window.history.replaceState(null, '', window.location.pathname);
     if (!token) {
-      setError(new Error('This link is missing its pass. Open the room again from the admin site.'));
+      setError(new Error(getI18n().t.login.launch.missingPass));
       return;
     }
     launch(token).then(
@@ -32,13 +34,13 @@ export function LaunchPage() {
     );
   }, [navigate]);
 
-  if (!error) return <Loading label="Opening your room…" />;
+  if (!error) return <Loading label={t.login.launch.opening} />;
   return (
     <div className="mx-auto flex min-h-dvh max-w-sm flex-col items-center justify-center gap-4 p-6">
       <Panel className="flex w-full flex-col gap-3">
         <ErrorNote error={error} />
         <LinkButton to="/login" replace block>
-          Log in with a PIN instead
+          {t.login.launch.useLoginInstead}
         </LinkButton>
       </Panel>
     </div>

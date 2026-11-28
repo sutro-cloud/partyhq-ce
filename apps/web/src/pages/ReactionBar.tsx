@@ -3,11 +3,13 @@ import { motion } from 'motion/react';
 import { useEffect, useState } from 'react';
 import { useApi, useSettings } from '../api/queries.ts';
 import { useSelf } from '../api/session.ts';
+import { useT } from '../i18n/index.ts';
 import { ErrorNote, TextInput } from '../ui/fields.tsx';
 import { Panel, SectionTitle } from '../ui/Panel.tsx';
 
 /** A phone's way onto the TV: tap a reaction and your character pops up there to act it out. */
 export function ReactionBar() {
+  const t = useT();
   const react = useApi('react');
   const faces = useSelf().reactionFaces;
   const cooldownMs = (useSettings().data?.reactionCooldownSec ?? DEFAULT_SETTINGS.reactionCooldownSec) * 1000;
@@ -41,13 +43,14 @@ export function ReactionBar() {
   };
 
   return (
-    <section className="flex flex-col gap-2">
-      <SectionTitle>React on the TV</SectionTitle>
+    <section className="flex flex-col gap-2" data-tour="reactions">
+      <SectionTitle>{t.reactionBar.title}</SectionTitle>
       <Panel className="flex flex-col gap-2.5 p-3">
         <div className="grid grid-cols-3 gap-2">
           {REACTION_KEYS.map((kind) => (
             <motion.button
               key={kind}
+              data-tour-reaction={kind}
               type="button"
               whileTap={{ scale: 0.88, rotate: -6 }}
               disabled={cooling || react.isPending}
@@ -57,14 +60,14 @@ export function ReactionBar() {
               {faces[kind] ? (
                 <span className="relative" aria-hidden>
                   <img src={faces[kind]} alt="" className="size-10 rounded-full border-2 border-ink object-cover" />
-                  <span className="absolute -right-1.5 -bottom-1 text-lg leading-none">{REACTIONS[kind].emoji}</span>
+                  <span className="absolute -end-1.5 -bottom-1 text-lg leading-none">{REACTIONS[kind].emoji}</span>
                 </span>
               ) : (
                 <span className="text-[1.75rem] leading-none" aria-hidden>
                   {REACTIONS[kind].emoji}
                 </span>
               )}
-              <span className="font-display text-sm leading-none">{REACTIONS[kind].label}</span>
+              <span className="font-display text-sm leading-none">{t.reactions[kind].label}</span>
             </motion.button>
           ))}
         </div>
@@ -72,8 +75,9 @@ export function ReactionBar() {
           value={text}
           onChange={(event) => setText(event.target.value)}
           maxLength={REACTION_TEXT_MAX}
-          placeholder="Add something to shout (optional)"
-          aria-label="Something to shout"
+          placeholder={t.reactionBar.shoutPlaceholder}
+          aria-label={t.reactionBar.shoutLabel}
+          data-tour="shout"
           className="h-11"
         />
         {cooling && (
@@ -87,7 +91,7 @@ export function ReactionBar() {
                 transition={{ duration: (cooldown.until - cooldown.from) / 1000, ease: 'linear' }}
               />
             </div>
-            <span className="w-28 text-right text-sm font-semibold text-ink-soft">Ready in {Math.ceil((cooldown.until - now) / 1000)}s</span>
+            <span className="w-28 text-end text-sm font-semibold text-ink-soft">{t.reactionBar.readyIn(Math.ceil((cooldown.until - now) / 1000))}</span>
           </div>
         )}
         <ErrorNote error={react.error} />

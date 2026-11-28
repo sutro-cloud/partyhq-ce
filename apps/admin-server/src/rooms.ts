@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { games, hashPin, players, rooms, sessions, teams, type Db } from '@playgiving/db';
-import { RESERVED_ROOM_NAMES, RoomName, type RoomSummary } from '@playgiving/shared';
+import { issueMessage, msg, RESERVED_ROOM_NAMES, RoomName, type Msg, type RoomSummary } from '@playgiving/shared';
 import { and, asc, count, desc, eq, inArray, isNull, sql } from 'drizzle-orm';
 import { HttpError } from './http-error.ts';
 
@@ -23,7 +23,7 @@ const countOf = (db: Db, table: typeof players | typeof teams | typeof games, ro
 
 export function roomSummary(db: Db, roomId: string, accountId: string): RoomSummary {
   const room = db.select().from(rooms).where(eq(rooms.id, roomId)).get();
-  if (!room) throw new HttpError(404, 'Room not found.');
+  if (!room) throw new HttpError(404, msg('adminRoomNotFound'));
   const host = hostOf(db, roomId, accountId);
   const played = db
     .select({ n: count() })
@@ -51,12 +51,12 @@ export function listRooms(db: Db, accountId: string): RoomSummary[] {
 }
 
 /** Whether a room can take this name. Rooms being deleted still hold theirs for a few seconds. */
-export function nameProblem(db: Db, name: string, exceptRoomId?: string): string | null {
+export function nameProblem(db: Db, name: string, exceptRoomId?: string): Msg | null {
   const parsed = RoomName.safeParse(name);
-  if (!parsed.success) return parsed.error.issues[0]?.message ?? 'That name will not work.';
-  if (RESERVED_ROOM_NAMES.includes(parsed.data)) return 'That name is reserved. Try another.';
+  if (!parsed.success) return parsed.error.issues[0] ? issueMessage(parsed.error.issues[0].message) : msg('adminRoomNameUnusable');
+  if (RESERVED_ROOM_NAMES.includes(parsed.data)) return msg('adminRoomNameReserved');
   const taken = db.select({ id: rooms.id }).from(rooms).where(eq(rooms.name, parsed.data)).get();
-  return taken && taken.id !== exceptRoomId ? 'That room name is taken. Try another.' : null;
+  return taken && taken.id !== exceptRoomId ? msg('adminRoomNameTaken') : null;
 }
 
 function assertName(db: Db, name: string, exceptRoomId?: string): void {
@@ -72,7 +72,7 @@ export async function createRoom(
   { id: accountId, name: hostName, username }: { id: string; name: string | null; username: string | null },
   { name, hostPin }: { name: string; hostPin: string },
 ): Promise<string> {
-  if (!username || !hostName) throw new HttpError(409, 'Set your display name and username first.');
+  if (!username || !hostName) throw new HttpError(409, msg('adminSetProfileFirst'));
   assertName(db, name);
   const pinHash = await hashPin(hostPin);
   const roomId = randomUUID();
@@ -83,7 +83,7 @@ export async function createRoom(
     });
   } catch (error) {
     // Someone took the name between the check and the insert.
-    if (isUniqueViolation(error)) throw new HttpError(409, 'That room name is taken. Try another.');
+    if (isUniqueViolation(error)) throw new HttpError(409, msg('adminRoomNameTaken'));
     throw error;
   }
   return roomId;
@@ -94,7 +94,7 @@ export function renameRoom(db: Db, roomId: string, name: string): void {
   try {
     db.update(rooms).set({ name }).where(eq(rooms.id, roomId)).run();
   } catch (error) {
-    if (isUniqueViolation(error)) throw new HttpError(409, 'That room name is taken. Try another.');
+    if (isUniqueViolation(error)) throw new HttpError(409, msg('adminRoomNameTaken'));
     throw error;
   }
 }
@@ -102,7 +102,7 @@ export function renameRoom(db: Db, roomId: string, name: string): void {
 /** Changes the host's PIN and signs their phones and TV out, so only the new PIN works. */
 export async function setHostPin(db: Db, roomId: string, accountId: string, pin: string): Promise<void> {
   const host = hostOf(db, roomId, accountId);
-  if (!host) throw new HttpError(409, 'This room has no host to change.');
+  if (!host) throw new HttpError(409, msg('adminNoHostToChange'));
   const pinHash = await hashPin(pin);
   db.transaction((tx) => {
     tx.update(players).set({ pinHash }).where(eq(players.id, host.id)).run();

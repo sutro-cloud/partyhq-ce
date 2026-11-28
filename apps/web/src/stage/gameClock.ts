@@ -1,5 +1,6 @@
 import { isElimination, ranksFromCheckpoints, ranksFromWins, type Checkpoint, type Game, type LiveClock, type LiveState, type Team } from '@playgiving/shared';
 import { lineup, type Show } from '../api/queries.ts';
+import type { Catalog } from '../i18n/index.ts';
 
 type Running = Extract<LiveState, { phase: 'playing' | 'paused' }>;
 
@@ -63,7 +64,7 @@ export function formatSplit(ms: number): string {
  * robin's wins and winning time, or for an elimination game when it went out. Empty when the game
  * had no checkpoints, since then there is nothing to confirm.
  */
-export function checkpointNotes(game: Game, checkpoints: readonly Checkpoint[], teams: readonly Team[]): Map<string, string> {
+export function checkpointNotes(game: Game, checkpoints: readonly Checkpoint[], teams: readonly Team[], t: Catalog): Map<string, string> {
   const notes = new Map<string, string>();
   if (checkpoints.length === 0) return notes;
   if (game.type === 'roundrobin') {
@@ -76,9 +77,9 @@ export function checkpointNotes(game: Game, checkpoints: readonly Checkpoint[], 
   const out = isElimination(game.type) || game.ranking === 'first-loses';
   for (const team of teams) {
     const checkpoint = checkpoints.find((c) => c.teamId === team.id);
-    if (!checkpoint) notes.set(team.id, isElimination(game.type) ? 'Still in' : 'No time');
-    else if (game.type === 'hotpotato') notes.set(team.id, `Out at ${formatSplit(checkpoint.atMs)} of music`);
-    else notes.set(team.id, `${out ? 'Out at' : game.type === 'guess' ? 'Guessed in' : 'Done in'} ${formatSplit(checkpoint.atMs)}`);
+    if (!checkpoint) notes.set(team.id, isElimination(game.type) ? t.stage.checkpointNotes.stillIn : t.stage.checkpointNotes.noTime);
+    else if (game.type === 'hotpotato') notes.set(team.id, t.stage.checkpointNotes.outAtMusic(formatSplit(checkpoint.atMs)));
+    else notes.set(team.id, (out ? t.stage.checkpointNotes.outAt : game.type === 'guess' ? t.stage.checkpointNotes.guessedIn : t.stage.checkpointNotes.doneIn)(formatSplit(checkpoint.atMs)));
   }
   return notes;
 }

@@ -1,10 +1,11 @@
 {
   "name": "Cheers & Jeers",
   "emoji": "📣",
-  "tagline": "",
   "instructions": "Each team randomly draws ONE secret action prompt.\nOne player from each team must figure out and perform the action without seeing the prompt.\nTeammates cheer louder when the player gets closer and boo when they're getting it wrong!\nNo talking, words, or gestures allowed! Only cheers and boos.\nEach team has 4 minutes max to complete their challenge.\n\n🥇 1st Place: Fastest team to complete the action correctly.\n🥈 2nd Place: Second fastest.\n🥉 3rd Place: Third fastest.\n\nTiebreaker: Teams with identical times compete with a new prompt. Teams that don't finish rank behind those that do.",
   "type": "guess",
   "playMode": "turns",
+  "playersPerTeam": 1,
+  "materials": [],
   "durationSec": 240,
   "ranking": "first-wins",
   "words": [
@@ -24,5 +25,52 @@
   "tags": [
     "acting",
     "guessing"
-  ]
+  ],
+  "translations": {
+    "es": {
+      "name": "Aplausos y abucheos",
+      "instructions": "Cada equipo saca al azar UNA consigna de acción secreta.\nUn jugador de cada equipo debe adivinar y realizar la acción sin ver la consigna.\n¡Sus compañeros aclaman más fuerte cuando se acerca y abuchean cuando se equivoca!\n¡Nada de hablar, decir palabras ni hacer gestos! Solo aclamaciones y abucheos.\nCada equipo tiene un máximo de 4 minutos para completar su reto.\n\n🥇 1er puesto: El equipo más rápido en realizar la acción correctamente.\n🥈 2º puesto: El segundo más rápido.\n🥉 3er puesto: El tercero más rápido.\n\nDesempate: Los equipos con tiempos idénticos compiten con una nueva consigna. Los equipos que no terminen quedan detrás de los que sí lo hagan.",
+      "source": "fgacb5"
+    },
+    "de": {
+      "name": "Jubel & Buhrufe",
+      "instructions": "Jedes Team zieht zufällig EINE geheime Aktionskarte.\nEine Person aus jedem Team muss die Aktion erraten und ausführen, ohne die Karte zu sehen.\nDie Teammitglieder jubeln lauter, wenn die Person der Lösung näherkommt, und buhen, wenn sie falschliegt!\nKein Reden, keine Worte oder Gesten! Nur Jubel und Buhrufe.\nJedes Team hat maximal 4 Minuten Zeit, um die Aufgabe zu schaffen.\n\n🥇 1. Platz: Das schnellste Team, das die Aktion richtig ausführt.\n🥈 2. Platz: Das zweitschnellste Team.\n🥉 3. Platz: Das drittschnellste Team.\n\nBei Gleichstand: Teams mit gleicher Zeit treten mit einer neuen Aktionskarte gegeneinander an. Teams, die nicht fertig werden, landen hinter denen, die es schaffen.",
+      "source": "fgacb5"
+    },
+    "fr": {
+      "name": "Acclamations et huées",
+      "instructions": "Chaque équipe pioche au hasard UNE consigne d’action secrète.\nUn joueur de chaque équipe doit deviner et réaliser l’action sans voir la consigne.\nSes coéquipiers l’acclament plus fort quand il se rapproche de la réponse et le huent quand il se trompe !\nPas de paroles, de mots ni de gestes ! Seulement des acclamations et des huées.\nChaque équipe a 4 minutes maximum pour relever son défi.\n\n🥇 1re place : L’équipe la plus rapide à réaliser correctement l’action.\n🥈 2e place : La deuxième équipe la plus rapide.\n🥉 3e place : La troisième équipe la plus rapide.\n\nEn cas d’égalité : Les équipes ayant le même temps s’affrontent avec une nouvelle consigne. Les équipes qui ne terminent pas sont classées derrière celles qui réussissent.",
+      "source": "fgacb5"
+    },
+    "pt": {
+      "name": "Vivas e vaias",
+      "instructions": "Cada equipe sorteia UMA ação secreta.\nUm jogador de cada equipe deve descobrir e executar a ação sem ver o que foi sorteado.\nOs colegas comemoram mais alto quando o jogador se aproxima da resposta e vaiam quando ele erra!\nNada de falar, dizer palavras ou fazer gestos! Só vivas e vaias.\nCada equipe tem no máximo 4 minutos para completar o desafio.\n\n🥇 1º lugar: A equipe mais rápida a executar a ação corretamente.\n🥈 2º lugar: A segunda mais rápida.\n🥉 3º lugar: A terceira mais rápida.\n\nDesempate: Equipes com tempos iguais disputam com uma nova ação. As equipes que não terminarem ficam atrás das que conseguirem.",
+      "source": "fgacb5"
+    },
+    "ja": {
+      "name": "歓声＆ブーイング",
+      "instructions": "各チームは秘密のアクションのお題をランダムに1つ引きます。\n各チームから1人が、お題を見ずにアクションを当てて実行します。\nチームメイトは、正解に近づいたら大きな歓声を、間違っていたらブーイングを送ろう！\nおしゃべり、言葉、ジェスチャーは禁止！歓声とブーイングだけで伝えよう。\n各チームの制限時間は最大4分です。\n\n🥇 1位：アクションを正しく実行した最速のチーム。\n🥈 2位：2番目に速かったチーム。\n🥉 3位：3番目に速かったチーム。\n\n同タイムの場合：同じタイムのチームが新しいお題で対決します。クリアできなかったチームは、クリアしたチームより下の順位になります。",
+      "source": "fgacb5"
+    },
+    "zh": {
+      "name": "欢呼与嘘声",
+      "instructions": "每支队伍随机抽取一个秘密动作题目。\n每队派一名玩家，在不看题目的情况下猜出并完成动作。\n玩家越接近正确答案，队友就越大声欢呼；做错了就发出嘘声！\n不能说话、说词语或做手势！只能欢呼和发出嘘声。\n每队最多有4分钟完成挑战。\n\n🥇 第1名：最快正确完成动作的队伍。\n🥈 第2名：第二快的队伍。\n🥉 第3名：第三快的队伍。\n\n平局决胜：用时相同的队伍用新题目再比一场。未完成挑战的队伍排在完成挑战的队伍之后。",
+      "source": "fgacb5"
+    },
+    "hi": {
+      "name": "वाहवाही और हूटिंग",
+      "instructions": "हर टीम बेतरतीब ढंग से एक गुप्त एक्शन पर्ची निकालेगी।\nहर टीम का एक खिलाड़ी पर्ची देखे बिना एक्शन का अंदाज़ा लगाएगा और उसे करके दिखाएगा।\nखिलाड़ी सही एक्शन के जितना करीब पहुंचे, टीम के साथी उतना ज़ोर से जयकार करें और गलत होने पर हूटिंग करें!\nबातें, शब्द या इशारे करने की इजाज़त नहीं है! सिर्फ़ जयकार और हूटिंग करें।\nहर टीम को चुनौती पूरी करने के लिए अधिकतम 4 मिनट मिलेंगे।\n\n🥇 पहला स्थान: एक्शन सही तरीके से सबसे तेज़ पूरा करने वाली टीम।\n🥈 दूसरा स्थान: दूसरी सबसे तेज़ टीम।\n🥉 तीसरा स्थान: तीसरी सबसे तेज़ टीम।\n\nटाई होने पर: बराबर समय वाली टीमें नई पर्ची के साथ मुकाबला करेंगी। जो टीमें पूरा नहीं कर पातीं, वे पूरा करने वाली टीमों के बाद रहेंगी।",
+      "source": "fgacb5"
+    },
+    "ar": {
+      "name": "هتافات واستهجان",
+      "instructions": "تسحب كل فرقة عشوائيًا بطاقة واحدة لحركة سرية.\nعلى لاعب من كل فريق أن يكتشف الحركة ويؤديها دون أن يرى البطاقة.\nيهتف زملاؤه بصوت أعلى كلما اقترب من الحركة الصحيحة، ويطلقون صيحات الاستهجان عندما يخطئ!\nممنوع الكلام أو استخدام الكلمات أو الإشارات! يُسمح فقط بالهتاف والاستهجان.\nأمام كل فريق 4 دقائق كحد أقصى لإكمال التحدي.\n\n🥇 المركز الأول: أسرع فريق يؤدي الحركة بشكل صحيح.\n🥈 المركز الثاني: ثاني أسرع فريق.\n🥉 المركز الثالث: ثالث أسرع فريق.\n\nعند التعادل: تتنافس الفرق ذات الأوقات المتساوية ببطاقة جديدة. تأتي الفرق التي لا تكمل التحدي بعد الفرق التي تنجح في إكماله.",
+      "source": "fgacb5"
+    },
+    "ru": {
+      "name": "Ура и бу!",
+      "instructions": "Каждая команда наугад вытягивает ОДНО секретное задание с действием.\nОдин игрок от каждой команды должен угадать и выполнить действие, не видя задания.\nТоварищи по команде кричат громче, когда игрок приближается к разгадке, и улюлюкают, когда он ошибается!\nНикаких разговоров, слов и жестов! Только радостные возгласы и улюлюканье.\nУ каждой команды максимум 4 минуты, чтобы справиться с заданием.\n\n🥇 1-е место: Команда, которая быстрее всех правильно выполнит действие.\n🥈 2-е место: Вторая по скорости команда.\n🥉 3-е место: Третья по скорости команда.\n\nПри ничьей: Команды с одинаковым временем соревнуются с новым заданием. Команды, которые не справились, занимают места после тех, кто справился.",
+      "source": "fgacb5"
+    }
+  }
 }

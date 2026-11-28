@@ -87,6 +87,57 @@ describe('/api/theme', () => {
     expect(info.width).toBeLessThan(512); // and its empty margins trimmed
   });
 
+  it('clears a custom theme: its logo is deleted and the room goes back to Thanksgiving', async () => {
+    const t = await startTestApp({ drawLogo: async () => ({ bytes: await fakeLogo(), mime: 'image/png' }) });
+    apps.push(t);
+    const cookie = t.hostCookie();
+    await t.call(routes.generateTheme, { cookie, body: { prompt: 'Robots' } });
+    const drawn = await vi.waitFor(async () => {
+      const state = (await t.call(routes.getTheme, { cookie })).body;
+      if (state.active !== 'custom') throw new Error('still drawing');
+      return state;
+    });
+    expect((await t.app.inject({ method: 'GET', url: drawn.custom.logoUrl! })).statusCode).toBe(200);
+
+    const cleared = (await t.call(routes.clearCustomTheme, { cookie })).body;
+    expect(cleared).toMatchObject({ active: 'thanksgiving', custom: { prompt: '', status: 'idle', palette: null, logoUrl: null } });
+    expect((await t.app.inject({ method: 'GET', url: drawn.custom.logoUrl! })).statusCode).toBe(404);
+    expect((await t.call(routes.clearCustomTheme)).status).toBe(401);
+  });
+
+  it("gives the home screen the room's name and the theme's icons, drawing a custom theme's from its logo", async () => {
+    const t = await startTestApp({ drawLogo: async () => ({ bytes: await fakeLogo(), mime: 'image/png' }) });
+    apps.push(t);
+    const cookie = t.hostCookie();
+    const signedOut = (await t.call(routes.getAppManifest)).body;
+    expect(signedOut).toMatchObject({ id: '/', name: 'The Hunger Games', icons: [{ src: '/icon-512.png', purpose: 'any' }, { src: '/icon-maskable-512.png', purpose: 'maskable' }] });
+
+    await t.call(routes.updateSettings, { cookie, body: { eventTitle: 'Turkey Bowl' } });
+    await t.call(routes.setTheme, { cookie, body: { active: 'xmas' } });
+    const xmas = (await t.call(routes.getAppManifest, { cookie })).body;
+    expect(xmas).toMatchObject({ id: `/?room=${t.roomId}`, name: 'Turkey Bowl', theme_color: '#0c2442' });
+    expect(xmas.icons.map((icon: { src: string }) => icon.src)).toEqual(['/icons/xmas-512.png', '/icons/xmas-maskable-512.png']);
+
+    await t.call(routes.generateTheme, { cookie, body: { prompt: 'Robots' } });
+    const theme = await vi.waitFor(async () => {
+      const state = (await t.call(routes.getTheme, { cookie })).body;
+      if (state.active !== 'custom') throw new Error('still drawing');
+      return state;
+    });
+    const custom = (await t.call(routes.getAppManifest, { cookie })).body;
+    expect(custom.theme_color).toBe(theme.custom.palette!.sky[0]);
+    for (const [src, px] of [[custom.icons[0]!.src, 512], [custom.icons[1]!.src, 512], [theme.custom.logoUrl!.replace('/uploads/', '/uploads/icon/touch/'), 180]] as const) {
+      const icon = await t.app.inject({ method: 'GET', url: src });
+      expect(icon.headers['content-type']).toBe('image/png');
+      const { data, info } = await sharp(icon.rawPayload).raw().toBuffer({ resolveWithObject: true });
+      // Square and opaque: a phone shows a transparent corner as black.
+      expect([info.width, info.height, info.channels]).toEqual([px, px, 3]);
+      expect(data.subarray(0, 3)).not.toEqual(Buffer.from([0, 0, 0]));
+    }
+    expect((await t.app.inject({ method: 'GET', url: '/uploads/icon/touch/avatar/x.webp' })).statusCode).toBe(404);
+    expect((await t.app.inject({ method: 'GET', url: theme.custom.logoUrl!.replace('/uploads/', '/uploads/icon/huge/') })).statusCode).toBe(404);
+  });
+
   it('keeps players out, and reports a failed drawing', async () => {
     const t = await startTestApp({ drawLogo: async () => Promise.reject(new Error('content policy')) });
     apps.push(t);

@@ -2,12 +2,14 @@ import type { Game, LivePhase, LiveState } from '@playgiving/shared';
 import { AnimatePresence, motion } from 'motion/react';
 import type { FC } from 'react';
 import { useLive } from '../api/live.ts';
-import { useShow, type Show } from '../api/queries.ts';
+import { liveGame, useShow, type Show } from '../api/queries.ts';
+import { useT } from '../i18n/index.ts';
 import { cn } from '../ui/cn.ts';
 import { Empty, Loading } from '../ui/misc.tsx';
 import { LobbyView } from './views/Lobby.tsx';
 import { OverviewView } from './views/Overview.tsx';
 import { ReactionLayer } from './ReactionLayer.tsx';
+import { SongPlayer } from './SongPlayer.tsx';
 import { SuperCelebrationTakeover } from './SuperCelebrationTakeover.tsx';
 import { useCelebrations } from './celebrate.ts';
 import { PlayingView } from './views/Playing.tsx';
@@ -31,11 +33,12 @@ export type GameViewProps<S extends GameState = GameState> = ViewProps<S> & { ga
 
 function withGame<S extends GameState>(View: FC<GameViewProps<S>>): FC<ViewProps<S>> {
   return function GameView(props) {
-    const game = props.show.gameById.get(props.state.gameId);
+    const t = useT();
+    const game = liveGame(props.show, props.state);
     if (!game)
       return (
-        <Empty emoji="🫥" title="That game was removed">
-          Waiting for the host to pick another one.
+        <Empty emoji="🫥" title={t.stage.gameRemoved.title}>
+          {t.stage.gameRemoved.hint}
         </Empty>
       );
     return <View {...props} game={game} />;
@@ -63,12 +66,23 @@ const VIEWS: { [P in LivePhase]: ViewEntry<StateOf<P>> } = {
   tour: { key: 'tour', View: TourView },
 };
 
+/**
+ * The host's lobby song, and nothing without one. It sits above the views so it plays on from the lobby into a game's
+ * details without starting over, and rests while the game's explainer video plays.
+ */
+function LobbySong({ state, show }: ViewProps) {
+  const song = show.settings.lobbyMusic;
+  if (!song || (state.phase !== 'lobby' && state.phase !== 'overview')) return null;
+  return <SongPlayer song={song} state={state.phase === 'overview' && state.video.playing ? 'paused' : 'playing'} />;
+}
+
 /** One tree for every screen, so the TV and the phones can never disagree about what a phase shows. */
 export function Stage({ tv = false }: { tv?: boolean }) {
+  const t = useT();
   const { state } = useLive();
   const show = useShow();
   useCelebrations(state ?? undefined, show, tv);
-  if (!state || !show) return <Loading label="Tuning in…" />;
+  if (!state || !show) return <Loading label={t.common.tuningIn} />;
 
   const { key, View } = VIEWS[state.phase] as ViewEntry<LiveState>;
   const viewKey = 'gameId' in state ? `${key}:${state.gameId}` : key;
@@ -86,6 +100,7 @@ export function Stage({ tv = false }: { tv?: boolean }) {
           <View state={state} show={show} tv={tv} />
         </motion.div>
       </AnimatePresence>
+      {tv && <LobbySong state={state} show={show} tv />}
       {tv && <ReactionLayer state={state} show={show} />}
       {tv && <SuperCelebrationTakeover show={show} />}
     </div>

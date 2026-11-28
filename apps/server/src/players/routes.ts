@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { routes, type Player } from '@playgiving/shared';
+import { routes, type Player, msg } from '@playgiving/shared';
 import { and, asc, eq, ne } from 'drizzle-orm';
 import { endPlayerSessions } from '../auth/sessions.ts';
 import { hashPin, type Db, players, teams } from '@playgiving/db';
@@ -7,17 +7,18 @@ import { toPlayer, type PlayerRow } from '../db/mappers.ts';
 import type { Deps } from '../deps.ts';
 import { OK } from '../http.ts';
 import { HeadSheets } from '../avatar/heads.ts';
-import { HttpError, notFound } from '../http-error.ts';
+import { HttpError } from '../http-error.ts';
+import { requireRoomForPlayer, requireTeamRoom } from './limits.ts';
 
 function requirePlayer(db: Db, id: string): PlayerRow {
   const row = db.select().from(players).where(eq(players.id, id)).get();
-  if (!row) throw notFound('Player');
+  if (!row) throw new HttpError(404, msg('playerNotFound'));
   return row;
 }
 
 /** Players look after their own photo and avatar; the host looks after everyone's. */
 function requireSelfOrHost(user: Player, id: string): void {
-  if (user.role !== 'admin' && user.id !== id) throw new HttpError(403, 'You can only change your own character.');
+  if (user.role !== 'admin' && user.id !== id) throw new HttpError(403, msg('onlyOwnCharacter'));
 }
 
 function requireTeam(db: Db, roomId: string, id: string | null): void {
@@ -27,7 +28,7 @@ function requireTeam(db: Db, roomId: string, id: string | null): void {
     .from(teams)
     .where(and(eq(teams.id, id), eq(teams.roomId, roomId)))
     .get();
-  if (!team) throw notFound('Team');
+  if (!team) throw new HttpError(404, msg('teamNotFound'));
 }
 
 function requireFreeUsername(db: Db, roomId: string, username: string, exceptId?: string): void {
@@ -36,18 +37,18 @@ function requireFreeUsername(db: Db, roomId: string, username: string, exceptId?
     .from(players)
     .where(and(eq(players.roomId, roomId), eq(players.username, username)))
     .get();
-  if (taken && taken.id !== exceptId) throw new HttpError(409, `The username "${username}" is already taken.`);
+  if (taken && taken.id !== exceptId) throw new HttpError(409, msg('usernameTaken', { username }));
 }
 
 /** A room's last host can't be demoted or deleted, so nobody can lock everyone out of running it. */
-function requireAnotherHost(db: Db, current: PlayerRow, action: string): void {
+function requireAnotherHost(db: Db, current: PlayerRow, refusal: 'lastHostCantBeDemoted' | 'lastHostCantBeDeleted'): void {
   if (current.role !== 'admin') return;
   const others = db
     .select({ id: players.id })
     .from(players)
     .where(and(eq(players.roomId, current.roomId), eq(players.role, 'admin'), ne(players.id, current.id)))
     .get();
-  if (!others) throw new HttpError(409, `The room's only host cannot be ${action}. Make someone else a host first.`);
+  if (!others) throw new HttpError(409, msg(refusal));
 }
 
 export function registerPlayerRoutes({ db, uploads, handle, realtime, avatars, superCelebrations }: Deps): void {
@@ -57,6 +58,8 @@ export function registerPlayerRoutes({ db, uploads, handle, realtime, avatars, s
     const pinHash = await hashPin(body.pin);
     requireFreeUsername(db, roomId, body.username);
     requireTeam(db, roomId, body.teamId);
+    requireRoomForPlayer(db, roomId);
+    requireTeamRoom(db, roomId, [{ playerId: null, teamId: body.teamId ?? null }]);
     const row = db.insert(players).values({ id: randomUUID(), roomId, name: body.name, username: body.username, pinHash, role: body.role, teamId: body.teamId }).returning().get();
     realtime.changed(roomId, 'players');
     return toPlayer(row);
@@ -65,9 +68,10 @@ export function registerPlayerRoutes({ db, uploads, handle, realtime, avatars, s
   handle(routes.updatePlayer, async ({ id, body, user, roomId }) => {
     const pinHash = body.pin === undefined ? undefined : await hashPin(body.pin);
     const current = requirePlayer(db, id);
-    if (body.role === 'player') requireAnotherHost(db, current, 'demoted');
+    if (body.role === 'player') requireAnotherHost(db, current, 'lastHostCantBeDemoted');
     if (body.username) requireFreeUsername(db, roomId, body.username, current.id);
     if (body.teamId !== undefined) requireTeam(db, roomId, body.teamId);
+    if (body.teamId !== undefined && body.teamId !== current.teamId) requireTeamRoom(db, roomId, [{ playerId: current.id, teamId: body.teamId }]);
 
     const changes = {
       ...(body.name !== undefined && { name: body.name }),
@@ -85,7 +89,7 @@ export function registerPlayerRoutes({ db, uploads, handle, realtime, avatars, s
 
   handle(routes.deletePlayer, async ({ id, roomId }) => {
     const current = requirePlayer(db, id);
-    requireAnotherHost(db, current, 'deleted');
+    requireAnotherHost(db, current, 'lastHostCantBeDeleted');
     const videos = superCelebrations.filesOf(id);
     db.delete(players).where(eq(players.id, id)).run();
     await Promise.all([uploads.remove(current.photoPath), uploads.remove(current.avatarPath), avatars.forgetReactions(current), ...videos.map((file) => uploads.remove(file))]);

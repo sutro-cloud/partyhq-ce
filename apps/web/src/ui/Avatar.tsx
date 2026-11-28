@@ -1,10 +1,13 @@
 import type { Player, Team } from '@playgiving/shared';
+import { Crown } from 'lucide-react';
 import type { CSSProperties } from 'react';
+import { useT } from '../i18n/index.ts';
 import { lighten, textOn } from '../lib/color.ts';
 import { initials } from '../lib/text.ts';
 import { cn } from './cn.ts';
 
-type AvatarPlayer = Pick<Player, 'name' | 'avatarUrl' | 'photoUrl'>;
+/** A host's face wears a small crown, wherever it shows. */
+type AvatarPlayer = Pick<Player, 'name' | 'avatarUrl' | 'photoUrl'> & Partial<Pick<Player, 'role'>>;
 
 const NEUTRAL_RING = '#f3e2c3';
 
@@ -20,11 +23,12 @@ export function Avatar({
   size?: string;
   className?: string;
 }) {
+  const t = useT();
   const ring = color ?? NEUTRAL_RING;
   const image = player.avatarUrl ?? player.photoUrl;
   return (
     <span
-      className={cn('inline-block shrink-0 rounded-full border-ink', className)}
+      className={cn('relative inline-block shrink-0 rounded-full border-ink', className)}
       style={
         {
           '--s': size,
@@ -46,6 +50,24 @@ export function Avatar({
       >
         {image ? <img src={image} alt="" className="size-full object-cover" draggable={false} /> : initials(player.name)}
       </span>
+      {player.role === 'admin' && (
+        // Tipped onto the top corner like a hat; sized from the avatar, so it reads the same on a phone and the TV.
+        <span
+          role="img"
+          aria-label={t.common.host}
+          className="absolute flex items-center justify-center rounded-full border-ink bg-gold text-ink"
+          style={{
+            width: 'max(1rem, calc(var(--s) * 0.36))',
+            height: 'max(1rem, calc(var(--s) * 0.36))',
+            top: 'calc(var(--s) * -0.08)',
+            insetInlineStart: 'calc(var(--s) * -0.08)',
+            borderWidth: 'max(1.5px, calc(var(--s) * 0.03))',
+            transform: 'rotate(-18deg)',
+          }}
+        >
+          <Crown className="size-[62%]" strokeWidth={2.75} aria-hidden />
+        </span>
+      )}
     </span>
   );
 }
@@ -71,11 +93,11 @@ export function AvatarStack({
           player={player}
           color={color}
           size={size}
-          className={i > 0 ? '-ml-[calc(var(--s)*0.28)]' : undefined}
+          className={i > 0 ? '-ms-[calc(var(--s)*0.28)]' : undefined}
         />
       ))}
       {extra > 0 && (
-        <span className="ml-1 font-display text-ink" style={{ fontSize: 'calc(var(--s) * 0.42)' }}>
+        <span className="ms-1 font-display text-ink" style={{ fontSize: 'calc(var(--s) * 0.42)' }}>
           +{extra}
         </span>
       )}

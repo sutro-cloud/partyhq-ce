@@ -1,6 +1,6 @@
-import { GameId, TeamId, routes, type GameResult } from '@playgiving/shared';
+import { GameId, TeamId, routes, type GameResult, msg } from '@playgiving/shared';
 import { and, asc, eq, inArray } from 'drizzle-orm';
-import { games, results, teams } from '@playgiving/db';
+import { games, results, teams, tiebreaks } from '@playgiving/db';
 import type { Deps } from '../deps.ts';
 import { OK } from '../http.ts';
 import { HttpError } from '../http-error.ts';
@@ -26,13 +26,13 @@ export function registerResultRoutes({ db, handle, realtime }: Deps): void {
 
   handle(routes.submitResults, ({ id, body, roomId }) => {
     const teamIds = body.ranks.map((r) => r.teamId);
-    if (new Set(teamIds).size !== teamIds.length) throw new HttpError(400, 'Each team can appear only once.');
+    if (new Set(teamIds).size !== teamIds.length) throw new HttpError(400, msg('teamsOnce'));
     const known = db
       .select({ id: teams.id })
       .from(teams)
       .where(and(eq(teams.roomId, roomId), inArray(teams.id, teamIds)))
       .all();
-    if (known.length !== teamIds.length) throw new HttpError(404, 'One of those teams no longer exists.');
+    if (known.length !== teamIds.length) throw new HttpError(404, msg('teamsGone'));
 
     db.transaction((tx) => {
       tx.delete(results).where(eq(results.gameId, id)).run();
@@ -60,9 +60,11 @@ export function registerResultRoutes({ db, handle, realtime }: Deps): void {
     const roomGames = db.select({ id: games.id }).from(games).where(eq(games.roomId, roomId));
     db.transaction((tx) => {
       tx.delete(results).where(inArray(results.gameId, roomGames)).run();
+      tx.delete(tiebreaks).where(eq(tiebreaks.roomId, roomId)).run();
       tx.update(games).set({ completed: false }).where(eq(games.roomId, roomId)).run();
     });
     realtime.changed(roomId, 'results');
+    realtime.changed(roomId, 'tiebreaks');
     realtime.changed(roomId, 'games');
     return OK;
   });

@@ -3,15 +3,20 @@ import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync } from 'node:fs';
 import { rename, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
+import { LANGUAGE_INFO, type Language } from '@playgiving/shared';
 import { uploadUrl } from '../db/mappers.ts';
 import type { Uploads } from './uploads.ts';
 
-/** Says `text` out loud: an MP3 of it. */
-export type Speak = (text: string) => Promise<Buffer>;
+/** Says `text` out loud in `language`: an MP3 of it. */
+export type Speak = (text: string, language: Language) => Promise<Buffer>;
 
 /** How the host's voice sounds: a game show caller, one word or phrase at a time. */
 const VOICE_DIRECTION =
   'You are a super excited game show announcer at a family party. Shout the words fast and punchy, with huge energy and a big smile, like the most thrilling moment of the show, loud and clear, once. Do not draw them out. Do not add anything.';
+
+/** The direction in the room's language: the words are said as a native speaker of it would say them. English is the original. */
+export const voiceDirection = (language: Language): string =>
+  language === 'en' ? VOICE_DIRECTION : `${VOICE_DIRECTION} Speak ${LANGUAGE_INFO[language].english}, pronouncing the words as a native ${LANGUAGE_INFO[language].english} speaker would.`;
 
 /**
  * Every clip is evened out to this loudness (LUFS), a little louder than a typical song (about -14),
@@ -68,11 +73,11 @@ async function shapeClip(mp3: Buffer, filters: string): Promise<Buffer | null> {
 }
 
 export function openAiSpeaker({ apiKey, model, voice }: { apiKey: string; model: string; voice: string }): Speak {
-  return async (text) => {
+  return async (text, language) => {
     const response = await fetch('https://api.openai.com/v1/audio/speech', {
       method: 'POST',
       headers: { authorization: `Bearer ${apiKey}`, 'content-type': 'application/json' },
-      body: JSON.stringify({ model, voice, input: text, instructions: VOICE_DIRECTION, response_format: 'mp3' }),
+      body: JSON.stringify({ model, voice, input: text, instructions: voiceDirection(language), response_format: 'mp3' }),
       signal: AbortSignal.timeout(30_000),
     });
     if (!response.ok) throw new Error(`OpenAI speech failed (${response.status})`);
@@ -84,14 +89,18 @@ const CONCURRENCY = 2;
 /** Clips finished close together are announced together, so a game with 20 new actions refreshes screens once, not 20 times. */
 const ANNOUNCE_EVERY_MS = 1000;
 
+/** One clip to make: the words, in the room's language. */
+type Line = { text: string; language: Language };
+const lineKey = ({ text, language }: Line) => `${language}\n${text}`;
+
 /**
  * Voice clips of random action's actions, made once and kept as files: `speech/<hash>.mp3`, the
- * hash covering the voice too, so changing it makes fresh clips. A clip is written under a
+ * hash covering the voice and the language too, so changing either makes fresh clips. A clip is written under a
  * temporary name and renamed when whole, so a file on disk is always a finished clip. Clips are
  * never deleted, so once one is seen on disk it is remembered instead of looked up again.
  */
 export class SpeechClips {
-  private readonly queue: string[] = [];
+  private readonly queue: Line[] = [];
   private readonly busy = new Set<string>();
   private active = 0;
   private readonly onDisk = new Set<string>();
@@ -118,15 +127,15 @@ export class SpeechClips {
     this.announcing = null;
   }
 
-  private relPath(text: string) {
-    // The direction and loudness are part of the name too, so changing either makes new clips.
-    const hash = createHash('sha1').update(`${this.deps.voice}\n${VOICE_DIRECTION}\n${CLIP_LUFS}/${LEVELING}\n${text}`).digest('hex').slice(0, 24);
+  private relPath({ text, language }: Line) {
+    // The direction (which names the language) and loudness are part of the name too, so changing either makes new clips.
+    const hash = createHash('sha1').update(`${this.deps.voice}\n${voiceDirection(language)}\n${CLIP_LUFS}/${LEVELING}\n${text}`).digest('hex').slice(0, 24);
     return `speech/${hash}.mp3`;
   }
 
-  /** The clip for `text`, or null while it is being made (or when speech is off). */
-  readonly url = (text: string): string | null => {
-    const relPath = this.relPath(text);
+  /** The clip for `text` in `language`, or null while it is being made (or when speech is off). */
+  readonly url = (text: string, language: Language): string | null => {
+    const relPath = this.relPath({ text, language });
     if (!this.onDisk.has(relPath)) {
       if (!existsSync(path.join(this.deps.uploads.dir, relPath))) return null;
       this.onDisk.add(relPath);
@@ -134,36 +143,38 @@ export class SpeechClips {
     return uploadUrl(relPath);
   };
 
-  /** Makes any missing clips; one that failed is tried again the next time it is asked for. */
-  ensure(texts: readonly string[]): void {
+  /** Makes any missing clips of `texts` in `language`; one that failed is tried again the next time it is asked for. */
+  ensure(texts: readonly string[], language: Language): void {
     if (!this.deps.speak) return;
     for (const text of new Set(texts)) {
-      if (this.busy.has(text) || this.url(text)) continue;
-      this.busy.add(text);
-      this.queue.push(text);
+      const line = { text, language };
+      if (this.busy.has(lineKey(line)) || this.url(text, language)) continue;
+      this.busy.add(lineKey(line));
+      this.queue.push(line);
     }
     this.pump();
   }
 
   private pump() {
     while (this.active < CONCURRENCY && this.queue.length) {
-      const text = this.queue.shift()!;
+      const line = this.queue.shift()!;
       this.active++;
-      void this.make(text).finally(() => {
+      void this.make(line).finally(() => {
         this.active--;
-        this.busy.delete(text);
+        this.busy.delete(lineKey(line));
         this.pump();
       });
     }
   }
 
-  private async make(text: string) {
-    const target = path.join(this.deps.uploads.dir, this.relPath(text));
+  private async make(line: Line) {
+    const { text } = line;
+    const target = path.join(this.deps.uploads.dir, this.relPath(line));
     const partial = `${target}.partial`;
     try {
-      await writeFile(partial, await this.deps.speak!(text));
+      await writeFile(partial, await this.deps.speak!(text, line.language));
       await rename(partial, target);
-      this.onDisk.add(this.relPath(text));
+      this.onDisk.add(this.relPath(line));
       this.announce(text);
     } catch (error) {
       await rm(partial, { force: true });

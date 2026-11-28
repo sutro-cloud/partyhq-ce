@@ -1,4 +1,5 @@
-import { routes } from '@playgiving/shared';
+import { randomUUID } from 'node:crypto';
+import { SUPER_CELEBRATIONS_MAX, SUPER_CELEBRATIONS_PER_PLAYER_MAX, routes } from '@playgiving/shared';
 import { players, superCelebrations } from '@playgiving/db';
 import { eq } from 'drizzle-orm';
 import sharp from 'sharp';
@@ -202,6 +203,9 @@ describe('super celebrations', { timeout: 20_000 }, () => {
     const game = (await t.call(routes.createGame, { cookie: host, body: { name: 'Relay', durationSec: 30 } })).body;
     const command = (body: Record<string, unknown>) => t.call(routes.liveCommand, { cookie: host, body });
     await command({ type: 'overview', gameId: game.id });
+    const duringRules = await t.call(routes.showSuperCelebration, { cookie: ann.cookie, params: { id: annId } });
+    expect(duringRules.status).toBe(409);
+    expect(duringRules.body.error).toMatch(/game is on the TV/);
     await command({ type: 'start' });
     const duringGame = await t.call(routes.showSuperCelebration, { cookie: ann.cookie, params: { id: annId } });
     expect(duringGame.status).toBe(409);
@@ -229,7 +233,33 @@ describe('super celebrations', { timeout: 20_000 }, () => {
     expect((await state(host)).onAir).toEqual([]);
   });
 
-  it('starting a game takes every video off the TV, the one playing included', async () => {
+  it('lets the host pause them on the TV and bring them back, while guests keep making videos', async () => {
+    const { t, host, player, request, state, maker } = await setup();
+    const [ann, bob] = [await player('ann'), await player('bob')];
+    await request(ann);
+    await eventually(() => expect(maker!.pending.size).toBe(1));
+    maker!.finish('operations/1', Buffer.from('a'));
+    await eventually(async () => expect((await state(ann.cookie)).items[0].job.status).toBe('ready'));
+    const annId = (await state(ann.cookie)).items[0].id;
+    const send = () => t.call(routes.showSuperCelebration, { cookie: ann.cookie, params: { id: annId } });
+    expect((await send()).body.onAir).toHaveLength(1);
+
+    expect((await t.call(routes.pauseSuperCelebrations, { cookie: ann.cookie, body: { paused: true } })).status).toBe(403);
+    const paused = (await t.call(routes.pauseSuperCelebrations, { cookie: host, body: { paused: true } })).body;
+    // Pausing takes what plays off the TV, and every screen hears it is paused.
+    expect(paused).toMatchObject({ paused: true, onAir: [] });
+    expect((await state(ann.cookie)).paused).toBe(true);
+    const refused = await send();
+    expect(refused.status).toBe(409);
+    expect(refused.body.code).toBe('celebrationsPaused');
+    // Making a video is not what fills the room with noise: it still works.
+    expect((await request(bob)).status).toBe(200);
+
+    expect((await t.call(routes.pauseSuperCelebrations, { cookie: host, body: { paused: false } })).body.paused).toBe(false);
+    expect((await send()).body.onAir).toHaveLength(1);
+  });
+
+  it("showing a game's details takes every video off the TV, the one playing included", async () => {
     const { t, host, player, request, state, maker } = await setup();
     const [ann, bob] = [await player('ann'), await player('bob')];
     await request(ann);
@@ -244,12 +274,10 @@ describe('super celebrations', { timeout: 20_000 }, () => {
 
     const game = (await t.call(routes.createGame, { cookie: host, body: { name: 'Relay', durationSec: 30 } })).body;
     const command = (body: Record<string, unknown>) => t.call(routes.liveCommand, { cookie: host, body });
-    await command({ type: 'overview', gameId: game.id });
-    // The overview is not the game yet: the videos stay booked.
-    expect((await state(host)).onAir).toHaveLength(2);
     vi.useFakeTimers({ now: first[0].startsAt + 100, toFake: ['Date'] });
     try {
-      await command({ type: 'start' });
+      // People are reading the rules or watching the how-to video: a celebration would talk over it.
+      await command({ type: 'overview', gameId: game.id });
       expect((await state(host)).onAir).toEqual([]);
     } finally {
       vi.useRealTimers();
@@ -277,11 +305,39 @@ describe('super celebrations', { timeout: 20_000 }, () => {
     const quiet = () => {};
     const realtime: Realtime = { changed: quiet, changedEverywhere: quiet, live: quiet, reaction: quiet, closeRoom: quiet, close: async () => {} };
     const uploads = new Uploads(`${t.config.dataDir}/uploads`);
-    new SuperCelebrationService({ db: t.db, uploads, realtime, maker: restarted.maker, concurrency: 1, gameUnderway: () => false }).resume();
+    new SuperCelebrationService({ db: t.db, uploads, realtime, maker: restarted.maker, concurrency: 1, gameOnTv: () => false }).resume();
     expect(restarted.pending.has('operations/1')).toBe(true);
     expect(restarted.requests).toHaveLength(0);
     expect(t.db.select().from(superCelebrations).where(eq(superCelebrations.id, bobRow!.id)).get()!.status).toBe('queued');
     restarted.finish('operations/1', Buffer.from('done'));
     await eventually(() => expect(restarted.requests).toHaveLength(1));
+  });
+
+  it(`keeps up to ${SUPER_CELEBRATIONS_PER_PLAYER_MAX} a player and ${SUPER_CELEBRATIONS_MAX} a room: past that, delete some to make more`, async () => {
+    const { t, player, request } = await setup();
+    const [ana, ben] = [await player('ana'), await player('ben')];
+    // Finished videos straight into the table: making hundreds would only test the fake video AI.
+    const made = (who: { id: string }, count: number) => {
+      for (let i = 0; i < count; i++) t.db.insert(superCelebrations).values({ id: randomUUID(), roomId: t.roomId, playerId: who.id, cast: [who.id], prompt: `Video ${i}`, status: 'ready', createdAt: i }).run();
+    };
+    made(ana, SUPER_CELEBRATIONS_PER_PLAYER_MAX);
+    expect((await request(ana)).body.code).toBe('celebrationsYoursFull');
+    const anas = t.db.select().from(superCelebrations).where(eq(superCelebrations.playerId, ana.id)).get()!;
+    expect((await t.call(routes.deleteSuperCelebration, { cookie: ana.cookie, params: { id: anas.id } })).status).toBe(200);
+    expect((await request(ana)).status).toBe(200);
+
+    // The room fills up from everyone else's: Ben, with none of his own, still has to wait for deletes.
+    const others = Array.from({ length: Math.ceil(SUPER_CELEBRATIONS_MAX / SUPER_CELEBRATIONS_PER_PLAYER_MAX) }, (_, i) => {
+      const id = randomUUID();
+      t.db.insert(players).values({ id, roomId: t.roomId, name: `Fan ${i}`, username: `fan${i}`, pinHash: 'x', role: 'player' }).run();
+      return { id };
+    });
+    let left = SUPER_CELEBRATIONS_MAX - SUPER_CELEBRATIONS_PER_PLAYER_MAX;
+    for (const fan of others) {
+      const count = Math.min(SUPER_CELEBRATIONS_PER_PLAYER_MAX, left);
+      made(fan, count);
+      left -= count;
+    }
+    expect((await request(ben)).body.code).toBe('celebrationsFull');
   });
 });

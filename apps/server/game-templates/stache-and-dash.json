@@ -1,10 +1,60 @@
 {
   "name": "Stache and Dash",
   "emoji": "🥸",
-  "tagline": "",
   "instructions": "Hold a straw under your nose like a mustache using only your duck face (no hands!).\nRace to the other side and drop the straw into your team's bottle.\nRun back and tag the next teammate.\nDropped your straw? Return to the starting line and try again!\n\n🥇 1st Place: First team to get all 10 straws into their bottle.\n🥈 2nd Place: Second team to finish.\n🥉 3rd Place: Third team to finish.",
   "type": "stopwatch",
   "playMode": "together",
+  "playersPerTeam": 2,
+  "materials": [
+    {
+      "name": "2 tables (start and end)",
+      "perTeam": false,
+      "translations": {
+        "es": "2 mesas (inicio y final)",
+        "de": "2 Tische (Start und Ziel)",
+        "fr": "2 tables (départ et arrivée)",
+        "pt": "2 mesas (início e fim)",
+        "ja": "テーブル2台（スタートとゴール）",
+        "zh": "2张桌子（起点和终点）",
+        "hi": "2 मेज़ें (शुरुआत और अंत)",
+        "ar": "2 طاولتان (البداية والنهاية)",
+        "ru": "2 стола (старт и финиш)"
+      },
+      "source": "1ggbbkm"
+    },
+    {
+      "name": "Water bottle",
+      "perTeam": true,
+      "translations": {
+        "es": "Botella de agua",
+        "de": "Wasserflasche",
+        "fr": "Bouteille d’eau",
+        "pt": "Garrafa de água",
+        "ja": "水のボトル",
+        "zh": "水瓶",
+        "hi": "पानी की बोतल",
+        "ar": "زجاجة ماء",
+        "ru": "Бутылка воды"
+      },
+      "source": "ajtpbr"
+    },
+    {
+      "name": "10 straws",
+      "perTeam": true,
+      "translations": {
+        "es": "10 pajitas",
+        "de": "10 Strohhalme",
+        "fr": "10 pailles",
+        "pt": "10 canudos",
+        "ja": "ストロー10本",
+        "zh": "10根吸管",
+        "hi": "10 स्ट्रॉ",
+        "ar": "10 شفاطات",
+        "ru": "10 трубочек"
+      },
+      "source": "1uhu631"
+    }
+  ],
   "durationSec": 300,
   "ranking": "first-wins",
   "words": [],
@@ -14,5 +64,52 @@
     "relay",
     "no-hands",
     "straws"
-  ]
+  ],
+  "translations": {
+    "es": {
+      "name": "Bigote a la carrera",
+      "instructions": "Sujeta una pajita bajo la nariz como si fuera un bigote, ¡solo con morritos y sin usar las manos!\nCorre hasta el otro lado y deja caer la pajita en la botella de tu equipo.\nVuelve corriendo y dale el relevo al siguiente compañero.\n¿Se te cayó la pajita? ¡Vuelve a la línea de salida y empieza de nuevo!\n\n🥇 1.er lugar: El primer equipo que consiga meter las 10 pajitas en su botella.\n🥈 2.º lugar: El segundo equipo en terminar.\n🥉 3.er lugar: El tercer equipo en terminar.",
+      "source": "vw7o02"
+    },
+    "de": {
+      "name": "Schnurrbart-Sprint",
+      "instructions": "Halte einen Strohhalm wie einen Schnurrbart unter deiner Nase – nur mit einem Schmollmund, ohne Hände!\nRenn zur anderen Seite und lass den Strohhalm in die Flasche deines Teams fallen.\nRenn zurück und klatsch den nächsten Mitspieler ab.\nStrohhalm fallen gelassen? Zurück zur Startlinie und noch mal versuchen!\n\n🥇 1. Platz: Das erste Team, das alle 10 Strohhalme in seine Flasche bekommt.\n🥈 2. Platz: Das zweite Team, das fertig wird.\n🥉 3. Platz: Das dritte Team, das fertig wird.",
+      "source": "vw7o02"
+    },
+    "fr": {
+      "name": "Moustache express",
+      "instructions": "Tiens une paille sous ton nez comme une moustache, juste en faisant un bec de canard, sans les mains !\nCours de l'autre côté et laisse tomber la paille dans la bouteille de ton équipe.\nReviens en courant et tape dans la main du coéquipier suivant.\nTu as fait tomber ta paille ? Retourne à la ligne de départ et recommence !\n\n🥇 1re place : La première équipe à mettre ses 10 pailles dans sa bouteille.\n🥈 2e place : La deuxième équipe à terminer.\n🥉 3e place : La troisième équipe à terminer.",
+      "source": "vw7o02"
+    },
+    "pt": {
+      "name": "Bigode em disparada",
+      "instructions": "Segure um canudo debaixo do nariz como um bigode, fazendo biquinho e sem usar as mãos!\nCorra até o outro lado e solte o canudo na garrafa da sua equipe.\nVolte correndo e dê um toque no próximo colega de equipe.\nDerrubou o canudo? Volte à linha de partida e tente de novo!\n\n🥇 1º lugar: A primeira equipe a colocar os 10 canudos na garrafa.\n🥈 2º lugar: A segunda equipe a terminar.\n🥉 3º lugar: A terceira equipe a terminar.",
+      "source": "vw7o02"
+    },
+    "ja": {
+      "name": "ひげダッシュ",
+      "instructions": "唇をアヒル口にして、鼻の下にストローをひげのようにはさもう。手は使っちゃダメ！\n向こう側まで走って、チームのボトルにストローを落とし入れよう。\n走って戻り、次のチームメイトにタッチ。\nストローを落としたら？スタートラインに戻って、もう一度挑戦！\n\n🥇 1位：10本すべてのストローを最初にボトルに入れたチーム。\n🥈 2位：2番目に終わったチーム。\n🥉 3位：3番目に終わったチーム。",
+      "source": "vw7o02"
+    },
+    "zh": {
+      "name": "胡子冲冲冲",
+      "instructions": "撅起嘴，用鸭子嘴把吸管夹在鼻子下，像留了小胡子一样，不许用手！\n跑到另一边，把吸管放进你们队的瓶子里。\n跑回来，拍一下下一位队友接力。\n吸管掉了？回到起跑线，重新来过！\n\n🥇 第1名：最先把全部10根吸管放进瓶子的队伍。\n🥈 第2名：第二支完成的队伍。\n🥉 第3名：第三支完成的队伍。",
+      "source": "vw7o02"
+    },
+    "hi": {
+      "name": "मूँछ वाली दौड़",
+      "instructions": "होंठों को चोंच की तरह बनाकर स्ट्रॉ को नाक के नीचे मूँछ की तरह पकड़ें—हाथ नहीं लगाने हैं!\nदौड़कर दूसरी तरफ जाएँ और स्ट्रॉ अपनी टीम की बोतल में डालें।\nवापस दौड़ें और टीम के अगले साथी को छूकर आगे भेजें।\nस्ट्रॉ गिर गया? स्टार्ट लाइन पर लौटें और फिर से कोशिश करें!\n\n🥇 पहला स्थान: अपनी बोतल में सभी 10 स्ट्रॉ सबसे पहले डालने वाली टीम।\n🥈 दूसरा स्थान: दूसरी सबसे पहले पूरा करने वाली टीम।\n🥉 तीसरा स्थान: तीसरी सबसे पहले पूरा करने वाली टीम।",
+      "source": "vw7o02"
+    },
+    "ar": {
+      "name": "سباق الشوارب",
+      "instructions": "امسك شفاطة تحت أنفك كأنها شارب، مستخدمًا شفتيك المضمومتين فقط، من دون يديك!\nانطلق إلى الطرف الآخر وأسقط الشفاطة في زجاجة فريقك.\nعُد راكضًا والمِس زميلك التالي لينطلق.\nسقطت الشفاطة؟ عُد إلى خط البداية وحاول من جديد!\n\n🥇 المركز الأول: أول فريق يضع الشفاطات الـ10 كلها في زجاجته.\n🥈 المركز الثاني: ثاني فريق ينتهي.\n🥉 المركز الثالث: ثالث فريق ينتهي.",
+      "source": "vw7o02"
+    },
+    "ru": {
+      "name": "Усатая эстафета",
+      "instructions": "Сложи губы уточкой и удерживай трубочку под носом, как усы. Руками помогать нельзя!\nБеги на другую сторону и брось трубочку в бутылку своей команды.\nВернись бегом и коснись следующего игрока, чтобы передать ему эстафету.\nУронил трубочку? Возвращайся на линию старта и попробуй ещё раз!\n\n🥇 1-е место: Команда, которая первой положит все 10 трубочек в свою бутылку.\n🥈 2-е место: Команда, которая финиширует второй.\n🥉 3-е место: Команда, которая финиширует третьей.",
+      "source": "vw7o02"
+    }
+  }
 }

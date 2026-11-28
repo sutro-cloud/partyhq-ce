@@ -1,10 +1,28 @@
 {
   "name": "Out of the loop!",
   "emoji": "➰",
-  "tagline": "",
   "instructions": "Players stand inside a giant elastic loop, keeping it at waist level with their hands up.\nWhen the music starts, dance and move around!\nWhen the music stops, everyone must escape the loop!\nThe last player caught inside the loop is OUT!\nKeep playing until only one team remains!\n\n🥇 1st Place: Last team with players remaining.\n🥈 2nd Place: Second-to-last team eliminated.\n🥉 3rd Place: First team to lose all its players.",
   "type": "hotpotato",
   "playMode": "together",
+  "playersPerTeam": 3,
+  "materials": [
+    {
+      "name": "Giant elastic loop",
+      "perTeam": false,
+      "translations": {
+        "es": "Aro elástico gigante",
+        "de": "Riesige Gummischlaufe",
+        "fr": "Boucle élastique géante",
+        "pt": "Laço elástico gigante",
+        "ja": "巨大なゴムの輪",
+        "zh": "巨型弹力环",
+        "hi": "विशाल इलास्टिक लूप",
+        "ar": "حلقة مطاطية عملاقة",
+        "ru": "Гигантская резиновая петля"
+      },
+      "source": "1y9fpta"
+    }
+  ],
   "durationSec": 30,
   "ranking": "first-wins",
   "words": [],
@@ -14,5 +32,52 @@
     "dance",
     "music",
     "elimination"
-  ]
+  ],
+  "translations": {
+    "es": {
+      "name": "¡Fuera del aro!",
+      "instructions": "Los jugadores se colocan dentro de un aro elástico gigante, manteniéndolo a la altura de la cintura y con las manos en alto.\n¡Cuando empiece la música, bailen y muévanse!\n¡Cuando pare la música, todos deben escapar del aro!\n¡El último jugador que quede dentro del aro queda ELIMINADO!\n¡Sigan jugando hasta que solo quede un equipo!\n\n🥇 1.er puesto: El último equipo que conserve jugadores.\n🥈 2.º puesto: El penúltimo equipo eliminado.\n🥉 3.er puesto: El primer equipo que pierda a todos sus jugadores.",
+      "source": "1s6bxwp"
+    },
+    "de": {
+      "name": "Raus aus der Schlaufe!",
+      "instructions": "Alle stellen sich in eine riesige elastische Schlaufe. Haltet sie auf Hüfthöhe und nehmt die Hände nach oben.\nWenn die Musik startet, tanzt und bewegt euch!\nWenn die Musik stoppt, müssen alle aus der Schlaufe entkommen!\nWer als Letztes in der Schlaufe gefangen ist, ist RAUS!\nSpielt weiter, bis nur noch ein Team übrig ist!\n\n🥇 1. Platz: Das letzte Team mit verbleibenden Spielern.\n🥈 2. Platz: Das vorletzte Team, das ausscheidet.\n🥉 3. Platz: Das erste Team, das alle seine Spieler verliert.",
+      "source": "1s6bxwp"
+    },
+    "fr": {
+      "name": "Sortez de la boucle !",
+      "instructions": "Les joueurs se placent dans une boucle élastique géante, en la gardant à hauteur de taille et les mains en l’air.\nQuand la musique démarre, dansez et bougez !\nQuand la musique s’arrête, tout le monde doit sortir de la boucle !\nLe dernier joueur coincé dans la boucle est ÉLIMINÉ !\nContinuez jusqu’à ce qu’il ne reste plus qu’une équipe !\n\n🥇 1re place : La dernière équipe à avoir encore des joueurs.\n🥈 2e place : L’avant-dernière équipe éliminée.\n🥉 3e place : La première équipe à perdre tous ses joueurs.",
+      "source": "1s6bxwp"
+    },
+    "pt": {
+      "name": "Fora do elástico!",
+      "instructions": "Os jogadores ficam dentro de um laço elástico gigante, mantendo-o na altura da cintura e com as mãos para cima.\nQuando a música começar, dancem e se movimentem!\nQuando a música parar, todos devem escapar do laço!\nO último jogador preso dentro do laço está ELIMINADO!\nContinuem jogando até restar apenas uma equipe!\n\n🥇 1º lugar: A última equipe com jogadores restantes.\n🥈 2º lugar: A penúltima equipe eliminada.\n🥉 3º lugar: A primeira equipe a perder todos os seus jogadores.",
+      "source": "1s6bxwp"
+    },
+    "ja": {
+      "name": "輪から脱出！",
+      "instructions": "プレイヤーは大きなゴムの輪の中に入り、輪を腰の高さに保って両手を上げます。\n音楽が始まったら、踊って動き回ろう！\n音楽が止まったら、全員で輪から脱出！\n最後まで輪の中に残ったプレイヤーは脱落！\n1チームだけ残るまで続けよう！\n\n🥇 1位：最後までプレイヤーが残ったチーム。\n🥈 2位：最後から2番目に脱落したチーム。\n🥉 3位：最初に全プレイヤーが脱落したチーム。",
+      "source": "1s6bxwp"
+    },
+    "zh": {
+      "name": "逃出弹力圈！",
+      "instructions": "玩家站在一个巨大的弹力圈里，让圈保持在腰部高度，双手举起。\n音乐响起时，跳舞、活动起来！\n音乐停止时，所有人都要逃出圈外！\n最后一个被困在圈里的玩家出局！\n继续游戏，直到只剩下一支队伍！\n\n🥇 第1名：最后仍有玩家留在场上的队伍。\n🥈 第2名：倒数第2支被淘汰的队伍。\n🥉 第3名：第1支所有玩家都被淘汰的队伍。",
+      "source": "1s6bxwp"
+    },
+    "hi": {
+      "name": "घेरे से बाहर!",
+      "instructions": "सभी खिलाड़ी एक बड़े इलास्टिक के घेरे के अंदर खड़े हों, उसे कमर की ऊँचाई पर रखें और हाथ ऊपर उठाएँ।\nसंगीत शुरू होते ही नाचें और इधर-उधर घूमें!\nसंगीत रुकते ही सभी को घेरे से बाहर निकलना है!\nजो खिलाड़ी सबसे आखिर में घेरे के अंदर रह जाएगा, वह खेल से बाहर!\nखेलते रहें, जब तक सिर्फ़ एक टीम न बच जाए!\n\n🥇 पहला स्थान: आखिरी टीम जिसके खिलाड़ी बचे हों।\n🥈 दूसरा स्थान: बाहर होने वाली दूसरी आखिरी टीम।\n🥉 तीसरा स्थान: सबसे पहले अपने सभी खिलाड़ियों को खोने वाली टीम।",
+      "source": "1s6bxwp"
+    },
+    "ar": {
+      "name": "اخرجوا من الحلقة!",
+      "instructions": "يقف اللاعبون داخل حلقة مطاطية ضخمة، ويحافظون عليها عند مستوى الخصر مع رفع أيديهم.\nعندما تبدأ الموسيقى، ارقصوا وتحركوا!\nعندما تتوقف الموسيقى، على الجميع الخروج من الحلقة!\nآخر لاعب يبقى عالقًا داخل الحلقة يخرج من اللعبة!\nواصلوا اللعب حتى يبقى فريق واحد فقط!\n\n🥇 المركز الأول: آخر فريق لا يزال لديه لاعبون.\n🥈 المركز الثاني: الفريق الذي يخرج قبل الأخير.\n🥉 المركز الثالث: أول فريق يخسر جميع لاعبيه.",
+      "source": "1s6bxwp"
+    },
+    "ru": {
+      "name": "Выберись из петли!",
+      "instructions": "Игроки встают внутрь огромной эластичной петли, удерживая её на уровне талии и подняв руки вверх.\nКогда заиграет музыка, танцуйте и двигайтесь!\nКогда музыка остановится, все должны выбраться из петли!\nПоследний игрок, оставшийся внутри петли, ВЫБЫВАЕТ!\nПродолжайте играть, пока не останется одна команда!\n\n🥇 1-е место: Последняя команда, в которой остались игроки.\n🥈 2-е место: Предпоследняя выбывшая команда.\n🥉 3-е место: Первая команда, потерявшая всех игроков.",
+      "source": "1s6bxwp"
+    }
+  }
 }

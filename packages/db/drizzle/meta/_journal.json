@@ -141,6 +141,41 @@
       "when": 1795581967540,
       "tag": "0019_gallery_photos",
       "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "6",
+      "when": 1795833059350,
+      "tag": "0020_tiebreaks",
+      "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "6",
+      "when": 1795834594305,
+      "tag": "0021_languages",
+      "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "6",
+      "when": 1795840989692,
+      "tag": "0022_drop_game_tagline",
+      "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "6",
+      "when": 1795841841342,
+      "tag": "0023_players_per_team",
+      "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "6",
+      "when": 1795843332567,
+      "tag": "0024_game_materials",
+      "breakpoints": true
     }
   ]
 }

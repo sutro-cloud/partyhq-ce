@@ -1,9 +1,10 @@
-import { REACTIONS, RoomName, type Player, type ReactionKind } from '@playgiving/shared';
+import { RoomName, type Player, type ReactionKind } from '@playgiving/shared';
 import { AnimatePresence, motion } from 'motion/react';
 import { useEffect, useRef, useState, type Dispatch, type SetStateAction } from 'react';
 import { phoneTourControl, TOUR_PARAM } from '../../api/phoneTour.ts';
 import { useHealth, type Show } from '../../api/queries.ts';
 import { lastRoom } from '../../api/session.ts';
+import { type Catalog, useI18n, useT } from '../../i18n/index.ts';
 import { Sunburst } from '../../ui/Backdrop.tsx';
 import { cn } from '../../ui/cn.ts';
 import { Panel } from '../../ui/Panel.tsx';
@@ -84,14 +85,14 @@ class PhoneDriver {
     return [...this.win.document.querySelectorAll<E>(selector)];
   }
 
-  /** The first element matching the selector (and text), once the page has drawn it. */
-  async find<E extends HTMLElement = HTMLElement>(selector: string, text?: RegExp, timeoutMs = 4000): Promise<E> {
+  /** The first element matching the selector, once the page has drawn it. Selectors never use wording: it changes with the language. */
+  async find<E extends HTMLElement = HTMLElement>(selector: string, timeoutMs = 4000): Promise<E> {
     for (let waited = 0; waited <= timeoutMs; waited += 150) {
-      const found = [...this.win.document.querySelectorAll<E>(selector)].find((el) => !text || text.test(el.textContent ?? ''));
+      const found = this.win.document.querySelector<E>(selector);
       if (found) return found;
       await this.wait(150);
     }
-    throw new Error(`The tour found no ${selector} ${text ?? ''}`);
+    throw new Error(`The tour found no ${selector}`);
   }
 
   async scrollBy(top: number): Promise<void> {
@@ -185,11 +186,11 @@ class PhoneDriver {
 /**
  * Example super celebrations, made ahead of time by the app's own pipeline from players at the host's
  * party (Ale, Dario, and Jonathan), one with one character and one with two. The tour types each
- * `prompt` before its video plays: the prompt is what made that video.
+ * prompt (in the catalog, so it follows the room's language) before its video plays: the prompt is what made that video.
  */
 const EXAMPLES = {
-  solo: { src: '/tour/celebration-solo.mp4', label: 'One character', prompt: 'Alejandra dancing on a pumpkin pie', cast: ['Ale'] },
-  duo: { src: '/tour/celebration-duo.mp4', label: 'Two characters', prompt: 'Dario taunting Jonathan for winning the bottle flip', cast: ['Dario', 'Jonathan'] },
+  solo: { src: '/tour/celebration-solo.mp4', cast: ['Ale'] },
+  duo: { src: '/tour/celebration-duo.mp4', cast: ['Dario', 'Jonathan'] },
 } as const;
 type Example = keyof typeof EXAMPLES;
 /** How long each example stays up: the clips are 6 seconds. */
@@ -203,15 +204,13 @@ type Step = { key: string; emoji: string; title: string; caption: string; run: (
 
 /**
  * Picks exactly the people a celebration stars, by name, the way a guest would: first unpicking
- * anyone else (two at most can be picked), then picking each one. The guest's own chip says "You".
+ * anyone else (two at most can be picked), then picking each one. Each chip names its player by id
+ * (`data-tour-person`), since its label says "You" for the guest, in the room's language.
  * A room without those players keeps whoever is picked, plus one friend when two should star.
  */
-async function pickCast(phone: PhoneDriver, guest: Player, names: readonly string[]): Promise<void> {
-  const chips = () => phone.queryAll<HTMLButtonElement>('button[aria-pressed]');
-  const nameOf = (chip: HTMLElement) => {
-    const label = chip.querySelector('.truncate')?.textContent?.trim() ?? '';
-    return label === 'You' ? guest.name : label;
-  };
+async function pickCast(phone: PhoneDriver, players: readonly Player[], names: readonly string[]): Promise<void> {
+  const chips = () => phone.queryAll<HTMLButtonElement>('button[aria-pressed][data-tour-person]');
+  const nameOf = (chip: HTMLElement) => players.find((p) => p.id === chip.dataset.tourPerson)?.name ?? '';
   const wanted = (chip: HTMLElement) => names.includes(nameOf(chip));
   const present = chips().filter(wanted);
   if (present.length === names.length) {
@@ -232,7 +231,7 @@ async function pickCast(phone: PhoneDriver, guest: Player, names: readonly strin
 const TOUR_PIN = '1234';
 
 /** What the tour shows, in order. Each step runs on the real pages; the captions are written for this room. */
-function tourSteps(show: Show, videos: boolean): Step[] {
+function tourSteps(show: Show, videos: boolean, t: Catalog): Step[] {
   const room = RoomName.safeParse(lastRoom()).success ? lastRoom() : null;
   const address = joinAddress();
   const { pickNameAtLogin, superCelebrations } = show.settings;
@@ -240,8 +239,8 @@ function tourSteps(show: Show, videos: boolean): Step[] {
     {
       key: 'join',
       emoji: '👋',
-      title: 'Join the party',
-      caption: `${address ? `Open ${address} on your phone` : 'Open the game on your phone'}, type the room name${room ? ` (${room})` : ''}, then ${pickNameAtLogin ? 'pick your name' : 'your username'} and your PIN.`,
+      title: t.tour.steps.join.title,
+      caption: t.tour.steps.join.caption({ address, room, pickName: pickNameAtLogin }),
       run: async ({ phone, guest }) => {
         phone.signIn(false);
         // The room field on a phone that has never joined; otherwise the name, once the room's list has loaded.
@@ -256,9 +255,9 @@ function tourSteps(show: Show, videos: boolean): Step[] {
           await phone.pointAt(field);
           await phone.wait(2500);
         }
-        // The PIN keys only fill in the dots; "Let's play!" only gets a drawn tap, so nobody logs in.
+        // The PIN keys only fill in the dots; the login button only gets a drawn tap, so nobody logs in.
         if (phone.query('form [name=username]')) {
-          for (const digit of TOUR_PIN) await phone.press(await phone.find('button', new RegExp(`^${digit}$`)));
+          for (const digit of TOUR_PIN) await phone.press(await phone.find(`button[data-tour-key="${digit}"]`));
           const letsPlay = await phone.find('button[type=submit]');
           await phone.scrollTo(letsPlay);
           await phone.tap(letsPlay);
@@ -272,19 +271,19 @@ function tourSteps(show: Show, videos: boolean): Step[] {
     {
       key: 'react',
       emoji: '😂',
-      title: 'React on the TV',
-      caption: 'Tap a face on Home and your character pops up right here on the TV. Type a few words first, and your character shouts them.',
+      title: t.tour.steps.react.title,
+      caption: t.tour.steps.react.caption,
       run: async ({ phone, guest, pop }) => {
         await phone.go('/');
-        await phone.scrollTo(await phone.find('h2', /React on the TV/), 'start');
-        const face = (kind: ReactionKind) => phone.find('button', new RegExp(`${REACTIONS[kind].label}$`));
+        await phone.scrollTo(await phone.find('[data-tour=reactions]'), 'start');
+        const face = (kind: ReactionKind) => phone.find(`button[data-tour-reaction="${kind}"]`);
         const [plain, shouted] = TOUR_REACTIONS;
         await phone.tap(await face(plain));
         pop(plain);
         await phone.wait(2600);
-        const shout = await phone.find<HTMLInputElement>('input[aria-label="Something to shout"]');
+        const shout = await phone.find<HTMLInputElement>('input[data-tour=shout]');
         const team = guest.teamId ? show.teamById.get(guest.teamId) : undefined;
-        const words = team ? `Go ${team.name}!` : 'Best party ever!';
+        const words = team ? t.tour.shout.forTeam(team.name) : t.tour.shout.noTeam;
         await phone.tap(shout);
         phone.hideFinger();
         await phone.type(shout, words);
@@ -299,8 +298,8 @@ function tourSteps(show: Show, videos: boolean): Step[] {
     {
       key: 'games',
       emoji: '🎮',
-      title: 'See the games',
-      caption: 'The Games tab has every game: who plays, how to play, and the video that explains it.',
+      title: t.tour.steps.games.title,
+      caption: t.tour.steps.games.caption,
       run: async ({ phone }) => {
         await phone.go('/games');
         const card = await phone.find('a[href^="/games/"]');
@@ -315,8 +314,8 @@ function tourSteps(show: Show, videos: boolean): Step[] {
     {
       key: 'scores',
       emoji: '🏆',
-      title: 'Follow the scores',
-      caption: 'Scores shows every team’s points and who’s winning, updated after every game.',
+      title: t.tour.steps.scores.title,
+      caption: t.tour.steps.scores.caption,
       run: async ({ phone }) => {
         await phone.go('/leaderboard');
         await phone.wait(4500);
@@ -327,9 +326,9 @@ function tourSteps(show: Show, videos: boolean): Step[] {
     steps.push({
       key: 'celebrate',
       emoji: '🎬',
-      title: 'Make a super celebration',
-      caption: 'Describe a scene, pick one or two characters, and AI makes a short video starring them. When it’s ready, send it to the TV.',
-      run: async ({ phone, guest, showExample }) => {
+      title: t.tour.steps.celebrate.title,
+      caption: t.tour.steps.celebrate.caption,
+      run: async ({ phone, showExample }) => {
         // Super celebrations open from their card on Home; the card is only a link, so the tap is real.
         await phone.go('/');
         const card = await phone.find('a[href="/celebrate"]');
@@ -345,12 +344,12 @@ function tourSteps(show: Show, videos: boolean): Step[] {
             await phone.tap(box);
             phone.hideFinger();
             phone.clear(box);
-            await phone.type(box, EXAMPLES[example].prompt);
+            await phone.type(box, t.tour.examples[example].prompt);
             await phone.wait(400);
-            await phone.scrollTo(await phone.find('p', /Who's in it\?/), 'start');
-            await pickCast(phone, guest, EXAMPLES[example].cast);
+            await phone.scrollTo(await phone.find('[data-tour=cast-title]'), 'start');
+            await pickCast(phone, show.players, EXAMPLES[example].cast);
             // The button is below the fold: scroll down to it. It only gets a drawn tap, so no video is made.
-            const make = await phone.find('button', /Make my celebration/);
+            const make = await phone.find('[data-tour=make-celebration]');
             await phone.scrollTo(make);
             await phone.tap(make);
             await phone.wait(500);
@@ -411,17 +410,19 @@ function NamePicker({ picker }: { picker: Picker }) {
 
 /** An example celebration, big over the steps, the way it would play on the TV. */
 function ExampleVideo({ example }: { example: Example }) {
-  const { src, label, prompt } = EXAMPLES[example];
+  const t = useT();
+  const { src } = EXAMPLES[example];
+  const { label, prompt } = t.tour.examples[example];
   return (
     <motion.div
-      className="absolute top-[-5.5vmin] left-0 z-20 w-[106%] overflow-hidden rounded-[3vmin] border-[0.7vmin] border-ink bg-ink shadow-[0_1.4vmin_0_0_var(--color-ink)]"
+      className="absolute top-[-5.5vmin] start-0 z-20 w-[106%] overflow-hidden rounded-[3vmin] border-[0.7vmin] border-ink bg-ink shadow-[0_1.4vmin_0_0_var(--color-ink)]"
       initial={{ opacity: 0, scale: 0.85, rotate: -2 }}
       animate={{ opacity: 1, scale: 1, rotate: 0 }}
       exit={{ opacity: 0, scale: 0.9 }}
       transition={{ type: 'spring', stiffness: 240, damping: 20 }}
     >
-      <video src={src} className="block aspect-video w-full" autoPlay muted playsInline preload="auto" aria-label={`An example super celebration: ${prompt}`} />
-      <span className="absolute bottom-[1.6vmin] left-[1.6vmin] flex max-w-[70%] flex-col gap-[0.35vmin] rounded-[1.4vmin] border-[0.35vmin] border-ink bg-gold px-[1.4vmin] py-[0.7vmin] leading-none shadow-[0_0.45vmin_0_0_var(--color-ink)]">
+      <video src={src} className="block aspect-video w-full" autoPlay muted playsInline preload="auto" aria-label={t.tour.exampleVideoLabel(prompt)} />
+      <span className="absolute bottom-[1.6vmin] start-[1.6vmin] flex max-w-[70%] flex-col gap-[0.35vmin] rounded-[1.4vmin] border-[0.35vmin] border-ink bg-gold px-[1.4vmin] py-[0.7vmin] leading-none shadow-[0_0.45vmin_0_0_var(--color-ink)]">
         <span className="font-sans text-[1.4vmin] font-bold tracking-wide text-ink-soft uppercase">🎬 {label}</span>
         <span className="font-display text-[2.1vmin] leading-tight">“{prompt}”</span>
       </span>
@@ -431,9 +432,10 @@ function ExampleVideo({ example }: { example: Example }) {
 
 /** The guest's character popping up beside the phone, the way a reaction pops up on the TV. */
 function ReactionPop({ guest, color, kind, text }: { guest: Player; color: string; kind: ReactionKind; text?: string }) {
+  const t = useT();
   return (
     <motion.div
-      className="pointer-events-none absolute bottom-[4%] left-[78%] z-20 flex items-end gap-[1.5vmin]"
+      className="pointer-events-none absolute bottom-[4%] start-[78%] z-20 flex items-end gap-[1.5vmin]"
       initial={{ y: '60vh', rotate: -8 }}
       animate={{ y: 0, rotate: 0 }}
       exit={{ y: '60vh', opacity: 0 }}
@@ -441,13 +443,14 @@ function ReactionPop({ guest, color, kind, text }: { guest: Player; color: strin
     >
       <HeadCanvas url={guest.reactionFaces[kind] ?? guest.avatarUrl ?? guest.photoUrl} name={guest.name} color={color} className="block size-[24vmin]" />
       <span className="mb-[8vmin] rounded-[3vmin] whitespace-nowrap border-[0.5vmin] border-ink bg-paper px-[2.4vmin] py-[1.2vmin] font-display text-[4.4vmin] leading-none shadow-[0_0.8vmin_0_0_var(--color-ink)]">
-        {text ?? REACTIONS[kind].line}
+        {text ?? t.reactions[kind].line}
       </span>
     </motion.div>
   );
 }
 
 function TvTour({ show }: { show: Show }) {
+  const { t, language } = useI18n();
   const [guest] = useState(() => pickGuest(show.players));
   const videos = useHealth().data?.aiVideos === true;
   const scale = usePhoneScale();
@@ -458,7 +461,7 @@ function TvTour({ show }: { show: Show }) {
   const [picker, setPicker] = useState<Picker | null>(null);
   const [pop, setPop] = useState<{ kind: ReactionKind; text?: string; id: number } | null>(null);
   const [example, setExample] = useState<Example | null>(null);
-  const steps = tourSteps(show, videos);
+  const steps = tourSteps(show, videos, t);
   const stepsRef = useRef(steps);
   stepsRef.current = steps;
   const color = (guest?.teamId && show.teamById.get(guest.teamId)?.color) || '#ff8a3d';
@@ -473,11 +476,16 @@ function TvTour({ show }: { show: Show }) {
     if (show.settings.superCelebrations && videos) for (const { src } of Object.values(EXAMPLES)) void fetch(src).catch(() => {});
   }, [show.settings.superCelebrations, videos]);
 
+  // The phone inside speaks the TV's language, the one the host picked for the tour included.
+  useEffect(() => {
+    if (ready) phoneTourControl(frameRef.current?.contentWindow)?.setLanguage(language);
+  }, [ready, language]);
+
   // The phone app inside is ready once it has drawn its tab bar and taken the tour's controls.
   useEffect(() => {
     const check = setInterval(() => {
       const win = frameRef.current?.contentWindow;
-      if (phoneTourControl(win) && win?.document.querySelector('nav[aria-label="Main"]')) {
+      if (phoneTourControl(win) && win?.document.querySelector('nav[data-tour=main-nav]')) {
         setReady(true);
         clearInterval(check);
       }
@@ -546,7 +554,7 @@ function TvTour({ show }: { show: Show }) {
             {guest && (
               <iframe
                 ref={frameRef}
-                title="The app on a guest's phone"
+                title={t.tour.phoneFrameTitle}
                 src={`/?${TOUR_PARAM}=${encodeURIComponent(guest.id)}`}
                 className="pointer-events-none block border-0"
                 style={{ width: PHONE.width, height: PHONE.height }}
@@ -576,14 +584,14 @@ function TvTour({ show }: { show: Show }) {
 
       <div className="relative flex max-w-[92vmin] min-w-0 flex-1 flex-col gap-[3vmin]">
         <AnimatePresence>{example && <ExampleVideo key={example} example={example} />}</AnimatePresence>
-        <h1 className="font-display text-[7vmin] leading-none text-cream ink-outline">Play along on your phone</h1>
+        <h1 className="font-display text-[7vmin] leading-none text-cream ink-outline">{t.tour.heading}</h1>
         <ol className="flex flex-col gap-[1.2vmin]">
           {steps.map((s, i) => (
             <motion.li
               key={s.key}
               animate={{ scale: i === active ? 1.04 : 1, opacity: i === active ? 1 : 0.7 }}
               className={cn(
-                'flex origin-left items-center gap-[1.6vmin] rounded-full border-[0.45vmin] border-ink px-[2vmin] py-[1vmin] font-display text-[3.6vmin] leading-none',
+                'flex ltr:origin-left rtl:origin-right items-center gap-[1.6vmin] rounded-full border-[0.45vmin] border-ink px-[2vmin] py-[1vmin] font-display text-[3.6vmin] leading-none',
                 i === active ? 'bg-gold shadow-[0_0.7vmin_0_0_var(--color-ink)]' : 'bg-paper',
               )}
             >
@@ -611,14 +619,15 @@ function TvTour({ show }: { show: Show }) {
 
 /** The TV walks guests through the app on a phone; phones just point at the TV. */
 export function TourView({ show, tv }: ViewProps<StateOf<'tour'>>) {
+  const t = useT();
   if (tv) return <TvTour show={show} />;
   return (
     <Panel className="flex flex-col items-center gap-2 text-center">
       <span className="text-5xl" aria-hidden>
         📱
       </span>
-      <p className="font-display text-2xl">Look at the TV</p>
-      <p className="font-semibold text-ink-soft">It's showing how to use this app, one tap at a time.</p>
+      <p className="font-display text-2xl">{t.tour.phone.lookAtTv}</p>
+      <p className="font-semibold text-ink-soft">{t.tour.phone.lookAtTvHint}</p>
     </Panel>
   );
 }

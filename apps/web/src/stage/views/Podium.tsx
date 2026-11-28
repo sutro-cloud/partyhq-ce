@@ -4,13 +4,15 @@ import { useEffect } from 'react';
 import type { Roster } from '../../api/queries.ts';
 import { sounds } from '../../lib/audio.ts';
 import { confettiLoop } from '../../lib/confetti.ts';
-import { MEDALS, ordinal } from '../../lib/text.ts';
+import { useT } from '../../i18n/index.ts';
+import { MEDALS } from '../../lib/text.ts';
 import { TeamBadge } from '../../ui/Avatar.tsx';
 import { Sunburst } from '../../ui/Backdrop.tsx';
 import { cn } from '../../ui/cn.ts';
 import { Character } from '../Character.tsx';
 import { moodForPlace } from '../moods.ts';
 import { PhotoDrift } from '../PhotoDrift.tsx';
+import { tieSplitText } from '../Standings.tsx';
 import type { StateOf, ViewProps } from '../Stage.tsx';
 import { SongPlayer } from '../SongPlayer.tsx';
 
@@ -72,6 +74,7 @@ const SECONDS_PER_BADGE = 1.4;
  * row is two identical laps that slide by one lap and start over, so the loop is seamless.
  */
 function WinsTicker({ wins, delay }: { wins: Game[]; delay: number }) {
+  const t = useT();
   const lapVmin = Math.max(LAP_VMIN, wins.length * BADGE_VMIN);
   const lap = (
     <div className="flex shrink-0 justify-around" style={{ width: `${lapVmin}vmin` }}>
@@ -88,7 +91,7 @@ function WinsTicker({ wins, delay }: { wins: Game[]; delay: number }) {
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       transition={{ delay: delay + 0.8 }}
-      aria-label={`Games won: ${wins.map((game) => game.name).join(', ')}`}
+      aria-label={t.stage.podium.gamesWon(wins.map((game) => game.name).join(', '))}
     >
       <div className="flex w-max animate-marquee" style={{ animationDuration: `${(lapVmin / BADGE_VMIN) * SECONDS_PER_BADGE}s` }} aria-hidden>
         {lap}
@@ -116,6 +119,7 @@ function Step({
   tallest: number;
   tv: boolean;
 }) {
+  const t = useT();
   const { team, place, points } = standing;
   const { height, delay } = STEP_BY_PLACE[place]!;
   const champion = place === 1;
@@ -156,7 +160,7 @@ function Step({
         transition={{ type: 'spring', stiffness: 170, damping: 16, delay }}
       >
         <div className={cn('flex items-center', tickers ? 'gap-[1.4vmin]' : 'flex-col')}>
-          <span className={tickers ? 'text-[7vmin]' : tv ? 'text-[9vmin]' : 'text-4xl'}>{MEDALS[place - 1] ?? ordinal(place)}</span>
+          <span className={tickers ? 'text-[7vmin]' : tv ? 'text-[9vmin]' : 'text-4xl'}>{MEDALS[place - 1] ?? t.common.ordinal(place)}</span>
           <span
             className={cn(
               'rounded-full border-ink bg-paper text-ink tabular-nums',
@@ -164,9 +168,10 @@ function Step({
               tv ? 'border-[0.4vmin] px-[2vmin] py-[0.6vmin] text-[3.4vmin]' : 'border-2 px-2.5 py-0.5 text-base',
             )}
           >
-            {points} pts
+            {t.common.points(points)}
           </span>
         </div>
+        {standing.decidedBy && <span className={cn('font-sans font-semibold', tv ? 'mt-[0.8vmin] text-[2.2vmin]' : 'mt-1 text-xs')}>⚖️ {tieSplitText(t, standing.decidedBy).short}</span>}
         {tickers && wins.length > 0 && <WinsTicker wins={wins} delay={delay} />}
       </motion.div>
     </div>
@@ -174,6 +179,7 @@ function Step({
 }
 
 export function PodiumView({ show, tv }: ViewProps<StateOf<'podium'>>) {
+  const t = useT();
   const { standings, rosters, settings } = show;
   const steps = podiumOrder(standings, tv ? MAX_STEPS.tv : MAX_STEPS.phone);
   const rest = standings.filter((s) => !steps.includes(s));
@@ -200,7 +206,7 @@ export function PodiumView({ show, tv }: ViewProps<StateOf<'podium'>>) {
         animate={{ scale: 1, opacity: 1 }}
         transition={{ type: 'spring', stiffness: 220, damping: 11 }}
       >
-        🏆 Champions!
+        🏆 {t.stage.podium.champions}
       </motion.h1>
 
       {settings.prizeText && (
@@ -234,18 +240,24 @@ export function PodiumView({ show, tv }: ViewProps<StateOf<'podium'>>) {
         ))}
       </div>
 
-      {rest.length > 0 && tv && (
+      {/* Everyone off the podium is listed, so a team that ties its way past the steps never goes missing. */}
+      {rest.length > 0 && (
         <motion.ul
-          className="relative mb-[2.5vmin] flex w-full shrink-0 flex-wrap items-center justify-center gap-x-[2.5vmin] gap-y-[1vmin] rounded-[4vmin] border-[0.5vmin] border-ink bg-cream px-[3vmin] py-[1.2vmin] shadow-[0_0.9vmin_0_0_var(--color-ink)]"
+          className={cn(
+            'relative flex w-full shrink-0 flex-wrap items-center justify-center border-ink bg-cream',
+            tv
+              ? 'mb-[2.5vmin] gap-x-[2.5vmin] gap-y-[1vmin] rounded-[4vmin] border-[0.5vmin] px-[3vmin] py-[1.2vmin] shadow-[0_0.9vmin_0_0_var(--color-ink)]'
+              : 'mb-3 gap-x-3 gap-y-1.5 rounded-3xl border-[2.5px] px-3 py-2 shadow-hard-sm',
+          )}
           initial={{ opacity: 0, y: 60 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 2.8, type: 'spring', stiffness: 220, damping: 18 }}
         >
           {rest.map((s) => (
-            <li key={s.team.id} className="flex items-center gap-[1vmin] font-display text-[2.8vmin] leading-none">
-              <span>{ordinal(s.place)}</span>
-              <TeamBadge team={s.team} className="border-[0.4vmin] px-[1.8vmin] py-[0.7vmin] text-[2.6vmin]" />
-              <span className="tabular-nums">{s.points} pts</span>
+            <li key={s.team.id} className={cn('flex items-center font-display leading-none', tv ? 'gap-[1vmin] text-[2.8vmin]' : 'gap-1.5 text-sm')}>
+              <span>{t.common.ordinal(s.place)}</span>
+              <TeamBadge team={s.team} size={tv ? 'md' : 'sm'} className={tv ? 'border-[0.4vmin] px-[1.8vmin] py-[0.7vmin] text-[2.6vmin]' : undefined} />
+              <span className="tabular-nums">{t.common.points(s.points)}</span>
             </li>
           ))}
         </motion.ul>

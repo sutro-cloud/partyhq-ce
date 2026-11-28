@@ -1,0 +1,35 @@
+import type { Catalog } from '../en/index.ts';
+
+export const ui: Catalog['ui'] = {
+  moreAbout: (label: string) => `Mehr zu ${label}`,
+  clearSearch: 'Suche löschen',
+  warmingUp: 'Der Ofen heizt vor…',
+  pin: 'PIN',
+  clearPin: 'Löschen',
+  deleteLastDigit: 'Letzte Ziffer löschen',
+  uploading: 'Lädt hoch…',
+  fileTypeUnsupported: (type) => `Dieser Dateityp (${type}) wird hier nicht unterstützt.`,
+  fileTooBig: (megabytes) => `Die Datei ist größer als ${megabytes} MB.`,
+  filesSkipped: (skipped, total, reason) => `${skipped} von ${total} übersprungen: ${reason}`,
+  emoji: {
+    use: (emoji) => `${emoji} nehmen`,
+    more: 'Mehr Emoji',
+    pick: (what) => `${what} auswählen`,
+    loading: 'Emoji laden…',
+    searchPlaceholder: 'Suche: Pokal, Kuchen, Ball…',
+    noMatch: (search) => `Kein Emoji für „${search}“`,
+    tapToPick: 'Tipp auf ein Emoji, um es zu wählen.',
+  },
+  song: {
+    youtubeVideo: 'YouTube-Video',
+    audioDownloading: 'Der Ton wird von YouTube geholt…',
+    audioReady: 'Ton geladen: Er läuft über den Party-Server.',
+    audioFailed: (reason) => `${reason} Bis dahin läuft er im YouTube-Player in der Ecke des Fernsehers.`,
+    uploadDifferent: 'Anderen Song hochladen',
+    upload: 'Song hochladen',
+    formats: 'MP3, M4A, MP4, WAV oder OGG.',
+    linkPlaceholder: '…oder einen YouTube-Link einfügen',
+    linkLabel: 'YouTube-Link für den Song',
+    useLink: 'Link nehmen',
+  },
+};

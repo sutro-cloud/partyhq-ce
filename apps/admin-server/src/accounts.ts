@@ -1,6 +1,6 @@
 import { createHash, randomBytes, randomUUID } from 'node:crypto';
 import { accounts, accountSessions, hashPassword, type Db } from '@playgiving/db';
-import type { Account } from '@playgiving/shared';
+import { msg, type Account } from '@playgiving/shared';
 import { and, eq, gt, isNotNull, lte } from 'drizzle-orm';
 import type { GoogleProfile } from './google.ts';
 import { HttpError } from './http-error.ts';
@@ -34,26 +34,24 @@ function uniqueClash(error: unknown): string | null {
   return /accounts\.(\w+)/.exec(message ?? '')?.[1] ?? '';
 }
 
-const USERNAME_TAKEN = 'That username is taken. Try another.';
-
 /** Makes an email-and-password account. The email is not verified: nothing proves the person owns it. */
 export async function createPasswordAccount(db: Db, { email, password }: { email: string; password: string }, now = Date.now()): Promise<AccountRow> {
   const passwordHash = await hashPassword(password);
   try {
     return db.insert(accounts).values({ id: randomUUID(), passwordHash, email, lastLoginAt: now }).returning().get();
   } catch (error) {
-    if (uniqueClash(error) !== null) throw new HttpError(409, 'There is already an account with that email. Sign in instead.');
+    if (uniqueClash(error) !== null) throw new HttpError(409, msg('adminEmailTaken'));
     throw error;
   }
 }
 
 /** Sets who the account is in its rooms. Only once: the host players already made carry the username. */
 export function setHostProfile(db: Db, account: AccountRow, { name, username }: { name: string; username: string }): AccountRow {
-  if (account.username) throw new HttpError(409, `Your username is already ${account.username}.`);
+  if (account.username) throw new HttpError(409, msg('adminUsernameAlreadySet', { username: account.username }));
   try {
     return db.update(accounts).set({ name, username }).where(eq(accounts.id, account.id)).returning().get()!;
   } catch (error) {
-    if (uniqueClash(error) === 'username') throw new HttpError(409, USERNAME_TAKEN);
+    if (uniqueClash(error) === 'username') throw new HttpError(409, msg('adminUsernameTaken'));
     throw error;
   }
 }

@@ -1,65 +1,129 @@
 import { DndContext, KeyboardSensor, PointerSensor, closestCenter, useSensor, useSensors, type DragEndEvent } from '@dnd-kit/core';
 import { SortableContext, arrayMove, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import { gameSong, type Game } from '@playgiving/shared';
-import { BookOpen, Check, ChevronRight, Clapperboard, GripVertical, Music, Plus } from 'lucide-react';
+import { MAX_GAMES, gameSongSource, materialsStatus, type Game, type Settings } from '@playgiving/shared';
+import { BookOpen, Check, ChevronRight, Clapperboard, Dices, GripVertical, Music, Package, PackageCheck, Plus, TriangleAlert, Users, VolumeX } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { entityQueries, queryClient, useApi, useGames, useSettings } from '../../api/queries.ts';
-import { formatDuration } from '../../lib/text.ts';
+import { Interpolate, useT } from '../../i18n/index.ts';
+import { matchesQuery } from '../../lib/search.ts';
+import { SearchField } from '../../ui/SearchField.tsx';
 import { Button, LinkButton } from '../../ui/Button.tsx';
 import { cn } from '../../ui/cn.ts';
 import { ErrorNote, Field, TextInput } from '../../ui/fields.tsx';
 import { Empty, Loading } from '../../ui/misc.tsx';
+import { useConfirm } from '../../ui/Confirm.tsx';
 import { Chip, SectionTitle } from '../../ui/Panel.tsx';
 import { Sheet } from '../../ui/Sheet.tsx';
 
-function GameRow({ game, number, played }: { game: Game; number: number; played: boolean }) {
+/** A row's facts are small on a phone, so a game's name and every fact fit beside its badge. */
+const ROW_CHIP = 'gap-1 px-1.5 py-0 text-xs sm:gap-1.5 sm:px-2 sm:py-0.5 sm:text-sm';
+
+/** Each kind of song a game can have, at a glance: its own, the default, none on purpose, or none because there is no default. */
+const SONG_LOOK = {
+  own: { className: 'bg-gold', Icon: Music },
+  default: { className: 'bg-sky', Icon: Music },
+  off: { className: 'bg-paper text-ink-soft', Icon: VolumeX },
+  missing: { className: 'border-dashed bg-paper text-ink-soft', Icon: Music },
+  needed: { className: 'bg-cranberry text-white', Icon: TriangleAlert },
+} as const;
+
+function SongChip({ game, settings }: { game: Game; settings: Settings }) {
+  const t = useT();
+  const source = gameSongSource(game, settings);
+  // Hot potato can't start in silence, so a missing song there is a problem, not a choice.
+  const kind = source === 'missing' && game.type === 'hotpotato' ? 'needed' : source;
+  const { className, Icon } = SONG_LOOK[kind];
+  const { label, hint } = t.adminGames.song[kind];
+  return (
+    <Chip className={cn(ROW_CHIP, className)} title={hint}>
+      <Icon className="size-3 sm:size-3.5" strokeWidth={3} aria-hidden />
+      {label}
+    </Chip>
+  );
+}
+
+/** A game still to play whose materials aren't all checked off. */
+const missingMaterials = (game: Game) => {
+  const status = materialsStatus(game.materials);
+  return !game.completed && status !== null && status.ready < status.total;
+};
+
+/**
+ * Whether the game's materials are ready: red while some are missing, so it stands out. Nothing for a game that needs
+ * none, or one already played, whose materials no longer matter.
+ */
+function MaterialsChip({ game }: { game: Game }) {
+  const t = useT();
+  const status = materialsStatus(game.materials);
+  if (!status || game.completed) return null;
+  const done = status.ready === status.total;
+  const Icon = done ? PackageCheck : Package;
+  return (
+    <Chip className={cn(ROW_CHIP, done ? 'bg-leaf' : 'bg-cranberry text-white')}>
+      <Icon className="size-3 sm:size-3.5" strokeWidth={3} aria-hidden />
+      {done ? t.adminGames.materialsReady : t.adminGames.materialsCount(status.ready, status.total)}
+    </Chip>
+  );
+}
+
+/** `sortable` is off while the list is filtered: a game dragged among some of the games has no clear place among all. */
+function GameRow({ game, number, played, sortable }: { game: Game; number: number; played: boolean; sortable: boolean }) {
+  const t = useT();
   const settings = useSettings().data;
-  const song = settings ? gameSong(game, settings) : game.music;
-  const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } = useSortable({ id: game.id });
+  const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } = useSortable({ id: game.id, disabled: !sortable });
   return (
     <li
       ref={setNodeRef}
       style={{ transform: CSS.Transform.toString(transform), transition }}
       className={cn('flex items-stretch overflow-hidden rounded-[1.5rem] border-[3px] border-ink bg-cream', isDragging ? 'relative z-10 shadow-hard-lg' : 'shadow-hard')}
     >
+      {/* The game's place in the order sits on the handle that changes it. */}
       <button
         ref={setActivatorNodeRef}
         type="button"
-        aria-label={`Reorder ${game.name}`}
-        className="flex w-12 shrink-0 cursor-grab touch-none items-center justify-center border-r-[3px] border-ink bg-oat"
+        aria-label={t.adminGames.reorder(game.name)}
+        className={cn('flex w-10 shrink-0 flex-col items-center justify-center gap-0.5 border-e-[3px] border-ink bg-oat sm:w-12 sm:gap-1', sortable ? 'cursor-grab touch-none' : 'cursor-default')}
         {...attributes}
         {...listeners}
       >
-        <GripVertical className="size-6" strokeWidth={2.75} />
+        <span className="font-display text-lg leading-none text-ink-soft sm:text-xl">{number}</span>
+        <GripVertical className={cn('size-5 sm:size-6', !sortable && 'opacity-20')} strokeWidth={2.75} />
       </button>
-      <Link to={`/admin/games/${game.id}`} className="flex min-w-0 flex-1 items-center gap-3 p-3">
-        <span className="w-6 text-center font-display text-xl text-ink-soft">{number}</span>
-        <span className="flex size-14 shrink-0 items-center justify-center rounded-2xl border-[3px] border-ink bg-gold text-3xl" aria-hidden>
+      <Link to={`/admin/games/${game.id}`} className="flex min-w-0 flex-1 items-center gap-2.5 p-2.5 sm:gap-3 sm:p-3">
+        <span className="flex size-10 shrink-0 items-center justify-center rounded-xl border-2 border-ink bg-gold text-2xl sm:size-14 sm:rounded-2xl sm:border-[3px] sm:text-3xl" aria-hidden>
           {game.emoji}
         </span>
         <span className="min-w-0 flex-1">
-          <span className="block truncate font-display text-2xl leading-tight">{game.name}</span>
-          <span className="mt-1 flex flex-wrap items-center gap-1.5">
-            {game.type !== 'randomaction' && <Chip className="px-2 py-0.5">{formatDuration(game.durationSec)}</Chip>}
-            <Clapperboard className={cn('size-5', !game.video && 'opacity-20')} aria-label={game.video ? 'Has a video' : 'No video'} />
-            <Music className={cn('size-5', !song && 'opacity-20')} aria-label={song ? 'Has music' : 'No music'} />
+          <span className="block truncate font-display text-lg leading-tight sm:text-2xl">{game.name}</span>
+          <span className="mt-1 flex flex-wrap items-center gap-1 sm:gap-1.5">
+            {game.type !== 'randomaction' && <Chip className={ROW_CHIP}>{t.common.duration(game.durationSec)}</Chip>}
+            <Clapperboard className={cn('size-4 sm:size-5', !game.video && 'opacity-20')} aria-label={game.video ? t.adminGames.hasVideo : t.adminGames.noVideo} />
+            {settings && <SongChip game={game} settings={settings} />}
+            {game.playersPerTeam !== null && (
+              <Chip className={ROW_CHIP}>
+                <Users className="size-3 sm:size-3.5" strokeWidth={3} aria-hidden />
+                {game.playersPerTeam === 'all' ? t.adminGames.wholeTeam : t.adminGames.perTeam(game.playersPerTeam)}
+              </Chip>
+            )}
+            <MaterialsChip game={game} />
             {played && (
-              <Chip className="bg-leaf px-2 py-0.5">
-                <Check className="size-3.5" strokeWidth={3.5} />
-                Played
+              <Chip className={cn(ROW_CHIP, 'bg-leaf')}>
+                <Check className="size-3 sm:size-3.5" strokeWidth={3.5} />
+                {t.adminGames.played}
               </Chip>
             )}
           </span>
         </span>
-        <ChevronRight className="size-6 shrink-0" strokeWidth={3} />
+        <ChevronRight className="size-5 shrink-0 sm:size-6 rtl:-scale-x-100" strokeWidth={3} />
       </Link>
     </li>
   );
 }
 
 function NewGameForm() {
+  const t = useT();
   const create = useApi('createGame');
   const navigate = useNavigate();
   const [name, setName] = useState('');
@@ -69,25 +133,31 @@ function NewGameForm() {
   };
   return (
     <form onSubmit={submit} className="flex flex-col gap-4">
-      <Field label="Game name" hint="You'll add the rules, video and music next.">
-        <TextInput value={name} onChange={(e) => setName(e.target.value)} placeholder="Stuff the Turkey" maxLength={40} autoFocus />
+      <Field label={t.adminGames.gameName} hint={t.adminGames.gameNameHint}>
+        <TextInput value={name} onChange={(e) => setName(e.target.value)} placeholder={t.adminGames.gameNamePlaceholder} maxLength={40} autoFocus />
       </Field>
       <ErrorNote error={create.error} />
       <Button type="submit" variant="go" size="lg" block disabled={create.isPending || !name.trim()}>
-        Create game
+        {t.adminGames.createGame}
       </Button>
     </form>
   );
 }
 
 export function AdminGamesPage() {
+  const t = useT();
   const gamesData = useGames().data;
   const reorder = useApi('reorderGames');
+  const deal = useApi('dealLineups');
+  const [confirmSheet, ask] = useConfirm();
   const [adding, setAdding] = useState(false);
+  const [query, setQuery] = useState('');
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 4 } }), useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }));
 
   if (!gamesData) return <Loading />;
   const games = [...gamesData].sort((a, b) => a.sortOrder - b.sortOrder);
+  const searching = query.trim() !== '';
+  const shown = games.filter((game) => matchesQuery(query, [game.name, t.gameTypes[game.type].label]));
 
   const onDragEnd = ({ active, over }: DragEndEvent) => {
     if (!over || active.id === over.id) return;
@@ -105,35 +175,61 @@ export function AdminGamesPage() {
 
   return (
     <div className="mx-auto flex w-full max-w-2xl flex-col gap-4">
-      <div className="flex items-center justify-between gap-3">
-        <SectionTitle className="text-4xl">Games</SectionTitle>
-        <div className="flex gap-2">
-          <LinkButton to="/admin/games/library" variant="gold">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <SectionTitle className="text-3xl sm:text-4xl">{t.adminGames.title}</SectionTitle>
+        <div className="flex flex-wrap gap-2">
+          <Button
+            variant="sky"
+            disabled={deal.isPending || !games.some((game) => !game.completed && game.playersPerTeam !== null)}
+            onClick={() =>
+              ask({
+                title: t.adminGames.deal.title,
+                body: t.adminGames.deal.body,
+                confirm: t.adminGames.deal.confirm,
+                onConfirm: () => deal.mutate(),
+              })
+            }
+          >
+            <Dices className="size-5" strokeWidth={2.75} />
+            {t.adminGames.deal.button}
+          </Button>
+          <LinkButton to="/admin/games/library" variant="gold" aria-disabled={games.length >= MAX_GAMES || undefined} className={games.length >= MAX_GAMES ? 'pointer-events-none opacity-50' : undefined}>
             <BookOpen className="size-5" strokeWidth={2.75} />
-            Library
+            {t.adminGames.library}
           </LinkButton>
-          <Button onClick={() => setAdding(true)}>
+          <Button onClick={() => setAdding(true)} disabled={games.length >= MAX_GAMES}>
             <Plus className="size-5" strokeWidth={3} />
-            Game
+            {t.adminGames.addGame}
           </Button>
         </div>
       </div>
-      <ErrorNote error={reorder.error} />
+      {games.length >= MAX_GAMES && <p className="ps-1 text-sm font-semibold text-cream ink-outline-thin">{t.adminGames.gamesFull(MAX_GAMES)}</p>}
+      {games.some(missingMaterials) && (
+        <p role="status" className="flex items-start gap-2 rounded-2xl border-[3px] border-ink bg-cranberry px-3 py-2.5 font-semibold leading-snug text-white shadow-hard-sm">
+          <TriangleAlert className="mt-0.5 size-5 shrink-0" strokeWidth={2.75} aria-hidden />
+          {t.adminGames.materialsWarning(games.filter(missingMaterials).length)}
+        </p>
+      )}
+      <ErrorNote error={reorder.error ?? deal.error} />
+      {deal.isSuccess && <p className="ps-1 text-sm font-semibold text-cream ink-outline-thin">{t.adminGames.deal.done}</p>}
+      {confirmSheet}
       {games.length === 0 && (
-        <Empty emoji="🎲" title="No games yet">
-          Add your first mini game, or pick ready-made ones from the <Link to="/admin/games/library" className="underline">library</Link>.
+        <Empty emoji="🎲" title={t.adminGames.emptyTitle}>
+          <Interpolate text={t.adminGames.emptyBody} values={{ library: <Link to="/admin/games/library" className="underline">{t.adminGames.emptyLibraryLink}</Link> }} />
         </Empty>
       )}
+      {games.length > 0 && <SearchField value={query} onChange={setQuery} label={t.adminGames.listSearchLabel} placeholder={t.adminGames.listSearchPlaceholder} />}
+      {searching && <p className="ps-1 text-sm font-semibold text-cream ink-outline-thin">{shown.length === 0 ? t.adminGames.listNoMatch : t.adminGames.reorderOff}</p>}
       <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
-        <SortableContext items={games.map((g) => g.id)} strategy={verticalListSortingStrategy}>
-          <ol className="flex flex-col gap-3">
-            {games.map((game, i) => (
-              <GameRow key={game.id} game={game} number={i + 1} played={game.completed} />
+        <SortableContext items={shown.map((g) => g.id)} strategy={verticalListSortingStrategy}>
+          <ol className="flex flex-col gap-2.5 sm:gap-3">
+            {shown.map((game) => (
+              <GameRow key={game.id} game={game} number={games.indexOf(game) + 1} played={game.completed} sortable={!searching} />
             ))}
           </ol>
         </SortableContext>
       </DndContext>
-      <Sheet open={adding} onClose={() => setAdding(false)} title="New game">
+      <Sheet open={adding} onClose={() => setAdding(false)} title={t.adminGames.newGameTitle}>
         <NewGameForm />
       </Sheet>
     </div>

@@ -1,6 +1,7 @@
 import { ROOM_PARAM, wifiQrText, type Settings } from '@playgiving/shared';
 import type { ReactNode } from 'react';
 import { useRoom } from '../api/queries.ts';
+import { useT } from '../i18n/index.ts';
 import { cn } from '../ui/cn.ts';
 import { QrCode } from '../ui/QrCode.tsx';
 
@@ -39,6 +40,7 @@ export function JoinCard({
   labelsAbove?: boolean;
   className?: string;
 }) {
+  const t = useT();
   const { wifiName, wifiPassword, joinMessage } = settings;
   const room = useRoom().data?.name;
   if (!wifiName && !address) return null;
@@ -49,14 +51,14 @@ export function JoinCard({
       {wifiName && (
         <JoinStep
           step={both ? 1 : null}
-          title="Join the Wi-Fi"
+          title={t.stage.joinCard.wifiTitle}
           tone="bg-sky"
           // In a narrow column the game step, with the message to wrap, gives up its width first.
           className={labelsAbove ? 'shrink-0' : undefined}
-          qr={wifiQrText(wifiName, wifiPassword)} qrLabel={`Scan to join the Wi-Fi ${wifiName}`}>
+          qr={wifiQrText(wifiName, wifiPassword)} qrLabel={t.stage.joinCard.scanWifi(wifiName)}>
           <dl className={details}>
-            <Detail label="📶 Name" value={wifiName} />
-            {wifiPassword && <Detail label="🔑 Password" value={wifiPassword} />}
+            <Detail label={`📶 ${t.stage.joinCard.wifiName}`} value={wifiName} />
+            {wifiPassword && <Detail label={`🔑 ${t.stage.joinCard.wifiPassword}`} value={wifiPassword} />}
           </dl>
         </JoinStep>
       )}
@@ -66,10 +68,10 @@ export function JoinCard({
         </span>
       )}
       {address && (
-        <JoinStep step={both ? 2 : null} title={both ? 'Then open the game' : 'Join the game'} tone="bg-pumpkin" qr={joinUrl(address, room)} qrLabel={`Scan to open ${address}`}>
+        <JoinStep step={both ? 2 : null} title={both ? t.stage.joinCard.thenOpenGame : t.stage.joinCard.joinGame} tone="bg-pumpkin" qr={joinUrl(address, room)} qrLabel={t.stage.joinCard.scanGame(address)}>
           <dl className={details}>
-            <Detail label="📱 Open" value={address} />
-            {room && <Detail label="🚪 Room" value={room} />}
+            <Detail label={`📱 ${t.stage.joinCard.open}`} value={address} />
+            {room && <Detail label={`🚪 ${t.stage.joinCard.room}`} value={room} />}
           </dl>
           {joinMessage && <p className="font-sans text-[0.8em] font-semibold text-ink-soft [overflow-wrap:anywhere]">{joinMessage}</p>}
         </JoinStep>
@@ -113,7 +115,7 @@ function JoinStep({
         )}
         {title}
       </h3>
-      <div className="flex min-w-0 items-center gap-[0.6em] p-[0.4em] pr-[0.8em]">
+      <div className="flex min-w-0 items-center gap-[0.6em] p-[0.4em] pe-[0.8em]">
         <QrCode text={qr} label={qrLabel} className="size-[5.2em] shrink-0 rounded-[0.3em]" />
         <div className="flex max-w-[23em] min-w-0 flex-col gap-[0.3em]">{children}</div>
       </div>

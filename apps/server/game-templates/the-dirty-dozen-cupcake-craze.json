@@ -1,10 +1,76 @@
 {
   "name": "The Dirty Dozen Cupcake Craze",
   "emoji": "🧁",
-  "tagline": "",
   "instructions": "Pick up a ping pong ball from your team's bucket.\nWalk to the other side and place it in the cupcake tray.\nReturn and tag the next teammate!\nDropped your ball? Go back to the starting line and try again!\n\n🥇 1st Place: First team to fill all 12 cupcake slots.\n🥈 2nd Place: Second team to finish.\n🥉 3rd Place: Third team to finish.",
   "type": "stopwatch",
   "playMode": "together",
+  "playersPerTeam": 2,
+  "materials": [
+    {
+      "name": "2 tables (start and end)",
+      "perTeam": false,
+      "translations": {
+        "es": "2 mesas (inicio y final)",
+        "de": "2 Tische (Start und Ziel)",
+        "fr": "2 tables (départ et arrivée)",
+        "pt": "2 mesas (início e fim)",
+        "ja": "テーブル2台（スタートとゴール）",
+        "zh": "2张桌子（起点和终点）",
+        "hi": "2 मेज़ें (शुरुआत और अंत)",
+        "ar": "2 طاولة (البداية والنهاية)",
+        "ru": "2 стола (старт и финиш)"
+      },
+      "source": "1ggbbkm"
+    },
+    {
+      "name": "Cupcake tray",
+      "perTeam": true,
+      "translations": {
+        "es": "Bandeja de cupcakes",
+        "de": "Cupcake-Tablett",
+        "fr": "Plateau à cupcakes",
+        "pt": "Bandeja de cupcakes",
+        "ja": "カップケーキ用トレー",
+        "zh": "纸杯蛋糕托盘",
+        "hi": "कपकेक की ट्रे",
+        "ar": "صينية كب كيك",
+        "ru": "Поднос для капкейков"
+      },
+      "source": "80gia6"
+    },
+    {
+      "name": "Spoon",
+      "perTeam": true,
+      "translations": {
+        "es": "Cuchara",
+        "de": "Löffel",
+        "fr": "Cuillère",
+        "pt": "Colher",
+        "ja": "スプーン",
+        "zh": "勺子",
+        "hi": "चम्मच",
+        "ar": "ملعقة",
+        "ru": "Ложка"
+      },
+      "source": "dyca1j"
+    },
+    {
+      "name": "Bucket with 15 ping pong balls",
+      "perTeam": true,
+      "translations": {
+        "es": "Cubo con 15 pelotas de ping-pong",
+        "de": "Eimer mit 15 Tischtennisbällen",
+        "fr": "Seau avec 15 balles de ping-pong",
+        "pt": "Balde com 15 bolinhas de pingue-pongue",
+        "ja": "ピンポン玉15個入りのバケツ",
+        "zh": "装有15个乒乓球的桶",
+        "hi": "15 पिंग पोंग गेंदों वाली बाल्टी",
+        "ar": "دلو فيه 15 كرة بينغ بونغ",
+        "ru": "Ведро с 15 шариками для пинг-понга"
+      },
+      "source": "ma7gua"
+    }
+  ],
   "durationSec": 300,
   "ranking": "first-wins",
   "words": [],
@@ -13,5 +79,52 @@
   "tags": [
     "relay",
     "ping-pong-balls"
-  ]
+  ],
+  "translations": {
+    "es": {
+      "name": "La locura de cupcakes de la docena sucia",
+      "instructions": "Toma una pelota de ping-pong del cubo de tu equipo.\nCamina hasta el otro lado y colócala en la bandeja de cupcakes.\n¡Regresa y dale el relevo al siguiente compañero!\n¿Se te cayó la pelota? ¡Vuelve a la línea de salida e inténtalo de nuevo!\n\n🥇 1.er puesto: El primer equipo en llenar los 12 huecos de la bandeja.\n🥈 2.º puesto: El segundo equipo en terminar.\n🥉 3.er puesto: El tercer equipo en terminar.",
+      "source": "1rjdyyb"
+    },
+    "de": {
+      "name": "Der Cupcake-Wahnsinn des dreckigen Dutzends",
+      "instructions": "Nimm einen Tischtennisball aus dem Eimer deines Teams.\nGeh auf die andere Seite und leg ihn in die Cupcake-Form.\nKomm zurück und schlag das nächste Teammitglied ab!\nBall fallen gelassen? Geh zurück zur Startlinie und versuch es noch mal!\n\n🥇 1. Platz: Das erste Team, das alle 12 Mulden der Cupcake-Form füllt.\n🥈 2. Platz: Das zweite Team, das fertig wird.\n🥉 3. Platz: Das dritte Team, das fertig wird.",
+      "source": "1rjdyyb"
+    },
+    "fr": {
+      "name": "La folie des cupcakes de la sale douzaine",
+      "instructions": "Prends une balle de ping-pong dans le seau de ton équipe.\nMarche jusqu'à l'autre côté et dépose-la dans le moule à cupcakes.\nReviens et passe le relais au coéquipier suivant !\nTu as fait tomber ta balle ? Retourne à la ligne de départ et recommence !\n\n🥇 1re place : La première équipe à remplir les 12 emplacements du moule.\n🥈 2e place : La deuxième équipe à terminer.\n🥉 3e place : La troisième équipe à terminer.",
+      "source": "1rjdyyb"
+    },
+    "pt": {
+      "name": "A loucura dos cupcakes da dúzia suja",
+      "instructions": "Pegue uma bolinha de pingue-pongue no balde da sua equipe.\nCaminhe até o outro lado e coloque-a na forma de cupcakes.\nVolte e toque no próximo colega para passar a vez!\nDerrubou a bolinha? Volte à linha de partida e tente de novo!\n\n🥇 1º lugar: A primeira equipe a preencher os 12 espaços da forma.\n🥈 2º lugar: A segunda equipe a terminar.\n🥉 3º lugar: A terceira equipe a terminar.",
+      "source": "1rjdyyb"
+    },
+    "ja": {
+      "name": "ダーティ・ダズンのカップケーキ大騒ぎ",
+      "instructions": "チームのバケツからピンポン玉を1つ取ろう。\n向こう側まで歩いて、カップケーキ型に入れよう。\n戻って次のチームメイトにタッチ！\nボールを落としちゃった？スタートラインに戻って、もう一度挑戦！\n\n🥇 1位：カップケーキ型の12個のくぼみを最初に全部埋めたチーム。\n🥈 2位：2番目に終わったチーム。\n🥉 3位：3番目に終わったチーム。",
+      "source": "1rjdyyb"
+    },
+    "zh": {
+      "name": "疯狂十二只纸杯蛋糕",
+      "instructions": "从你们队的桶里拿一个乒乓球。\n走到另一边，把球放进纸杯蛋糕烤盘里。\n返回后拍一下下一位队友，交接出发！\n球掉了？回到起跑线，再试一次！\n\n🥇 第1名：最先填满烤盘上全部12个凹槽的队伍。\n🥈 第2名：第二个完成的队伍。\n🥉 第3名：第三个完成的队伍。",
+      "source": "1rjdyyb"
+    },
+    "hi": {
+      "name": "डर्टी डज़न कपकेक धमाल",
+      "instructions": "अपनी टीम की बाल्टी से एक पिंग-पॉन्ग बॉल उठाओ।\nचलकर दूसरी तरफ़ जाओ और उसे कपकेक ट्रे में रखो।\nवापस आकर अगले साथी को छूकर उसकी बारी शुरू करो!\nबॉल गिर गई? स्टार्ट लाइन पर वापस जाओ और फिर से कोशिश करो!\n\n🥇 पहला स्थान: कपकेक ट्रे के सभी 12 खाने सबसे पहले भरने वाली टीम।\n🥈 दूसरा स्थान: दूसरे नंबर पर पूरा करने वाली टीम।\n🥉 तीसरा स्थान: तीसरे नंबर पर पूरा करने वाली टीम।",
+      "source": "1rjdyyb"
+    },
+    "ar": {
+      "name": "جنون كب كيك الدزينة المشاغبة",
+      "instructions": "خذ كرة بينغ بونغ من دلو فريقك.\nامشِ إلى الجهة الأخرى وضعها في صينية الكب كيك.\nعُد والمس زميلك التالي ليبدأ دوره!\nوقعت منك الكرة؟ عُد إلى خط البداية وحاول من جديد!\n\n🥇 المركز 1: أول فريق يملأ فتحات صينية الكب كيك الـ12 كلها.\n🥈 المركز 2: ثاني فريق ينتهي.\n🥉 المركز 3: ثالث فريق ينتهي.",
+      "source": "1rjdyyb"
+    },
+    "ru": {
+      "name": "Капкейковое безумие грязной дюжины",
+      "instructions": "Возьми шарик для пинг-понга из ведёрка своей команды.\nДойди до другой стороны и положи его в форму для капкейков.\nВернись и коснись следующего игрока своей команды, чтобы передать ему ход!\nУронил шарик? Вернись на линию старта и попробуй снова!\n\n🥇 1-е место: Команда, которая первой заполнит все 12 ячеек формы.\n🥈 2-е место: Команда, которая закончит второй.\n🥉 3-е место: Команда, которая закончит третьей.",
+      "source": "1rjdyyb"
+    }
+  }
 }

@@ -119,8 +119,8 @@ export const flip: SceneFactory = ({ stage, teams, getClock }) => {
     canvasH = h;
     const packing = packTeams(
       squads.map((squad) => squad.throwers.length),
-      { x: 0, y: h * 0.1, w, h: h * 0.89 },
-      { topRoom: BODY_HEIGHT + 0.2 + TABLE_ROOM, rowPitch: ROW_CLEAR, bottomRoom: TAG_HEIGHT + 0.2, maxHeadPx: Math.min(140, h * 0.2) },
+      { x: 0, y: h * 0.13, w, h: h * 0.86 },
+      { topRoom: BODY_HEIGHT + 0.2 + TABLE_ROOM, rowPitch: ROW_CLEAR, bottomRoom: TAG_HEIGHT + 0.2, maxHeadPx: h * 0.3, cellW: 1.15 },
     );
     headPx = packing.headPx;
     pitch = (packing.zones[0]!.w * 0.88) / (PER_ROW + 0.5);

@@ -1,10 +1,60 @@
 {
   "name": "Drop it like its hot",
   "emoji": "🔥",
-  "tagline": "",
   "instructions": "Two teammates hold two parallel strings with a ping pong ball resting on top.\nWork together to tilt the strings and guide the ball toward the cups.\nCarefully spread the strings apart to drop the ball into a cup.\nRepeat until all 5 cups have one ball each!\n\n🥇 1st Place: First team to fill all 5 cups.\n🥈 2nd Place: Second team to finish.\n🥉 3rd Place: Third team to finish.",
   "type": "stopwatch",
   "playMode": "together",
+  "playersPerTeam": 2,
+  "materials": [
+    {
+      "name": "5 cups",
+      "perTeam": true,
+      "translations": {
+        "es": "5 vasos",
+        "de": "5 Becher",
+        "fr": "5 gobelets",
+        "pt": "5 copos",
+        "ja": "カップ5個",
+        "zh": "5个杯子",
+        "hi": "5 कप",
+        "ar": "5 أكواب",
+        "ru": "5 стаканчиков"
+      },
+      "source": "1uizk9m"
+    },
+    {
+      "name": "10 ping pong balls",
+      "perTeam": true,
+      "translations": {
+        "es": "10 pelotas de ping-pong",
+        "de": "10 Tischtennisbälle",
+        "fr": "10 balles de ping-pong",
+        "pt": "10 bolinhas de pingue-pongue",
+        "ja": "ピンポン玉10個",
+        "zh": "10个乒乓球",
+        "hi": "10 पिंग पोंग बॉल",
+        "ar": "10 كرات تنس طاولة",
+        "ru": "10 мячиков для пинг-понга"
+      },
+      "source": "7uhme7"
+    },
+    {
+      "name": "2 strings",
+      "perTeam": true,
+      "translations": {
+        "es": "2 cuerdas",
+        "de": "2 Schnüre",
+        "fr": "2 ficelles",
+        "pt": "2 barbantes",
+        "ja": "ひも2本",
+        "zh": "2根绳子",
+        "hi": "2 डोरियाँ",
+        "ar": "2 خيوط",
+        "ru": "2 верёвки"
+      },
+      "source": "1hooaoq"
+    }
+  ],
   "durationSec": 300,
   "ranking": "first-wins",
   "words": [],
@@ -15,5 +65,52 @@
     "balance",
     "string",
     "ping-pong-balls"
-  ]
+  ],
+  "translations": {
+    "es": {
+      "name": "¡Suéltala que quema!",
+      "instructions": "Dos compañeros sostienen dos cuerdas paralelas con una pelota de ping-pong encima.\nTrabajad juntos para inclinar las cuerdas y guiar la pelota hacia los vasos.\nSeparad las cuerdas con cuidado para dejar caer la pelota en un vaso.\n¡Repetid hasta que los 5 vasos tengan una pelota cada uno!\n\n🥇 1.er puesto: El primer equipo en llenar los 5 vasos.\n🥈 2.º puesto: El segundo equipo en terminar.\n🥉 3.er puesto: El tercer equipo en terminar.",
+      "source": "10kjugr"
+    },
+    "de": {
+      "name": "Lass den Ball fallen!",
+      "instructions": "Zwei Teammitglieder halten zwei parallele Schnüre, auf denen ein Tischtennisball liegt.\nNeigt die Schnüre gemeinsam und führt den Ball zu den Bechern.\nZieht die Schnüre vorsichtig auseinander, damit der Ball in einen Becher fällt.\nWiederholt das, bis in allen 5 Bechern je ein Ball liegt!\n\n🥇 1. Platz: Das erste Team, das alle 5 Becher füllt.\n🥈 2. Platz: Das zweite Team, das fertig wird.\n🥉 3. Platz: Das dritte Team, das fertig wird.",
+      "source": "10kjugr"
+    },
+    "fr": {
+      "name": "Lâche la balle !",
+      "instructions": "Deux coéquipiers tiennent deux ficelles parallèles sur lesquelles repose une balle de ping-pong.\nEnsemble, inclinez les ficelles pour guider la balle vers les gobelets.\nÉcartez doucement les ficelles pour faire tomber la balle dans un gobelet.\nRecommencez jusqu'à ce que chacun des 5 gobelets contienne une balle !\n\n🥇 1re place : La première équipe à remplir les 5 gobelets.\n🥈 2e place : La deuxième équipe à terminer.\n🥉 3e place : La troisième équipe à terminer.",
+      "source": "10kjugr"
+    },
+    "pt": {
+      "name": "Solta que tá quente!",
+      "instructions": "Dois colegas de equipe seguram dois barbantes paralelos com uma bolinha de pingue-pongue apoiada em cima.\nTrabalhem juntos para inclinar os barbantes e guiar a bolinha até os copos.\nAfastem os barbantes com cuidado para deixar a bolinha cair em um copo.\nRepitam até que cada um dos 5 copos tenha uma bolinha!\n\n🥇 1º lugar: A primeira equipe a preencher os 5 copos.\n🥈 2º lugar: A segunda equipe a terminar.\n🥉 3º lugar: A terceira equipe a terminar.",
+      "source": "10kjugr"
+    },
+    "ja": {
+      "name": "落として、ナイスイン！",
+      "instructions": "チームの2人で平行に張った2本のひもを持ち、その上にピンポン玉を乗せます。\n息を合わせてひもを傾け、ボールをカップまで運びましょう。\nひもをそっと広げて、ボールをカップに落とします。\n5個すべてのカップにボールが1個ずつ入るまで繰り返そう！\n\n🥇 1位：5個すべてのカップに最初にボールを入れたチーム。\n🥈 2位：2番目に終えたチーム。\n🥉 3位：3番目に終えたチーム。",
+      "source": "10kjugr"
+    },
+    "zh": {
+      "name": "球球快落杯！",
+      "instructions": "两名队友拉住两根平行的绳子，让乒乓球停在绳子上。\n一起倾斜绳子，把球引向杯子。\n小心地分开绳子，让球落进杯子里。\n重复操作，直到5个杯子里各有1个球！\n\n🥇 第1名：最先将球放满5个杯子的队伍。\n🥈 第2名：第二个完成的队伍。\n🥉 第3名：第三个完成的队伍。",
+      "source": "10kjugr"
+    },
+    "hi": {
+      "name": "गेंद गिराओ, कमाल दिखाओ!",
+      "instructions": "टीम के दो साथी दो समानांतर डोरियाँ पकड़ें और उनके ऊपर एक पिंग-पॉन्ग बॉल रखें।\nमिलकर डोरियों को झुकाएँ और बॉल को कपों की ओर ले जाएँ।\nडोरियों को धीरे से अलग करें ताकि बॉल एक कप में गिर जाए।\nतब तक दोहराएँ जब तक सभी 5 कपों में एक-एक बॉल न आ जाए!\n\n🥇 पहला स्थान: सभी 5 कप सबसे पहले भरने वाली टीम।\n🥈 दूसरा स्थान: दूसरे नंबर पर खत्म करने वाली टीम।\n🥉 तीसरा स्थान: तीसरे नंबर पर खत्म करने वाली टीम।",
+      "source": "10kjugr"
+    },
+    "ar": {
+      "name": "خلّها تطيح في الكوب!",
+      "instructions": "يمسك لاعبان من الفريق بخيطين متوازيين، وتستقر فوقهما كرة بينغ بونغ.\nتعاونا على إمالة الخيطين وتوجيه الكرة نحو الأكواب.\nأبعدا الخيطين عن بعضهما بحذر لتسقط الكرة في كوب.\nكررا ذلك حتى تصبح في كل واحد من الأكواب الـ5 كرة!\n\n🥇 المركز الأول: أول فريق يملأ الأكواب الـ5 كلها.\n🥈 المركز الثاني: ثاني فريق ينتهي.\n🥉 المركز الثالث: ثالث فريق ينتهي.",
+      "source": "10kjugr"
+    },
+    "ru": {
+      "name": "Урони и попади!",
+      "instructions": "Два игрока одной команды держат две параллельные верёвочки, на которых лежит шарик для пинг-понга.\nВместе наклоняйте верёвочки, направляя шарик к стаканчикам.\nОсторожно разведите верёвочки, чтобы шарик упал в стаканчик.\nПовторяйте, пока во всех 5 стаканчиках не окажется по одному шарику!\n\n🥇 1-е место: Команда, которая первой заполнит все 5 стаканчиков.\n🥈 2-е место: Команда, которая закончит второй.\n🥉 3-е место: Команда, которая закончит третьей.",
+      "source": "10kjugr"
+    }
+  }
 }

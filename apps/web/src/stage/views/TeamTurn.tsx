@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import { useMemo } from 'react';
 import { serverNow, useServerNow } from '../../api/live.ts';
 import { lineup } from '../../api/queries.ts';
+import { useT } from '../../i18n/index.ts';
 import { textOn } from '../../lib/color.ts';
 import { cn } from '../../ui/cn.ts';
 import { TimerPill } from '../../ui/TimerPill.tsx';
@@ -25,6 +26,7 @@ function asGameClock(clock: TurnClock): LiveClock {
  * team's characters, their own clock, and how every team has done so far.
  */
 export function TeamTurnView({ state, show, tv, game }: GameViewProps<TurnState>) {
+  const t = useT();
   const clock = turnClock(state, useServerNow(100));
   const teamId = state.rounds[state.index]![0]!;
   const team = show.teamById.get(teamId);
@@ -49,7 +51,7 @@ export function TeamTurnView({ state, show, tv, game }: GameViewProps<TurnState>
             )}
             style={{ background: team.color, color: textOn(team.color) }}
           >
-            {team.emoji} {team.name}'s turn
+            {team.emoji} {t.stage.turn.teamTurn(team.name)}
           </span>
           {/* Up top, clear of the players along the bottom of the track; on a phone, a row of its own. */}
           {tv && (
@@ -75,7 +77,7 @@ export function TeamTurnView({ state, show, tv, game }: GameViewProps<TurnState>
                 exit={{ opacity: 0 }}
                 className={cn('font-display text-cream ink-outline', tv ? 'text-[9vmin]' : 'text-3xl')}
               >
-                Get ready…
+                {t.stage.turn.getReady}
               </motion.p>
             )}
             {clock.stage === 'paused' && (
@@ -86,7 +88,7 @@ export function TeamTurnView({ state, show, tv, game }: GameViewProps<TurnState>
                 exit={{ opacity: 0 }}
                 className={cn('font-display text-cream ink-outline', tv ? 'text-[9vmin]' : 'text-3xl')}
               >
-                Paused
+                {t.stage.turn.paused}
               </motion.p>
             )}
             {clock.stage === 'timeup' && (
@@ -97,7 +99,7 @@ export function TeamTurnView({ state, show, tv, game }: GameViewProps<TurnState>
                 exit={{ opacity: 0 }}
                 className={cn('font-display text-gold ink-outline', tv ? 'text-[11vmin]' : 'text-3xl')}
               >
-                Time's up!
+                {t.stage.turn.timeUp}
               </motion.p>
             )}
           </AnimatePresence>

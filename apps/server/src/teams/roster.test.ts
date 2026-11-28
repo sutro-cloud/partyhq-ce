@@ -85,6 +85,6 @@ describe('teams and players', () => {
   it('returns 404 for a missing player', async () => {
     const response = await t.call(routes.updatePlayer, { cookie, params: { id: 'missing' }, body: { name: 'Ghost' } });
     expect(response.status).toBe(404);
-    expect(response.body).toEqual({ error: expect.any(String) });
+    expect(response.body).toEqual({ error: 'Player not found.', code: 'playerNotFound' });
   });
 });

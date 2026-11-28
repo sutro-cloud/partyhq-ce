@@ -1,0 +1,35 @@
+import type { Catalog } from '../en/index.ts';
+
+export const ui: Catalog['ui'] = {
+  moreAbout: (label: string) => `关于${label}`,
+  clearSearch: '清除搜索',
+  warmingUp: '正在预热烤箱…',
+  pin: 'PIN 码',
+  clearPin: '清除',
+  deleteLastDigit: '删除最后一位',
+  uploading: '上传中…',
+  fileTypeUnsupported: (type: string) => `这里不支持该文件类型（${type}）。`,
+  fileTooBig: (megabytes: number) => `文件超过 ${megabytes} MB。`,
+  filesSkipped: (skipped: number, total: number, reason: string) => `${total} 个中跳过了 ${skipped} 个：${reason}`,
+  emoji: {
+    use: (emoji: string) => `使用 ${emoji}`,
+    more: '更多表情',
+    pick: (what: string) => `选择${what}`,
+    loading: '表情加载中…',
+    searchPlaceholder: '搜索：奖杯、派、球…',
+    noMatch: (search: string) => `没有“${search}”相关的表情`,
+    tapToPick: '点一下表情即可选中。',
+  },
+  song: {
+    youtubeVideo: 'YouTube 视频',
+    audioDownloading: '正在从 YouTube 获取音频…',
+    audioReady: '音频已下载，将由派对服务器播放。',
+    audioFailed: (reason: string) => `${reason}在此之前，会用电视角落里的 YouTube 播放器播放。`,
+    uploadDifferent: '上传另一首歌',
+    upload: '上传歌曲',
+    formats: 'MP3、M4A、MP4、WAV 或 OGG。',
+    linkPlaceholder: '…或粘贴 YouTube 链接',
+    linkLabel: '歌曲的 YouTube 链接',
+    useLink: '使用链接',
+  },
+};

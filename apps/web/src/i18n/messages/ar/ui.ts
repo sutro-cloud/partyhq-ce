@@ -1,0 +1,35 @@
+import type { Catalog } from '../en/index.ts';
+
+export const ui: Catalog['ui'] = {
+  moreAbout: (label: string) => `المزيد عن ${label}`,
+  clearSearch: 'مسح البحث',
+  warmingUp: 'جارٍ تسخين الفرن…',
+  pin: 'الرمز السري',
+  clearPin: 'مسح',
+  deleteLastDigit: 'حذف آخر رقم',
+  uploading: 'جارٍ الرفع…',
+  fileTypeUnsupported: (type: string) => `نوع الملف هذا (${type}) غير مدعوم هنا.`,
+  fileTooBig: (megabytes: number) => `حجم هذا الملف يتجاوز ${megabytes} ميغابايت.`,
+  filesSkipped: (skipped: number, total: number, reason: string) => `تم تخطي ${skipped} من ${total}: ${reason}`,
+  emoji: {
+    use: (emoji: string) => `استخدام ${emoji}`,
+    more: 'المزيد من الرموز التعبيرية',
+    pick: (what: string) => `اختر: ${what}`,
+    loading: 'جارٍ تحميل الرموز التعبيرية…',
+    searchPlaceholder: 'ابحث: كأس، فطيرة، كرة…',
+    noMatch: (search: string) => `لا رمز تعبيري لـ “${search}”`,
+    tapToPick: 'اضغط على رمز تعبيري لاختياره.',
+  },
+  song: {
+    youtubeVideo: 'فيديو YouTube',
+    audioDownloading: 'جارٍ جلب الصوت من YouTube…',
+    audioReady: 'تم تنزيل الصوت: سيُشغَّل من خادم الحفلة.',
+    audioFailed: (reason: string) => `${reason} وإلى أن يعمل ذلك، ستُشغَّل الأغنية في مشغّل YouTube في ركن التلفاز.`,
+    uploadDifferent: 'ارفع أغنية أخرى',
+    upload: 'ارفع أغنية',
+    formats: 'MP3 أو M4A أو MP4 أو WAV أو OGG.',
+    linkPlaceholder: '…أو الصق رابط YouTube',
+    linkLabel: 'رابط YouTube للأغنية',
+    useLink: 'استخدام الرابط',
+  },
+};

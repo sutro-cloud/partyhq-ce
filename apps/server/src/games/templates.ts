@@ -26,7 +26,7 @@ export function loadGameTemplates(dir = TEMPLATES_DIR): GameTemplate[] {
 /** Lowercase with accents dropped, so "piñata" finds "pinata". */
 const fold = (text: string) => text.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
-/** Every filter must match, and every word of `q` must appear somewhere in the template. */
+/** Every filter must match, and every word of `q` must appear somewhere in the template, in any of its languages. */
 export function searchGameTemplates(templates: readonly GameTemplate[], query: GameTemplateQuery): GameTemplate[] {
   const words = fold(query.q ?? '')
     .split(/\s+/)
@@ -35,7 +35,8 @@ export function searchGameTemplates(templates: readonly GameTemplate[], query: G
     if (query.type && t.type !== query.type) return false;
     if (query.playMode && t.playMode !== query.playMode) return false;
     if (query.tag && !t.tags.includes(query.tag)) return false;
-    const text = fold([t.name, t.tagline, t.instructions, ...t.tags, ...t.words].join(' '));
+    const translated = Object.values(t.translations).flatMap((tr) => [tr.name, tr.instructions]);
+    const text = fold([t.name, t.instructions, ...translated, ...t.tags, ...t.words].join(' '));
     return words.every((word) => text.includes(word));
   });
 }

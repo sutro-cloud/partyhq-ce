@@ -1,4 +1,4 @@
-import { DEFAULT_SETTINGS, Settings, type Song } from '@playgiving/shared';
+import { DEFAULT_SETTINGS, Settings, SettingsTranslations, type Song } from '@playgiving/shared';
 import { z } from 'zod';
 import { type Db, kv } from '@playgiving/db';
 import { inArray } from 'drizzle-orm';
@@ -6,6 +6,8 @@ import { kvDelete, kvGet, kvSet } from '../db/kv.ts';
 import { uploadUrl, type AudioStatus } from '../db/mappers.ts';
 
 const KEY = 'settings';
+/** AI translations of the title, prize, and join message: written by the translator, never by the settings form. */
+const TRANSLATIONS_KEY = 'settingsTranslations';
 
 /** The songs Settings holds, each under its own kv key, outside the settings form's fields. */
 export type SongSlot = 'defaultMusic' | 'podiumMusic' | 'lobbyMusic' | 'tourMusic';
@@ -52,7 +54,8 @@ const { defaultMusic: _default, podiumMusic: _podium, lobbyMusic: _lobby, tourMu
 /** Settings without the songs: everything a server feature reads (the title, the reaction cooldown). */
 export function readSettings(db: Db, roomId: string): Plain {
   const stored = kvGet(db, roomId, KEY);
-  const merged = Settings.omit(NO_SONGS).safeParse({ ...PLAIN_DEFAULTS, ...(typeof stored === 'object' && stored ? stored : {}) });
+  const translations = SettingsTranslations.catch({}).parse(kvGet(db, roomId, TRANSLATIONS_KEY) ?? {});
+  const merged = Settings.omit(NO_SONGS).safeParse({ ...PLAIN_DEFAULTS, ...(typeof stored === 'object' && stored ? stored : {}), translations });
   return merged.success ? merged.data : PLAIN_DEFAULTS;
 }
 
@@ -62,6 +65,11 @@ export function getSettings(db: Db, roomId: string, audio: AudioStatus): Setting
   return { ...readSettings(db, roomId), ...songs };
 }
 
-export function saveSettings(db: Db, roomId: string, patch: Partial<Plain>): void {
-  kvSet(db, roomId, KEY, { ...readSettings(db, roomId), ...patch });
+export function saveSettings(db: Db, roomId: string, patch: Partial<Omit<Plain, 'translations'>>): void {
+  const { translations: _, ...current } = readSettings(db, roomId);
+  kvSet(db, roomId, KEY, { ...current, ...patch });
+}
+
+export function saveSettingsTranslations(db: Db, roomId: string, translations: SettingsTranslations): void {
+  kvSet(db, roomId, TRANSLATIONS_KEY, translations);
 }

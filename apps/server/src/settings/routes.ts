@@ -12,6 +12,8 @@ export function registerSettingsRoutes({ db, handle, realtime, uploads, songAudi
     realtime.changed(roomId, 'settings');
     // The event title is part of the public theme too, so screens before login show it.
     if (body.eventTitle !== undefined) realtime.changed(roomId, 'theme');
+    // Whether super celebrations are on is part of their own state too, which every phone and the remote read.
+    if (body.superCelebrations !== undefined) realtime.changed(roomId, 'superCelebrations');
     return current(roomId);
   });
 

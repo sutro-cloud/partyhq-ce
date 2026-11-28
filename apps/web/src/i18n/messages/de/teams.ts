@@ -1,0 +1,32 @@
+import type { Catalog } from '../en/index.ts';
+
+export const teams: Catalog['teams'] = {
+  needMoreTeams: (players: number, teams: number, max: number) => `Zum Mischen von ${players} Spielern braucht es mindestens ${teams} Teams: Ein Team hat höchstens ${max}.`,
+  shuffleConfirm: {
+    title: 'Teams mischen?',
+    body: 'Jeder Spieler kommt in ein zufälliges Team, und die Teams bleiben gleich groß. Die jetzigen Teams gehen verloren.',
+    confirm: 'Mischen',
+  },
+  title: 'Teams',
+  addTeam: 'Team',
+  shuffle: 'Fair mischen',
+  emptyTitle: 'Noch keine Teams',
+  emptyBody: 'Leg ein paar Teams an und zieh dann Spieler hinein oder misch sie durch.',
+  unassigned: 'Ohne Team',
+  dropHere: 'Spieler hier ablegen',
+  noTeam: 'Kein Team',
+  moveToTeam: (player) => `${player} in ein Team verschieben`,
+  editTeam: (team) => `${team} bearbeiten`,
+  editSheetTitle: 'Team bearbeiten',
+  newSheetTitle: 'Neues Team',
+  nameFallback: 'Teamname',
+  teamName: 'Teamname',
+  teamNamePlaceholder: 'Bratkartoffel-Bande',
+  color: 'Farbe',
+  colorSwatch: (hex) => `Farbe ${hex}`,
+  mascot: 'Maskottchen',
+  customMascot: 'Eigenes Maskottchen-Emoji',
+  saveTeam: 'Team speichern',
+  createTeam: 'Team anlegen',
+  deleteTeam: 'Team löschen',
+};

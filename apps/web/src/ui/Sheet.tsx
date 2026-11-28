@@ -2,6 +2,7 @@ import { X } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useEffect, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
+import { useT } from '../i18n/index.ts';
 import { Button } from './Button.tsx';
 
 export function Sheet({
@@ -15,6 +16,7 @@ export function Sheet({
   title: string;
   children: ReactNode;
 }) {
+  const t = useT();
   useEffect(() => {
     if (!open) return;
     const onKey = (event: KeyboardEvent) => {
@@ -44,7 +46,7 @@ export function Sheet({
           >
             <header className="flex items-center justify-between gap-3 px-5 pt-4 pb-2">
               <h2 className="text-2xl">{title}</h2>
-              <Button variant="plain" size="icon" onClick={onClose} aria-label="Close">
+              <Button variant="plain" size="icon" onClick={onClose} aria-label={t.common.close}>
                 <X className="size-6" strokeWidth={3} />
               </Button>
             </header>

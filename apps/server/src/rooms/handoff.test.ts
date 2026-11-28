@@ -63,7 +63,7 @@ describe('a room the admin service deleted', () => {
       .run();
     t.db
       .insert(games)
-      .values({ id: randomUUID(), roomId, name: 'G', tagline: '', instructions: '', durationSec: 60, scene: 'race', sortOrder: 0, musicYoutubeId: 'dQw4w9WgXcQ' })
+      .values({ id: randomUUID(), roomId, name: 'G', instructions: '', durationSec: 60, scene: 'race', sortOrder: 0, musicYoutubeId: 'dQw4w9WgXcQ' })
       .run();
     const token = createLaunchToken(t.db, playerId);
 

@@ -1,4 +1,4 @@
-import { CustomTheme, DEFAULT_SETTINGS, ThemeKind, type ThemeState } from '@playgiving/shared';
+import { CustomTheme, DEFAULT_SETTINGS, ThemeKind, type ThemeState, msg } from '@playgiving/shared';
 import sharp from 'sharp';
 import { z } from 'zod';
 import type { DrawLogo } from '../avatar/providers.ts';
@@ -104,7 +104,7 @@ export class ThemeService {
   }
 
   setActive(roomId: string, active: ThemeKind): ThemeState {
-    if (active === 'custom' && !this.custom(roomId).palette) throw new HttpError(409, 'Generate a custom theme first.');
+    if (active === 'custom' && !this.custom(roomId).palette) throw new HttpError(409, msg('customThemeFirst'));
     kvSet(this.deps.db, roomId, ACTIVE_KEY, { active });
     this.deps.realtime.changed(roomId, 'theme');
     return this.state(roomId);
@@ -118,11 +118,22 @@ export class ThemeService {
     }
   }
 
+  /** Forgets the custom theme and deletes its logo; a room wearing it goes back to Thanksgiving. Not while one is drawing. */
+  async clear(roomId: string): Promise<ThemeState> {
+    const current = this.custom(roomId);
+    if (current.status === 'generating') throw new HttpError(409, msg('themeAlreadyMaking'));
+    kvSet(this.deps.db, roomId, CUSTOM_KEY, EMPTY);
+    if (this.active(roomId) === 'custom') kvSet(this.deps.db, roomId, ACTIVE_KEY, { active: 'thanksgiving' });
+    await this.deps.uploads.remove(current.logoPath);
+    this.deps.realtime.changed(roomId, 'theme');
+    return this.state(roomId);
+  }
+
   generate(roomId: string, prompt: string): ThemeState['custom'] {
     const { drawLogo } = this.deps;
-    if (!drawLogo) throw new HttpError(409, 'No AI provider is set up. Add OPENAI_API_KEY or GEMINI_API_KEY to .env to make custom themes.');
+    if (!drawLogo) throw new HttpError(409, msg('noAiProviderForTheme'));
     const current = this.custom(roomId);
-    if (current.status === 'generating') throw new HttpError(409, 'A theme is already being made. Give it a minute.');
+    if (current.status === 'generating') throw new HttpError(409, msg('themeAlreadyMaking'));
     this.saveCustom(roomId, { ...current, prompt, status: 'generating', error: null });
     void this.run(roomId, prompt, drawLogo);
     return this.state(roomId).custom;
