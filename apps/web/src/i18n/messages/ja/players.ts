@@ -3,7 +3,7 @@ import type { Catalog } from '../en/index.ts';
 /** The host's Players page: the list, the add form, and the editor. */
 export const players: Catalog['players'] = {
   teamFull: '満員',
-  roomCount: (count: number, max: number) => `${max}人中${count}人`,
+  limit: (max: number) => `1つのルームに入れるのはホストを含めて最大${max}人です。`,
   searchLabel: 'プレイヤーを検索',
   searchPlaceholder: '名前・ユーザー名・チームで検索',
   noMatch: '一致するプレイヤーはいません',

@@ -1,7 +1,7 @@
 /** The host's Players page: the list, the add form, and the editor. */
 export const players = {
   teamFull: 'full',
-  roomCount: (count: number, max: number) => `${count} of ${max} players`,
+  limit: (max: number) => `A room holds up to ${max} players, the host included.`,
   searchLabel: 'Search players',
   searchPlaceholder: 'Search by name, username, or team',
   noMatch: 'No players match',

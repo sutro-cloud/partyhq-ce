@@ -2,7 +2,7 @@ import type { Catalog } from '../en/index.ts';
 
 export const players: Catalog['players'] = {
   teamFull: 'complète',
-  roomCount: (count: number, max: number) => `${count} joueurs sur ${max}`,
+  limit: (max: number) => `Une salle accueille jusqu’à ${max} joueurs, l’hôte compris.`,
   searchLabel: 'Rechercher des joueurs',
   searchPlaceholder: 'Nom, identifiant ou équipe',
   noMatch: 'Aucun joueur ne correspond',

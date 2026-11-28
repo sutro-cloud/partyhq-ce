@@ -1,5 +1,5 @@
 import { MAX_PLAYERS, MAX_TEAM_SIZE, type Player, type PlayerId, type Role, type Team, type TeamId } from '@playgiving/shared';
-import { Palette, Trash2, UserPlus } from 'lucide-react';
+import { Info, Palette, Trash2, UserPlus } from 'lucide-react';
 import { motion } from 'motion/react';
 import { useState, type FormEvent } from 'react';
 import { useApi, useAvatarStyle, useHealth, usePlayers, useTeams } from '../../api/queries.ts';
@@ -205,6 +205,7 @@ export function PlayersPage() {
   const [adding, setAdding] = useState(false);
   const [editingId, setEditingId] = useState<PlayerId | null>(null);
   const [query, setQuery] = useState('');
+  const [showLimit, setShowLimit] = useState(false);
   if (!players || !teams) return <Loading />;
   const editing = players.find((p) => p.id === editingId);
   const teamName = (player: (typeof players)[number]) => teams.find((x) => x.id === player.teamId)?.name;
@@ -213,15 +214,31 @@ export function PlayersPage() {
   return (
     <div className="flex flex-col gap-4">
       <div className="flex items-center justify-between gap-3">
-        <div className="flex items-baseline gap-2.5">
+        <div className="flex items-center gap-1.5">
           <SectionTitle className="text-4xl">{t.players.title}</SectionTitle>
-          <span className="font-display text-lg text-cream tabular-nums ink-outline-thin">{t.players.roomCount(players.length, MAX_PLAYERS)}</span>
+          <span className="font-display text-2xl text-cream tabular-nums ink-outline-thin">({players.length})</span>
+          {/* The room's limit waits behind a tap: it only matters to a host close to it. */}
+          <button
+            type="button"
+            aria-expanded={showLimit}
+            aria-controls="players-limit"
+            aria-label={t.ui.moreAbout(t.players.title)}
+            onClick={() => setShowLimit(!showLimit)}
+            className="flex size-10 items-center justify-center rounded-full text-cream ink-outline-thin"
+          >
+            <Info className="size-6" strokeWidth={2.75} />
+          </button>
         </div>
         <Button onClick={() => setAdding(true)} disabled={players.length >= MAX_PLAYERS}>
           <UserPlus className="size-5" strokeWidth={2.75} />
           {t.players.add}
         </Button>
       </div>
+      {showLimit && (
+        <p id="players-limit" className="-mt-2 ps-1 text-sm font-semibold text-cream ink-outline-thin">
+          {t.players.limit(MAX_PLAYERS)}
+        </p>
+      )}
       <StyleReference />
       {players.length > 0 && <SearchField value={query} onChange={setQuery} label={t.players.searchLabel} placeholder={t.players.searchPlaceholder} />}
       {players.length > 0 && shown.length === 0 && <Empty emoji="🔎" title={t.players.noMatch} />}

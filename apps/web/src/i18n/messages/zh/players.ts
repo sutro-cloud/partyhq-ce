@@ -2,7 +2,7 @@ import type { Catalog } from '../en/index.ts';
 
 export const players: Catalog['players'] = {
   teamFull: '已满',
-  roomCount: (count: number, max: number) => `${count}/${max} 名玩家`,
+  limit: (max: number) => `一个房间最多 ${max} 名玩家，主持人也算在内。`,
   searchLabel: '搜索玩家',
   searchPlaceholder: '按名字、用户名或队伍搜索',
   noMatch: '没有匹配的玩家',
