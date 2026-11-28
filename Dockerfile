@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1.7
-# One image runs both services: the game (apps/server, port 3000, the default command) and the
-# admin site (apps/admin-server, port 3100). Each serves its own built web app. Build from the
-# repository root: `docker build -t playgiving .` (deploy/homelab/compose.yaml does this for you).
+# One image, one service: the game server (apps/server, port 3000) serves the web app, the admin portal at
+# /admin, and the API. Build from the repository root: `docker build -t playgiving .`
+# (deploy/homelab/compose.yaml does this for you).
 ARG NODE_VERSION=22
 
 FROM node:${NODE_VERSION}-bookworm-slim AS base
@@ -30,5 +30,5 @@ USER node
 ENV NODE_ENV=production DATA_DIR=/data HOST=0.0.0.0
 VOLUME /data
 WORKDIR /app/apps/server
-EXPOSE 3000 3100
+EXPOSE 3000
 CMD ["./node_modules/.bin/tsx", "src/index.ts"]

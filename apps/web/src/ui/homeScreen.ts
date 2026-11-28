@@ -1,4 +1,4 @@
-import { homeScreenLook } from '@playgiving/shared';
+import { APP_NAME, homeScreenLook, PARTY_HQ_HOME_SCREEN } from '@playgiving/shared';
 import { useQuery } from '@tanstack/react-query';
 import { useEffect } from 'react';
 import { entityQueries, useMe } from '../api/queries.ts';
@@ -19,9 +19,11 @@ export function useHomeScreen(): void {
   const player = useMe().data?.id ?? '';
   useEffect(() => {
     if (!theme) return;
-    const { icons } = homeScreenLook(theme);
+    // Signed out, the app is Party HQ itself; signed in, it is the room.
+    const { icons } = player ? homeScreenLook(theme) : PARTY_HQ_HOME_SCREEN;
+    const title = player ? theme.title : APP_NAME;
     document.querySelector('link[rel="apple-touch-icon"]')?.setAttribute('href', icons.touch);
-    document.querySelector('meta[name="apple-mobile-web-app-title"]')?.setAttribute('content', theme.title);
-    document.querySelector('link[rel="manifest"]')?.setAttribute('href', `/api/app/manifest.webmanifest?v=${tag([icons.any, theme.title, player].join('\n'))}`);
+    document.querySelector('meta[name="apple-mobile-web-app-title"]')?.setAttribute('content', title);
+    document.querySelector('link[rel="manifest"]')?.setAttribute('href', `/api/app/manifest.webmanifest?v=${tag([icons.any, title, player].join('\n'))}`);
   }, [theme, player]);
 }

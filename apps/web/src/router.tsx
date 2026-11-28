@@ -1,9 +1,9 @@
 import { useEffect } from 'react';
 import { Navigate, Outlet, ScrollRestoration, createBrowserRouter, useLocation } from 'react-router';
 import { connectLive, disconnectLive } from './api/live.ts';
-import { useMe } from './api/queries.ts';
+import { useHealth, useMe } from './api/queries.ts';
 import { useLanguageSync, useT } from './i18n/index.ts';
-import { AdminLayout } from './pages/admin/AdminLayout.tsx';
+import { AdminLayout } from './pages/host/AdminLayout.tsx';
 import { CelebratePage } from './pages/Celebrate.tsx';
 import { GameDetailPage, GamesPage } from './pages/Games.tsx';
 import { HomePage } from './pages/Home.tsx';
@@ -25,6 +25,8 @@ function Root() {
   const look = useThemeLook();
   useApplyTheme(look);
   useHomeScreen();
+  // A fresh install has no admin yet: the setup wizard comes before anything else.
+  if (useHealth().data?.needsSetup) return <Navigate to="/admin" replace />;
   return (
     <>
       <Backdrop look={look} />
@@ -66,12 +68,14 @@ function AdminOnly() {
   return me.data?.role === 'admin' ? <AdminLayout /> : <Navigate to="/" replace />;
 }
 
-type AdminPages = typeof import('./pages/admin/index.ts');
+type AdminPages = typeof import('./pages/host/index.ts');
 
 /** Host pages (and their drag-and-drop code) are one chunk that guests' phones never download. */
-const adminPage = (name: keyof AdminPages) => async () => ({ Component: (await import('./pages/admin/index.ts'))[name] });
+const adminPage = (name: keyof AdminPages) => async () => ({ Component: (await import('./pages/host/index.ts'))[name] });
 
 export const router = createBrowserRouter([
+  // The admin portal is its own chunk, outside the game's session, theme, and cache.
+  { path: '/admin/*', lazy: async () => ({ Component: (await import('./pages/portal/Portal.tsx')).Portal }), hydrateFallbackElement: <Loading /> },
   {
     element: <Root />,
     hydrateFallbackElement: <Loading />,
@@ -91,7 +95,7 @@ export const router = createBrowserRouter([
               { path: '/leaderboard', element: <LeaderboardPage /> },
               { path: '/celebrate', element: <CelebratePage /> },
               {
-                path: '/admin',
+                path: '/host',
                 element: <AdminOnly />,
                 children: [
                   { index: true, lazy: adminPage('RemotePage') },

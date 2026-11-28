@@ -16,9 +16,10 @@ export const login: Catalog['login'] = {
   checking: '確認中…',
   letsPlay: 'さあ、遊ぼう！',
   sameName: (name, username) => `${name}（${username}）`,
+  adminPortal: 'パーティを開く方はこちら：管理ポータルを開く',
   launch: {
     opening: 'ルームを開いています…',
-    missingPass: 'このリンクにはパスがありません。管理サイトからもう一度ルームを開いてください。',
+    missingPass: 'このリンクにはパスがありません。管理ポータルからもう一度ルームを開いてください。',
     useLoginInstead: 'PINでログインする',
   },
 };

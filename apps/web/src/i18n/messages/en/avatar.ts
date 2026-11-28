@@ -16,7 +16,7 @@ export const avatar = {
   drawingAvatar: 'Drawing the avatar…',
   redraw: 'Redraw avatar with AI',
   generate: 'Generate avatar with AI',
-  aiOffHost: 'AI avatars are off. Add OPENAI_API_KEY or GEMINI_API_KEY to .env and restart the server. You can still upload a finished avatar below.',
+  aiOffHost: 'AI avatars are off: this room has no OpenAI key in the admin portal. You can still upload a finished avatar below.',
   aiOffPlayer: 'The AI artist is off tonight. You can still upload a picture to use as your character below.',
   needPhotoHost: 'Upload a photo first, then the AI can cartoon it.',
   needPhotoPlayer: 'Snap a selfie first, then the AI turns you into a cartoon.',

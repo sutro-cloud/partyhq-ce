@@ -65,9 +65,10 @@ export function getSettings(db: Db, roomId: string, audio: AudioStatus): Setting
   return { ...readSettings(db, roomId), ...songs };
 }
 
+/** Saves everything but the Wi-Fi, which is sealed under its own key (`wifi.ts`) and never stored here. */
 export function saveSettings(db: Db, roomId: string, patch: Partial<Omit<Plain, 'translations'>>): void {
-  const { translations: _, ...current } = readSettings(db, roomId);
-  kvSet(db, roomId, KEY, { ...current, ...patch });
+  const { translations: _, wifiName: _name, wifiPassword: _password, ...current } = { ...readSettings(db, roomId), ...patch };
+  kvSet(db, roomId, KEY, current);
 }
 
 export function saveSettingsTranslations(db: Db, roomId: string, translations: SettingsTranslations): void {

@@ -75,7 +75,7 @@ export async function prepareLogo(bytes: Buffer) {
  * and switches the party to it when it is ready.
  */
 export class ThemeService {
-  constructor(private readonly deps: { db: Db; uploads: Uploads; realtime: Realtime; drawLogo: DrawLogo | null }) {}
+  constructor(private readonly deps: { db: Db; uploads: Uploads; realtime: Realtime; drawLogoFor: (roomId: string) => DrawLogo | null }) {}
 
   private active(roomId: string): ThemeKind {
     const parsed = ThemeKind.safeParse((kvGet(this.deps.db, roomId, ACTIVE_KEY) as { active?: unknown } | null)?.active);
@@ -130,7 +130,7 @@ export class ThemeService {
   }
 
   generate(roomId: string, prompt: string): ThemeState['custom'] {
-    const { drawLogo } = this.deps;
+    const drawLogo = this.deps.drawLogoFor(roomId);
     if (!drawLogo) throw new HttpError(409, msg('noAiProviderForTheme'));
     const current = this.custom(roomId);
     if (current.status === 'generating') throw new HttpError(409, msg('themeAlreadyMaking'));

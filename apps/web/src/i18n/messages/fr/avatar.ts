@@ -16,7 +16,7 @@ export const avatar: Catalog['avatar'] = {
   drawingAvatar: 'Dessin de l’avatar…',
   redraw: 'Redessiner l’avatar avec l’IA',
   generate: 'Générer l’avatar avec l’IA',
-  aiOffHost: 'Les avatars IA sont désactivés. Ajoute OPENAI_API_KEY ou GEMINI_API_KEY dans .env et redémarre le serveur. Tu peux toujours envoyer un avatar terminé ci-dessous.',
+  aiOffHost: 'Les avatars IA sont désactivés : cette salle n’a pas de clé OpenAI dans le portail d’administration. Tu peux toujours envoyer un avatar terminé ci-dessous.',
   aiOffPlayer: 'L’artiste IA est en congé ce soir. Tu peux toujours envoyer une image à utiliser comme personnage ci-dessous.',
   needPhotoHost: 'Envoie d’abord une photo, l’IA pourra ensuite la transformer en dessin animé.',
   needPhotoPlayer: 'Prends d’abord un selfie, l’IA te transformera ensuite en personnage de dessin animé.',

@@ -15,7 +15,7 @@ function collectUploads(value: unknown, into: Set<string>): void {
 }
 
 /**
- * Finishes deleting the rooms the admin service marked deleted: their uploads first, then their
+ * Finishes deleting the rooms the admin portal marked deleted: their uploads first, then their
  * rows (everything else cascades). Files go first so a crash midway is simply redone next time.
  * Returns the ids of the rooms it removed.
  */

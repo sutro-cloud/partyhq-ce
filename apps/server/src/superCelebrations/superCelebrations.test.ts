@@ -305,7 +305,7 @@ describe('super celebrations', { timeout: 20_000 }, () => {
     const quiet = () => {};
     const realtime: Realtime = { changed: quiet, changedEverywhere: quiet, live: quiet, reaction: quiet, closeRoom: quiet, close: async () => {} };
     const uploads = new Uploads(`${t.config.dataDir}/uploads`);
-    new SuperCelebrationService({ db: t.db, uploads, realtime, maker: restarted.maker, concurrency: 1, gameOnTv: () => false }).resume();
+    new SuperCelebrationService({ db: t.db, uploads, realtime, makerFor: () => restarted.maker, concurrency: 1, gameOnTv: () => false }).resume();
     expect(restarted.pending.has('operations/1')).toBe(true);
     expect(restarted.requests).toHaveLength(0);
     expect(t.db.select().from(superCelebrations).where(eq(superCelebrations.id, bobRow!.id)).get()!.status).toBe('queued');

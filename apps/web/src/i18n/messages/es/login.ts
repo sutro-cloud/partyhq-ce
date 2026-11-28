@@ -18,9 +18,10 @@ export const login: Catalog['login'] = {
   letsPlay: '¡A jugar!',
   /** Two guests with the same name are told apart by their usernames. */
   sameName: (name: string, username: string) => `${name} (${username})`,
+  adminPortal: '¿Organizas una fiesta? Abre el portal de administración',
   launch: {
     opening: 'Abriendo tu sala…',
-    missingPass: 'A este enlace le falta su pase. Abre la sala de nuevo desde el sitio de administración.',
+    missingPass: 'A este enlace le falta su pase. Abre la sala de nuevo desde el portal de administración.',
     useLoginInstead: 'Iniciar sesión con un PIN',
   },
 };

@@ -5,7 +5,8 @@ import path from 'node:path';
 import { buildPath, buildQuery, type PathParams, type RouteBody, type RouteDef } from '@playgiving/shared';
 import { and, eq } from 'drizzle-orm';
 import { buildApp } from './app.ts';
-import type { AvatarProvider, DrawLogo } from './avatar/providers.ts';
+import type { DrawLogo, GenerateAvatar } from './avatar/providers.ts';
+import type { MakeAi } from './ai.ts';
 import type { DownloadVideo } from './games/downloads.ts';
 import type { DownloadAudio } from './media/songAudio.ts';
 import type { Speak } from './media/speech.ts';
@@ -28,13 +29,15 @@ const [TEST_ROOM, TEST_HOST, TEST_PIN] = ['rc2026', 'host', '1234'];
 
 export async function startTestApp(
   options: {
-    avatarProvider?: AvatarProvider | null;
+    generateAvatar?: GenerateAvatar | null;
     drawLogo?: DrawLogo | null;
     downloadVideo?: DownloadVideo | null;
     downloadAudio?: DownloadAudio | null;
     speak?: Speak | null;
     makeVideo?: VideoMaker | null;
     translate?: Translate | null;
+    /** Replaces the fakes above, for tests about which keys turn which features on. */
+    makeAi?: MakeAi;
     env?: Record<string, string>;
   } = {},
 ) {
@@ -44,13 +47,19 @@ export async function startTestApp(
   const app = await buildApp({
     config,
     db,
-    avatarProvider: options.avatarProvider ?? null,
-    drawLogo: options.drawLogo ?? null,
+    // Every room gets the fakes, whatever its owner's keys: the tests of each feature don't need an account.
+    makeAi:
+      options.makeAi ??
+      (() => ({
+        generateAvatar: options.generateAvatar ?? null,
+        drawLogo: options.drawLogo ?? null,
+        speaker: options.speak ? { voice: 'test/voice', speak: options.speak } : null,
+        voice: 'test/voice',
+        translate: options.translate ?? null,
+        makeVideo: options.makeVideo ?? null,
+      })),
     downloadVideo: options.downloadVideo ?? null,
     downloadAudio: options.downloadAudio ?? null,
-    speak: options.speak ?? null,
-    makeVideo: options.makeVideo ?? null,
-    translate: options.translate ?? null,
     webDist: null,
     logger: false,
   });
@@ -118,3 +127,6 @@ export async function startTestApp(
 export type TestApp = Awaited<ReturnType<typeof startTestApp>>;
 
 export const file = (name: string, type: string, content: string | Uint8Array = 'data') => new File([content], name, { type });
+
+/** A server with no AI anywhere, for tests that build a second app on the same database. */
+export const noAi: MakeAi = () => ({ generateAvatar: null, drawLogo: null, speaker: null, voice: 'test/voice', translate: null, makeVideo: null });

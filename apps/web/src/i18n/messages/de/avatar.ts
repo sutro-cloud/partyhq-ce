@@ -16,7 +16,7 @@ export const avatar: Catalog['avatar'] = {
   drawingAvatar: 'Avatar wird gezeichnet…',
   redraw: 'Avatar mit KI neu zeichnen',
   generate: 'Avatar mit KI erstellen',
-  aiOffHost: 'KI-Avatare sind aus. Trag OPENAI_API_KEY oder GEMINI_API_KEY in die .env ein und starte den Server neu. Unten kannst du trotzdem einen fertigen Avatar hochladen.',
+  aiOffHost: 'KI-Avatare sind aus: Dieser Raum hat im Admin-Portal keinen OpenAI-Schlüssel. Unten kannst du trotzdem einen fertigen Avatar hochladen.',
   aiOffPlayer: 'Der KI-Künstler hat heute Abend frei. Unten kannst du trotzdem ein Bild als deine Figur hochladen.',
   needPhotoHost: 'Lade zuerst ein Foto hoch, dann kann die KI einen Cartoon daraus machen.',
   needPhotoPlayer: 'Mach zuerst ein Selfie, dann macht die KI einen Cartoon aus dir.',

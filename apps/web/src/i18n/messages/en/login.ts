@@ -16,9 +16,11 @@ export const login = {
   letsPlay: "Let's play!",
   /** Two guests with the same name are told apart by their usernames. */
   sameName: (name: string, username: string) => `${name} (${username})`,
+  /** Under the login form: where hosts make and manage their rooms. */
+  adminPortal: 'Hosting a party? Open the admin portal',
   launch: {
     opening: 'Opening your room…',
-    missingPass: 'This link is missing its pass. Open the room again from the admin site.',
+    missingPass: 'This link is missing its pass. Open the room again from the admin portal.',
     useLoginInstead: 'Log in with a PIN instead',
   },
 };

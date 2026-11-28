@@ -2,14 +2,11 @@ import { existsSync } from 'node:fs';
 import { networkInterfaces } from 'node:os';
 import path from 'node:path';
 import { buildApp } from './app.ts';
-import { createAvatarProvider, createLogoDrawer } from './avatar/providers.ts';
 import { findYtDlp, ytDlpDownloader } from './games/downloads.ts';
 import { ytDlpAudioDownloader } from './media/songAudio.ts';
-import { openAiTranslator } from './translation/translator.ts';
-import { openAiSpeaker } from './media/speech.ts';
-import { omniMaker } from './superCelebrations/omni.ts';
 import { loadConfig, REPO_ROOT, type Config } from './config.ts';
 import { openDb } from '@playgiving/db';
+import { accountCount } from './portal/accounts.ts';
 
 function lanUrls(port: number): string[] {
   return Object.values(networkInterfaces())
@@ -21,23 +18,20 @@ function lanUrls(port: number): string[] {
 type WebMode = 'served' | 'missing' | 'vite';
 
 function printBanner(config: Config, web: WebMode): void {
-  const lines = ['', web === 'vite' ? `PlayGiving API is running on port ${config.port}.` : 'PlayGiving is running.'];
+  const lines = ['', web === 'vite' ? `Party HQ API is running on port ${config.port}.` : 'Party HQ is running.'];
   if (web === 'vite') {
     lines.push('  Dev mode: open the web app at the Vite address in the "web" pane (port 5173 unless it was busy).');
   } else {
-    // Behind Docker or a proxy, the address people use is PLAY_URL, not this machine's own.
-    const published = process.env.PLAY_URL?.trim();
-    const urls = published ? [published] : config.host === '0.0.0.0' || config.host === '::' ? lanUrls(config.port) : [`http://${config.host}:${config.port}`];
+    // Behind Docker or a proxy, the address people use is CUSTOM_DOMAIN, not this machine's own.
+    const urls = config.customDomain ? [config.customDomain] : config.host === '0.0.0.0' || config.host === '::' ? lanUrls(config.port) : [`http://${config.host}:${config.port}`];
     lines.push('  Open on phones and the TV:', ...urls.map((url) => `    ${url}`), `  On this computer: http://localhost:${config.port}`);
   }
+  const portal = `${web === 'vite' ? 'the Vite address' : (config.customDomain ?? `http://localhost:${config.port}`)}/admin`;
   lines.push(
-    config.avatar.provider ? `  AI avatars: ${config.avatar.provider}` : '  AI avatars: off (add OPENAI_API_KEY or GEMINI_API_KEY to .env, or upload avatar images by hand)',
+    accountCount(db) === 0 ? `  First time here: open ${portal} to make the admin account and add the AI keys.` : `  Admin portal (rooms, AI keys): ${portal}`,
   );
-  lines.push(
-    config.video.apiKey
-      ? `  Super celebrations: ${config.video.model}, ${config.video.concurrency} at a time`
-      : '  Super celebrations: off (add GEMINI_API_KEY, a Google AI Studio key, to .env)',
-  );
+  const stale = ['OPENAI_API_KEY', 'GEMINI_API_KEY'].filter((key) => process.env[key]?.trim());
+  if (stale.length) lines.push(`  ${stale.join(' and ')} in .env ${stale.length > 1 ? 'are' : 'is'} no longer read: add the keys in the admin portal, under AI keys.`);
   lines.push(ytDlp ? '  Instagram videos: downloaded so the remote can control them' : '  Instagram videos: embedded only (run "just bootstrap" to install yt-dlp)');
   if (web === 'missing') lines.push('  The web app is not built. Run "just start", or "just dev" and open the Vite address.');
   console.log(lines.join('\n'));
@@ -51,13 +45,8 @@ const ytDlp = findYtDlp();
 const app = await buildApp({
   config,
   db,
-  avatarProvider: createAvatarProvider(config),
-  drawLogo: createLogoDrawer(config),
   downloadVideo: ytDlp ? ytDlpDownloader(ytDlp) : null,
   downloadAudio: ytDlp ? ytDlpAudioDownloader(ytDlp) : null,
-  speak: config.speech.apiKey ? openAiSpeaker({ ...config.speech, apiKey: config.speech.apiKey }) : null,
-  makeVideo: config.video.apiKey ? omniMaker({ apiKey: config.video.apiKey, model: config.video.model }) : null,
-  translate: config.translation.apiKey ? openAiTranslator({ apiKey: config.translation.apiKey, model: config.translation.model }) : null,
   webDist: production ? undefined : null,
 });
 

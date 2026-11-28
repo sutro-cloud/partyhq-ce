@@ -9,7 +9,7 @@ import { pathToFileURL } from 'node:url';
 
 const ROOT = path.resolve(process.argv[2] ?? path.join(import.meta.dirname, '..'));
 const MESSAGES = path.join(ROOT, 'src/i18n/messages');
-const SAME_EVERYWHERE = /^(PlayGiving|YouTube|Instagram|OpenAI|Google|Gemini|Wi-?Fi|QR|OK|LOL|TV|PIN|URL|GIF|MP3|M4A|MP4|WAV|OGG|#rrggbb|[\p{Emoji}\s\d#:.,!?…·•()+\-–—/%]*)$/iu;
+const SAME_EVERYWHERE = /^(Party HQ|YouTube|Instagram|OpenAI|Google|Gemini|Wi-?Fi|QR|OK|LOL|TV|PIN|URL|GIF|MP3|M4A|MP4|WAV|OGG|#rrggbb|[\p{Emoji}\s\d#:.,!?…·•()+\-–—/%]*)$/iu;
 const SAMPLES: unknown[][] = [[3, 3, 3], ['Ana', 'Ben', 'Cy'], [['Ana', 'Ben'], 3, 3], [{ name: 'Ana', count: 3 }]];
 
 type Tree = { [key: string]: Tree | string | ((...args: unknown[]) => unknown) };

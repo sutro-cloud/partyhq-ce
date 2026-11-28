@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { AiFeatures } from './ai.ts';
 import { GameId, PlayerId, TeamId } from './ids.ts';
 import { GameTranslations, TranslationStatus } from './i18n/content.ts';
 import { Language } from './i18n/languages.ts';
@@ -48,7 +49,7 @@ export type LoginChoices = z.infer<typeof LoginChoices>;
 export const ChangePinBody = z.object({ currentPin: Pin, newPin: Pin });
 /** The player's own language; null follows the room's. */
 export const SetMyLanguageBody = z.object({ language: Language.nullable() });
-/** The single-use pass the admin service puts in an "Open room" link. */
+/** The single-use pass the admin portal puts in an "Open room" link. */
 export const LaunchBody = z.object({ token: z.string().min(20).max(200) });
 
 export const CreatePlayerBody = z.object({
@@ -186,7 +187,8 @@ export const ApiError = z.object({ error: z.string() });
 export const MeResponse = z.object({ player: Player });
 /** The room this session belongs to, by the name people type at login. */
 export const RoomInfo = z.object({ name: z.string() });
-export const Health = z.object({ ok: z.literal(true), aiAvatars: z.enum(['openai', 'gemini']).nullable(), aiVideos: z.boolean() });
+/** `ai` is what the caller's room can do with its owner's keys (nothing before login); `needsSetup` sends a fresh install to the setup wizard. */
+export const Health = z.object({ ok: z.literal(true), ai: AiFeatures, needsSetup: z.boolean() });
 
 type Method = 'GET' | 'POST' | 'PATCH' | 'PUT' | 'DELETE';
 export type RouteAuth = 'public' | 'user' | 'admin';
@@ -214,7 +216,7 @@ export const routes = {
 
   loginChoices: route({ method: 'GET', path: '/api/auth/login-choices', auth: 'public', query: LoginChoicesQuery, response: LoginChoices }),
   login: route({ method: 'POST', path: '/api/auth/login', auth: 'public', body: LoginBody, response: MeResponse }),
-  /** Signs in as a room's host with a pass from the admin service's "Open room" link. */
+  /** Signs in as a room's host with a pass from the admin portal's "Open room" link. */
   launch: route({ method: 'POST', path: '/api/auth/launch', auth: 'public', body: LaunchBody, response: MeResponse }),
   logout: route({ method: 'POST', path: '/api/auth/logout', auth: 'user', response: Ok }),
   changePin: route({ method: 'POST', path: '/api/auth/pin', auth: 'user', body: ChangePinBody, response: Ok }),

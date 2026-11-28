@@ -14,7 +14,7 @@ const TABS: Tab[] = [
   { to: '/games', label: 'games', icon: Gamepad2 }, // i18n-ignore: a catalog key
   { to: '/leaderboard', label: 'scores', icon: Trophy }, // i18n-ignore: a catalog key
 ];
-const HOST_TAB: Tab = { to: '/admin', label: 'host', icon: Crown }; // i18n-ignore: a catalog key
+const HOST_TAB: Tab = { to: '/host', label: 'host', icon: Crown }; // i18n-ignore: a catalog key
 
 export function PhoneShell() {
   const t = useT();

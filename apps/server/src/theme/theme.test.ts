@@ -61,10 +61,10 @@ describe('/api/theme', () => {
     apps.push(t);
     const cookie = t.hostCookie();
 
-    expect((await t.call(routes.getTheme, { cookie })).body).toMatchObject({ active: 'thanksgiving', custom: { status: 'idle', palette: null, logoUrl: null }, title: 'The Hunger Games' });
+    expect((await t.call(routes.getTheme, { cookie })).body).toMatchObject({ active: 'thanksgiving', custom: { status: 'idle', palette: null, logoUrl: null }, title: 'Party HQ' });
     await t.call(routes.updateSettings, { cookie, body: { eventTitle: 'Turkey Bowl 2026' } });
     expect((await t.call(routes.getTheme, { cookie })).body.title).toBe('Turkey Bowl 2026');
-    expect((await t.call(routes.getTheme)).body).toMatchObject({ active: 'thanksgiving', title: 'The Hunger Games' });
+    expect((await t.call(routes.getTheme)).body).toMatchObject({ active: 'thanksgiving', title: 'Party HQ' });
     expect((await t.call(routes.setTheme, { cookie, body: { active: 'custom' } })).status).toBe(409);
     expect((await t.call(routes.setTheme, { cookie, body: { active: 'xmas' } })).body.active).toBe('xmas');
 
@@ -110,7 +110,7 @@ describe('/api/theme', () => {
     apps.push(t);
     const cookie = t.hostCookie();
     const signedOut = (await t.call(routes.getAppManifest)).body;
-    expect(signedOut).toMatchObject({ id: '/', name: 'The Hunger Games', icons: [{ src: '/icon-512.png', purpose: 'any' }, { src: '/icon-maskable-512.png', purpose: 'maskable' }] });
+    expect(signedOut).toMatchObject({ id: '/', name: 'Party HQ', icons: [{ src: '/icons/party-hq-512.png', purpose: 'any' }, { src: '/icons/party-hq-maskable-512.png', purpose: 'maskable' }] });
 
     await t.call(routes.updateSettings, { cookie, body: { eventTitle: 'Turkey Bowl' } });
     await t.call(routes.setTheme, { cookie, body: { active: 'xmas' } });
@@ -161,6 +161,6 @@ describe('/api/theme', () => {
     apps.push(t);
     const res = await t.call(routes.generateTheme, { cookie: t.hostCookie(), body: { prompt: 'Pirates' } });
     expect(res.status).toBe(409);
-    expect(res.body.error).toMatch(/OPENAI_API_KEY/);
+    expect(res.body.error).toMatch(/OpenAI key in the admin portal/);
   });
 });

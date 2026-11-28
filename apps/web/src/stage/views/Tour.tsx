@@ -452,7 +452,7 @@ function ReactionPop({ guest, color, kind, text }: { guest: Player; color: strin
 function TvTour({ show }: { show: Show }) {
   const { t, language } = useI18n();
   const [guest] = useState(() => pickGuest(show.players));
-  const videos = useHealth().data?.aiVideos === true;
+  const videos = useHealth().data?.ai.videos === true;
   const scale = usePhoneScale();
   const frameRef = useRef<HTMLIFrameElement>(null);
   const [ready, setReady] = useState(false);

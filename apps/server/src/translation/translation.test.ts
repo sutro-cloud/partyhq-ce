@@ -33,7 +33,7 @@ describe('translations of the host text', () => {
     const game = (await t.call(routes.createGame, { cookie, body: { name: 'Charades', instructions: 'Act it out!', type: 'guess', words: ['Turkey'] } })).body;
     saveSettings(t.db, t.roomId, { language: 'en', translationLanguages: ['es', 'fr'], eventTitle: 'Feast Games', prizeText: 'A pie' });
     const { translate, calls } = fake();
-    const service = new TranslationService({ db: t.db, realtime: quiet, translate });
+    const service = new TranslationService({ db: t.db, realtime: quiet, translatorFor: () => translate });
 
     expect(service.pending(t.roomId)).toBe(2 * 2);
     await service.run(t.roomId);
@@ -55,7 +55,7 @@ describe('translations of the host text', () => {
   it('retranslates only what changed, and everything when the room language changes', async () => {
     const game = (await t.call(routes.createGame, { cookie, body: { name: 'Relay', instructions: 'Run!' } })).body;
     const { translate, calls } = fake();
-    const service = new TranslationService({ db: t.db, realtime: quiet, translate });
+    const service = new TranslationService({ db: t.db, realtime: quiet, translatorFor: () => translate });
     await service.run(t.roomId);
     await t.call(routes.updateGame, { cookie, params: { id: game.id }, body: { instructions: 'Run fast!' } });
     calls.length = 0;
@@ -84,7 +84,7 @@ describe('translations of the host text', () => {
       }
       return tag(request);
     };
-    const service = new TranslationService({ db: t.db, realtime: quiet, translate });
+    const service = new TranslationService({ db: t.db, realtime: quiet, translatorFor: () => translate });
     await service.run(t.roomId);
     // The run that saw the edit threw its result away; the next one translates the new text.
     expect(row(game.id).translations.es?.instructions ?? null).not.toBe('[es] Toss it');
@@ -98,7 +98,7 @@ describe('translations of the host text', () => {
     let fail = true;
     const { translate: tag } = fake();
     const translate: Translate = async (request) => (fail ? { es: { name: 'Limbo' } } : tag(request));
-    const service = new TranslationService({ db: t.db, realtime: quiet, translate });
+    const service = new TranslationService({ db: t.db, realtime: quiet, translatorFor: () => translate });
     await service.run(t.roomId);
     expect(service.status(t.roomId)).toMatchObject({ available: true, error: 'The translation came back incomplete.' });
     expect(service.pending(t.roomId)).toBeGreaterThan(0);
@@ -111,7 +111,7 @@ describe('translations of the host text', () => {
     saveSettings(t.db, t.roomId, { language: 'en', translationLanguages: ['es', 'fr'] });
     const game = (await t.call(routes.createGame, { cookie, body: { name: 'Sack Race', instructions: 'Hop!' } })).body;
     const { translate, calls } = fake();
-    const service = new TranslationService({ db: t.db, realtime: quiet, translate });
+    const service = new TranslationService({ db: t.db, realtime: quiet, translatorFor: () => translate });
     await service.run(t.roomId);
     expect(row(game.id).translations.es).toMatchObject({ name: '[es] Sack Race' });
 
@@ -135,7 +135,7 @@ describe('translations of the host text', () => {
   });
 
   it('does nothing without a translator', () => {
-    const service = new TranslationService({ db: t.db, realtime: quiet, translate: null });
+    const service = new TranslationService({ db: t.db, realtime: quiet, translatorFor: () => null });
     service.schedule(t.roomId);
     expect(service.status(t.roomId)).toMatchObject({ available: false, running: false });
   });

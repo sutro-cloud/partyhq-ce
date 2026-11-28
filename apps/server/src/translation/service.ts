@@ -16,8 +16,8 @@ import { translateFields, type Translate, type Translated } from './translator.t
 type Deps = {
   db: Db;
   realtime: Realtime;
-  /** Null without an OpenAI key: then nothing is translated and phones show the host's text. */
-  translate: Translate | null;
+  /** The room's translator, from its owner's OpenAI key; null leaves its text untranslated, so phones show the host's. */
+  translatorFor: (roomId: string) => Translate | null;
   /** How long after an edit the room is translated, so a burst of edits is one round of calls. */
   delayMs?: number;
 };
@@ -37,13 +37,13 @@ export class TranslationService {
 
   constructor(private readonly deps: Deps) {}
 
-  get available(): boolean {
-    return this.deps.translate !== null;
+  available(roomId: string): boolean {
+    return this.deps.translatorFor(roomId) !== null;
   }
 
   /** Translates the room soon: call after anything that can change what needs translating. */
   schedule(roomId: string): void {
-    if (!this.available) return;
+    if (!this.available(roomId)) return;
     clearTimeout(this.timers.get(roomId));
     this.timers.set(
       roomId,
@@ -79,7 +79,7 @@ export class TranslationService {
 
   status(roomId: string): TranslationStatus {
     const { pending, total } = this.count(roomId);
-    return { available: this.available, pending, total, running: this.running.has(roomId) || this.timers.has(roomId), error: this.errors.get(roomId) ?? null };
+    return { available: this.available(roomId), pending, total, running: this.running.has(roomId) || this.timers.has(roomId), error: this.errors.get(roomId) ?? null };
   }
 
   /** Picks up every room left with stale translations, after a restart. */
@@ -112,7 +112,8 @@ export class TranslationService {
     const { db, realtime } = this.deps;
     const { language, translationLanguages, translations, ...settings } = readSettings(db, roomId);
     const targets = translationLanguages.filter((l) => l !== language);
-    if (targets.length === 0) {
+    const translator = this.deps.translatorFor(roomId);
+    if (targets.length === 0 || !translator) {
       this.errors.delete(roomId);
       return;
     }
@@ -124,7 +125,7 @@ export class TranslationService {
       if (stale.length === 0) continue;
       const fields = pick(item, GAME_TRANSLATED_FIELDS);
       const source = contentFingerprint(language, Object.values(fields));
-      const translated = await this.translate(language, stale, fields, [...row.words, ...row.decoys]).catch((error: unknown) => ((failure = String(error instanceof Error ? error.message : error)), null));
+      const translated = await this.translate(translator, language, stale, fields, [...row.words, ...row.decoys]).catch((error: unknown) => ((failure = String(error instanceof Error ? error.message : error)), null));
       if (!translated) continue;
       // The host may have edited the game while it was being translated: then this translation is already stale.
       const fresh = db.select().from(games).where(and(eq(games.id, row.id), eq(games.roomId, roomId))).get();
@@ -141,7 +142,7 @@ export class TranslationService {
     if (staleSettings.length > 0) {
       const fields = pick(settings, SETTINGS_TRANSLATED_FIELDS);
       const source = contentFingerprint(language, Object.values(fields));
-      const translated = await this.translate(language, staleSettings, fields).catch((error: unknown) => ((failure = String(error instanceof Error ? error.message : error)), null));
+      const translated = await this.translate(translator, language, staleSettings, fields).catch((error: unknown) => ((failure = String(error instanceof Error ? error.message : error)), null));
       const fresh = readSettings(db, roomId);
       if (translated && contentFingerprint(language, Object.values(pick(fresh, SETTINGS_TRANSLATED_FIELDS))) === source) {
         const merged = { ...fresh.translations };
@@ -155,7 +156,7 @@ export class TranslationService {
     else this.errors.delete(roomId);
   }
 
-  private translate<F extends string>(from: Language, to: readonly Language[], fields: Record<F, string>, keep: readonly string[] = []): Promise<Translated> {
-    return translateFields(this.deps.translate!, from, to, fields, keep) as Promise<Translated>;
+  private translate<F extends string>(translator: Translate, from: Language, to: readonly Language[], fields: Record<F, string>, keep: readonly string[] = []): Promise<Translated> {
+    return translateFields(translator, from, to, fields, keep) as Promise<Translated>;
   }
 }

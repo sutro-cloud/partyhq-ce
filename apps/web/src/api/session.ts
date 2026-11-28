@@ -26,7 +26,7 @@ export async function login(room: string, username: string, pin: string): Promis
   return player;
 }
 
-/** Spends a pass from the admin service's "Open room" link and signs in as that room's host. */
+/** Spends a pass from the admin portal's "Open room" link and signs in as that room's host. */
 export async function launch(token: string): Promise<Player> {
   const { player } = await call(routes.launch, { body: { token } });
   queryClient.setQueryData(meQuery.queryKey, player);

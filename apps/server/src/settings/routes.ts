@@ -2,13 +2,16 @@ import { routes } from '@playgiving/shared';
 import type { Deps } from '../deps.ts';
 import { songYoutubeId } from '../games/routes.ts';
 import { getSettings, getSong, saveSettings, setSong, type SongSlot, type StoredSong } from './store.ts';
+import { readWifi, saveWifi } from './wifi.ts';
 
-export function registerSettingsRoutes({ db, handle, realtime, uploads, songAudio }: Deps): void {
-  const current = (roomId: string) => getSettings(db, roomId, songAudio.status);
+export function registerSettingsRoutes({ db, secrets, handle, realtime, uploads, songAudio }: Deps): void {
+  const current = (roomId: string) => ({ ...getSettings(db, roomId, songAudio.status), ...readWifi(db, secrets, roomId) });
   handle(routes.getSettings, ({ roomId }) => current(roomId));
 
   handle(routes.updateSettings, ({ body, roomId }) => {
     saveSettings(db, roomId, body);
+    const { wifiName, wifiPassword } = body;
+    if (wifiName !== undefined || wifiPassword !== undefined) saveWifi(db, secrets, roomId, { wifiName, wifiPassword });
     realtime.changed(roomId, 'settings');
     // The event title is part of the public theme too, so screens before login show it.
     if (body.eventTitle !== undefined) realtime.changed(roomId, 'theme');

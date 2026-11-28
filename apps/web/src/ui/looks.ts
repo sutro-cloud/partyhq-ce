@@ -1,12 +1,13 @@
 import type { ThemeKind, ThemePalette } from '@playgiving/shared';
 import { useEffect } from 'react';
+import partyHqUrl from '../assets/party-hq.webp';
 import santaUrl from '../assets/santa.webp';
 import turkeyUrl from '../assets/turkey.webp';
 
-/* The built-in looks and how a look dresses the page. No data fetching here, so the admin site can wear them too. */
+/* The built-in looks and how a look dresses the page. No data fetching here, so the admin portal can wear them too. */
 
-/** Shown until the server answers, which on a LAN is a blink. */
-export const DEFAULT_TITLE = 'The Hunger Games';
+/** The app's own name. Shown until the server answers, which on a LAN is a blink, and wherever no room's theme applies. */
+export const DEFAULT_TITLE = 'Party HQ';
 
 /** What falls across the background. */
 export type Particles = 'leaves' | 'snow' | 'sparkles';
@@ -54,6 +55,31 @@ export const XMAS: Omit<ThemeLook, 'title'> = {
   logo: santaUrl,
   particles: 'snow',
   favicon: '/santa.png',
+};
+
+/**
+ * The app's own look, never a room's: the admin portal always wears it, and so do the screens before anyone is in a
+ * room (login, the setup wizard). A party night sky behind the Party HQ mascot, with sparkles for confetti.
+ */
+export const PARTY_HQ: ThemeLook = {
+  kind: 'custom',
+  palette: {
+    sky: ['#24145c', '#4b2391', '#a2369f', '#ff7a6b'],
+    primary: '#ff7a1a',
+    primaryDeep: '#e25800',
+    highlight: '#ffc93c',
+    pop: '#ff3d8b',
+    fresh: '#4fc24a',
+    panel: '#37b6e9',
+    panelDeep: '#1c86cf',
+    confetti: ['#ff8a1f', '#ffc93c', '#ff4f9a', '#4fc3ff', '#b57bff'],
+  },
+  // The mascot's party colours: orange, sunny yellow, hot pink, sky blue, and purple.
+  letters: ['#ff8a1f', '#ffc93c', '#ff4f9a', '#4fc3ff', '#b57bff'],
+  logo: partyHqUrl,
+  particles: 'sparkles',
+  favicon: '/party-hq.png',
+  title: DEFAULT_TITLE,
 };
 
 export const BUILT_IN_THEMES = { thanksgiving: THANKSGIVING, xmas: XMAS } as const;

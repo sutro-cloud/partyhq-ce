@@ -42,7 +42,7 @@ export const celebrate = {
   previewTitle: 'Your celebration',
   failedTitle: "Your video couldn't be made",
   videoOffTitle: 'The video AI is off tonight',
-  videoOffBody: 'The host needs to add a Google AI Studio key to the server.',
+  videoOffBody: 'This room has no Gemini key in the admin portal, so nobody can make one yet.',
   turnedOffTitle: 'Super celebrations are off',
   turnedOffBody: 'The host turned them off for now.',
   noCharactersTitle: 'Nobody has a character yet',

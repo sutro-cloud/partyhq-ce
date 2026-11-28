@@ -8,7 +8,7 @@ import { Loading } from '../ui/misc.tsx';
 import { Panel } from '../ui/Panel.tsx';
 
 /**
- * Where the admin site's "Open room" sends a browser: `/launch?to=tv#<pass>`. The pass is spent
+ * Where the admin portal's "Open room" sends a browser: `/launch?to=tv#<pass>`. The pass is spent
  * once and wiped from the address bar, so a reload or a shared link cannot reuse it.
  */
 export function LaunchPage() {

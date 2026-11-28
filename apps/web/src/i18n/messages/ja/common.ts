@@ -4,7 +4,7 @@ import type { Catalog } from '../en/index.ts';
 export const common: Catalog['common'] = {
   host: 'ホスト',
   jumpTo: '移動先',
-  appName: 'PlayGiving',
+  appName: 'Party HQ',
   save: '保存',
   saving: '保存中…',
   cancel: 'キャンセル',

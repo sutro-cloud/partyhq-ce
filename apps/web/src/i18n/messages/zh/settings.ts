@@ -13,6 +13,16 @@ export const settings: Catalog['settings'] = {
   title: '设置',
   saveSettings: '保存设置',
 
+  aiOffTitle: '部分 AI 功能已关闭',
+  aiOffBody: '这个房间的管理员还没有添加这些功能所需的 AI 密钥，所以它们保持关闭：',
+  aiOffFeatures: {
+    avatars: 'AI 头像、反应表情和自定义主题（OpenAI 密钥）',
+    translations: '为使用其他语言的手机翻译你的游戏（OpenAI 密钥）',
+    voices: '朗读“随机动作”的动作（OpenAI 密钥；在此之前电视使用自带的声音）',
+    videos: '超级庆祝视频（Gemini 密钥）',
+  },
+  aiOffHowTo: '要打开它们，请进入管理门户，用创建这个房间的管理员身份登录，然后在“AI 密钥”里添加密钥。添加后立即生效。',
+  openAdminPortal: '打开管理门户',
   languageTitle: '语言',
   roomLanguage: '房间语言',
   roomLanguageHint: '电视用它说话，手机默认用它，游戏也用它来写。',
@@ -21,7 +31,7 @@ export const settings: Catalog['settings'] = {
   translating: (left: number) => plural(left, { other: '翻译中…还剩 # 段。' }),
   translationsWaiting: (left: number) => plural(left, { other: '有 # 段在等待翻译。' }),
   translationFailed: (reason: string) => `翻译中断了：${reason}`,
-  translationUnavailable: '翻译需要服务器上有 OpenAI 密钥（OPENAI_API_KEY）。在此之前，其他语言的手机会显示你写的原文。',
+  translationUnavailable: '翻译需要在管理门户里添加 OpenAI 密钥。在此之前，其他语言的手机会显示你写的原文。',
   translateNow: '立即翻译',
   translateIntoHint:
     '游戏名称和说明，以及派对的标题、奖品和加入消息，会由 AI 翻译成这些语言，供设置为这些语言的手机使用。游戏中的词语和动作不会被翻译。',
@@ -36,7 +46,7 @@ export const settings: Catalog['settings'] = {
   secondsUnit: '秒',
   superCelebrations: '超级庆祝',
   superCelebrationsHint: '玩家可以让 AI 做一段自己角色庆祝的短视频，并发送到电视上全屏播放。',
-  superCelebrationsOff: '服务器没有 GEMINI_API_KEY，所以暂时没人能制作。',
+  superCelebrationsOff: '这个房间在管理门户里没有 Gemini 密钥，所以暂时没人能制作。',
 
   pointsTitle: '按名次计分',
   pointsBlurb: '每个游戏的计分方式都一样：每支队伍按它在该游戏中的名次拿分。在这里设置每个名次值多少分，它们会累加到排行榜上。',
@@ -95,7 +105,7 @@ export const settings: Catalog['settings'] = {
   themeDescribe: '描述一个自定义主题',
   themeDescribeHint: 'AI 会据此画出吉祥物，配色取自吉祥物。做好后会自动切换。',
   themePlaceholder: '阴森的万圣节夜晚，一只脾气暴躁的吸血鬼南瓜',
-  themeNeedsAi: '自定义主题需要 AI。请在 .env 中添加 OPENAI_API_KEY 或 GEMINI_API_KEY，然后重启服务器。',
+  themeNeedsAi: '自定义主题需要在管理门户里添加 OpenAI 密钥。',
   themeFailed: (reason: string) => `主题没做成：${reason}`,
   themeDrawing: '正在绘制你的主题…大约一分钟',
   themeRegenerate: '重新生成自定义主题',

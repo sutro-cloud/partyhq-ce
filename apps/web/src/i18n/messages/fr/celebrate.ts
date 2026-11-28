@@ -42,7 +42,7 @@ export const celebrate: Catalog['celebrate'] = {
   previewTitle: 'Ta célébration',
   failedTitle: 'Ta vidéo n’a pas pu être créée',
   videoOffTitle: 'L’IA vidéo est en congé ce soir',
-  videoOffBody: 'L’hôte doit ajouter une clé Google AI Studio au serveur.',
+  videoOffBody: 'Cette salle n’a pas de clé Gemini dans le portail d’administration, donc personne ne peut en créer pour l’instant.',
   turnedOffTitle: 'Les super célébrations sont désactivées',
   turnedOffBody: 'L’hôte les a désactivées pour l’instant.',
   noCharactersTitle: 'Personne n’a encore de personnage',

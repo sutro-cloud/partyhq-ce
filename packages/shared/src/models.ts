@@ -200,7 +200,7 @@ export const gameSongSource = (game: Pick<Game, 'music' | 'noMusic'>, settings: 
 export const DEFAULT_SETTINGS: Settings = {
   language: DEFAULT_LANGUAGE,
   translationLanguages: [],
-  eventTitle: 'The Hunger Games',
+  eventTitle: 'Party HQ',
   prizeText: '',
   pointsByRank: [10, 6, 3, 1],
   reactionCooldownSec: 4,

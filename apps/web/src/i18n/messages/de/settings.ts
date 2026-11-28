@@ -13,6 +13,16 @@ export const settings: Catalog['settings'] = {
   title: 'Einstellungen',
   saveSettings: 'Einstellungen speichern',
 
+  aiOffTitle: 'Einige KI-Funktionen sind aus',
+  aiOffBody: 'Der Admin dieses Raums hat die KI-Schlüssel, die diese Funktionen brauchen, nicht hinzugefügt, deshalb bleiben sie aus:',
+  aiOffFeatures: {
+    avatars: 'KI-Avatare, Reaktionsgesichter und eigene Themen (OpenAI-Schlüssel)',
+    translations: 'Deine Spiele für Handys in anderen Sprachen übersetzen (OpenAI-Schlüssel)',
+    voices: 'Aktionen bei Zufallsaktion vorlesen (OpenAI-Schlüssel; bis dahin nutzt der TV seine eigene Stimme)',
+    videos: 'Super-Jubel-Videos (Gemini-Schlüssel)',
+  },
+  aiOffHowTo: 'Um sie einzuschalten, öffne das Admin-Portal, melde dich als der Admin an, der diesen Raum erstellt hat, und füge die Schlüssel unter KI-Schlüssel hinzu. Sie wirken sofort.',
+  openAdminPortal: 'Admin-Portal öffnen',
   languageTitle: 'Sprache',
   roomLanguage: 'Sprache des Raums',
   roomLanguageHint: 'Der TV spricht sie, Handys starten in ihr und Spiele werden in ihr geschrieben.',
@@ -21,7 +31,7 @@ export const settings: Catalog['settings'] = {
   translating: (left) => plural(left, { one: 'Übersetzt… noch # Teil.', other: 'Übersetzt… noch # Teile.' }),
   translationsWaiting: (left) => plural(left, { one: '# Teil wartet auf die Übersetzung.', other: '# Teile warten auf die Übersetzung.' }),
   translationFailed: (reason) => `Übersetzung gestoppt: ${reason}`,
-  translationUnavailable: 'Für die Übersetzung braucht der Server einen OpenAI-Schlüssel (OPENAI_API_KEY). Bis dahin zeigen Handys in anderen Sprachen deine eigenen Worte.',
+  translationUnavailable: 'Für die Übersetzung braucht es einen OpenAI-Schlüssel im Admin-Portal. Bis dahin zeigen Handys in anderen Sprachen deine eigenen Worte.',
   translateNow: 'Jetzt übersetzen',
   translateIntoHint:
     'Spielnamen und Anleitungen sowie Titel, Preis und Beitrittsnachricht der Party werden von der KI in diese Sprachen übersetzt, für Handys, die darauf eingestellt sind. Spielwörter und Aktionen werden nie übersetzt.',
@@ -37,7 +47,7 @@ export const settings: Catalog['settings'] = {
   superCelebrations: 'Super-Jubel',
   superCelebrationsHint:
     'Spieler können ein kurzes KI-Video ihrer Figur beim Feiern erstellen und auf den TV schicken, wo es im Vollbild läuft.',
-  superCelebrationsOff: 'Der Server hat keinen GEMINI_API_KEY, deshalb kann noch niemand eins erstellen.',
+  superCelebrationsOff: 'Dieser Raum hat im Admin-Portal keinen Gemini-Schlüssel, deshalb kann noch niemand eins erstellen.',
 
   pointsTitle: 'Punkte pro Platz',
   pointsBlurb:
@@ -98,7 +108,7 @@ export const settings: Catalog['settings'] = {
   themeDescribe: 'Ein eigenes Thema beschreiben',
   themeDescribeHint: 'Die KI zeichnet daraus ein Maskottchen, und die Farben stammen vom Maskottchen. Es wird aktiv, sobald es fertig ist.',
   themePlaceholder: 'Eine gruselige Halloween-Nacht mit einem grantigen Vampir-Kürbis',
-  themeNeedsAi: 'Eigene Themen brauchen KI. Trag OPENAI_API_KEY oder GEMINI_API_KEY in die .env ein und starte den Server neu.',
+  themeNeedsAi: 'Eigene Themen brauchen einen OpenAI-Schlüssel im Admin-Portal.',
   themeFailed: (reason) => `Das Thema hat nicht geklappt: ${reason}`,
   themeDrawing: 'Dein Thema wird gezeichnet… etwa eine Minute',
   themeRegenerate: 'Neues eigenes Thema erstellen',

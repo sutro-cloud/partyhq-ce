@@ -42,7 +42,7 @@ export const celebrate: Catalog['celebrate'] = {
   previewTitle: 'احتفالك',
   failedTitle: 'تعذّر صنع فيديوك',
   videoOffTitle: 'ذكاء الفيديو في إجازة الليلة',
-  videoOffBody: 'على المضيف إضافة مفتاح Google AI Studio إلى الخادم.',
+  videoOffBody: 'ليس لهذه الغرفة مفتاح Gemini في بوابة الإدارة، فلا يستطيع أحد صنع احتفال بعد.',
   turnedOffTitle: 'الاحتفالات الخارقة متوقفة',
   turnedOffBody: 'أوقفها المضيف في الوقت الحالي.',
   noCharactersTitle: 'لا أحد لديه شخصية بعد',

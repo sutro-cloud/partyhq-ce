@@ -9,7 +9,9 @@
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run",
     "seed": "tsx src/seed.ts",
-    "translate-library": "tsx src/translateLibrary.ts"
+    "translate-library": "tsx src/translateLibrary.ts",
+    "assign-room": "tsx src/assignRoom.ts",
+    "set-password": "tsx src/setPassword.ts"
   },
   "dependencies": {
     "@fastify/cookie": "^11",

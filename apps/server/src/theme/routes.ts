@@ -1,4 +1,4 @@
-import { APP_ICON_PX, homeScreenLook, routes, type WebManifest } from '@playgiving/shared';
+import { APP_ICON_PX, APP_NAME, homeScreenLook, PARTY_HQ_HOME_SCREEN, routes, type WebManifest } from '@playgiving/shared';
 import type { Deps } from '../deps.ts';
 
 export function registerThemeRoutes({ handle, themes }: Deps): void {
@@ -9,14 +9,16 @@ export function registerThemeRoutes({ handle, themes }: Deps): void {
   handle(routes.clearCustomTheme, ({ roomId }) => themes.clear(roomId));
 
   handle(routes.getAppManifest, ({ roomId }): WebManifest => {
+    // Before anyone is in a room, the app is Party HQ itself; in a room, it wears the room's theme and title.
     const theme = themeOf(roomId);
-    const { icons, themeColor, backgroundColor } = homeScreenLook(theme);
+    const { icons, themeColor, backgroundColor } = roomId ? homeScreenLook(theme) : PARTY_HQ_HOME_SCREEN;
+    const name = roomId ? theme.title : APP_NAME;
     const icon = (kind: 'any' | 'maskable') => ({ src: icons[kind], sizes: `${APP_ICON_PX[kind]}x${APP_ICON_PX[kind]}`, type: 'image/png', purpose: kind });
     return {
       // Each room its own app, so adding a second room to a phone does not replace the first.
       id: roomId ? `/?room=${roomId}` : '/',
-      name: theme.title,
-      short_name: theme.title,
+      name,
+      short_name: name,
       start_url: '/',
       scope: '/',
       display: 'standalone',

@@ -7,8 +7,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { buildApp } from '../app.ts';
 import { players } from '@playgiving/db';
 import { originalOfSmall } from '../media/smallImages.ts';
-import { file, startTestApp, type TestApp } from '../test-helpers.ts';
-import type { AvatarProvider, AvatarRequest, GenerateAvatar } from './providers.ts';
+import { file, noAi, startTestApp, type TestApp } from '../test-helpers.ts';
+import type { AvatarRequest, GenerateAvatar } from './providers.ts';
 
 const image = (format: 'jpeg' | 'png' | 'gif', color = '#ff8c42', size = 64) =>
   sharp({ create: { width: size, height: size, channels: 3, background: color } })
@@ -22,8 +22,7 @@ afterEach(async () => {
 });
 
 async function setup(generate: GenerateAvatar | null) {
-  const provider: AvatarProvider | null = generate && { name: 'openai', generate };
-  const t = await startTestApp({ avatarProvider: provider });
+  const t = await startTestApp({ generateAvatar: generate });
   apps.push(t);
   const cookie = t.hostCookie();
   const player = (await t.call(routes.createPlayer, { cookie, body: { name: 'Dee', username: 'dee', pin: '1234' } })).body;
@@ -39,12 +38,13 @@ async function setup(generate: GenerateAvatar | null) {
 }
 
 describe('avatar generation', () => {
-  it('reports the configured provider on /api/health', async () => {
-    const { t } = await setup(pngAvatar);
-    expect((await t.call(routes.health)).body).toEqual({ ok: true, aiAvatars: 'openai', aiVideos: false });
+  it("reports on /api/health whether the caller's room can draw avatars", async () => {
+    const { t, cookie } = await setup(pngAvatar);
+    expect((await t.call(routes.health, { cookie })).body.ai).toEqual({ avatars: true, translations: false, voices: false, videos: false });
+    expect((await t.call(routes.health)).body.ai.avatars).toBe(false);
     const none = await startTestApp();
     apps.push(none);
-    expect((await none.call(routes.health)).body).toEqual({ ok: true, aiAvatars: null, aiVideos: false });
+    expect((await none.call(routes.health, { cookie: none.hostCookie() })).body.ai.avatars).toBe(false);
   });
 
   it('returns at once, then ends with an avatar url and an idle job', async () => {
@@ -155,7 +155,7 @@ describe('avatar generation', () => {
     await noProvider.upload();
     const missingProvider = await noProvider.t.call(routes.generatePlayerAvatar, { cookie: noProvider.cookie, params: { id: noProvider.player.id } });
     expect(missingProvider.status).toBe(409);
-    expect(missingProvider.body.error).toMatch(/OPENAI_API_KEY or GEMINI_API_KEY/);
+    expect(missingProvider.body.error).toMatch(/OpenAI key in the admin portal/);
   });
 
   it('accepts a hand-uploaded avatar, GIFs included, without any provider', async () => {
@@ -241,7 +241,7 @@ describe('avatar generation', () => {
   it('fails jobs left generating by a previous run at boot', async () => {
     const { t, player } = await setup(null);
     t.db.update(players).set({ avatarJobStatus: 'generating' }).where(eq(players.id, player.id)).run();
-    const restarted = await buildApp({ config: t.config, db: t.db, avatarProvider: null, webDist: null, logger: false });
+    const restarted = await buildApp({ config: t.config, db: t.db, makeAi: noAi, webDist: null, logger: false });
     await restarted.close();
     const row = t.db.select().from(players).where(eq(players.id, player.id)).get();
     expect(row).toMatchObject({ avatarJobStatus: 'failed', avatarJobError: 'avatarInterrupted' });

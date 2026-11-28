@@ -13,6 +13,16 @@ export const settings: Catalog['settings'] = {
   title: 'सेटिंग',
   saveSettings: 'सेटिंग सेव करें',
 
+  aiOffTitle: 'कुछ AI फ़ीचर बंद हैं',
+  aiOffBody: 'इस रूम के एडमिन ने इन फ़ीचर के लिए ज़रूरी AI कुंजियाँ नहीं जोड़ी हैं, इसलिए ये बंद हैं:',
+  aiOffFeatures: {
+    avatars: 'AI अवतार, रिएक्शन वाले चेहरे और अपनी थीम (OpenAI कुंजी)',
+    translations: 'आपके गेम का दूसरी भाषाओं वाले फ़ोन के लिए अनुवाद (OpenAI कुंजी)',
+    voices: 'रैंडम ऐक्शन के ऐक्शन ज़ोर से पढ़ना (OpenAI कुंजी; तब तक टीवी अपनी आवाज़ इस्तेमाल करता है)',
+    videos: 'सुपर जश्न के वीडियो (Gemini कुंजी)',
+  },
+  aiOffHowTo: 'इन्हें चालू करने के लिए एडमिन पोर्टल खोलें, उसी एडमिन के रूप में साइन इन करें जिसने यह रूम बनाया था, और AI कुंजियाँ में कुंजियाँ जोड़ें। ये तुरंत काम करने लगती हैं।',
+  openAdminPortal: 'एडमिन पोर्टल खोलें',
   languageTitle: 'भाषा',
   roomLanguage: 'रूम की भाषा',
   roomLanguageHint: 'टीवी इसी में बोलता है, फ़ोन इसी से शुरू होते हैं, और गेम इसी में लिखे जाते हैं।',
@@ -21,7 +31,7 @@ export const settings: Catalog['settings'] = {
   translating: (left) => plural(left, { one: 'अनुवाद हो रहा है… # हिस्सा बाकी।', other: 'अनुवाद हो रहा है… # हिस्से बाकी।' }),
   translationsWaiting: (left) => plural(left, { one: '# हिस्सा अनुवाद के इंतज़ार में है।', other: '# हिस्से अनुवाद के इंतज़ार में हैं।' }),
   translationFailed: (reason) => `अनुवाद रुक गया: ${reason}`,
-  translationUnavailable: 'अनुवाद के लिए सर्वर पर OpenAI की कुंजी (OPENAI_API_KEY) चाहिए। तब तक दूसरी भाषाओं वाले फ़ोन पर आपके अपने शब्द दिखेंगे।',
+  translationUnavailable: 'अनुवाद के लिए एडमिन पोर्टल में OpenAI की कुंजी चाहिए। तब तक दूसरी भाषाओं वाले फ़ोन पर आपके अपने शब्द दिखेंगे।',
   translateNow: 'अभी अनुवाद करें',
   translateIntoHint:
     'गेम के नाम और निर्देश, और पार्टी का शीर्षक, इनाम और जुड़ने का संदेश, इन भाषाओं पर सेट फ़ोन के लिए AI से अनुवाद किए जाते हैं। गेम के शब्द और क्रियाएँ कभी अनुवाद नहीं होतीं।',
@@ -37,7 +47,7 @@ export const settings: Catalog['settings'] = {
   superCelebrations: 'सुपर जश्न',
   superCelebrationsHint:
     'खिलाड़ी अपने किरदार के जश्न का छोटा AI वीडियो बनाकर टीवी पर भेज सकते हैं, जहाँ वह फ़ुल स्क्रीन पर चलता है।',
-  superCelebrationsOff: 'सर्वर पर GEMINI_API_KEY नहीं है, इसलिए अभी कोई नहीं बना सकता।',
+  superCelebrationsOff: 'इस रूम के लिए एडमिन पोर्टल में Gemini की कुंजी नहीं है, इसलिए अभी कोई नहीं बना सकता।',
 
   pointsTitle: 'स्थान के हिसाब से अंक',
   pointsBlurb:
@@ -98,7 +108,7 @@ export const settings: Catalog['settings'] = {
   themeDescribe: 'अपनी थीम बताएँ',
   themeDescribeHint: 'AI इससे एक मैस्कॉट बनाता है, और रंग मैस्कॉट से आते हैं। तैयार होते ही यह चालू हो जाती है।',
   themePlaceholder: 'दिवाली की जगमग रात और रंगोली पर बैठा एक शरारती शेर',
-  themeNeedsAi: 'अपनी थीम के लिए AI चाहिए। .env में OPENAI_API_KEY या GEMINI_API_KEY जोड़ें और सर्वर रीस्टार्ट करें।',
+  themeNeedsAi: 'अपनी थीम के लिए एडमिन पोर्टल में OpenAI की कुंजी चाहिए।',
   themeFailed: (reason) => `थीम नहीं बन पाई: ${reason}`,
   themeDrawing: 'आपकी थीम बन रही है… करीब एक मिनट',
   themeRegenerate: 'नई अपनी थीम बनवाएँ',

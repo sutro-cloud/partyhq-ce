@@ -6,7 +6,7 @@ import { eq } from 'drizzle-orm';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { buildApp } from '../app.ts';
 import { games } from '@playgiving/db';
-import { startTestApp, type TestApp } from '../test-helpers.ts';
+import { noAi, startTestApp, type TestApp } from '../test-helpers.ts';
 import type { DownloadVideo } from './downloads.ts';
 
 const REEL = 'https://www.instagram.com/reel/DCgGzKqyB4j/';
@@ -88,7 +88,7 @@ describe('Instagram downloads', () => {
     const download = vi.fn<DownloadVideo>(async (_url, target) => writeFile(target, 'mp4-bytes'));
     const { t, game } = await setup(download);
     t.db.update(games).set({ videoKind: 'instagram', videoRef: 'DCgGzKqyB4j', videoJob: 'downloading' }).where(eq(games.id, game.id)).run();
-    const restarted = await buildApp({ config: t.config, db: t.db, avatarProvider: null, downloadVideo: download, webDist: null, logger: false });
+    const restarted = await buildApp({ config: t.config, db: t.db, makeAi: noAi, downloadVideo: download, webDist: null, logger: false });
     await vi.waitFor(() => expect(t.db.select().from(games).where(eq(games.id, game.id)).get()?.videoKind).toBe('file'));
     await restarted.close();
   });

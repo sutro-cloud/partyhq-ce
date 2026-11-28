@@ -15,9 +15,10 @@ export const login: Catalog['login'] = {
   checking: 'Conferindo…',
   letsPlay: 'Bora jogar!',
   sameName: (name, username) => `${name} (${username})`,
+  adminPortal: 'Vai fazer uma festa? Abra o portal de administração',
   launch: {
     opening: 'Abrindo sua sala…',
-    missingPass: 'Esse link está sem o passe. Abra a sala de novo pelo site de administração.',
+    missingPass: 'Esse link está sem o passe. Abra a sala de novo pelo portal de administração.',
     useLoginInstead: 'Entrar com um PIN',
   },
 };

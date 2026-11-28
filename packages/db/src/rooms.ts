@@ -3,7 +3,7 @@ import { and, eq, isNull } from 'drizzle-orm';
 import type { Db } from './client.ts';
 import { rooms } from './schema.ts';
 
-/** The room people log into by this name. A room the admin service deleted is gone already, even before its files are. */
+/** The room people log into by this name. A room the admin portal deleted is gone already, even before its files are. */
 export const roomByName = (db: Db, name: string) =>
   db
     .select()

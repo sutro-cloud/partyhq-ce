@@ -1,4 +1,6 @@
+import type { AiClients } from './ai.ts';
 import type { AvatarService } from './avatar/service.ts';
+import type { Secrets } from './secrets.ts';
 import type { Config } from './config.ts';
 import type { Db } from '@playgiving/db';
 import type { Handle } from './http.ts';
@@ -16,6 +18,9 @@ import type { GameTemplate } from '@playgiving/shared';
 export type Deps = {
   config: Config;
   db: Db;
+  secrets: Secrets;
+  /** A room's AI clients, from its owner's keys. */
+  ai: (roomId: string) => AiClients;
   uploads: Uploads;
   live: LiveRooms;
   /** The game library, read from disk at start. */

@@ -14,7 +14,7 @@ export const avatar: Catalog['avatar'] = {
   drawingAvatar: 'アバターを描いています…',
   redraw: 'AIでアバターを描き直す',
   generate: 'AIでアバターを作る',
-  aiOffHost: 'AIアバターはオフです。.envにOPENAI_API_KEYかGEMINI_API_KEYを追加して、サーバーを再起動してください。完成したアバターは下からアップロードできます。',
+  aiOffHost: 'AIアバターはオフです。このルームには管理ポータルでOpenAIキーが設定されていません。完成したアバターは下からアップロードできます。',
   aiOffPlayer: '今夜はAIのイラストレーターがお休みです。使いたい画像は下からアップロードできます。',
   needPhotoHost: 'まず写真をアップロードしてください。AIがイラストにします。',
   needPhotoPlayer: 'まず自撮りしてね。AIがあなたをイラストにします。',

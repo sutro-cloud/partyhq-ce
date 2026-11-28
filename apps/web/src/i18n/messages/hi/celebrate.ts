@@ -40,7 +40,7 @@ export const celebrate: Catalog['celebrate'] = {
   previewTitle: 'आपका जश्न',
   failedTitle: 'आपका वीडियो नहीं बन पाया',
   videoOffTitle: 'वीडियो AI आज रात बंद है',
-  videoOffBody: 'होस्ट को सर्वर पर Google AI Studio की कुंजी जोड़नी होगी।',
+  videoOffBody: 'इस रूम के लिए एडमिन पोर्टल में Gemini की कुंजी नहीं है, इसलिए अभी कोई नहीं बना सकता।',
   turnedOffTitle: 'सुपर जश्न बंद हैं',
   turnedOffBody: 'होस्ट ने इन्हें फ़िलहाल बंद कर रखा है।',
   noCharactersTitle: 'अभी किसी का किरदार नहीं है',

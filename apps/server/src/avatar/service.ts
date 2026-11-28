@@ -8,20 +8,21 @@ import type { Uploads } from '../media/uploads.ts';
 import type { Realtime } from '../realtime/socket.ts';
 import { HeadSheets } from './heads.ts';
 import { DEFAULT_AVATAR_STYLE } from './prompt.ts';
-import type { AvatarProvider } from './providers.ts';
+import type { GenerateAvatar } from './providers.ts';
 import { AvatarStyle, preparePhoto } from './style.ts';
 
 /** Reaction faces are drawn in the background; this caps how many provider calls run at once. */
 const REACTION_CONCURRENCY = 4;
 
-type ReactionJob = { playerId: string; kind: ReactionKind; avatarPath: string };
+type ReactionJob = { roomId: string; playerId: string; kind: ReactionKind; avatarPath: string };
 const jobKey = ({ playerId, kind, avatarPath }: ReactionJob) => `${playerId}:${kind}:${avatarPath}`;
 
 type Deps = {
   db: Db;
   uploads: Uploads;
   realtime: Realtime;
-  provider: AvatarProvider | null;
+  /** The room's image AI, from its owner's OpenAI key; null leaves AI avatars off there. */
+  generatorFor: (roomId: string) => GenerateAvatar | null;
   prompt: string | null;
 };
 
@@ -75,10 +76,6 @@ export class AvatarService {
     this.deps.realtime.changed(roomId, 'avatarStyle');
   }
 
-  get providerName() {
-    return this.deps.provider?.name ?? null;
-  }
-
   /** A restart kills in-flight provider calls, so their jobs would otherwise spin forever. */
   failInterruptedJobs(): void {
     this.deps.db.update(players).set({ avatarJobStatus: 'failed', avatarJobError: 'avatarInterrupted' }).where(eq(players.avatarJobStatus, 'generating')).run();
@@ -86,18 +83,17 @@ export class AvatarService {
 
   /** Marks the job as generating and returns at once. The provider call finishes in the background. */
   start(playerId: string, instructions?: string): PlayerRow {
-    const { db, provider, realtime } = this.deps;
+    const { db, realtime } = this.deps;
     const player = db.select().from(players).where(eq(players.id, playerId)).get();
     if (!player) throw new HttpError(404, msg('playerNotFound'));
     if (!player.photoPath) throw new HttpError(409, msg('uploadPhotoFirst'));
-    if (!provider) {
-      throw new HttpError(409, msg('noAiProviderForAvatar'));
-    }
+    const generate = this.deps.generatorFor(player.roomId);
+    if (!generate) throw new HttpError(409, msg('noAiProviderForAvatar'));
     if (player.avatarJobStatus === 'generating') throw new HttpError(409, msg('avatarAlreadyGenerating'));
 
     const updated = db.update(players).set({ avatarJobStatus: 'generating', avatarJobError: null }).where(eq(players.id, playerId)).returning().get();
     realtime.changed(player.roomId, 'players');
-    void this.run(player.roomId, playerId, player.photoPath, provider, instructions);
+    void this.run(player.roomId, playerId, player.photoPath, generate, instructions);
     return updated;
   }
 
@@ -106,13 +102,13 @@ export class AvatarService {
    * at once. Faces arrive one by one as `data:changed` for players.
    */
   startReactions(playerId: string): PlayerRow {
-    const { db, provider } = this.deps;
+    const { db } = this.deps;
     const player = db.select().from(players).where(eq(players.id, playerId)).get();
     if (!player) throw new HttpError(404, msg('playerNotFound'));
     if (!player.avatarPath) throw new HttpError(409, msg('makeAvatarFirst'));
-    if (!provider) throw new HttpError(409, msg('noAiProviderForFaces'));
+    if (!this.deps.generatorFor(player.roomId)) throw new HttpError(409, msg('noAiProviderForFaces'));
     for (const kind of REACTION_KEYS) {
-      if (!player.reactionFaces[kind]) this.queueReaction({ playerId, kind, avatarPath: player.avatarPath });
+      if (!player.reactionFaces[kind]) this.queueReaction({ roomId: player.roomId, playerId, kind, avatarPath: player.avatarPath });
     }
     return player;
   }
@@ -152,15 +148,17 @@ export class AvatarService {
   }
 
   private async drawReaction(job: ReactionJob): Promise<void> {
-    const { db, uploads, realtime, provider } = this.deps;
-    if (!provider) return;
+    const { db, uploads, realtime } = this.deps;
     let saved: string | null = null;
     try {
+      // Asked again now: the owner may have removed the key since the face was queued.
+      const generate = this.deps.generatorFor(job.roomId);
+      if (!generate) return;
       const still = await sharp(await uploads.read(job.avatarPath))
         .resize(512, 512, { fit: 'cover' })
         .png()
         .toBuffer();
-      const image = await provider.generate({ photo: { bytes: still, mime: 'image/png' }, reference: null, style: '', reaction: job.kind });
+      const image = await generate({ photo: { bytes: still, mime: 'image/png' }, reference: null, style: '', reaction: job.kind });
       if (!isAcceptedUpload('avatar', image.mime)) throw new Error(`The provider returned an unsupported image type (${image.mime}).`);
       saved = await uploads.save('avatar', image.bytes, image.mime);
       const current = db.select().from(players).where(eq(players.id, job.playerId)).get();
@@ -182,13 +180,13 @@ export class AvatarService {
     }
   }
 
-  private async run(roomId: string, playerId: string, photoPath: string, provider: AvatarProvider, instructions?: string): Promise<void> {
+  private async run(roomId: string, playerId: string, photoPath: string, generate: GenerateAvatar, instructions?: string): Promise<void> {
     const { db, uploads, realtime } = this.deps;
     let avatarPath: string | null = null;
     try {
       const photo = await preparePhoto(await uploads.read(photoPath));
       const reference = await this.style.reference(roomId);
-      const image = await provider.generate({ photo, reference, style: this.deps.prompt ?? DEFAULT_AVATAR_STYLE, instructions });
+      const image = await generate({ photo, reference, style: this.deps.prompt ?? DEFAULT_AVATAR_STYLE, instructions });
       if (!isAcceptedUpload('avatar', image.mime)) throw new Error(`The provider returned an unsupported image type (${image.mime}).`);
       avatarPath = await uploads.save('avatar', image.bytes, image.mime);
       if (!reference && !(await this.style.reference(roomId))) {
@@ -203,7 +201,7 @@ export class AvatarService {
         avatarPath = null;
         this.heads.warm(newAvatar);
         await Promise.all([uploads.remove(current.avatarPath), this.forgetReactions(current)]);
-        for (const kind of REACTION_KEYS) this.queueReaction({ playerId, kind, avatarPath: newAvatar });
+        for (const kind of REACTION_KEYS) this.queueReaction({ roomId, playerId, kind, avatarPath: newAvatar });
       } else {
         // The player was deleted, or the host uploaded an avatar by hand, while the provider worked.
         await uploads.remove(avatarPath);

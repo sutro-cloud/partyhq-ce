@@ -42,7 +42,7 @@ export const celebrate: Catalog['celebrate'] = {
   previewTitle: 'Твой праздник',
   failedTitle: 'Не удалось сделать видео',
   videoOffTitle: 'Видео-ИИ сегодня не работает',
-  videoOffBody: 'Ведущему нужно добавить на сервер ключ Google AI Studio.',
+  videoOffBody: 'У этой комнаты нет ключа Gemini на портале администратора, так что пока никто не может их делать.',
   turnedOffTitle: 'Суперпраздники выключены',
   turnedOffBody: 'Ведущий пока их отключил.',
   noCharactersTitle: 'Ни у кого ещё нет персонажа',

@@ -13,6 +13,16 @@ export const settings = {
   title: 'Settings',
   saveSettings: 'Save settings',
 
+  aiOffTitle: 'Some AI features are off',
+  aiOffBody: "This room's admin hasn't added the AI keys these features need, so they stay off:",
+  aiOffFeatures: {
+    avatars: 'AI avatars, reaction faces, and custom themes (OpenAI key)',
+    translations: 'Translating your games for phones in other languages (OpenAI key)',
+    voices: "Reading random action's actions aloud (OpenAI key; until then the TV uses its own voice)",
+    videos: 'Super celebration videos (Gemini key)',
+  },
+  aiOffHowTo: 'To turn them on, open the admin portal, sign in as the admin who made this room, and add the keys under AI keys. They work right away.',
+  openAdminPortal: 'Open the admin portal',
   languageTitle: 'Language',
   roomLanguage: 'Room language',
   roomLanguageHint: 'The TV speaks it, phones start in it, and games are written in it.',
@@ -21,7 +31,7 @@ export const settings = {
   translating: (left: number) => plural(left, { one: 'Translating… # piece to go.', other: 'Translating… # pieces to go.' }),
   translationsWaiting: (left: number) => plural(left, { one: '# piece is waiting to be translated.', other: '# pieces are waiting to be translated.' }),
   translationFailed: (reason: string) => `Translation stopped: ${reason}`,
-  translationUnavailable: 'Translation needs an OpenAI key (OPENAI_API_KEY) on the server. Until then, phones in other languages show your own words.',
+  translationUnavailable: 'Translation needs an OpenAI key in the admin portal. Until then, phones in other languages show your own words.',
   translateNow: 'Translate now',
   translateIntoHint:
     'Game names and instructions, and the party\'s title, prize, and join message, are translated by AI into these languages for phones set to them. Game words and actions are never translated.',
@@ -38,7 +48,7 @@ export const settings = {
   superCelebrations: 'Super celebrations',
   superCelebrationsHint:
     "Players can make a short AI video of their character celebrating, and send it to the TV, where it plays full screen.",
-  superCelebrationsOff: 'The server has no GEMINI_API_KEY, so nobody can make one yet.',
+  superCelebrationsOff: 'This room has no Gemini key in the admin portal, so nobody can make one yet.',
 
   pointsTitle: 'Points by place',
   pointsBlurb:
@@ -104,7 +114,7 @@ export const settings = {
   themeDescribe: 'Describe a custom theme',
   themeDescribeHint: 'The AI draws a mascot from this, and the colours come from the mascot. It switches on when it is ready.',
   themePlaceholder: 'A spooky Halloween night with a grumpy vampire pumpkin',
-  themeNeedsAi: 'Custom themes need AI. Add OPENAI_API_KEY or GEMINI_API_KEY to .env and restart the server.',
+  themeNeedsAi: 'Custom themes need an OpenAI key in the admin portal.',
   themeFailed: (reason: string) => `The theme didn't work: ${reason}`,
   themeDrawing: 'Drawing your theme… about a minute',
   themeRegenerate: 'Generate a new custom theme',

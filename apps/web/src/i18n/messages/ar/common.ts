@@ -7,7 +7,7 @@ const PLACES = ['الأول', 'الثاني', 'الثالث', 'الرابع', '�
 export const common: Catalog['common'] = {
   host: 'المضيف',
   jumpTo: 'انتقل إلى',
-  appName: 'PlayGiving',
+  appName: 'Party HQ',
   save: 'حفظ',
   saving: 'جارٍ الحفظ…',
   cancel: 'إلغاء',

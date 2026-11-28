@@ -1,7 +1,7 @@
-// Loads teams, players, and games from a JSON file into a running PlayGiving server through
+// Loads teams, players, and games from a JSON file into a running Party HQ server through
 // its HTTP API. Safe to run again: it matches games by name, players by username, and teams by
 // name or, for a renamed team, by the players already on it. Games end up in the file's order.
-// Signs in as the room's host with a one-minute launch pass, the way the admin site's Open buttons do.
+// Signs in as the room's host with a one-minute launch pass, the way the admin portal's Open buttons do.
 // Usage: tsx src/seed.ts <room> <file.json>
 import { readFileSync } from 'node:fs';
 import { createLaunchToken, openDb, players as playerRows, roomByName } from '@playgiving/db';
@@ -74,14 +74,14 @@ const seed = SeedFile.parse(JSON.parse(readFileSync(file, 'utf8')));
 try {
   await call(routes.health);
 } catch {
-  console.error(`PlayGiving is not running on port ${config.port}. Start it with "just dev" or "just start", then run "just seed" again.`);
+  console.error(`Party HQ is not running on port ${config.port}. Start it with "just dev" or "just start", then run "just seed" again.`);
   process.exit(1);
 }
 const host = await (async () => {
-  const { db, close } = await openDb(config.dataDir, { waitForGame: true });
+  const { db, close } = await openDb(config.dataDir);
   try {
     const room = roomByName(db, RoomName.parse(roomArg));
-    if (!room) throw new Error(`No room named "${roomArg}". Make it on the admin site first.`);
+    if (!room) throw new Error(`No room named "${roomArg}". Make it in the admin portal (/admin) first.`);
     const row = db
       .select()
       .from(playerRows)

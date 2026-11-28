@@ -15,9 +15,10 @@ export const login: Catalog['login'] = {
   checking: 'जाँच हो रही है…',
   letsPlay: 'चलो खेलें!',
   sameName: (name, username) => `${name} (${username})`,
+  adminPortal: 'पार्टी कर रहे हैं? एडमिन पोर्टल खोलें',
   launch: {
     opening: 'आपका रूम खुल रहा है…',
-    missingPass: 'इस लिंक में पास नहीं है। एडमिन साइट से रूम दोबारा खोलें।',
+    missingPass: 'इस लिंक में पास नहीं है। एडमिन पोर्टल से रूम दोबारा खोलें।',
     useLoginInstead: 'इसकी जगह पिन से लॉग इन करें',
   },
 };

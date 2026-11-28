@@ -1,29 +1,26 @@
 import { z } from 'zod';
+import { AiModels, ModelName } from './ai.ts';
 import { Ok, Pin, RoomName, route, Username } from './api.ts';
 
 /** Names a room can't take: they would read as part of the site, not a party. */
 export const RESERVED_ROOM_NAMES: readonly string[] = ['admin', 'api', 'app', 'help', 'host', 'login', 'play', 'root', 'support', 'tv', 'www'];
 
-/** Someone signed in to the admin service. */
+/** Someone signed in to the admin portal. */
 export const Account = z.object({
   id: z.string(),
-  email: z.string(),
-  /** Their display name as host. Null until set, for a password account. */
-  name: z.string().nullable(),
-  /** Their host username in every room they make. Null until they set it, which they must before their first room. */
-  username: z.string().nullable(),
-  pictureUrl: z.string().nullable(),
+  /** Their display name as host, in every room they make. */
+  name: z.string(),
+  /** What they sign in with, and their host username in every room they make. */
+  username: z.string(),
 });
 export type Account = z.infer<typeof Account>;
 
 export const AdminMe = z.object({
   account: Account.nullable(),
-  /** False until GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET are set, so the sign-in page can say so. */
-  googleReady: z.boolean(),
-  /** Whether people can make and use email-and-password accounts (ADMIN_PASSWORD_AUTH). */
-  passwordAuth: z.boolean(),
-  /** Where guests open the game, for the "join at" line. */
-  playUrl: z.string(),
+  /** True until the first account exists: the app then walks whoever opens it through setting it up. */
+  needsSetup: z.boolean(),
+  /** Whether more people can make accounts after the first (ALLOW_MULTIPLE_ADMINS). */
+  signUpOpen: z.boolean(),
 });
 export type AdminMe = z.infer<typeof AdminMe>;
 
@@ -38,14 +35,44 @@ export const RoomSummary = z.object({
 export type RoomSummary = z.infer<typeof RoomSummary>;
 
 const PersonName = z.string().trim().min(1, 'adminNameRequired').max(40);
-
-export const Email = z.string().trim().toLowerCase().max(254).pipe(z.email('adminEmailInvalid'));
 export const Password = z.string().min(8, 'adminPasswordTooShort').max(128, 'adminPasswordTooLong');
-export const SignUpBody = z.object({ email: Email, password: Password });
-/** Who the account is in its rooms. Set once, before the first room. */
-export const HostProfileBody = z.object({ name: PersonName, username: Username });
+/** An API key as pasted: spaces around it are a copying slip. */
+export const ApiKey = z.string().trim().min(20, 'adminKeyTooShort').max(400, 'adminKeyTooLong').regex(/^\S+$/, 'adminKeyHasSpaces');
+
+/** A key the server holds, shown only by its last characters so a screen never shows the whole key. */
+export const AiKeyStatus = z.object({ set: z.boolean(), last4: z.string().nullable() });
+export const AiSettings = z.object({
+  openai: AiKeyStatus,
+  gemini: AiKeyStatus,
+  /** The models every room the account owns asks for: the account's picks over the defaults. */
+  models: AiModels,
+});
+export type AiSettings = z.infer<typeof AiSettings>;
+/** How the server is set up in `.env`, shown read-only in the portal. Never the secret key itself, only where it comes from. */
+export const ServerSettings = z.object({
+  customDomain: z.string().nullable(),
+  trustProxy: z.array(z.string()),
+  allowMultipleAdmins: z.boolean(),
+  secureCookies: z.boolean(),
+  /** `env` when SECRET_KEY is set, `file` when the key is DATA_DIR/secret.key. */
+  secretKey: z.enum(['env', 'file']),
+});
+export type ServerSettings = z.infer<typeof ServerSettings>;
+
+/** A key left out stays as it is; null removes it. A model set to null goes back to its default. */
+export const AiSettingsBody = z.object({
+  openai: ApiKey.nullable().optional(),
+  gemini: ApiKey.nullable().optional(),
+  models: z.object({ image: ModelName.nullable(), translation: ModelName.nullable(), speech: ModelName.nullable(), video: ModelName.nullable() }).partial().optional(),
+});
+export type AiSettingsBody = z.infer<typeof AiSettingsBody>;
+
+/** A new account: who it is in its rooms, and what it signs in with. */
+export const SignUpBody = z.object({ name: PersonName, username: Username, password: Password });
+/** The first account, made by the setup wizard, with the AI keys it may bring. */
+export const SetupBody = SignUpBody.extend({ openai: ApiKey.nullable(), gemini: ApiKey.nullable() });
 /** Any password is worth checking at sign-in: rules can change after an account was made. */
-export const SignInBody = z.object({ email: Email, password: z.string().min(1, 'adminPasswordRequired').max(128) });
+export const SignInBody = z.object({ username: Username, password: z.string().min(1, 'adminPasswordRequired').max(128) });
 const SignedIn = z.object({ account: Account });
 
 /** The host's name and username are the account's, so only the PIN is per room. */
@@ -58,28 +85,32 @@ export const LaunchRoomBody = z.object({ to: z.enum(['remote', 'tv']) });
 export type LaunchTarget = z.infer<typeof LaunchRoomBody>['to'];
 
 /**
- * The admin service's HTTP contract, in the same shape as `routes`. `auth: 'user'` means a
- * signed-in account, and an `:id` is always one of that account's rooms. Google sign-in is
- * two browser redirects (`/api/auth/google` and its callback), not JSON routes, so it is not here.
+ * The admin portal's HTTP contract, in the same shape as `routes`, served by the game server under `/api/admin`.
+ * `auth: 'user'` means a signed-in account, and an `:id` is always one of that account's rooms.
  */
 export const adminRoutes = {
-  health: route({ method: 'GET', path: '/api/health', auth: 'public', response: Ok }),
-  me: route({ method: 'GET', path: '/api/me', auth: 'public', response: AdminMe }),
-  /** Makes an email-and-password account and signs it in. */
-  signUp: route({ method: 'POST', path: '/api/auth/signup', auth: 'public', body: SignUpBody, response: SignedIn }),
-  signIn: route({ method: 'POST', path: '/api/auth/signin', auth: 'public', body: SignInBody, response: SignedIn }),
-  /** Sets the account's display name and username, once. */
-  setHostProfile: route({ method: 'PUT', path: '/api/account/profile', auth: 'user', body: HostProfileBody, response: SignedIn }),
-  logout: route({ method: 'POST', path: '/api/auth/logout', auth: 'user', response: Ok }),
+  me: route({ method: 'GET', path: '/api/admin/me', auth: 'public', response: AdminMe }),
+  /** Makes the first account and signs it in. Refused once any account exists. */
+  setup: route({ method: 'POST', path: '/api/admin/setup', auth: 'public', body: SetupBody, response: SignedIn }),
+  /** Makes another account, only with ALLOW_MULTIPLE_ADMINS on. */
+  signUp: route({ method: 'POST', path: '/api/admin/auth/signup', auth: 'public', body: SignUpBody, response: SignedIn }),
+  signIn: route({ method: 'POST', path: '/api/admin/auth/signin', auth: 'public', body: SignInBody, response: SignedIn }),
+  logout: route({ method: 'POST', path: '/api/admin/auth/logout', auth: 'user', response: Ok }),
 
-  listRooms: route({ method: 'GET', path: '/api/rooms', auth: 'user', response: z.array(RoomSummary) }),
-  checkRoomName: route({ method: 'POST', path: '/api/rooms/check', auth: 'user', body: RoomNameCheckBody, response: RoomNameCheck }),
-  createRoom: route({ method: 'POST', path: '/api/rooms', auth: 'user', body: CreateRoomBody, response: RoomSummary }),
-  getRoom: route({ method: 'GET', path: '/api/rooms/:id', auth: 'user', response: RoomSummary }),
-  renameRoom: route({ method: 'PATCH', path: '/api/rooms/:id', auth: 'user', body: RenameRoomBody, response: RoomSummary }),
-  setHostPin: route({ method: 'PUT', path: '/api/rooms/:id/host-pin', auth: 'user', body: HostPinBody, response: Ok }),
-  /** Marks the room deleted; the game server removes its files and rows within seconds. */
-  deleteRoom: route({ method: 'DELETE', path: '/api/rooms/:id', auth: 'user', response: Ok }),
-  /** A one-minute link to the play site that signs that browser in as the room's host. */
-  launchRoom: route({ method: 'POST', path: '/api/rooms/:id/launch', auth: 'user', body: LaunchRoomBody, response: z.object({ url: z.string() }) }),
+  getAiSettings: route({ method: 'GET', path: '/api/admin/ai', auth: 'user', response: AiSettings }),
+  setAiSettings: route({ method: 'PUT', path: '/api/admin/ai', auth: 'user', body: AiSettingsBody, response: AiSettings }),
+
+  /** The server's `.env` settings that matter to an admin, read-only. */
+  serverSettings: route({ method: 'GET', path: '/api/admin/server', auth: 'user', response: ServerSettings }),
+
+  listRooms: route({ method: 'GET', path: '/api/admin/rooms', auth: 'user', response: z.array(RoomSummary) }),
+  checkRoomName: route({ method: 'POST', path: '/api/admin/rooms/check', auth: 'user', body: RoomNameCheckBody, response: RoomNameCheck }),
+  createRoom: route({ method: 'POST', path: '/api/admin/rooms', auth: 'user', body: CreateRoomBody, response: RoomSummary }),
+  getRoom: route({ method: 'GET', path: '/api/admin/rooms/:id', auth: 'user', response: RoomSummary }),
+  renameRoom: route({ method: 'PATCH', path: '/api/admin/rooms/:id', auth: 'user', body: RenameRoomBody, response: RoomSummary }),
+  setHostPin: route({ method: 'PUT', path: '/api/admin/rooms/:id/host-pin', auth: 'user', body: HostPinBody, response: Ok }),
+  /** Marks the room deleted; the server removes its files and rows within seconds. */
+  deleteRoom: route({ method: 'DELETE', path: '/api/admin/rooms/:id', auth: 'user', response: Ok }),
+  /** A one-minute link that signs that browser in to the game as the room's host. */
+  launchRoom: route({ method: 'POST', path: '/api/admin/rooms/:id/launch', auth: 'user', body: LaunchRoomBody, response: z.object({ url: z.string() }) }),
 } as const;

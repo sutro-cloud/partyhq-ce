@@ -13,6 +13,16 @@ export const settings: Catalog['settings'] = {
   title: 'الإعدادات',
   saveSettings: 'حفظ الإعدادات',
 
+  aiOffTitle: 'بعض ميزات الذكاء الاصطناعي متوقفة',
+  aiOffBody: 'لم يضف مدير هذه الغرفة مفاتيح الذكاء الاصطناعي التي تحتاجها هذه الميزات، لذا تبقى متوقفة:',
+  aiOffFeatures: {
+    avatars: 'صور رمزية بالذكاء الاصطناعي ووجوه التفاعل وسمات مخصصة (مفتاح OpenAI)',
+    translations: 'ترجمة ألعابك للهواتف بلغات أخرى (مفتاح OpenAI)',
+    voices: 'قراءة إجراءات «حركة عشوائية» بصوت عالٍ (مفتاح OpenAI؛ وإلى ذلك الحين يستخدم التلفاز صوته)',
+    videos: 'فيديوهات الاحتفالات الخارقة (مفتاح Gemini)',
+  },
+  aiOffHowTo: 'لتشغيلها، افتح بوابة الإدارة وسجّل الدخول بصفتك المدير الذي أنشأ هذه الغرفة، ثم أضف المفاتيح ضمن «مفاتيح الذكاء الاصطناعي». تعمل فورًا.',
+  openAdminPortal: 'افتح بوابة الإدارة',
   languageTitle: 'اللغة',
   roomLanguage: 'لغة الغرفة',
   roomLanguageHint: 'يتحدثها التلفاز، وتبدأ بها الهواتف، وتُكتب بها الألعاب.',
@@ -37,7 +47,7 @@ export const settings: Catalog['settings'] = {
       other: '# قطعة تنتظر الترجمة.',
     }),
   translationFailed: (reason: string) => `توقفت الترجمة: ${reason}`,
-  translationUnavailable: 'تحتاج الترجمة إلى مفتاح OpenAI (OPENAI_API_KEY) على الخادم. وإلى ذلك الحين تعرض الهواتف بلغات أخرى كلماتك أنت.',
+  translationUnavailable: 'تحتاج الترجمة إلى مفتاح OpenAI في بوابة الإدارة. وإلى ذلك الحين تعرض الهواتف بلغات أخرى كلماتك أنت.',
   translateNow: 'ترجم الآن',
   translateIntoHint:
     'تُترجم أسماء الألعاب وتعليماتها، وعنوان الحفلة وجائزتها ورسالة الانضمام، بالذكاء الاصطناعي إلى هذه اللغات للهواتف المضبوطة عليها. لا تُترجم كلمات الألعاب وحركاتها أبدًا.',
@@ -53,7 +63,7 @@ export const settings: Catalog['settings'] = {
   superCelebrations: 'الاحتفالات الخارقة',
   superCelebrationsHint:
     'يستطيع اللاعبون صنع فيديو قصير بالذكاء الاصطناعي لشخصياتهم وهي تحتفل، وإرساله إلى التلفاز ليُعرض بملء الشاشة.',
-  superCelebrationsOff: 'ليس لدى الخادم GEMINI_API_KEY، فلا يستطيع أحد صنع احتفال بعد.',
+  superCelebrationsOff: 'ليس لهذه الغرفة مفتاح Gemini في بوابة الإدارة، فلا يستطيع أحد صنع احتفال بعد.',
 
   pointsTitle: 'النقاط حسب المركز',
   pointsBlurb:
@@ -115,7 +125,7 @@ export const settings: Catalog['settings'] = {
   themeDescribe: 'صِف سمة مخصصة',
   themeDescribeHint: 'يرسم الذكاء الاصطناعي تميمة من هذا الوصف، وتُستخرج الألوان من التميمة. تُفعَّل عندما تجهز.',
   themePlaceholder: 'ليلة هالوين مخيفة مع يقطينة مصاص دماء متجهمة',
-  themeNeedsAi: 'السمات المخصصة تحتاج إلى الذكاء الاصطناعي. أضف OPENAI_API_KEY أو GEMINI_API_KEY إلى ملف .env وأعد تشغيل الخادم.',
+  themeNeedsAi: 'السمات المخصصة تحتاج إلى مفتاح OpenAI في بوابة الإدارة.',
   themeFailed: (reason: string) => `لم تنجح السمة: ${reason}`,
   themeDrawing: 'جارٍ رسم سمتك… نحو دقيقة',
   themeRegenerate: 'أنشئ سمة مخصصة جديدة',

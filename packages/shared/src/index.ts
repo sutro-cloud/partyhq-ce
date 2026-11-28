@@ -1,4 +1,5 @@
 export * from './adminApi.ts';
+export * from './ai.ts';
 export * from './api.ts';
 export * from './celebrations.ts';
 export * from './gallery.ts';

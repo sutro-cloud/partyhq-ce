@@ -10,6 +10,7 @@ import { home } from './home.ts';
 import { leaderboard } from './leaderboard.ts';
 import { login } from './login.ts';
 import { pin } from './pin.ts';
+import { portal } from './portal/index.ts';
 import { players } from './players.ts';
 import { reactionBar } from './reactionBar.ts';
 import { reactions } from './reactions.ts';
@@ -48,4 +49,5 @@ export const es: Catalog = {
   players,
   teams,
   settings,
+  portal,
 };

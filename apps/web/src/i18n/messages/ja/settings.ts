@@ -11,6 +11,16 @@ export const settings: Catalog['settings'] = {
   title: '設定',
   saveSettings: '設定を保存',
 
+  aiOffTitle: '一部のAI機能がオフです',
+  aiOffBody: 'このルームの管理者が、これらの機能に必要なAIキーをまだ追加していないため、オフのままです。',
+  aiOffFeatures: {
+    avatars: 'AIアバター、リアクションの顔、カスタムテーマ（OpenAIキー）',
+    translations: 'ゲームをほかの言語のスマホ向けに翻訳（OpenAIキー）',
+    voices: 'ランダムアクションの内容を読み上げ（OpenAIキー。設定するまではテレビ自身の声を使います）',
+    videos: 'スーパーお祝い動画（Geminiキー）',
+  },
+  aiOffHowTo: 'オンにするには、管理ポータルを開き、このルームを作った管理者としてサインインして、「AIキー」にキーを追加してください。すぐに使えるようになります。',
+  openAdminPortal: '管理ポータルを開く',
   languageTitle: '言語',
   roomLanguage: 'ルームの言語',
   roomLanguageHint: 'テレビはこの言語で話し、スマホもこの言語で始まり、ゲームもこの言語で書きます。',
@@ -19,7 +29,7 @@ export const settings: Catalog['settings'] = {
   translating: (left) => `翻訳中…あと${left}件。`,
   translationsWaiting: (left) => `${left}件が翻訳待ちです。`,
   translationFailed: (reason) => `翻訳が止まりました：${reason}`,
-  translationUnavailable: '翻訳にはサーバーのOpenAIキー（OPENAI_API_KEY）が必要です。それまで、ほかの言語のスマホにはあなたの文章がそのまま表示されます。',
+  translationUnavailable: '翻訳には管理ポータルでのOpenAIキーの設定が必要です。それまで、ほかの言語のスマホにはあなたの文章がそのまま表示されます。',
   translateNow: '今すぐ翻訳',
   translateIntoHint:
     'ゲーム名と説明、パーティーのタイトル・賞品・参加メッセージは、これらの言語に設定されたスマホ向けにAIが翻訳します。ゲームの単語やアクションは翻訳されません。',
@@ -35,7 +45,7 @@ export const settings: Catalog['settings'] = {
   superCelebrations: 'スーパーお祝い',
   superCelebrationsHint:
     'プレイヤーは、自分のキャラクターがお祝いするAI動画を作ってテレビに送れます。テレビでは全画面で再生されます。',
-  superCelebrationsOff: 'サーバーにGEMINI_API_KEYがないため、まだだれも作れません。',
+  superCelebrationsOff: 'このルームには管理ポータルでGeminiキーが設定されていないため、まだだれも作れません。',
 
   pointsTitle: '順位ごとのポイント',
   pointsBlurb:
@@ -96,7 +106,7 @@ export const settings: Catalog['settings'] = {
   themeDescribe: 'カスタムテーマを説明',
   themeDescribeHint: 'AIがこの説明からマスコットを描き、色はそのマスコットから決まります。準備ができると切り替わります。',
   themePlaceholder: 'ご機嫌ななめの吸血鬼かぼちゃがいる、不気味なハロウィンの夜',
-  themeNeedsAi: 'カスタムテーマにはAIが必要です。.envにOPENAI_API_KEYかGEMINI_API_KEYを追加して、サーバーを再起動してください。',
+  themeNeedsAi: 'カスタムテーマには、管理ポータルでのOpenAIキーの設定が必要です。',
   themeFailed: (reason) => `テーマを作れませんでした：${reason}`,
   themeDrawing: 'テーマを描いています…約1分',
   themeRegenerate: '新しいカスタムテーマを作る',

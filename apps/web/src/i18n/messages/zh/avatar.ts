@@ -16,7 +16,7 @@ export const avatar: Catalog['avatar'] = {
   drawingAvatar: '正在画头像…',
   redraw: '用 AI 重画头像',
   generate: '用 AI 生成头像',
-  aiOffHost: 'AI 头像已关闭。请在 .env 中添加 OPENAI_API_KEY 或 GEMINI_API_KEY，然后重启服务器。你仍可在下方上传现成的头像。',
+  aiOffHost: 'AI 头像已关闭：这个房间在管理门户里没有 OpenAI 密钥。你仍可在下方上传现成的头像。',
   aiOffPlayer: 'AI 画师今晚休息。你仍可在下方上传一张图片当作你的角色。',
   needPhotoHost: '请先上传照片，AI 才能把它画成卡通。',
   needPhotoPlayer: '先自拍一张，AI 再把你变成卡通。',

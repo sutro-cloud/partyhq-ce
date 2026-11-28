@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { geminiProvider, openAiProvider } from './providers.ts';
+import { openAiProvider } from './providers.ts';
 
 const photo = { bytes: Buffer.from('photo-bytes'), mime: 'image/jpeg' };
 const reference = { bytes: Buffer.from('style-bytes'), mime: 'image/png' };
@@ -88,39 +88,5 @@ describe('openai provider', () => {
       'OpenAI returned 401: Incorrect API key provided',
     );
     expect(fetchMock).toHaveBeenCalledTimes(1);
-  });
-});
-
-describe('gemini provider', () => {
-  it('sends the photo inline and reads the first image part', async () => {
-    const fetchMock = stubFetch(
-      Response.json({
-        candidates: [{ content: { parts: [{ text: 'Here you go' }, { inlineData: { mimeType: 'image/png', data: Buffer.from('cartoon').toString('base64') } }] } }],
-      }),
-    );
-    const image = await geminiProvider({ apiKey: 'g-key', model: 'gemini-2.5-flash-image' })({ photo, reference, style: 'make it fun' });
-
-    const [url, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
-    expect(url).toBe('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-image:generateContent');
-    expect((init.headers as Record<string, string>)['x-goog-api-key']).toBe('g-key');
-    const [text, sentPhoto, sentStyle] = JSON.parse(init.body as string).contents[0].parts;
-    expect(text.text).toContain('make it fun');
-    expect(text.text).toContain('second image shows a DIFFERENT person');
-    expect(sentPhoto).toEqual({ inline_data: { mime_type: 'image/jpeg', data: Buffer.from('photo-bytes').toString('base64') } });
-    expect(sentStyle).toEqual({ inline_data: { mime_type: 'image/png', data: Buffer.from('style-bytes').toString('base64') } });
-    expect(image).toEqual({ bytes: Buffer.from('cartoon'), mime: 'image/png' });
-  });
-
-  it('accepts snake_case inline_data and reports a text-only reply', async () => {
-    stubFetch(Response.json({ candidates: [{ content: { parts: [{ inline_data: { mime_type: 'image/webp', data: 'AAAA' } }] } }] }));
-    expect((await geminiProvider({ apiKey: 'k', model: 'm' })({ photo, reference: null, style: 'p' })).mime).toBe('image/webp');
-
-    stubFetch(Response.json({ candidates: [{ content: { parts: [{ text: 'I cannot do that' }] } }] }));
-    await expect(geminiProvider({ apiKey: 'k', model: 'm' })({ photo, reference: null, style: 'p' })).rejects.toThrow('Gemini returned no image: I cannot do that');
-  });
-
-  it('surfaces the provider error message', async () => {
-    stubFetch(Response.json({ error: { message: 'API key not valid' } }, { status: 403 }));
-    await expect(geminiProvider({ apiKey: 'k', model: 'm' })({ photo, reference: null, style: 'p' })).rejects.toThrow('Gemini returned 403: API key not valid');
   });
 });

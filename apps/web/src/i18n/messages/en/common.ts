@@ -10,7 +10,7 @@ export const common = {
   host: 'Host',
   /** Names the bar that jumps between a long page's sections. */
   jumpTo: 'Jump to',
-  appName: 'PlayGiving',
+  appName: 'Party HQ',
   save: 'Save',
   saving: 'Saving…',
   cancel: 'Cancel',

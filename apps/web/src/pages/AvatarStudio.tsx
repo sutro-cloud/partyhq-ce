@@ -23,7 +23,7 @@ export function AvatarStudio({ player, team, host = false }: { player: Player; t
   const [instructions, setInstructions] = useState('');
   const params = { id: player.id };
   const generating = player.avatarJob.status === 'generating' || generate.isPending;
-  const aiOff = health.data?.aiAvatars === null;
+  const aiOff = health.data?.ai.avatars === false;
   const blocked = aiOff
     ? host
       ? t.avatar.aiOffHost

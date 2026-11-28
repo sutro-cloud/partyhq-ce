@@ -70,6 +70,14 @@ const BUILT_IN_HOME_SCREENS: Record<Exclude<ThemeKind, 'custom'>, HomeScreenLook
   },
 };
 
+/** The app's own home screen look, for a phone that adds it before anyone is in a room. */
+export const PARTY_HQ_HOME_SCREEN: HomeScreenLook = {
+  icons: { touch: '/icons/party-hq-180.png', any: '/icons/party-hq-512.png', maskable: '/icons/party-hq-maskable-512.png' },
+  themeColor: '#24145c',
+  backgroundColor: '#24145c',
+};
+export const APP_NAME = 'Party HQ';
+
 /** A custom theme's icons are drawn by the server from its logo, at `/uploads/icon/<kind>/<the logo's upload path>`. */
 export const customAppIcon = (logoUrl: string, kind: AppIconKind): string => logoUrl.replace(/^\/uploads\//, `/uploads/icon/${kind}/`);
 

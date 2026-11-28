@@ -5,41 +5,45 @@ import { z } from 'zod';
 
 export const REPO_ROOT = fileURLToPath(new URL('../../../', import.meta.url));
 
-export type AvatarProviderName = 'openai' | 'gemini';
-
 export type Config = {
   port: number;
   host: string;
-  /** Marks the login cookie Secure, so browsers only send it over https. Off by default, because plain http on the Wi-Fi needs it off. */
+  /** Marks the login cookies Secure, so browsers only send them over https. Off by default, because plain http on the Wi-Fi needs it off. */
   secureCookies: boolean;
   /** The reverse proxies whose X-Forwarded-For names the real client, so per-address limits count each guest; none by default. */
   trustProxy: string[];
+  /** The address people open the app at when it runs on a domain, like https://party.example.com; null on the Wi-Fi. */
+  customDomain: string | null;
   dataDir: string;
-  avatar: {
-    /** The provider that will actually run: chosen or inferred, and only when its key is set. */
-    provider: AvatarProviderName | null;
-    prompt: string | null;
-    openai: { apiKey: string | null; model: string };
-    gemini: { apiKey: string | null; model: string };
-  };
-  /** Voice clips for random action, read aloud on the TV. Off without an OpenAI key. */
-  speech: { apiKey: string | null; model: string; voice: string };
-  /** Translates the host's game text into the room's other languages. */
-  translation: { apiKey: string | null; model: string };
-  /** Super celebration videos, made by Gemini Omni Flash with the Gemini API (AI Studio) key. Off without one. */
-  video: { apiKey: string | null; model: string; concurrency: number };
+  /** Seals the AI keys and the Wi-Fi in the database; null keeps the key in `secret.key` in the data folder. */
+  secretKey: string | null;
+  /** Whether more people can make admin accounts after the first one. */
+  allowMultipleAdmins: boolean;
+  /** Replaces the art direction sent with every photo. */
+  avatarPrompt: string | null;
+  /** How many super celebration videos are made at once across every room. */
+  videoConcurrency: number;
 };
+
+const Switch = z
+  .string()
+  .trim()
+  .toLowerCase()
+  .pipe(z.enum(['true', 'false', 'on', 'off', 'yes', 'no', '1', '0']))
+  .transform((value) => ['true', 'on', 'yes', '1'].includes(value));
+
+/** A domain like `party.example.com` means https; a full address is kept as it is, without a trailing slash. */
+const Domain = z
+  .string()
+  .trim()
+  .transform((value) => (/^https?:\/\//i.test(value) ? value : `https://${value}`))
+  .pipe(z.url())
+  .transform((url) => url.replace(/\/+$/, ''));
 
 const Env = z.object({
   PORT: z.coerce.number().int().min(1).max(65535).default(3000),
   HOST: z.string().default('0.0.0.0'),
-  SECURE_COOKIES: z
-    .string()
-    .trim()
-    .toLowerCase()
-    .pipe(z.enum(['true', 'false', 'on', 'off', 'yes', 'no', '1', '0']))
-    .transform((value) => ['true', 'on', 'yes', '1'].includes(value))
-    .default(false),
+  SECURE_COOKIES: Switch.default(false),
   TRUST_PROXY: z
     .string()
     .transform((value) =>
@@ -49,46 +53,29 @@ const Env = z.object({
         .filter(Boolean),
     )
     .default([]),
+  CUSTOM_DOMAIN: Domain.optional(),
   DATA_DIR: z.string().default('./data'),
-  AVATAR_PROVIDER: z.enum(['openai', 'gemini', 'none']).optional(),
-  OPENAI_API_KEY: z.string().optional(),
-  OPENAI_IMAGE_MODEL: z.string().default('gpt-image-2.6-flare'),
-  GEMINI_API_KEY: z.string().optional(),
-  GEMINI_IMAGE_MODEL: z.string().default('gemini-2.5-flash-image'),
+  SECRET_KEY: z.string().min(16, 'use at least 16 characters').optional(),
+  ALLOW_MULTIPLE_ADMINS: Switch.default(false),
   AVATAR_PROMPT: z.string().optional(),
-  OPENAI_SPEECH_MODEL: z.string().default('gpt-4o-mini-tts'),
-  OPENAI_SPEECH_VOICE: z.string().default('coral'),
-  OPENAI_TRANSLATION_MODEL: z.string().default('gpt-6.1-terra'),
-  VIDEO_MODEL: z.string().default('gemini-omni-1.2-flash'),
   VIDEO_CONCURRENCY: z.coerce.number().int().min(1).max(20).default(3),
 });
 
-function resolveProvider(choice: z.infer<typeof Env>['AVATAR_PROVIDER'], keys: Record<AvatarProviderName, string | undefined>): AvatarProviderName | null {
-  if (choice === 'none') return null;
-  if (choice) return keys[choice] ? choice : null;
-  return keys.openai ? 'openai' : keys.gemini ? 'gemini' : null;
-}
-
 export function parseConfig(env: Record<string, string | undefined>): Config {
-  // `KEY=` in a .env file means "unset", so defaults and inference still apply.
+  // `KEY=` in a .env file means "unset", so defaults still apply.
   const present = Object.fromEntries(Object.entries(env).filter(([, value]) => value !== undefined && value.trim() !== ''));
   const parsed = Env.parse(present);
-  const keys = { openai: parsed.OPENAI_API_KEY, gemini: parsed.GEMINI_API_KEY };
   return {
     port: parsed.PORT,
     host: parsed.HOST,
     secureCookies: parsed.SECURE_COOKIES,
     trustProxy: parsed.TRUST_PROXY,
+    customDomain: parsed.CUSTOM_DOMAIN ?? null,
     dataDir: path.resolve(REPO_ROOT, parsed.DATA_DIR),
-    avatar: {
-      provider: resolveProvider(parsed.AVATAR_PROVIDER, keys),
-      prompt: parsed.AVATAR_PROMPT ?? null,
-      openai: { apiKey: keys.openai ?? null, model: parsed.OPENAI_IMAGE_MODEL },
-      gemini: { apiKey: keys.gemini ?? null, model: parsed.GEMINI_IMAGE_MODEL },
-    },
-    speech: { apiKey: keys.openai ?? null, model: parsed.OPENAI_SPEECH_MODEL, voice: parsed.OPENAI_SPEECH_VOICE },
-    translation: { apiKey: keys.openai ?? null, model: parsed.OPENAI_TRANSLATION_MODEL },
-    video: { apiKey: keys.gemini ?? null, model: parsed.VIDEO_MODEL, concurrency: parsed.VIDEO_CONCURRENCY },
+    secretKey: parsed.SECRET_KEY ?? null,
+    allowMultipleAdmins: parsed.ALLOW_MULTIPLE_ADMINS,
+    avatarPrompt: parsed.AVATAR_PROMPT ?? null,
+    videoConcurrency: parsed.VIDEO_CONCURRENCY,
   };
 }
 

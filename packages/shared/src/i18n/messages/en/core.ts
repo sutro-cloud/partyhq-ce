@@ -12,7 +12,7 @@ export const core = {
   loginRequired: 'Please log in first.',
   hostOnly: 'Only the host can do that.',
   wrongLogin: 'Wrong room, username, or PIN.',
-  linkExpired: 'That link has expired. Open the room again from the admin site.',
+  linkExpired: 'That link has expired. Open the room again from the admin portal.',
   wrongCurrentPin: "That's not your current PIN.",
   roomGone: 'This room is gone.',
   onlyOwnCharacter: 'You can only change your own character.',
@@ -63,9 +63,9 @@ export const core = {
   uploadPhotoFirst: 'Upload a photo of this player first.',
   makeAvatarFirst: 'Make an avatar first. Reaction faces are drawn from it.',
   avatarAlreadyGenerating: 'An avatar is already being generated for this player.',
-  noAiProviderForAvatar: 'No AI provider is set up. Add OPENAI_API_KEY or GEMINI_API_KEY to .env, or upload an avatar image instead.',
-  noAiProviderForFaces: 'No AI provider is set up. Add OPENAI_API_KEY or GEMINI_API_KEY to .env.',
-  noAiProviderForTheme: 'No AI provider is set up. Add OPENAI_API_KEY or GEMINI_API_KEY to .env to make custom themes.',
+  noAiProviderForAvatar: "AI avatars are off: the room's admin hasn't added an OpenAI key in the admin portal. Upload an avatar image instead.",
+  noAiProviderForFaces: "AI faces are off: the room's admin hasn't added an OpenAI key in the admin portal.",
+  noAiProviderForTheme: "Custom themes are off: the room's admin hasn't added an OpenAI key in the admin portal.",
   customThemeFirst: 'Generate a custom theme first.',
   themeAlreadyMaking: 'A theme is already being made. Give it a minute.',
 
@@ -79,7 +79,7 @@ export const core = {
   videoNotReady: 'This video is not ready yet.',
   gameOnTv: 'A game is on the TV right now. Try sending it again once the game is over.',
   alreadyLinedUp: 'This one is already lined up for the TV.',
-  needsGeminiKey: 'Super celebrations need a Google AI Studio key (GEMINI_API_KEY) on the server.',
+  needsGeminiKey: "Super celebrations are off: the room's admin hasn't added a Gemini key in the admin portal.",
   celebrationsOff: 'The host turned super celebrations off.',
 
   // Stored failures the screens show when the job has no more specific reason

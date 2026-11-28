@@ -15,9 +15,10 @@ export const login: Catalog['login'] = {
   checking: '检查中…',
   letsPlay: '开玩！',
   sameName: (name: string, username: string) => `${name}（${username}）`,
+  adminPortal: '要办派对？打开管理门户',
   launch: {
     opening: '正在打开你的房间…',
-    missingPass: '这个链接缺少通行证，请从管理网站重新打开房间。',
+    missingPass: '这个链接缺少通行证，请从管理门户重新打开房间。',
     useLoginInstead: '改用 PIN 码登录',
   },
 };

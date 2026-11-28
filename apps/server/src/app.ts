@@ -7,12 +7,11 @@ import fastifyCookie from '@fastify/cookie';
 import fastifyMultipart from '@fastify/multipart';
 import fastifyRateLimit from '@fastify/rate-limit';
 import fastifyStatic from '@fastify/static';
-import { gameOnTv, msg, routes, UPLOAD_KINDS } from '@playgiving/shared';
+import { gameOnTv, msg, NO_AI, routes, UPLOAD_KINDS } from '@playgiving/shared';
 import Fastify from 'fastify';
 import { registerAuthRoutes } from './auth/routes.ts';
 import { pruneExpiredSessions } from './auth/sessions.ts';
 import { AvatarService } from './avatar/service.ts';
-import type { AvatarProvider, DrawLogo } from './avatar/providers.ts';
 import { REPO_ROOT, type Config } from './config.ts';
 import { type Db, games, players } from '@playgiving/db';
 import { and, eq } from 'drizzle-orm';
@@ -27,7 +26,6 @@ import { Uploads } from './media/uploads.ts';
 import { createRealtime, type Realtime } from './realtime/socket.ts';
 import { registerTranslationRoutes } from './translation/routes.ts';
 import { TranslationService } from './translation/service.ts';
-import type { Translate } from './translation/translator.ts';
 import { registerPlayerRoutes } from './players/routes.ts';
 import { registerReactionRoutes } from './reactions/routes.ts';
 import { registerResultRoutes } from './results/routes.ts';
@@ -36,7 +34,7 @@ import { registerSettingsRoutes } from './settings/routes.ts';
 import { VideoDownloads, type DownloadVideo } from './games/downloads.ts';
 import { originalOfSmall, SmallImages, smallPath } from './media/smallImages.ts';
 import { SongAudioDownloads, type DownloadAudio } from './media/songAudio.ts';
-import { SpeechClips, type Speak } from './media/speech.ts';
+import { SpeechClips } from './media/speech.ts';
 import { readSettings, settingsYoutubeIds } from './settings/store.ts';
 import { AppIcons } from './theme/appIcon.ts';
 import { registerThemeRoutes } from './theme/routes.ts';
@@ -45,24 +43,24 @@ import { registerTeamRoutes } from './teams/routes.ts';
 import { registerTiebreakRoutes } from './tiebreaks/routes.ts';
 import { registerSuperCelebrationRoutes } from './superCelebrations/routes.ts';
 import { SuperCelebrationService } from './superCelebrations/service.ts';
-import type { VideoMaker } from './superCelebrations/omni.ts';
+import { aiFeaturesOf, realAi, roomAi, type MakeAi } from './ai.ts';
+import { accountCount } from './portal/accounts.ts';
+import { registerPortalRoutes } from './portal/routes.ts';
+import { moveToSecretKey } from './moveToSecretKey.ts';
+import { loadSecrets, type Secrets } from './secrets.ts';
+import { sealPlainWifi } from './settings/wifi.ts';
 
 export type BuildAppOptions = {
   config: Config;
   db: Db;
-  avatarProvider: AvatarProvider | null;
-  /** Draws custom theme logos; null leaves custom themes off. */
-  drawLogo?: DrawLogo | null;
+  /** Makes each room's AI clients from its owner's keys and models. Defaults to the real OpenAI and Gemini ones. */
+  makeAi?: MakeAi;
+  /** Seals the AI keys and Wi-Fi. Defaults to the server's key (`loadSecrets`). */
+  secrets?: Secrets;
   /** Downloads Instagram videos so the remote can control them; null keeps them embedded. */
   downloadVideo?: DownloadVideo | null;
   /** Downloads a YouTube song's audio; null leaves YouTube songs on YouTube's player. */
   downloadAudio?: DownloadAudio | null;
-  /** Voices random action's actions; null leaves the TV to its own voice. */
-  speak?: Speak | null;
-  /** Films super celebrations; null leaves them off. */
-  makeVideo?: VideoMaker | null;
-  /** Translates the host's game text into the room's other languages; null leaves it in the host's language. */
-  translate?: Translate | null;
   /** The built web app to serve at `/`. Defaults to apps/web/dist when it exists. */
   webDist?: string | null;
   /** The game library. Defaults to the files in apps/server/game-templates. */
@@ -77,13 +75,10 @@ const isBackendPath = (url: string) => BACKEND_PREFIXES.some((prefix) => url ===
 export async function buildApp({
   config,
   db,
-  avatarProvider,
-  drawLogo = null,
+  makeAi = realAi,
+  secrets = loadSecrets(config.dataDir, config.secretKey),
   downloadVideo = null,
   downloadAudio = null,
-  speak = null,
-  makeVideo = null,
-  translate = null,
   webDist,
   gameTemplates = loadGameTemplates(),
   logger = true,
@@ -160,6 +155,14 @@ export async function buildApp({
   }
 
   await purgeDeletedRooms(db, uploads);
+  // Moving to SECRET_KEY from the key file made on an earlier start: re-seal with it, then drop the file.
+  if (config.secretKey) {
+    const moved = moveToSecretKey(db, config.dataDir, secrets);
+    if (moved > 0) app.log.warn(`Re-sealed ${moved} values with SECRET_KEY and deleted secret.key.`);
+  }
+  sealPlainWifi(db, secrets);
+  /** A room's AI, from the keys of the account that owns it: looked up on every use, so a new key works at once. */
+  const ai = roomAi(db, secrets, makeAi);
   const live = new LiveRooms(db);
   const sockets = createRealtime(app.server, { db, currentLive: (roomId) => live.of(roomId).snapshot() });
   /** Runs after every data change a room hears about: the one place that knows when translations or voice clips may be due. */
@@ -173,7 +176,7 @@ export async function buildApp({
   };
   live.onChange((roomId, snapshot) => realtime.live(roomId, snapshot));
   app.addHook('onClose', () => realtime.close());
-  // The admin service deletes a room by marking it; this finishes the job within seconds.
+  // The admin portal deletes a room by marking it; this finishes the job within seconds.
   const sweep = setInterval(() => {
     purgeDeletedRooms(db, uploads)
       .then((ids) => ids.forEach((id) => (live.forget(id), realtime.closeRoom(id))))
@@ -182,8 +185,8 @@ export async function buildApp({
   sweep.unref();
   app.addHook('onClose', () => clearInterval(sweep));
 
-  const avatars = new AvatarService({ db, uploads, realtime, provider: avatarProvider, prompt: config.avatar.prompt });
-  const themes = new ThemeService({ db, uploads, realtime, drawLogo });
+  const avatars = new AvatarService({ db, uploads, realtime, generatorFor: (roomId) => ai(roomId).generateAvatar, prompt: config.avatarPrompt });
+  const themes = new ThemeService({ db, uploads, realtime, drawLogoFor: (roomId) => ai(roomId).drawLogo });
   const downloads = new VideoDownloads({ db, uploads, realtime, download: downloadVideo });
   const songAudio = new SongAudioDownloads({ uploads, realtime, download: downloadAudio });
   // A finished voice clip refreshes the games of only the rooms with a random action game that says it.
@@ -198,9 +201,9 @@ export async function buildApp({
       .map((row) => row.roomId);
     for (const roomId of new Set(rooms)) realtime.changed(roomId, 'games');
   };
-  const speech = new SpeechClips({ uploads, speak, voice: `${config.speech.model}/${config.speech.voice}`, onReady: announceClips });
+  const speech = new SpeechClips({ uploads, onReady: announceClips });
   app.addHook('onClose', () => speech.stop());
-  const translations = new TranslationService({ db, realtime: sockets, translate });
+  const translations = new TranslationService({ db, realtime: sockets, translatorFor: (roomId) => ai(roomId).translate });
   app.addHook('onClose', () => translations.stop());
   afterChange = (roomId, entity) => {
     if (entity !== 'games' && entity !== 'settings') return;
@@ -208,8 +211,9 @@ export async function buildApp({
     // A changed room language needs every action's voice clip in the new language.
     if (entity === 'settings') {
       const { language } = readSettings(db, roomId);
+      const { speaker } = ai(roomId);
       for (const row of db.select({ words: games.words, decoys: games.decoys }).from(games).where(and(eq(games.roomId, roomId), eq(games.gameType, 'randomaction'))).all()) {
-        speech.ensure([...row.words, ...row.decoys], language);
+        speech.ensure([...row.words, ...row.decoys], language, speaker);
       }
     }
   };
@@ -217,8 +221,8 @@ export async function buildApp({
     db,
     uploads,
     realtime,
-    maker: makeVideo,
-    concurrency: config.video.concurrency,
+    makerFor: (roomId) => ai(roomId).makeVideo,
+    concurrency: config.videoConcurrency,
     gameOnTv: (roomId) => gameOnTv(live.of(roomId).snapshot().state),
   });
   app.addHook('onClose', () => superCelebrations.stop());
@@ -228,6 +232,8 @@ export async function buildApp({
   const deps: Deps = {
     config,
     db,
+    secrets,
+    ai,
     uploads,
     live,
     gameTemplates,
@@ -242,7 +248,17 @@ export async function buildApp({
     handle: createHandle(app, { db, uploads }),
   };
 
-  deps.handle(routes.health, () => ({ ...OK, aiAvatars: avatars.providerName, aiVideos: superCelebrations.available }));
+  deps.handle(routes.health, ({ roomId }) => ({ ...OK, ai: roomId ? aiFeaturesOf(ai(roomId)) : NO_AI, needsSetup: accountCount(db) === 0 }));
+  registerPortalRoutes(app, {
+    db,
+    config,
+    secrets,
+    // New keys or models: the rooms' translations, voice clips, and waiting videos catch up, and their screens refresh.
+    onAiChanged: (roomIds) => {
+      for (const roomId of roomIds) realtime.changed(roomId, 'settings');
+      superCelebrations.wake();
+    },
+  });
   registerAuthRoutes(deps);
   registerPlayerRoutes(deps);
   registerTeamRoutes(deps);
@@ -274,7 +290,7 @@ export async function buildApp({
   translations.resume();
   // Every random action game gets its voice clips, and every YouTube song its audio, including ones set before either existed.
   for (const row of db.select({ type: games.gameType, words: games.words, decoys: games.decoys, roomId: games.roomId }).from(games).all()) {
-    if (row.type === 'randomaction') speech.ensure([...row.words, ...row.decoys], readSettings(db, row.roomId).language);
+    if (row.type === 'randomaction') speech.ensure([...row.words, ...row.decoys], readSettings(db, row.roomId).language, ai(row.roomId).speaker);
   }
   for (const id of [
     ...db

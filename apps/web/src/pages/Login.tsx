@@ -3,7 +3,7 @@ import { useMutation, useQuery } from '@tanstack/react-query';
 import { ChevronLeft } from 'lucide-react';
 import { motion } from 'motion/react';
 import { useEffect, useState, type FormEvent } from 'react';
-import { Navigate, useLocation, useNavigate } from 'react-router';
+import { Link, Navigate, useLocation, useNavigate } from 'react-router';
 import { call } from '../api/client.ts';
 import { meQuery, queryClient, useMe } from '../api/queries.ts';
 import { lastRoom, login } from '../api/session.ts';
@@ -38,7 +38,7 @@ async function signIn(room: string, username: string, pin: string) {
 /** First the room; then, in that room, who you are and your PIN. */
 export function LoginPage() {
   const me = useMe();
-  const { language } = useI18n();
+  const { language, t } = useI18n();
   const location = useLocation();
   const from = (location.state as { from?: string } | null)?.from ?? '/';
   const remembered = lastRoom();
@@ -73,6 +73,9 @@ export function LoginPage() {
           void setLanguage(picked);
         }}
       />
+      <Link to="/admin" className="font-display text-lg text-cream underline ink-outline">
+        {t.login.adminPortal}
+      </Link>
     </div>
   );
 }

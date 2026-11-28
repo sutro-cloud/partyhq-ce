@@ -57,7 +57,7 @@ export const entityQueries = {
   gallery: queryOptions({ queryKey: ['gallery'], queryFn: () => call(routes.listGalleryPhotos) }),
 } satisfies Record<DataEntity, unknown>;
 
-/** The room's login name never changes under a session, short of the host renaming it on the admin site. */
+/** The room's login name never changes under a session, short of the host renaming it in the admin portal. */
 export const roomQuery = queryOptions({ queryKey: ['room'], queryFn: () => call(routes.getRoom), staleTime: Infinity });
 
 export const meQuery = queryOptions({
@@ -74,14 +74,18 @@ export const meQuery = queryOptions({
   retry: false,
 });
 
-const healthQuery = queryOptions({
-  queryKey: ['health'],
-  queryFn: () => call(routes.health),
-  staleTime: 5 * 60_000,
-});
+/** What the server says about the caller's room, its AI above all, so a new login asks again. */
+const healthQuery = (playerId: string | null) =>
+  queryOptions({
+    queryKey: ['health', playerId],
+    queryFn: () => call(routes.health),
+    staleTime: 5 * 60_000,
+  });
 
 export function invalidateEntity(entity: DataEntity): void {
   void queryClient.invalidateQueries({ queryKey: [entity] });
+  // The room's AI keys changing in the admin portal announces settings: which AI features are on may have changed.
+  if (entity === 'settings') void queryClient.invalidateQueries({ queryKey: ['health'] });
 }
 
 /**
@@ -155,7 +159,7 @@ export function useApi<N extends RouteName>(name: N) {
 
 export const useMe = () => useQuery(meQuery);
 export const useRoom = () => useQuery(roomQuery);
-export const useHealth = () => useQuery(healthQuery);
+export const useHealth = () => useQuery(healthQuery(useMe().data?.id ?? null));
 export const usePlayers = () => useQuery(entityQueries.players);
 export const useTeams = () => useQuery(entityQueries.teams);
 export const useGames = () => useQuery(entityQueries.games);

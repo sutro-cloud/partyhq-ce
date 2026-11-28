@@ -3,11 +3,8 @@ import { parseConfig } from './config.ts';
 
 describe('parseConfig', () => {
   it('applies defaults and treats blank values as unset', () => {
-    const config = parseConfig({ PORT: '', AVATAR_PROVIDER: '', OPENAI_API_KEY: '', DATA_DIR: '' });
-    expect(config).toMatchObject({ port: 3000, host: '0.0.0.0' });
-    expect(config.avatar.provider).toBeNull();
-    expect(config.avatar.openai.model).toBe('gpt-image-2.6-flare');
-    expect(config.avatar.gemini.model).toBe('gemini-2.5-flash-image');
+    const config = parseConfig({ PORT: '', DATA_DIR: '', CUSTOM_DOMAIN: '' });
+    expect(config).toMatchObject({ port: 3000, host: '0.0.0.0', customDomain: null, allowMultipleAdmins: false, secretKey: null });
     expect(config.dataDir).toMatch(/\/data$/);
   });
 
@@ -21,15 +18,12 @@ describe('parseConfig', () => {
     expect(() => parseConfig({ SECURE_COOKIES: 'maybe' })).toThrow();
   });
 
-  it('infers the avatar provider from whichever key is set', () => {
-    expect(parseConfig({ GEMINI_API_KEY: 'g' }).avatar.provider).toBe('gemini');
-    expect(parseConfig({ OPENAI_API_KEY: 'o', GEMINI_API_KEY: 'g' }).avatar.provider).toBe('openai');
+  it('reads a bare domain as https, and keeps a full address without its trailing slash', () => {
+    expect(parseConfig({ CUSTOM_DOMAIN: 'party.example.com' }).customDomain).toBe('https://party.example.com');
+    expect(parseConfig({ CUSTOM_DOMAIN: 'http://192.168.1.5:3000/' }).customDomain).toBe('http://192.168.1.5:3000');
   });
 
-  it('honors an explicit choice, including none, and ignores a choice with no key', () => {
-    const keys = { OPENAI_API_KEY: 'o', GEMINI_API_KEY: 'g' };
-    expect(parseConfig({ ...keys, AVATAR_PROVIDER: 'gemini' }).avatar.provider).toBe('gemini');
-    expect(parseConfig({ ...keys, AVATAR_PROVIDER: 'none' }).avatar.provider).toBeNull();
-    expect(parseConfig({ AVATAR_PROVIDER: 'openai' }).avatar.provider).toBeNull();
+  it('lets more admins in only when ALLOW_MULTIPLE_ADMINS says so', () => {
+    expect(parseConfig({ ALLOW_MULTIPLE_ADMINS: 'yes' }).allowMultipleAdmins).toBe(true);
   });
 });

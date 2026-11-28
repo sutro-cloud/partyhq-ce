@@ -60,15 +60,16 @@ const uploadedVideo = (row: GameRow) => (row.videoKind === 'file' ? row.videoRef
 /** Video columns that say nothing is downloading and the video did not come from a link. */
 const NO_DOWNLOAD = { videoSource: null, videoJob: 'idle', videoJobError: null } as const;
 
-export function registerGameRoutes({ db, uploads, handle, realtime, live, downloads, songAudio, speech, gameTemplates }: Deps): void {
+export function registerGameRoutes({ db, ai, uploads, handle, realtime, live, downloads, songAudio, speech, gameTemplates }: Deps): void {
   /** A room's game media: voice clips are spoken in the room's language. */
   const media = (roomId: string): GameMedia => {
     const { language } = readSettings(db, roomId);
-    return { songAudio: songAudio.status, speechClip: (text) => speech.url(text, language) };
+    const { voice } = ai(roomId);
+    return { songAudio: songAudio.status, speechClip: (text) => speech.url(text, language, voice) };
   };
   /** A random action game's actions and throw-off words get voice clips in the room's language, read aloud on the TV the same way. */
   const voice = (row: GameRow) => {
-    if (row.gameType === 'randomaction') speech.ensure([...row.words, ...row.decoys], readSettings(db, row.roomId).language);
+    if (row.gameType === 'randomaction') speech.ensure([...row.words, ...row.decoys], readSettings(db, row.roomId).language, ai(row.roomId).speaker);
   };
   const listGames = (roomId: string) => db.select().from(games).where(eq(games.roomId, roomId)).orderBy(asc(games.sortOrder), asc(games.createdAt)).all();
   const update = (id: GameId, patch: Partial<typeof games.$inferInsert>) => {

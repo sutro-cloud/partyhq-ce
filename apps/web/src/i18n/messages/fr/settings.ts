@@ -13,6 +13,16 @@ export const settings: Catalog['settings'] = {
   title: 'Réglages',
   saveSettings: 'Enregistrer les réglages',
 
+  aiOffTitle: 'Certaines fonctions IA sont désactivées',
+  aiOffBody: 'L’admin de cette salle n’a pas ajouté les clés IA dont ces fonctions ont besoin, elles restent donc désactivées :',
+  aiOffFeatures: {
+    avatars: 'Avatars IA, visages de réaction et thèmes personnalisés (clé OpenAI)',
+    translations: 'Traduction de tes jeux pour les téléphones dans d’autres langues (clé OpenAI)',
+    voices: 'Lecture à voix haute des actions d’Action au hasard (clé OpenAI ; d’ici là, la télé utilise sa propre voix)',
+    videos: 'Vidéos de super célébration (clé Gemini)',
+  },
+  aiOffHowTo: 'Pour les activer, ouvre le portail d’administration, connecte-toi en tant qu’admin qui a créé cette salle et ajoute les clés sous Clés IA. Elles fonctionnent tout de suite.',
+  openAdminPortal: 'Ouvrir le portail d’administration',
   languageTitle: 'Langue',
   roomLanguage: 'Langue de la salle',
   roomLanguageHint: 'La télé la parle, les téléphones démarrent dedans, et les jeux sont écrits dedans.',
@@ -21,7 +31,7 @@ export const settings: Catalog['settings'] = {
   translating: (left: number) => plural(left, { one: 'Traduction en cours… # morceau restant.', other: 'Traduction en cours… # morceaux restants.' }),
   translationsWaiting: (left: number) => plural(left, { one: '# morceau attend d’être traduit.', other: '# morceaux attendent d’être traduits.' }),
   translationFailed: (reason: string) => `La traduction s’est arrêtée : ${reason}`,
-  translationUnavailable: 'La traduction demande une clé OpenAI (OPENAI_API_KEY) sur le serveur. D’ici là, les téléphones dans d’autres langues affichent tes propres mots.',
+  translationUnavailable: 'La traduction demande une clé OpenAI dans le portail d’administration. D’ici là, les téléphones dans d’autres langues affichent tes propres mots.',
   translateNow: 'Traduire maintenant',
   translateIntoHint:
     'Les noms et les consignes des jeux, ainsi que le titre de la fête, le prix et le message d’accueil, sont traduits par l’IA dans ces langues pour les téléphones qui y sont réglés. Les mots et les actions des jeux ne sont jamais traduits.',
@@ -37,7 +47,7 @@ export const settings: Catalog['settings'] = {
   superCelebrations: 'Super célébrations',
   superCelebrationsHint:
     'Les joueurs peuvent créer une courte vidéo IA de leur personnage en train de célébrer, et l’envoyer sur la télé, où elle passe en plein écran.',
-  superCelebrationsOff: 'Le serveur n’a pas de GEMINI_API_KEY, donc personne ne peut en créer pour l’instant.',
+  superCelebrationsOff: 'Cette salle n’a pas de clé Gemini dans le portail d’administration, donc personne ne peut en créer pour l’instant.',
 
   pointsTitle: 'Points par place',
   pointsBlurb:
@@ -98,7 +108,7 @@ export const settings: Catalog['settings'] = {
   themeDescribe: 'Décris un thème personnalisé',
   themeDescribeHint: 'L’IA dessine une mascotte à partir de ça, et les couleurs viennent de la mascotte. Il s’active quand il est prêt.',
   themePlaceholder: 'Une nuit d’Halloween glaçante avec une citrouille vampire grincheuse',
-  themeNeedsAi: 'Les thèmes personnalisés demandent l’IA. Ajoute OPENAI_API_KEY ou GEMINI_API_KEY dans .env et redémarre le serveur.',
+  themeNeedsAi: 'Les thèmes personnalisés demandent une clé OpenAI dans le portail d’administration.',
   themeFailed: (reason: string) => `Le thème n’a pas fonctionné : ${reason}`,
   themeDrawing: 'Dessin de ton thème… environ une minute',
   themeRegenerate: 'Générer un nouveau thème personnalisé',

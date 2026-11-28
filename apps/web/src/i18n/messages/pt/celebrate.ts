@@ -40,7 +40,7 @@ export const celebrate: Catalog['celebrate'] = {
   previewTitle: 'Sua comemoração',
   failedTitle: 'Não foi possível fazer o seu vídeo',
   videoOffTitle: 'A IA de vídeo está de folga hoje',
-  videoOffBody: 'O anfitrião precisa adicionar uma chave do Google AI Studio ao servidor.',
+  videoOffBody: 'Esta sala não tem uma chave do Gemini no portal de administração, então ninguém pode criar ainda.',
   turnedOffTitle: 'As supercomemorações estão desligadas',
   turnedOffBody: 'O anfitrião desligou por enquanto.',
   noCharactersTitle: 'Ninguém tem personagem ainda',

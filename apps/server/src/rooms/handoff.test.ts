@@ -28,7 +28,7 @@ async function roomWithHost(name: string) {
   return { roomId, playerId };
 }
 
-describe('launch passes from the admin service', () => {
+describe('launch passes from the admin portal', () => {
   it('sign a browser in as the host, once', async () => {
     const { playerId } = await roomWithHost('launchy');
     const token = createLaunchToken(t.db, playerId);
@@ -49,7 +49,7 @@ describe('launch passes from the admin service', () => {
   });
 });
 
-describe('a room the admin service deleted', () => {
+describe('a room the admin portal deleted', () => {
   it('locks out at once, then loses its rows and files, and leaves other rooms alone', async () => {
     const { roomId, playerId } = await roomWithHost('doomed');
     const photo = 'photo/0b8f2a9e-1c3d-4e5f-8a7b-9c0d1e2f3a4b.jpg';

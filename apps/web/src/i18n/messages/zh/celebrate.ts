@@ -40,7 +40,7 @@ export const celebrate: Catalog['celebrate'] = {
   previewTitle: '你的庆祝视频',
   failedTitle: '视频没能做出来',
   videoOffTitle: '视频 AI 今晚休息',
-  videoOffBody: '主持人需要在服务器上添加 Google AI Studio 密钥。',
+  videoOffBody: '这个房间在管理门户里没有 Gemini 密钥，所以暂时没人能制作。',
   turnedOffTitle: '超级庆祝已关闭',
   turnedOffBody: '主持人暂时把它关了。',
   noCharactersTitle: '还没有人创建角色',

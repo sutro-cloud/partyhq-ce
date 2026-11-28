@@ -40,7 +40,7 @@ export const celebrate: Catalog['celebrate'] = {
   previewTitle: 'Dein Jubel',
   failedTitle: 'Dein Video konnte nicht erstellt werden',
   videoOffTitle: 'Die Video-KI hat heute Abend frei',
-  videoOffBody: 'Der Host muss einen Google-AI-Studio-Schlüssel auf dem Server hinterlegen.',
+  videoOffBody: 'Dieser Raum hat im Admin-Portal keinen Gemini-Schlüssel, deshalb kann noch niemand eins erstellen.',
   turnedOffTitle: 'Super-Jubel sind aus',
   turnedOffBody: 'Der Host hat sie vorerst ausgeschaltet.',
   noCharactersTitle: 'Noch hat niemand eine Figur',

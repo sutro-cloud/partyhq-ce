@@ -45,8 +45,8 @@ type Deps = {
   db: Db;
   uploads: Uploads;
   realtime: Realtime;
-  /** Null when no video AI key is set: super celebrations are then unavailable. */
-  maker: VideoMaker | null;
+  /** The room's video AI, from its owner's Gemini key; null leaves super celebrations unavailable there. */
+  makerFor: (roomId: string) => VideoMaker | null;
   /** How many videos are made at once across every room; the rest wait in line. */
   concurrency: number;
   /** Whether a room's TV is showing a game, its detail screen included, which a video taking over would break up. */
@@ -105,8 +105,13 @@ export class SuperCelebrationService {
     this.stopped = true;
   }
 
-  get available(): boolean {
-    return this.deps.maker !== null;
+  available(roomId: string): boolean {
+    return this.deps.makerFor(roomId) !== null;
+  }
+
+  /** Starts what can start now: after a room gets its Gemini key back, its waiting requests can go. */
+  wake(): void {
+    this.pump();
   }
 
   /** Puts jobs a restart interrupted back on track, then starts the line moving. */
@@ -114,7 +119,7 @@ export class SuperCelebrationService {
     const { db } = this.deps;
     const interrupted = db.select().from(superCelebrations).where(eq(superCelebrations.status, 'generating')).all();
     for (const row of interrupted) {
-      if (row.operation && this.deps.maker) this.start(row);
+      if (row.operation && this.deps.makerFor(row.roomId)) this.start(row);
       else db.update(superCelebrations).set({ status: 'queued' }).where(eq(superCelebrations.id, row.id)).run();
     }
     this.pump();
@@ -125,7 +130,7 @@ export class SuperCelebrationService {
     const mine = user.role === 'admin' ? eq(superCelebrations.roomId, roomId) : and(eq(superCelebrations.roomId, roomId), eq(superCelebrations.playerId, user.id));
     const rows = db.select().from(superCelebrations).where(mine).orderBy(desc(superCelebrations.createdAt)).all();
     const line = this.line();
-    return { enabled: readSettings(db, roomId).superCelebrations, available: this.available, paused: this.paused(roomId), items: rows.map((row) => this.toApi(row, line)), onAir: this.onAir(roomId) };
+    return { enabled: readSettings(db, roomId).superCelebrations, available: this.available(roomId), paused: this.paused(roomId), items: rows.map((row) => this.toApi(row, line)), onAir: this.onAir(roomId) };
   }
 
   create(roomId: string, user: Player, { prompt, cast }: CreateBody): SuperCelebration {
@@ -235,7 +240,7 @@ export class SuperCelebrationService {
   }
 
   private requireOn(roomId: string): void {
-    if (!this.available) throw new HttpError(409, msg('needsGeminiKey'));
+    if (!this.available(roomId)) throw new HttpError(409, msg('needsGeminiKey'));
     if (!readSettings(this.deps.db, roomId).superCelebrations) throw new HttpError(409, msg('celebrationsOff'));
   }
 
@@ -314,12 +319,14 @@ export class SuperCelebrationService {
 
   /** Starts the oldest queued requests while there are free slots. */
   private pump(): void {
-    const { db, realtime, maker, concurrency } = this.deps;
-    if (!maker || this.stopped) return;
+    const { db, realtime, concurrency } = this.deps;
+    if (this.stopped) return;
     let moved = false;
-    while (this.active.size < concurrency) {
-      const next = db.select().from(superCelebrations).where(eq(superCelebrations.status, 'queued')).orderBy(FIRST_COME).limit(1).get();
-      if (!next) break;
+    // A room whose owner took the Gemini key away keeps its requests in line until a key is back.
+    const waiting = db.select().from(superCelebrations).where(eq(superCelebrations.status, 'queued')).orderBy(FIRST_COME).all();
+    for (const next of waiting) {
+      if (this.active.size >= concurrency) break;
+      if (!this.deps.makerFor(next.roomId)) continue;
       db.update(superCelebrations).set({ status: 'generating', error: null }).where(eq(superCelebrations.id, next.id)).run();
       this.start({ ...next, status: 'generating' });
       moved = true;
@@ -337,16 +344,18 @@ export class SuperCelebrationService {
   }
 
   private async make(row: Row): Promise<void> {
-    const { db, uploads, realtime, maker } = this.deps;
+    const { db, uploads, realtime } = this.deps;
     let videoPath: string | null = null;
     try {
+      const maker = this.deps.makerFor(row.roomId);
+      if (!maker) throw new Error('needsGeminiKey');
       let operation = row.operation;
       if (!operation) {
-        operation = await maker!.submit(await this.request(row));
+        operation = await maker.submit(await this.request(row));
         if (this.stopped) return;
         db.update(superCelebrations).set({ operation }).where(eq(superCelebrations.id, row.id)).run();
       }
-      const mp4 = await maker!.collect(operation);
+      const mp4 = await maker.collect(operation);
       if (this.stopped) return;
       videoPath = await uploads.save('video', mp4, 'video/mp4');
       const done = db

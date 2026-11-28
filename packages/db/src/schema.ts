@@ -1,6 +1,5 @@
-import { LANGUAGES, type GameTranslations, type ReactionKind } from '@playgiving/shared';
-import { sql } from 'drizzle-orm';
-import { check, integer, primaryKey, sqliteTable, text, uniqueIndex } from 'drizzle-orm/sqlite-core';
+import { LANGUAGES, type AiModels, type GameTranslations, type ReactionKind } from '@playgiving/shared';
+import { integer, primaryKey, sqliteTable, text, uniqueIndex } from 'drizzle-orm/sqlite-core';
 
 const createdAt = () =>
   integer('created_at')
@@ -8,38 +7,28 @@ const createdAt = () =>
     .$defaultFn(() => Date.now());
 
 /**
- * Someone who signs in to the admin service. They own rooms; guests never have one. An account
- * signs in one way: with Google (`googleSub`) or with its email and a password (`passwordHash`).
- * The two never merge, because a password account's email is never verified.
+ * Someone who signs in to the admin portal (`/admin`) with a username and a password. They own rooms; guests never
+ * have one. The AI keys are sealed with the server's secret key (`apps/server/src/secrets.ts`), never stored readable.
  */
-export const accounts = sqliteTable(
-  'accounts',
-  {
-    id: text('id').primaryKey(),
-    /** Google's stable id for the person (the ID token's `sub`); emails can change. */
-    googleSub: text('google_sub').unique(),
-    passwordHash: text('password_hash'),
-    /** Lowercase. Unique among password accounts, since it is what they sign in with. */
-    email: text('email').notNull(),
-    /** The host's display name in every room the account makes. Google's name to start with; null for a new password account. */
-    name: text('name'),
-    /**
-     * Lowercase, unique across accounts, and the host's username in every room the account makes.
-     * Null until the account sets it with its display name, before its first room. Fixed once set,
-     * because the host players already made carry it.
-     */
-    username: text('username').unique(),
-    pictureUrl: text('picture_url'),
-    createdAt: createdAt(),
-    lastLoginAt: integer('last_login_at').notNull(),
-  },
-  (table) => [
-    uniqueIndex('accounts_password_email_unique')
-      .on(table.email)
-      .where(sql`${table.passwordHash} is not null`),
-    check('accounts_one_sign_in', sql`(${table.googleSub} is null) <> (${table.passwordHash} is null)`),
-  ],
-);
+export const accounts = sqliteTable('accounts', {
+  id: text('id').primaryKey(),
+  /**
+   * Lowercase and unique. What the account signs in with, and the host's username in every room it makes, so it
+   * is fixed once made: the host players already made carry it.
+   */
+  username: text('username').notNull().unique(),
+  /** The host's display name in every room the account makes. */
+  name: text('name').notNull(),
+  passwordHash: text('password_hash').notNull(),
+  /** Sealed. Draws avatars, reaction faces, and theme logos, voices random action, and translates the host's text. */
+  openaiApiKey: text('openai_api_key'),
+  /** Sealed. Films super celebrations. */
+  geminiApiKey: text('gemini_api_key'),
+  /** The models the account picked instead of the defaults, by feature. */
+  aiModels: text('ai_models', { mode: 'json' }).$type<Partial<AiModels>>().notNull().default({}),
+  createdAt: createdAt(),
+  lastLoginAt: integer('last_login_at').notNull(),
+});
 
 export const accountSessions = sqliteTable('account_sessions', {
   tokenHash: text('token_hash').primaryKey(),
@@ -54,9 +43,9 @@ export const rooms = sqliteTable('rooms', {
   id: text('id').primaryKey(),
   /** What people type at login, lowercase. */
   name: text('name').notNull().unique(),
-  /** Who manages it in the admin service. Null for a room made before the admin service, until `just assign-room` gives it to someone. */
+  /** Who manages it in the admin portal. Null for a room whose owner is gone, until `just assign-room` gives it to someone. */
   ownerAccountId: text('owner_account_id').references(() => accounts.id, { onDelete: 'set null' }),
-  /** Set by the admin service. The game server then deletes the room's files and rows, and nobody can log in meanwhile. */
+  /** Set by the admin portal. The server then deletes the room's files and rows, and nobody can log in meanwhile. */
   deletedAt: integer('deleted_at'),
   createdAt: createdAt(),
 });
@@ -95,7 +84,7 @@ export const players = sqliteTable(
     avatarJobError: text('avatar_job_error'),
     /** Upload paths of the player's reaction GIFs, by reaction. */
     reactionFaces: text('reaction_faces', { mode: 'json' }).$type<Partial<Record<ReactionKind, string>>>().notNull().default({}),
-    /** The account that made this room in the admin service and plays in it as its host. */
+    /** The account that made this room in the admin portal and plays in it as its host. */
     accountId: text('account_id').references(() => accounts.id, { onDelete: 'set null' }),
     /** The language the player picked; null follows the room's. */
     language: text('language', { enum: LANGUAGES }),
@@ -190,7 +179,7 @@ export const sessions = sqliteTable('sessions', {
   expiresAt: integer('expires_at').notNull(),
 });
 
-/** A one-minute, single-use pass from the admin service that signs a browser into a room as its host. */
+/** A one-minute, single-use pass from the admin portal that signs a browser into a room as its host. */
 export const launchTokens = sqliteTable('launch_tokens', {
   tokenHash: text('token_hash').primaryKey(),
   playerId: text('player_id')

@@ -6,7 +6,7 @@ const plural = pluralizer('zh-CN');
 export const common: Catalog['common'] = {
   host: '主持人',
   jumpTo: '跳转到',
-  appName: 'PlayGiving',
+  appName: 'Party HQ',
   save: '保存',
   saving: '保存中…',
   cancel: '取消',

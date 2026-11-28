@@ -38,57 +38,6 @@ async function ask(question, fallback = '') {
   return answer || fallback;
 }
 
-/** Reads a line without echoing it, so API keys stay out of the terminal scrollback. */
-function askSecret(question, hasExisting) {
-  const hint = hasExisting ? dim(' [press Enter to keep the current key]') : '';
-  stdout.write(`${question}${hint}: `);
-  return new Promise((resolve) => {
-    let value = '';
-    const finish = () => {
-      stdin.off('data', onData);
-      stdin.setRawMode(false);
-      stdin.pause();
-      stdout.write('\n');
-      resolve(value.trim());
-    };
-    const onData = (chunk) => {
-      for (const char of chunk) {
-        if (char === '\r' || char === '\n') return finish();
-        if (char === '\u0003') {
-          stdin.setRawMode(false);
-          stdout.write('\n');
-          process.exit(130);
-        }
-        if (char === '\u007f' || char === '\b') {
-          if (value) {
-            value = value.slice(0, -1);
-            stdout.write('\b \b');
-          }
-        } else if (char >= ' ') {
-          value += char;
-          stdout.write('*');
-        }
-      }
-    };
-    stdin.setRawMode(true);
-    stdin.setEncoding('utf8');
-    stdin.resume();
-    stdin.on('data', onData);
-  });
-}
-
-async function choose(question, options, fallbackKey) {
-  stdout.write(`${question}\n`);
-  options.forEach((option, i) => stdout.write(`  ${bold(String(i + 1))}) ${option.label}\n`));
-  const fallbackIndex = String(options.findIndex((o) => o.key === fallbackKey) + 1);
-  for (;;) {
-    const answer = await ask('Pick a number', fallbackIndex);
-    const option = options[Number(answer) - 1];
-    if (option) return option.key;
-    stdout.write(yellow(`Type a number from 1 to ${options.length}.\n`));
-  }
-}
-
 const portIsFree = (port) =>
   new Promise((resolve) => {
     const server = net.createServer();
@@ -97,12 +46,12 @@ const portIsFree = (port) =>
     server.listen(port, '0.0.0.0');
   });
 
-/** A busy port is fine when the thing holding it is PlayGiving itself. */
-async function isPlayGiving(port) {
+/** A busy port is fine when the thing holding it is Party HQ itself. */
+async function isPartyHq(port) {
   try {
     const response = await fetch(`http://127.0.0.1:${port}/api/health`, { signal: AbortSignal.timeout(800) });
     const body = await response.json();
-    return body?.ok === true && 'aiAvatars' in body;
+    return body?.ok === true && 'ai' in body;
   } catch {
     return false;
   }
@@ -124,32 +73,20 @@ const askAll = firstRun || flags.has('--reconfigure');
 stdout.write(`\n${bold(firstRun ? 'Creating your .env' : 'Checking your .env')}\n`);
 
 let port = Number(value('PORT')) || 3000;
-if (!(await portIsFree(port)) && !(await isPlayGiving(port))) {
+if (!(await portIsFree(port)) && !(await isPartyHq(port))) {
   const free = await freePortFrom(port + 1);
   stdout.write(yellow(`Port ${port} is already used by another program.\n`));
-  port = interactive ? Number(await ask('Port for PlayGiving', String(free))) || free : free;
+  port = interactive ? Number(await ask('Port for Party HQ', String(free))) || free : free;
   if (!interactive) stdout.write(`Using port ${bold(String(port))} instead.\n`);
 } else if (askAll && interactive) {
-  port = Number(await ask('Port for PlayGiving', String(port))) || port;
+  port = Number(await ask('Port for Party HQ', String(port))) || port;
 }
 answers.set('PORT', String(port));
 
-if (askAll && interactive) {
-  const configured = value('AVATAR_PROVIDER') || (value('OPENAI_API_KEY') ? 'openai' : value('GEMINI_API_KEY') ? 'gemini' : 'none');
-  const provider = await choose('\nAI avatars turn each player photo into a cartoon:', [
-    { key: 'openai', label: `OpenAI ${dim('(needs OPENAI_API_KEY)')}` },
-    { key: 'gemini', label: `Google Gemini ${dim('(needs GEMINI_API_KEY)')}` },
-    { key: 'none', label: `Skip for now ${dim('(upload finished avatars by hand)')}` },
-  ], configured);
-  const hasKey = Boolean(value('OPENAI_API_KEY') || value('GEMINI_API_KEY'));
-  answers.set('AVATAR_PROVIDER', provider !== 'none' ? provider : hasKey ? 'none' : '');
-  const keyName = { openai: 'OPENAI_API_KEY', gemini: 'GEMINI_API_KEY' }[provider];
-  if (keyName) {
-    const key = await askSecret(`Paste your ${keyName}`, Boolean(current.get(keyName)));
-    answers.set(keyName, key || current.get(keyName) || '');
-    if (!answers.get(keyName)) stdout.write(yellow(`No key entered. Add ${keyName} to .env later to turn on AI avatars.\n`));
-  }
-}
+// Settings older versions read. PLAY_URL is CUSTOM_DOMAIN now; the rest are listed at the end as unused, values kept, since AI keys and
+// models live in the admin portal and the admin account is made by the app's setup wizard.
+const RETIRED = /^(PLAY_URL|ADMIN_SERVICE_URL|ADMIN_SERVICE_PORT|ADMIN_USERNAME|ADMIN_NAME|ADMIN_PIN|ADMIN_PASSWORD_AUTH|ADMIN_ALLOWED_EMAILS|GOOGLE_CLIENT_ID|GOOGLE_CLIENT_SECRET|AVATAR_PROVIDER|OPENAI_API_KEY|GEMINI_API_KEY|OPENAI_IMAGE_MODEL|GEMINI_IMAGE_MODEL|OPENAI_SPEECH_MODEL|OPENAI_SPEECH_VOICE|OPENAI_TRANSLATION_MODEL|VIDEO_MODEL)$/;
+if (current.get('PLAY_URL') && !current.get('CUSTOM_DOMAIN')) answers.set('CUSTOM_DOMAIN', current.get('PLAY_URL'));
 
 const merged = new Map([...current, ...answers]);
 const written = new Set();
@@ -160,8 +97,13 @@ const lines = template.split('\n').map((line) => {
   written.add(key);
   return merged.has(key) ? `${key}=${formatValue(merged.get(key))}` : line;
 });
-const extras = [...current.keys()].filter((key) => !written.has(key));
+const extras = [...current.keys()].filter((key) => !written.has(key) && !RETIRED.test(key));
 if (extras.length) lines.push('', '# Kept from your previous .env', ...extras.map((key) => `${key}=${formatValue(current.get(key))}`));
+const retired = [...current.keys()].filter((key) => RETIRED.test(key) && current.get(key));
+if (retired.length) {
+  lines.push('', '# No longer read: AI keys and models are set in the admin portal (/admin, AI keys). Delete these once you have.');
+  lines.push(...retired.map((key) => `${key}=${formatValue(current.get(key))}`));
+}
 
 const next = `${lines.join('\n').trimEnd()}\n`;
 const previous = firstRun ? null : readFileSync(envUrl, 'utf8');
@@ -170,7 +112,7 @@ if (next !== previous) {
   chmodSync(envUrl, 0o600);
 }
 
-const provider = merged.get('AVATAR_PROVIDER') || (merged.get('OPENAI_API_KEY') ? 'openai' : merged.get('GEMINI_API_KEY') ? 'gemini' : '');
 stdout.write(`${green('✔')} .env ${next === previous ? 'is up to date' : firstRun ? 'created' : 'updated'}`);
-stdout.write(dim(` (port ${port}, AI avatars ${provider || 'off'})\n`));
+stdout.write(dim(` (port ${port})\n`));
+stdout.write(dim('AI keys go in the admin portal: open /admin once the app runs.\n'));
 if (!askAll) stdout.write(dim('Run `just env` to change these answers.\n'));

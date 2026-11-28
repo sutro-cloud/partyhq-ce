@@ -8,7 +8,7 @@ compose_file=$(ls compose.yaml compose.yml docker-compose.yaml docker-compose.ym
 if [[ -z $compose_file ]]; then
   echo "No containers to start."
   echo
-  echo "PlayGiving keeps its database in a SQLite file under DATA_DIR (./data by default),"
+  echo "Party HQ keeps its database in a SQLite file under DATA_DIR (./data by default),"
   echo "so it needs no database server. To run a container next to the app, add it to"
   echo "compose.yaml at the repository root. This pane starts it on the next 'just dev',"
   echo "or right away when you select this pane and press r."

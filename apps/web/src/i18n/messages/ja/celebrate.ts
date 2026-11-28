@@ -41,7 +41,7 @@ export const celebrate: Catalog['celebrate'] = {
   previewTitle: 'あなたのお祝い',
   failedTitle: '動画を作れませんでした',
   videoOffTitle: '今夜は動画AIがお休みです',
-  videoOffBody: 'ホストがサーバーにGoogle AI Studioのキーを追加する必要があります。',
+  videoOffBody: 'このルームには管理ポータルでGeminiキーが設定されていないため、まだだれも作れません。',
   turnedOffTitle: 'スーパーお祝いはオフです',
   turnedOffBody: 'ホストがいまはオフにしています。',
   noCharactersTitle: 'まだだれもキャラクターを持っていません',

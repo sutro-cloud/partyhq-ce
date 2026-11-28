@@ -89,9 +89,16 @@ const CONCURRENCY = 2;
 /** Clips finished close together are announced together, so a game with 20 new actions refreshes screens once, not 20 times. */
 const ANNOUNCE_EVERY_MS = 1000;
 
-/** One clip to make: the words, in the room's language. */
-type Line = { text: string; language: Language };
-const lineKey = ({ text, language }: Line) => `${language}\n${text}`;
+/** A room's voice: how it sounds (the model and voice, part of every clip's name) and what makes the sound. */
+export type Speaker = { voice: string; speak: Speak };
+/** The voice OpenAI reads every room's actions in; the model is the room owner's pick. */
+export const SPEECH_VOICE = 'coral';
+export const speechVoice = (model: string) => `${model}/${SPEECH_VOICE}`;
+
+/** One clip to make: the words, in the room's language and voice. */
+type Clip = { text: string; language: Language; voice: string };
+type Line = Clip & { speak: Speak };
+const lineKey = ({ text, language, voice }: Clip) => `${voice}\n${language}\n${text}`;
 
 /**
  * Voice clips of random action's actions, made once and kept as files: `speech/<hash>.mp3`, the
@@ -111,8 +118,6 @@ export class SpeechClips {
   constructor(
     private readonly deps: {
       uploads: Uploads;
-      speak: Speak | null;
-      voice: string;
       /** Hears which texts got their clips, in batches, so the screens showing those games can refresh. */
       onReady: (texts: string[]) => void;
       announceEveryMs?: number;
@@ -127,15 +132,15 @@ export class SpeechClips {
     this.announcing = null;
   }
 
-  private relPath({ text, language }: Line) {
+  private relPath({ text, language, voice }: Clip) {
     // The direction (which names the language) and loudness are part of the name too, so changing either makes new clips.
-    const hash = createHash('sha1').update(`${this.deps.voice}\n${voiceDirection(language)}\n${CLIP_LUFS}/${LEVELING}\n${text}`).digest('hex').slice(0, 24);
+    const hash = createHash('sha1').update(`${voice}\n${voiceDirection(language)}\n${CLIP_LUFS}/${LEVELING}\n${text}`).digest('hex').slice(0, 24);
     return `speech/${hash}.mp3`;
   }
 
-  /** The clip for `text` in `language`, or null while it is being made (or when speech is off). */
-  readonly url = (text: string, language: Language): string | null => {
-    const relPath = this.relPath({ text, language });
+  /** The clip for `text` in `language` and `voice`, or null while it is being made (or when speech is off). */
+  readonly url = (text: string, language: Language, voice: string): string | null => {
+    const relPath = this.relPath({ text, language, voice });
     if (!this.onDisk.has(relPath)) {
       if (!existsSync(path.join(this.deps.uploads.dir, relPath))) return null;
       this.onDisk.add(relPath);
@@ -144,11 +149,11 @@ export class SpeechClips {
   };
 
   /** Makes any missing clips of `texts` in `language`; one that failed is tried again the next time it is asked for. */
-  ensure(texts: readonly string[], language: Language): void {
-    if (!this.deps.speak) return;
+  ensure(texts: readonly string[], language: Language, speaker: Speaker | null): void {
+    if (!speaker) return;
     for (const text of new Set(texts)) {
-      const line = { text, language };
-      if (this.busy.has(lineKey(line)) || this.url(text, language)) continue;
+      const line = { text, language, voice: speaker.voice, speak: speaker.speak };
+      if (this.busy.has(lineKey(line)) || this.url(text, language, speaker.voice)) continue;
       this.busy.add(lineKey(line));
       this.queue.push(line);
     }
@@ -172,7 +177,7 @@ export class SpeechClips {
     const target = path.join(this.deps.uploads.dir, this.relPath(line));
     const partial = `${target}.partial`;
     try {
-      await writeFile(partial, await this.deps.speak!(text, line.language));
+      await writeFile(partial, await line.speak(text, line.language));
       await rename(partial, target);
       this.onDisk.add(this.relPath(line));
       this.announce(text);

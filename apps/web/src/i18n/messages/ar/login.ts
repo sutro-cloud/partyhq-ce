@@ -15,9 +15,10 @@ export const login: Catalog['login'] = {
   checking: 'جارٍ التحقق…',
   letsPlay: 'هيا نلعب!',
   sameName: (name: string, username: string) => `${name} (${username})`,
+  adminPortal: 'تستضيف حفلة؟ افتح بوابة الإدارة',
   launch: {
     opening: 'جارٍ فتح غرفتك…',
-    missingPass: 'هذا الرابط ينقصه التصريح. افتح الغرفة من جديد من موقع الإدارة.',
+    missingPass: 'هذا الرابط ينقصه التصريح. افتح الغرفة من جديد من بوابة الإدارة.',
     useLoginInstead: 'سجّل الدخول بالرمز السري بدلًا من ذلك',
   },
 };
