@@ -1,6 +1,17 @@
 import type { Catalog } from '../en/index.ts';
 
 export const games: Catalog['games'] = {
+  playedSection: 'खेले जा चुके',
+  viewLabel: 'गेम कैसे दिखाएँ',
+  viewList: 'सूची',
+  viewGrid: 'कौन खेलेगा',
+  grid: {
+    hint: 'नाम देखने के लिए किसी गेम या चेहरे को दबाएँ।',
+    viewDetails: 'विवरण देखें',
+    all: 'सभी',
+    wholeTeam: (team: string) => `${team} के सभी खेलेंगे`,
+    nobody: (team: string) => `${team} से कोई नहीं`,
+  },
   title: 'गेम',
   noneTitle: 'अभी कोई गेम नहीं',
   noneBody: 'होस्ट ने अभी कोई मिनी गेम नहीं जोड़ा है।',

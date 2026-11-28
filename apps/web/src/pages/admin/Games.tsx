@@ -178,14 +178,16 @@ export function AdminGamesPage() {
 
   return (
     <div className="mx-auto flex w-full max-w-2xl flex-col gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
         <SectionTitle className="text-3xl sm:text-4xl">{t.adminGames.title}</SectionTitle>
-        <div className="flex flex-wrap gap-2">
-          <Button variant="plain" disabled={!show || games.length === 0} onClick={() => setSummary(true)}>
+        {/* Two by two on a phone, small, so the four fit in two rows; one row on a wider screen. */}
+        <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
+          <Button size="sm" variant="plain" disabled={!show || games.length === 0} onClick={() => setSummary(true)}>
             <Users className="size-5" strokeWidth={2.75} />
             {t.adminGames.summary.button}
           </Button>
           <Button
+            size="sm"
             variant="sky"
             disabled={deal.isPending || !games.some((game) => !game.completed && game.playersPerTeam !== null)}
             onClick={() =>
@@ -200,11 +202,11 @@ export function AdminGamesPage() {
             <Dices className="size-5" strokeWidth={2.75} />
             {t.adminGames.deal.button}
           </Button>
-          <LinkButton to="/admin/games/library" variant="gold" aria-disabled={games.length >= MAX_GAMES || undefined} className={games.length >= MAX_GAMES ? 'pointer-events-none opacity-50' : undefined}>
+          <LinkButton to="/admin/games/library" size="sm" variant="gold" aria-disabled={games.length >= MAX_GAMES || undefined} className={games.length >= MAX_GAMES ? 'pointer-events-none opacity-50' : undefined}>
             <BookOpen className="size-5" strokeWidth={2.75} />
             {t.adminGames.library}
           </LinkButton>
-          <Button onClick={() => setAdding(true)} disabled={games.length >= MAX_GAMES}>
+          <Button size="sm" onClick={() => setAdding(true)} disabled={games.length >= MAX_GAMES}>
             <Plus className="size-5" strokeWidth={3} />
             {t.adminGames.addGame}
           </Button>

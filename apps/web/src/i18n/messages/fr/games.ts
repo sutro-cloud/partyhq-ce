@@ -1,6 +1,17 @@
 import type { Catalog } from '../en/index.ts';
 
 export const games: Catalog['games'] = {
+  playedSection: 'Déjà joués',
+  viewLabel: 'Affichage des jeux',
+  viewList: 'Liste',
+  viewGrid: 'Qui joue',
+  grid: {
+    hint: 'Touchez un jeu ou un visage pour voir son nom.',
+    viewDetails: 'Voir les détails',
+    all: 'Tous',
+    wholeTeam: (team: string) => `Toute l’équipe ${team} joue`,
+    nobody: (team: string) => `Personne de ${team}`,
+  },
   title: 'Jeux',
   noneTitle: 'Pas encore de jeux',
   noneBody: 'L’hôte n’a ajouté aucun mini-jeu.',

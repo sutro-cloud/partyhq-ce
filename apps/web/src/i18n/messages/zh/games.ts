@@ -1,6 +1,17 @@
 import type { Catalog } from '../en/index.ts';
 
 export const games: Catalog['games'] = {
+  playedSection: '已经玩过',
+  viewLabel: '游戏的显示方式',
+  viewList: '列表',
+  viewGrid: '谁来玩',
+  grid: {
+    hint: '点游戏或头像可看名称。',
+    viewDetails: '查看详情',
+    all: '全队',
+    wholeTeam: (team: string) => `${team}全队上场`,
+    nobody: (team: string) => `${team}无人上场`,
+  },
   title: '游戏',
   noneTitle: '还没有游戏',
   noneBody: '主持人还没添加任何小游戏。',

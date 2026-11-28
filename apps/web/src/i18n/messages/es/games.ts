@@ -2,6 +2,17 @@ import type { Catalog } from '../en/index.ts';
 
 /** The phone's list of games and a game's page. */
 export const games: Catalog['games'] = {
+  playedSection: 'Ya jugados',
+  viewLabel: 'Cómo mostrar los juegos',
+  viewList: 'Lista',
+  viewGrid: 'Quién juega',
+  grid: {
+    hint: 'Toca un juego o una cara para ver su nombre.',
+    viewDetails: 'Ver detalles',
+    all: 'Todos',
+    wholeTeam: (team: string) => `Juega todo ${team}`,
+    nobody: (team: string) => `Nadie de ${team}`,
+  },
   title: 'Juegos',
   noneTitle: 'Aún no hay juegos',
   noneBody: 'El anfitrión todavía no ha agregado minijuegos.',

@@ -1,5 +1,17 @@
 /** The phone's list of games and a game's page. */
 export const games = {
+  /** Above the games already played, which sink to the bottom of the list. */
+  playedSection: 'Already played',
+  viewLabel: 'How to show the games',
+  viewList: 'List',
+  viewGrid: 'Who plays',
+  grid: {
+    hint: 'Tap a game or a face to see its name.',
+    viewDetails: 'View details',
+    all: 'All',
+    wholeTeam: (team: string) => `All of ${team} plays`,
+    nobody: (team: string) => `Nobody from ${team}`,
+  },
   title: 'Games',
   noneTitle: 'No games yet',
   noneBody: "The host hasn't added any mini games.",
