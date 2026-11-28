@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1.7
 # One image, one service: the game server (apps/server, port 3000) serves the web app, the admin portal at
-# /admin, and the API. Build from the repository root: `docker build -t playgiving .`
+# /admin, and the API. Build from the repository root: `docker build -t partyhq .`
 # (deploy/homelab/compose.yaml does this for you).
 ARG NODE_VERSION=22
 
