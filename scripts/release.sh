@@ -37,7 +37,7 @@ docker buildx build \
   --label "org.opencontainers.image.source=https://github.com/$slug" \
   --label "org.opencontainers.image.version=$version" \
   --label "org.opencontainers.image.revision=$commit" \
-  --label "org.opencontainers.image.title=PartyHQ" \
+  --label "org.opencontainers.image.title=PartyHQ CE" \
   --label "org.opencontainers.image.licenses=MIT" \
   --tag "$image:$version" \
   --tag "$image:latest" \
@@ -45,7 +45,7 @@ docker buildx build \
   .
 
 # Tag only once the image is up, so a failed build leaves nothing to clean up.
-git tag -a "$version" -m "PartyHQ $version" "$commit"
+git tag -a "$version" -m "PartyHQ CE $version" "$commit"
 git push --quiet origin "refs/tags/$version"
 
 echo
