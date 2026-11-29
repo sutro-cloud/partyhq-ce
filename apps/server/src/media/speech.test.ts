@@ -53,7 +53,8 @@ function loudness(mp3: Buffer): number {
   return Number(/Input Integrated:\s+(-?[\d.]+)/.exec(report)![1]);
 }
 
-describe.skipIf(!hasFfmpeg)('finishing voice clips', () => {
+// Each test runs real ffmpeg encodes, which take several seconds when the whole suite runs in parallel.
+describe.skipIf(!hasFfmpeg)('finishing voice clips', { timeout: 20_000 }, () => {
   it('brings quiet and loud clips to the same loudness, a little above a song', async () => {
     const quiet = await finishClip(tone(-30));
     const loud = await finishClip(tone(-6));
