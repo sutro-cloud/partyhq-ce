@@ -4,7 +4,7 @@ This runs PartyHQ with Docker Compose. One container serves everything: the game
 
 | File | Use it to |
 | --- | --- |
-| `compose.yaml` | Run a released image from `ghcr.io/sutro-cloud/partyhq-ce`. `PARTYHQ_VERSION` in `.env` picks it: `latest`, or a version such as `v0.3`. |
+| `compose.yaml` | Run a released image from `ghcr.io/sutro-cloud/partyhq-ce`. `PARTYHQ_VERSION` in `.env` picks it: `latest`, or a version such as `v1.1`. |
 | `compose.tunnel.yaml` | The same, plus a [Cloudflare Tunnel](#choose-your-address) for public HTTPS without opening ports. |
 | `compose.local.yaml` | Build the image from your checkout, with the tunnel behind `--profile tunnel`. Use it to try changes before a release, or on an arm64 machine (releases are built for x86_64 only unless made with `PLATFORMS=linux/amd64,linux/arm64`). |
 
@@ -29,15 +29,13 @@ docker compose up -d        # or: docker compose -f compose.local.yaml up -d --b
 docker compose ps           # "healthy" within a minute
 ```
 
-While the repository is private, pulling the release needs `docker login ghcr.io` first, with a GitHub token that has `read:packages`.
-
 Then open `http://<server address>:8022`. A fresh install opens the setup wizard: make your admin account and, optionally, add your OpenAI and Gemini keys. Whoever opens a fresh install first becomes its admin, so do this before you share the address. Then click **New room**.
 
 `.env` settings for this setup:
 
 | Setting | When to set it |
 | --- | --- |
-| `PARTYHQ_VERSION` | You want to stay on a release, such as `v0.4`, instead of `latest`. |
+| `PARTYHQ_VERSION` | You want to stay on a release, such as `v1.1`, instead of `latest`. |
 | `PUID`, `PGID` | You keep the data in a folder of this machine, and its files should be yours (see [Keep the data in a folder](#keep-the-data-in-a-folder-a-nas-share)). |
 | `CUSTOM_DOMAIN` | People open the app on a domain, such as `party.example.com`. |
 | `SECURE_COOKIES=true` | Everyone opens it at an `https://` address. |

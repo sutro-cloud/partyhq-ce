@@ -2,7 +2,7 @@
 # Builds the Docker image from the current commit, pushes it to GitHub's container registry (ghcr.io) as
 # ghcr.io/<owner>/<repo>:<version> and :latest, then tags the commit <version> and pushes the tag.
 #
-#   just release v0.1
+#   just release v1.2
 #
 # Needs a clean working tree whose HEAD is already on origin, and `docker login ghcr.io` with a token that has
 # write:packages. PLATFORMS picks the CPU architectures (default linux/amd64; linux/amd64,linux/arm64 for both).
@@ -10,7 +10,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 version=${1:-}
-[[ $version =~ ^v[0-9]+\.[0-9]+(\.[0-9]+)?$ ]] || { echo "Usage: just release v<major>.<minor>[.<patch>], for example: just release v0.1" >&2; exit 1; }
+[[ $version =~ ^v[0-9]+\.[0-9]+(\.[0-9]+)?$ ]] || { echo "Usage: just release v<major>.<minor>[.<patch>], for example: just release v1.2" >&2; exit 1; }
 platforms=${PLATFORMS:-linux/amd64}
 
 # The image lives next to the repository it is built from: git@github.com:owner/repo.git -> ghcr.io/owner/repo.

@@ -75,7 +75,7 @@ lint-prune:
 knip:
     pnpm knip
 
-# Build the Docker image, push it to ghcr.io as <version> and latest, and tag the commit (e.g. just release v0.1)
+# Build the Docker image, push it to ghcr.io as <version> and latest, and tag the commit (e.g. just release v1.2)
 release version:
     ./scripts/release.sh {{version}}
 
