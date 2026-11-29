@@ -1,6 +1,6 @@
 import type { ThemeKind, ThemePalette } from '@playgiving/shared';
 import { useEffect } from 'react';
-import partyHqUrl from '../assets/party-hq.webp';
+import partyHqUrl from '../assets/party-hq.svg';
 import santaUrl from '../assets/santa.webp';
 import turkeyUrl from '../assets/turkey.webp';
 
@@ -12,8 +12,20 @@ export const DEFAULT_TITLE = 'Party HQ';
 /** What falls across the background. */
 export type Particles = 'leaves' | 'snow' | 'sparkles';
 
-/** Everything a theme changes: colours, the mascot in the title, what falls from the sky, and the tab icon. Plus the event title. */
-export type ThemeLook = { kind: ThemeKind; palette: ThemePalette; letters: string[]; logo: string; particles: Particles; favicon: string; title: string };
+/** The pattern over the sky: drifting dots for a room's theme, still scan lines for Party HQ's own screens. */
+export type Pattern = 'dots' | 'lines';
+
+/** Everything a theme changes: colours, the mascot in the title, what falls from the sky (if anything), the pattern, and the tab icon. Plus the event title. */
+export type ThemeLook = {
+  kind: ThemeKind;
+  palette: ThemePalette;
+  letters: string[];
+  logo: string;
+  particles: Particles | null;
+  pattern: Pattern;
+  favicon: string;
+  title: string;
+};
 
 /** Golden hour: a warm sunset sky behind the turkey, leaves still falling. */
 export const THANKSGIVING: Omit<ThemeLook, 'title'> = {
@@ -33,6 +45,7 @@ export const THANKSGIVING: Omit<ThemeLook, 'title'> = {
   letters: ['#ffc93c', '#ff8a1f', '#fff5e1', '#e8384f', '#b5d15a'],
   logo: turkeyUrl,
   particles: 'leaves',
+  pattern: 'dots',
   favicon: '/turkey.png',
 };
 
@@ -54,6 +67,7 @@ export const XMAS: Omit<ThemeLook, 'title'> = {
   letters: ['#ff4b4b', '#ffffff', '#35c46e', '#ffd34d'],
   logo: santaUrl,
   particles: 'snow',
+  pattern: 'dots',
   favicon: '/santa.png',
 };
 
@@ -64,7 +78,7 @@ export const XMAS: Omit<ThemeLook, 'title'> = {
 export const PARTY_HQ: ThemeLook = {
   kind: 'custom',
   palette: {
-    sky: ['#24145c', '#4b2391', '#a2369f', '#ff7a6b'],
+    sky: ['#1c6fcf', '#3a63d6', '#5b56d7', '#7b4bd6'],
     primary: '#ff7a1a',
     primaryDeep: '#e25800',
     highlight: '#ffc93c',
@@ -77,8 +91,9 @@ export const PARTY_HQ: ThemeLook = {
   // The mascot's party colours: orange, sunny yellow, hot pink, sky blue, and purple.
   letters: ['#ff8a1f', '#ffc93c', '#ff4f9a', '#4fc3ff', '#b57bff'],
   logo: partyHqUrl,
-  particles: 'sparkles',
-  favicon: '/party-hq.png',
+  particles: null,
+  pattern: 'lines',
+  favicon: '/party-hq.svg',
   title: DEFAULT_TITLE,
 };
 

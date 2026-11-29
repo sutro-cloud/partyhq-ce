@@ -47,31 +47,33 @@ function Sparkle({ color }: { color: string }) {
 const SHAPES: Record<Particles, (props: { color: string }) => JSX.Element> = { leaves: Leaf, snow: Snowflake, sparkles: Sparkle };
 
 export function Backdrop({ look }: { look: ThemeLook }) {
-  const Shape = SHAPES[look.particles];
-  const motion = MOTION[look.particles];
+  const Shape = look.particles && SHAPES[look.particles];
+  const motion = look.particles && MOTION[look.particles];
   const colors = look.palette.confetti;
   return (
     <div className="pointer-events-none fixed inset-0 -z-10 overflow-hidden backdrop-sky" aria-hidden>
-      <div className="absolute inset-0 animate-dots backdrop-dots" />
-      {FALLING.slice(0, motion.count).map((bit, i) => (
-        <span
-          key={i}
-          className="absolute top-0 animate-leaf opacity-90"
-          style={
-            {
-              left: `${bit.left}%`,
-              width: bit.size * motion.size,
-              height: bit.size * motion.size,
-              '--leaf-time': `${bit.time * motion.time}s`,
-              '--leaf-delay': `${bit.delay * motion.time}s`,
-              '--leaf-drift': `${bit.drift * motion.drift}vw`,
-              '--leaf-spin': `${bit.spin * motion.spin}deg`,
-            } as CSSProperties
-          }
-        >
-          <Shape color={colors[i % colors.length]!} />
-        </span>
-      ))}
+      {look.pattern === 'lines' ? <div className="absolute inset-0 backdrop-lines" /> : <div className="absolute inset-0 animate-dots backdrop-dots" />}
+      {Shape &&
+        motion &&
+        FALLING.slice(0, motion.count).map((bit, i) => (
+          <span
+            key={i}
+            className="absolute top-0 animate-leaf opacity-90"
+            style={
+              {
+                left: `${bit.left}%`,
+                width: bit.size * motion.size,
+                height: bit.size * motion.size,
+                '--leaf-time': `${bit.time * motion.time}s`,
+                '--leaf-delay': `${bit.delay * motion.time}s`,
+                '--leaf-drift': `${bit.drift * motion.drift}vw`,
+                '--leaf-spin': `${bit.spin * motion.spin}deg`,
+              } as CSSProperties
+            }
+          >
+            <Shape color={colors[i % colors.length]!} />
+          </span>
+        ))}
     </div>
   );
 }

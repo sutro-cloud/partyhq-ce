@@ -89,12 +89,12 @@
   }
 }
 
-/* The screen background, top to horizon. Themes replace these on <html> at runtime; these are Thanksgiving's golden hour. */
+/* The screen background, top to horizon. Themes replace these on <html> at runtime. These are Party HQ's (PARTY_HQ in looks.ts), so the first paint before the app loads matches the first screen. */
 :root {
-  --sky-0: #e8674a;
-  --sky-1: #f79a55;
-  --sky-2: #ffc777;
-  --sky-3: #ffe8b5;
+  --sky-0: #1c6fcf;
+  --sky-1: #3a63d6;
+  --sky-2: #5b56d7;
+  --sky-3: #7b4bd6;
 }
 
 @layer base {
@@ -177,6 +177,11 @@
   background:
     radial-gradient(ellipse 90% 45% at 50% 100%, rgb(255 255 255 / 0.45), transparent 70%),
     linear-gradient(180deg, var(--sky-0) 0%, var(--sky-1) 42%, var(--sky-2) 72%, var(--sky-3) 100%);
+}
+
+/* Party HQ's own screens: fine horizontal scan lines, like an old TV's, that never move. */
+@utility backdrop-lines {
+  background-image: repeating-linear-gradient(180deg, rgb(255 255 255 / 0.07) 0 2px, transparent 2px 12px);
 }
 
 @utility backdrop-dots {

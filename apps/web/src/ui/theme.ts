@@ -27,6 +27,7 @@ export function useThemeLook(): ThemeLook {
         letters: [palette.highlight, '#fff5e1', palette.primary, palette.pop, palette.fresh],
         logo: logoUrl,
         particles: 'sparkles',
+        pattern: 'dots',
         favicon: logoUrl,
         title,
       } satisfies ThemeLook;

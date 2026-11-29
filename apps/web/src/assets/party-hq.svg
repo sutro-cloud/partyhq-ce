@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Party HQ">
+  <!-- Party HQ's mark: a TV showing the old no-signal colour bars, in the kit's sticker look (ink outline, hard ink
+       shadow). Colours are app.css's ink, cream, pumpkin, gold, sky, sky-deep, leaf, grape, and cranberry.
+       `just render-icons` copies it and makes the PNG icons from it. -->
+  <defs>
+    <clipPath id="screen">
+      <rect x="23" y="42" width="82" height="50" rx="10" />
+    </clipPath>
+  </defs>
+  <g stroke="#2a1438" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M54 34 38 13M74 34 90 13" fill="none" stroke-width="6" />
+    <circle cx="38" cy="12" r="7" fill="#ffc93c" stroke-width="4" />
+    <circle cx="90" cy="12" r="7" fill="#ffc93c" stroke-width="4" />
+    <rect x="30" y="104" width="14" height="12" rx="3" fill="#2a1438" stroke="none" />
+    <rect x="84" y="104" width="14" height="12" rx="3" fill="#2a1438" stroke="none" />
+    <rect x="10" y="37" width="108" height="72" rx="18" fill="#2a1438" stroke="none" />
+    <rect x="10" y="31" width="108" height="72" rx="18" fill="#ff7a1a" stroke-width="6" />
+  </g>
+  <g clip-path="url(#screen)">
+    <!-- The bars, left to right, as on a test card: white, yellow, cyan, green, magenta, red, blue. -->
+    <rect x="23" y="42" width="12" height="40" fill="#fff5e1" />
+    <rect x="35" y="42" width="12" height="40" fill="#ffc93c" />
+    <rect x="47" y="42" width="11" height="40" fill="#37b6e9" />
+    <rect x="58" y="42" width="12" height="40" fill="#4fc24a" />
+    <rect x="70" y="42" width="11" height="40" fill="#7b4bd6" />
+    <rect x="81" y="42" width="12" height="40" fill="#d81e5b" />
+    <rect x="93" y="42" width="12" height="40" fill="#1c86cf" />
+    <!-- The thin strip under them: the colours reversed, with ink between. -->
+    <rect x="23" y="82" width="82" height="10" fill="#2a1438" />
+    <rect x="23" y="82" width="12" height="10" fill="#1c86cf" />
+    <rect x="47" y="82" width="11" height="10" fill="#7b4bd6" />
+    <rect x="70" y="82" width="11" height="10" fill="#37b6e9" />
+    <rect x="93" y="82" width="12" height="10" fill="#fff5e1" />
+  </g>
+  <rect x="23" y="42" width="82" height="50" rx="10" fill="none" stroke="#2a1438" stroke-width="5" />
+</svg>

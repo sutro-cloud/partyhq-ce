@@ -50,6 +50,10 @@ test:
 typecheck:
     pnpm typecheck
 
+# Copy Party HQ's mark (apps/web/src/assets/party-hq.svg) into the favicon and render its home screen icons
+render-icons:
+    node scripts/render-icons.mjs
+
 # Delete the database, the secret key, and every upload in DATA_DIR
 reset-data:
     #!/usr/bin/env bash

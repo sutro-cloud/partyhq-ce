@@ -31,7 +31,7 @@ export function Loading({ label }: { label?: string }) {
   const t = useT();
   return (
     <div className="flex min-h-[60dvh] flex-col items-center justify-center gap-3" role="status">
-      <img src={LOOK.logo} alt="" className="size-20 animate-float" />
+      <img src={LOOK.logo} alt="" className="size-20 animate-float object-contain" />
       <p className="font-display text-2xl text-cream ink-outline">{label ?? t.portal.common.warmingUp}</p>
     </div>
   );
