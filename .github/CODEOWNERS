@@ -1,0 +1,29 @@
+# Who reviews what. GitHub requests a review from these owners on every pull request that touches their paths,
+# and requires their approval once main's ruleset turns on "Require review from Code Owners".
+# The last matching line wins, so the specific paths below stay with the maintainer even if `*` gains reviewers.
+
+* @jonathanrico
+
+# Changes that ripple through every app (AGENTS.md, "When several agents work at once").
+/packages/shared/ @jonathanrico
+/packages/db/ @jonathanrico
+/pnpm-lock.yaml @jonathanrico
+
+# Secret sealing (AGENTS.md rule 6).
+/apps/server/src/secrets.ts @jonathanrico
+/apps/server/src/moveToSecretKey.ts @jonathanrico
+
+# The checks themselves (AGENTS.md rule 3).
+/eslint.config.js @jonathanrico
+/eslint-suppressions.json @jonathanrico
+/knip.json @jonathanrico
+/.prettierrc.json @jonathanrico
+/.prettierignore @jonathanrico
+tsconfig*.json @jonathanrico
+/scripts/eslint/ @jonathanrico
+
+# CI, the image, and releases.
+/.github/ @jonathanrico
+/Dockerfile @jonathanrico
+/scripts/release.sh @jonathanrico
+/scripts/docker-entrypoint.sh @jonathanrico
