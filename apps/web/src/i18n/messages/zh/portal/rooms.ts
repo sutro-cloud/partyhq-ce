@@ -15,5 +15,5 @@ export const rooms: Catalog['rooms'] = {
   guestsJoin: '客人访问 {url}，输入房间 {room} 加入',
   gamesPlayed: (n: number) => `已玩 ${n} 个`,
   openTv: '打开电视',
-  hostRemote: '主持人遥控器',
+  openGameRoom: '打开游戏房间',
 };

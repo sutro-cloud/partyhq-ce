@@ -15,5 +15,5 @@ export const rooms: Catalog['rooms'] = {
   guestsJoin: 'Os convidados entram em {url} com a sala {room}',
   gamesPlayed: (n) => `${n} jogados`,
   openTv: 'Abrir a TV',
-  hostRemote: 'Controle do anfitrião',
+  openGameRoom: 'Abrir a sala de jogo',
 };

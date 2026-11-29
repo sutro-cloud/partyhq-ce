@@ -19,5 +19,5 @@ export const rooms: Catalog['rooms'] = {
   /** After a game count: "3 juegos · 1 jugado". */
   gamesPlayed: (n: number) => (n === 1 ? '1 jugado' : `${n} jugados`),
   openTv: 'Abrir la TV',
-  hostRemote: 'Control remoto del anfitrión',
+  openGameRoom: 'Abrir la sala de juego',
 };

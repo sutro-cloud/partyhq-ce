@@ -28,7 +28,7 @@ For development, `just dev` starts the server and Vite with hot reload (open `ht
 
 1. **Set up.** Open `/admin`. The setup wizard asks for a display name, a username, and a password, then your OpenAI and Gemini keys. Whoever opens a fresh install first becomes its admin, so do this before you share the address.
 2. **Make a room.** Click **New room** and pick a room name and a host PIN. You are the host in every room you make. To look around first, click **Try a demo room**: it makes a room named `demo` with three teams of made-up players and ten games from the library, lineups already picked, and every PIN set to `1234`.
-3. **Open the host remote.** Click **Host remote** on the room's page, or log in on your phone with the room name, your username, and the PIN. The **Host** tab has the **Remote**, **Players**, **Teams**, **Games**, and **Settings**.
+3. **Open the host remote.** Click **Open the Game Room** on the room's page, or log in on your phone with the room name, your username, and the PIN. The **Host** tab has the **Remote**, **Players**, **Teams**, **Games**, and **Settings**.
 4. **Set up the party.** Add players, put them on teams, and add games (or pick them from the **Library**). Set the title, the prize, and the points in **Settings**.
 5. **Put it on the TV.** Pick the device that will show the TV screen:
 	- **A laptop plugged into the TV** (best): click **Open the TV** on the room's page, or open `/tv` in its browser and log in, then make the window full screen on the TV.
@@ -72,7 +72,7 @@ For development, `just dev` starts the server and Vite with hot reload (open `ht
 
 The admin portal at `/admin` is where you make and manage rooms and add AI keys. It is part of the same server, and it always wears PartyHQ's own look; each room's theme applies only inside that room. Guests never need it.
 
-- **Rooms.** Make, rename, and delete rooms, change the host PIN, copy the invite, and open the TV or the host remote already signed in.
+- **Rooms.** Make, rename, and delete rooms, change the host PIN, copy the invite, and open the TV or the game room (as its host) already signed in. The host's **Settings** page links back to the portal.
 - **AI keys** (`/admin/ai`). Your keys power every room you make. They are stored encrypted, and the page shows only their last 4 characters. A new key works right away.
 
 	| Key | Turns on |

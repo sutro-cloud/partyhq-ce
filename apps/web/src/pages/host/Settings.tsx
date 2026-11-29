@@ -1,10 +1,10 @@
 import { JOIN_MESSAGE_MAX, LANGUAGE_INFO, LANGUAGES, type AiFeatures, type Language, type Settings } from '@playgiving/shared';
-import { Minus, Music, Plus } from 'lucide-react';
+import { ExternalLink, Minus, Music, Plus } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { entityQueries, useApi, useHealth, useSettings } from '../../api/queries.ts';
 import { Interpolate, useT } from '../../i18n/index.ts';
-import { Button } from '../../ui/Button.tsx';
+import { Button, LinkButton } from '../../ui/Button.tsx';
 import { cn } from '../../ui/cn.ts';
 import { ChoiceField, Field, Select, TextArea, TextInput } from '../../ui/fields.tsx';
 import { FloatingSave } from '../../ui/FloatingSave.tsx';
@@ -346,7 +346,13 @@ export function SettingsPage() {
   if (!settings) return <Loading />;
   return (
     <div className="mx-auto flex w-full max-w-4xl flex-col gap-4 pb-20">
-      <SectionTitle className="text-3xl sm:text-4xl">{t.settings.title}</SectionTitle>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <SectionTitle className="text-3xl sm:text-4xl">{t.settings.title}</SectionTitle>
+        {/* Rooms, their names and host PINs, and the AI keys live in the admin portal; a new tab keeps the game open here. */}
+        <LinkButton to="/admin" target="_blank" rel="noreferrer" variant="plain" size="sm">
+          <ExternalLink className="size-4" strokeWidth={2.75} /> {t.settings.openAdminPortal}
+        </LinkButton>
+      </div>
       <SettingsNav />
       <AiOffNotice />
       <section id={sectionId('theme')} className={SECTION_SCROLL}>

@@ -18,5 +18,5 @@ export const rooms = {
   /** After a game count: "3 games · 1 played". */
   gamesPlayed: (n: number) => `${n} played`,
   openTv: 'Open the TV',
-  hostRemote: 'Host remote',
+  openGameRoom: 'Open the Game Room',
 };

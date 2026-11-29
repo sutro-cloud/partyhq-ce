@@ -36,7 +36,7 @@ export function OpenButtons({ room, size = 'md' }: { room: RoomSummary; size?: '
           <Tv className="size-[1.1em]" /> {t.portal.rooms.openTv}
         </Button>
         <Button variant="primary" size={size} disabled={!room.host || open.isPending} onClick={() => open.mutate('remote')}>
-          <Gamepad2 className="size-[1.1em]" /> {t.portal.rooms.hostRemote}
+          <Gamepad2 className="size-[1.1em]" /> {t.portal.rooms.openGameRoom}
         </Button>
       </div>
       {open.error && <p className="font-semibold text-cranberry">{open.error.message}</p>}

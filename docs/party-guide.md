@@ -4,7 +4,7 @@ Everything a host can do in PartyHQ, from setting up a room to the podium. For i
 
 ## Before guests arrive
 
-1. Make a room in the admin portal. Then tap **Host remote** there, or on your phone open the game's address and log in with the room name, your username, and the room's PIN, and go to **Host**.
+1. Make a room in the admin portal. Then tap **Open the Game Room** there, or on your phone open the game's address and log in with the room name, your username, and the room's PIN, and go to **Host**.
 2. In **Players**, add each guest with a name, a username, and a PIN. Upload a photo, then tap **Generate avatar with AI** (it needs an OpenAI key in the admin portal). OpenAI draws an animated GIF of the person as a cartoon character, which takes 10 to 60 seconds, and the card updates when it is ready. The first avatar you generate becomes the style reference: every later avatar copies its look, so the whole cast matches. To pick a different look, open a player whose avatar you like and tap **Use this style for everyone**. If you made the avatar somewhere else, use **Upload a finished avatar** instead. Animated GIFs work there too. Guests can also do this themselves: on their phone, they tap their own picture or **Make your character**, take a selfie, and generate their avatar. Guests can change only their own character, and only the host can change the shared style.
 3. In **Teams**, create the teams. Drag players onto teams, or tap **Shuffle evenly**, which asks first because it replaces the teams you have. The search box shows only the teams whose names match; drag and drop is off while it's in use.
 4. In **Games**, add each mini game. See [Games](#games) below.
