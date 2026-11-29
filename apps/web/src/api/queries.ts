@@ -103,6 +103,8 @@ const TOUCHES: Partial<Record<RouteName, readonly DataEntity[]>> = {
   setTheme: ['theme'],
   generateTheme: ['theme'],
   clearCustomTheme: ['theme'],
+  setCustomThemeColors: ['theme'],
+  resetCustomThemeColors: ['theme'],
   setAvatarStyle: ['avatarStyle'],
   createTeam: ['teams'],
   updateTeam: ['teams'],

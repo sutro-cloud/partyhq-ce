@@ -13,7 +13,7 @@ import { parseVideoLink } from './media.ts';
 import { DurationSec, Game, GameResult, HexColor, Player, Role, Settings, Team, Tiebreak } from './models.ts';
 import { CheckpointRanking, GameType, PlayMode, WordPool } from './gameTypes.ts';
 import { SceneKey } from './scenes.ts';
-import { CustomTheme, GenerateThemeBody, SetThemeBody, ThemeState, WebManifest } from './theme.ts';
+import { CustomTheme, GenerateThemeBody, SetThemeBody, ThemeColorOverrides, ThemeState, WebManifest } from './theme.ts';
 
 export const Username = z
   .string()
@@ -257,8 +257,12 @@ export const routes = {
   setTheme: route({ method: 'PUT', path: '/api/theme', auth: 'admin', body: SetThemeBody, response: ThemeState }),
   /** Starts drawing a custom theme's logo and colours from a description; returns at once with status `generating`. */
   generateTheme: route({ method: 'POST', path: '/api/theme/custom', auth: 'admin', body: GenerateThemeBody, response: CustomTheme }),
-  /** Deletes the custom theme: its picture, colours, and description. Screens wearing it go back to Thanksgiving. */
+  /** Deletes the custom theme: its picture, colours, the host's colours, and description. Screens wearing it go back to Party. */
   clearCustomTheme: route({ method: 'DELETE', path: '/api/theme/custom', auth: 'admin', response: ThemeState }),
+  /** Replaces the host's own colours over the custom theme's with these, the ones they changed. A new custom theme starts without them. */
+  setCustomThemeColors: route({ method: 'PUT', path: '/api/theme/custom/colors', auth: 'admin', body: ThemeColorOverrides, response: ThemeState }),
+  /** Drops the host's own colours, so the custom theme wears the ones read off its logo again. */
+  resetCustomThemeColors: route({ method: 'DELETE', path: '/api/theme/custom/colors', auth: 'admin', response: ThemeState }),
   getAvatarStyle: route({ method: 'GET', path: '/api/avatar-style', auth: 'user', response: AvatarStyle }),
   setAvatarStyle: route({ method: 'PUT', path: '/api/avatar-style', auth: 'admin', body: SetAvatarStyleBody, response: AvatarStyle }),
 

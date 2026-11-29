@@ -16,7 +16,7 @@ A surface is a solid fill inside a thick ink outline, with a hard ink shadow str
 
 ### PartyHQ's own screens and a party's screens look different on purpose
 
-The admin portal, the setup wizard, and the login page belong to the product, so they wear `PARTY_HQ`: a blue-to-purple sky with still scan lines, nothing falling, and the still `BrandMark`. A room's screens belong to the party, so they wear its theme: a warm or wintry sky, drifting dots, falling leaves, snow, or sparkles, and the party's title in wobbling letters (`WordmarkLook`). `Wordmark` switches between the two on the look alone. A host can tell at a glance whether they are managing PartyHQ or inside a party.
+The admin portal, the setup wizard, and the login page belong to the product, so they wear `PARTY_HQ`: a blue-to-purple sky with still scan lines, nothing falling, and the still `BrandMark`. A room's screens belong to the party, so they wear its theme: a party, warm, or wintry sky, falling sparkles, leaves, or snow, and the party's title in wobbling letters (`WordmarkLook`). The default Party theme borrows the brand's sky, scan lines, and mark, and still moves like a party: sparkles fall, the title wobbles, and the mark floats beside it. `Wordmark` switches between the two on the look alone (`PARTY_HQ` by identity). A host can tell at a glance whether they are managing PartyHQ or inside a party.
 
 ### One show, two scales
 
@@ -84,7 +84,7 @@ Each rule is a command you can check by reading the diff. A rule marked "(lint)"
 - Put `text-cream`, `text-gold`, `text-leaf`, or `text-white` on the sky only together with `ink-outline` or `ink-outline-thin`. (not linted yet)
 - Do not use `text-leaf` for text on paper or cream. It measures 2.3:1 or less. Show success with ink text and a check mark, or a `bg-leaf` chip with ink text.
 - Use `text-pumpkin-deep` only for display-font titles. It measures 3.4:1 on cream, which is enough only for large text.
-- To add a colour, add it to `@theme` in `app.css`. If a theme should change it, also add it to `TOKENS`, to `ThemePalette` in `packages/shared/src/theme.ts`, to `THANKSGIVING`, `XMAS`, and `PARTY_HQ`, and to `paletteFromHues` in `apps/server/src/theme/palette.ts`.
+- To add a colour, add it to `@theme` in `app.css`. If a theme should change it, also add it to `TOKENS`, to `ThemePalette` in `packages/shared/src/theme.ts`, to `THANKSGIVING`, `XMAS`, and `PARTY_HQ` (which `PARTY` shares), to `paletteFromHues` in `apps/server/src/theme/palette.ts`, and decide whether a host may change it (`ThemeColorOverrides` and `withColorOverrides`).
 
 ### Type
 
@@ -163,7 +163,7 @@ Each rule is a command you can check by reading the diff. A rule marked "(lint)"
 - [ ] Controls are at least 48px tall on a phone, and nothing hides under the tab bar or the home bar.
 - [ ] Every icon is from `lucide-react` with a `strokeWidth`, and every icon-only button has an `aria-label`.
 - [ ] The screen works with reduced motion turned on.
-- [ ] You looked at it under Thanksgiving and Christmas, and with a blue custom theme if it uses `primary`, `highlight`, or `panel` as a fill.
+- [ ] You looked at it under Party, Thanksgiving, and Christmas, and with a blue custom theme if it uses `primary`, `highlight`, or `panel` as a fill.
 - [ ] You tabbed through it with a keyboard and saw the focus outline on every control.
 
 ## Known drift
@@ -175,8 +175,8 @@ These are the places where the code breaks its own rules, measured on 2026-11-28
 | Where | Code | Instead |
 | --- | --- | --- |
 | `apps/web/src/pages/host/Teams.tsx:315` | `tint="#fff5e1"` | `CREAM` from `lib/color.ts` |
-| `apps/web/src/pages/host/ThemePicker.tsx:44` | `repeating-linear-gradient(45deg, #f3e2c3 0 12px, #fff5e1 12px 24px)` | `var(--color-oat)` and `var(--color-cream)` |
-| `apps/web/src/pages/host/ThemePicker.tsx:47` | `drop-shadow-[0_3px_0_#2a1438]` | `var(--color-ink)` |
+| `apps/web/src/pages/host/ThemePicker.tsx:31` | `repeating-linear-gradient(45deg, #f3e2c3 0 12px, #fff5e1 12px 24px)` | `var(--color-oat)` and `var(--color-cream)` |
+| `apps/web/src/pages/host/ThemePicker.tsx:34` | `drop-shadow-[0_3px_0_#2a1438]` | `var(--color-ink)` |
 | `apps/web/src/ui/WordmarkLook.tsx:47` | `drop-shadow-[0_0.06em_0_#2a1438]` | `var(--color-ink)` |
 | `apps/web/src/ui/Backdrop.tsx:24`, `:25`, `:24` | `stroke="#2a1438"` on the leaf and the sparkle | `var(--color-ink)` |
 | `apps/web/src/ui/theme.ts:28` | `'#fff5e1'` in the custom theme's letters | `CREAM` |
@@ -233,6 +233,6 @@ These are the places where the code breaks its own rules, measured on 2026-11-28
 | `apps/web/src/pages/Celebrate.tsx:470`, `apps/web/src/pages/Games.tsx:184`, `apps/web/src/pages/host/GameEditor.tsx:574`, `apps/web/src/pages/host/GameLibrary.tsx:234`, `apps/web/src/pages/Login.tsx:153`, `apps/web/src/pages/portal/Room.tsx:104`, `apps/web/src/pages/portal/NewRoom.tsx:55` | a back `ChevronLeft` or `ArrowLeft` without `rtl:-scale-x-100` | points the wrong way in Arabic; `pages/MySettings.tsx:94` flips its chevron |
 | `apps/web/src/stage/views/Podium.tsx:51` | `marginLeft: i === 0 ? 0 : ...` | a physical margin, so the overlap does not mirror in Arabic (inferred from the CSS, not checked on screen) |
 | `apps/web/src/pages/host/ResultsEntry.tsx:120` | `border-grape bg-grape/10` around a tie | grape means an AI action everywhere else |
-| `apps/server/src/theme/palette.ts:71` | `primary = hslHex(main!, 0.85, 0.55)` | ink on a custom primary falls to 2.1:1 for blue hues, so custom-theme contrast is not held for blue and violet logos |
+| `apps/server/src/theme/palette.ts:39` | `primary = hslHex(main!, 0.85, 0.55)` | ink on a custom primary falls to 2.1:1 for blue hues, so custom-theme contrast is not held for blue and violet logos |
 | `apps/web/src/stage/scenes/` | no scene reads `prefers-reduced-motion` | the TV animations run at full motion for everyone |
 | `apps/web/src/app.css:7` and `:8` | the two font stacks | no glyphs for Russian, Hindi, Arabic, Japanese, or Chinese, so those languages show system fonts |

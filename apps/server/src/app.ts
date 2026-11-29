@@ -38,7 +38,7 @@ import { SpeechClips } from './media/speech.ts';
 import { readSettings, settingsYoutubeIds } from './settings/store.ts';
 import { AppIcons } from './theme/appIcon.ts';
 import { registerThemeRoutes } from './theme/routes.ts';
-import { ThemeService } from './theme/service.ts';
+import { customSkyOfLogo, ThemeService } from './theme/service.ts';
 import { registerTeamRoutes } from './teams/routes.ts';
 import { registerTiebreakRoutes } from './tiebreaks/routes.ts';
 import { registerSuperCelebrationRoutes } from './superCelebrations/routes.ts';
@@ -132,7 +132,7 @@ export async function buildApp({
     }
     return reply.header('cache-control', 'public, max-age=31536000, immutable').sendFile(smallPath(original));
   });
-  const appIcons = new AppIcons(uploads);
+  const appIcons = new AppIcons(uploads, (logoPath) => customSkyOfLogo(db, logoPath));
   app.get('/uploads/icon/:kind/*', async (req, reply) => {
     const { kind, '*': logoPath } = req.params as { kind: string; '*': string };
     const icon = await appIcons.get(kind, logoPath)?.catch(() => null);

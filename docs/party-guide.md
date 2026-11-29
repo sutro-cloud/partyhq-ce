@@ -52,13 +52,16 @@ Under **Language**, pick the **Room language**: the TV speaks it, phones start i
 
 In **Settings → Theme**, pick how every screen in the room looks. The change shows up right away on the TV and every phone. Screens outside a room (the login page before someone signs in, and the admin portal) always wear PartyHQ's own look.
 
+- **Party** (the default, until you pick another): PartyHQ's blue-to-purple sky with scan lines and falling sparkles, the party's title in PartyHQ's colours, and the PartyHQ TV as the mascot.
 - **Thanksgiving**: a golden-hour sunset sky with falling leaves, and the angry turkey.
 - **Christmas**: a snowy winter night, and a mean Santa holding a candy cane like a club.
-- **Custom**: describe a theme in a sentence, such as "a spooky Halloween night with a grumpy vampire pumpkin", and tap **Generate custom theme**. The AI draws a mascot in about a minute, the colours are picked from the mascot, and the theme switches on by itself. Each new custom theme replaces the previous one and costs one AI call. **Clear custom theme** deletes it (after asking), and a room wearing it goes back to Thanksgiving. Custom themes need an OpenAI key in the admin portal.
+- **Custom**: describe a theme in a sentence, such as "a spooky Halloween night with a grumpy vampire pumpkin", and tap **Generate custom theme**. The AI draws a mascot in about a minute, the colours are picked from the mascot, and the theme switches on by itself. Each new custom theme replaces the previous one and costs one AI call. **Clear custom theme** deletes it (after asking), and a room wearing it goes back to Party. Custom themes need an OpenAI key in the admin portal.
+
+Like the mascot but not its colours? Tap **Edit colours** under the custom theme to pick the sky's top and bottom, the buttons, the highlights, a second colour, and the title letters, with a preview as you go. A colour that makes the dark text on buttons hard to read gets a warning, but you can keep it. Your colours show on every screen as soon as you save, and the AI's own colours are kept: **Reset colours** brings them back. Generating a new custom theme starts over with its own colours, and clearing it forgets yours.
 
 Themes change the sky, the mascot, the title colours, and the accent colours. Red danger buttons and green go buttons stay the same in every theme.
 
-When a guest adds the app to their phone's home screen, the icon is the room's mascot on its sky (the turkey, the grumpy Santa, or a custom theme's mascot), and the name is the party's title. The server draws a custom theme's icons from its mascot on first request (`/uploads/icon/<kind>/…`), and serves each room its own web manifest (`/api/app/manifest.webmanifest`), so a phone can keep two rooms side by side. Phones save the icon when it's added: an iPhone keeps it even if the theme changes later, while Android may pick up the new one on its own.
+When a guest adds the app to their phone's home screen, the icon is the room's mascot on its sky (the PartyHQ TV, the turkey, the grumpy Santa, or a custom theme's mascot on its sky, with your colours if you changed them), and the name is the party's title. The server draws a custom theme's icons from its mascot on first request (`/uploads/icon/<kind>/…`), and serves each room its own web manifest (`/api/app/manifest.webmanifest`), so a phone can keep two rooms side by side. Phones save the icon when it's added: an iPhone keeps it even if the theme changes later, while Android may pick up the new one on its own.
 
 ## During the party
 

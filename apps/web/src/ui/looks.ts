@@ -73,10 +73,11 @@ export const XMAS: Omit<ThemeLook, 'title'> = {
 
 /**
  * The app's own look, never a room's: the admin portal always wears it, and so do the screens before anyone is in a
- * room (login, the setup wizard). A party night sky behind the PartyHQ mascot, with sparkles for confetti.
+ * room (login, the setup wizard). A party night sky with still scan lines behind the PartyHQ mark, and nothing falls.
+ * `Wordmark` knows it by identity and shows the still `BrandMark`, so a room's look must never be this object.
  */
 export const PARTY_HQ: ThemeLook = {
-  kind: 'custom',
+  kind: 'party',
   palette: {
     sky: ['#1c6fcf', '#3a63d6', '#5b56d7', '#7b4bd6'],
     primary: '#ff7a1a',
@@ -97,7 +98,22 @@ export const PARTY_HQ: ThemeLook = {
   title: DEFAULT_TITLE,
 };
 
-export const BUILT_IN_THEMES = { thanksgiving: THANKSGIVING, xmas: XMAS } as const;
+/**
+ * The default room theme, made from the brand: PartyHQ's sky, scan lines, letters, and mark, dressed for a party. Unlike
+ * `PARTY_HQ` it is a room's look, so the title is the party's own in wobbling letters, the mark floats beside it as the
+ * mascot, and sparkles fall.
+ */
+export const PARTY: Omit<ThemeLook, 'title'> = {
+  kind: 'party',
+  palette: PARTY_HQ.palette,
+  letters: PARTY_HQ.letters,
+  logo: PARTY_HQ.logo,
+  particles: 'sparkles',
+  pattern: 'lines',
+  favicon: PARTY_HQ.favicon,
+};
+
+export const BUILT_IN_THEMES = { party: PARTY, thanksgiving: THANKSGIVING, xmas: XMAS } as const;
 
 /**
  * The app's named colours a theme replaces, by the palette entry that fills them. Cranberry and

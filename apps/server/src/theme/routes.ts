@@ -7,6 +7,8 @@ export function registerThemeRoutes({ handle, themes }: Deps): void {
   handle(routes.setTheme, ({ body, roomId }) => themes.setActive(roomId, body.active));
   handle(routes.generateTheme, ({ body, roomId }) => themes.generate(roomId, body.prompt));
   handle(routes.clearCustomTheme, ({ roomId }) => themes.clear(roomId));
+  handle(routes.setCustomThemeColors, ({ body, roomId }) => themes.setColors(roomId, body));
+  handle(routes.resetCustomThemeColors, ({ roomId }) => themes.resetColors(roomId));
 
   handle(routes.getAppManifest, ({ roomId }): WebManifest => {
     // Before anyone is in a room, the app is PartyHQ itself; in a room, it wears the room's theme and title.

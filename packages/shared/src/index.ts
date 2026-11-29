@@ -2,6 +2,7 @@ export * from './adminApi.ts';
 export * from './ai.ts';
 export * from './api.ts';
 export * from './celebrations.ts';
+export * from './color.ts';
 export * from './gallery.ts';
 export * from './gameTypes.ts';
 export * from './i18n/index.ts';

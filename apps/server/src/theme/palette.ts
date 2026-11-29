@@ -1,42 +1,10 @@
-import type { ThemePalette } from '@playgiving/shared';
+import { hslHex, midHue, rgbToHsl, type ThemePalette } from '@playgiving/shared';
 
 /**
  * A theme palette read off a logo. The logo's own hues decide the colours, but every colour is
  * rebuilt at a fixed saturation and lightness for its job, so whatever the AI draws, buttons
  * stay readable against the dark ink and the sky stays bright enough for white titles.
  */
-
-type Hsl = { h: number; s: number; l: number };
-
-function toHsl(r: number, g: number, b: number): Hsl {
-  const [R, G, B] = [r / 255, g / 255, b / 255];
-  const max = Math.max(R, G, B);
-  const min = Math.min(R, G, B);
-  const l = (max + min) / 2;
-  if (max === min) return { h: 0, s: 0, l };
-  const d = max - min;
-  const s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
-  const h = max === R ? (G - B) / d + (G < B ? 6 : 0) : max === G ? (B - R) / d + 2 : (R - G) / d + 4;
-  return { h: h * 60, s, l };
-}
-
-export function hslHex(h: number, s: number, l: number): string {
-  const hue = ((h % 360) + 360) % 360;
-  const a = s * Math.min(l, 1 - l);
-  const channel = (n: number) => {
-    const k = (n + hue / 30) % 12;
-    return Math.round(255 * (l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1))))
-      .toString(16)
-      .padStart(2, '0');
-  };
-  return `#${channel(0)}${channel(8)}${channel(4)}`;
-}
-
-/** Halfway from hue a to hue b the short way round the colour wheel (so 350° and 10° meet at 0°, not 180°). */
-export const midHue = (a: number, b: number) => {
-  const delta = ((((b - a) % 360) + 540) % 360) - 180;
-  return (a + delta / 2 + 360) % 360;
-};
 
 const hueGap = (a: number, b: number) => {
   const d = Math.abs(a - b) % 360;
@@ -49,7 +17,7 @@ export function dominantHues(rgba: Uint8Array | Uint8ClampedArray): number[] {
   const weight = new Float64Array(BINS);
   for (let i = 0; i < rgba.length; i += 4) {
     if (rgba[i + 3]! < 200) continue;
-    const { h, s, l } = toHsl(rgba[i]!, rgba[i + 1]!, rgba[i + 2]!);
+    const { h, s, l } = rgbToHsl(rgba[i]!, rgba[i + 1]!, rgba[i + 2]!);
     // Outlines, shadows, and highlights say nothing about the colour scheme.
     if (s < 0.25 || l < 0.15 || l > 0.9) continue;
     weight[Math.floor(h / (360 / BINS)) % BINS]! += s;

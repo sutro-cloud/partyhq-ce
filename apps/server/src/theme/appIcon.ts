@@ -1,7 +1,6 @@
-import { APP_ICON_KINDS, APP_ICON_PX, type AppIconKind } from '@playgiving/shared';
+import { APP_ICON_KINDS, APP_ICON_PX, type AppIconKind, type ThemePalette } from '@playgiving/shared';
 import sharp from 'sharp';
 import type { Uploads } from '../media/uploads.ts';
-import { paletteFromLogo } from './palette.ts';
 
 /** How much of the icon the art fills. A maskable icon may be cut to a circle, so its art keeps to the middle. */
 const ART_SHARE: Record<AppIconKind, number> = { touch: 0.86, any: 0.86, maskable: 0.64 };
@@ -30,20 +29,26 @@ const THEME_LOGO = /^theme\/[0-9a-f-]+\.webp$/;
 const KEEP = 24;
 
 /**
- * Home screen icons for custom themes, drawn from the logo on first request. The logo's upload path names it, and an
- * upload never changes, so an icon can be cached for good; its colours come off the logo just as the theme's did.
+ * Home screen icons for custom themes, drawn from the logo on first request, on the sky the room wears it on (the host
+ * may have changed its colours). The icon's address names the logo and that sky (`customAppIcon`), so it can be cached
+ * for good; the sky is always read from the room, never taken from the address.
  */
 export class AppIcons {
   private readonly drawn = new Map<string, Promise<Buffer>>();
-  constructor(private readonly uploads: Uploads) {}
+  constructor(
+    private readonly uploads: Uploads,
+    private readonly skyOf: (logoPath: string) => ThemePalette['sky'] | null,
+  ) {}
 
   /** The icon, or null when the kind or the logo is not one. */
   get(kind: string, logoPath: string): Promise<Buffer> | null {
     if (!(APP_ICON_KINDS as readonly string[]).includes(kind) || !THEME_LOGO.test(logoPath)) return null;
-    const key = `${kind}:${logoPath}`;
+    const sky = this.skyOf(logoPath);
+    if (!sky) return null;
+    const key = `${kind}:${logoPath}:${sky.join('')}`;
     let icon = this.drawn.get(key);
     if (!icon) {
-      icon = this.draw(kind as AppIconKind, logoPath);
+      icon = this.draw(kind as AppIconKind, logoPath, sky);
       icon.catch(() => this.drawn.delete(key));
       this.drawn.set(key, icon);
       // Oldest out first; a party has one logo, so this only bounds a server that hosts many.
@@ -52,9 +57,7 @@ export class AppIcons {
     return icon;
   }
 
-  private async draw(kind: AppIconKind, logoPath: string): Promise<Buffer> {
-    const logo = await this.uploads.read(logoPath);
-    const sample = await sharp(logo).resize(96, 96, { fit: 'inside' }).ensureAlpha().raw().toBuffer();
-    return drawAppIcon(logo, paletteFromLogo(sample).sky, kind);
+  private async draw(kind: AppIconKind, logoPath: string, sky: ThemePalette['sky']): Promise<Buffer> {
+    return drawAppIcon(await this.uploads.read(logoPath), sky, kind);
   }
 }

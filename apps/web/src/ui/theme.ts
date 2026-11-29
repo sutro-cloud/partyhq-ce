@@ -3,11 +3,11 @@ import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 import { entityQueries, useMe } from '../api/queries.ts';
 import { useI18n } from '../i18n/store.ts';
-import { DEFAULT_TITLE, PARTY_HQ, THANKSGIVING, XMAS, type ThemeLook } from './looks.ts';
+import { BUILT_IN_THEMES, DEFAULT_TITLE, PARTY_HQ, type ThemeLook } from './looks.ts';
 
 /**
- * The look every screen should wear right now: the room's theme once someone is signed in to one, the app's own Party
- * HQ look before that. A custom theme that has not been drawn yet falls back to Thanksgiving.
+ * The look every screen should wear right now: the room's theme once someone is signed in to one, the app's own PartyHQ
+ * look before that. A room that never picked a theme, and a custom theme that has not been drawn yet, wear Party.
  */
 export function useThemeLook(): ThemeLook {
   const theme = useQuery(entityQueries.theme).data;
@@ -33,6 +33,6 @@ export function useThemeLook(): ThemeLook {
         title,
       } satisfies ThemeLook;
     }
-    return { ...(theme?.active === 'xmas' ? XMAS : THANKSGIVING), title };
+    return { ...BUILT_IN_THEMES[theme && theme.active !== 'custom' ? theme.active : 'party'], title };
   }, [theme, translated, signedIn]);
 }

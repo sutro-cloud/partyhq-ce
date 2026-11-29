@@ -22,5 +22,18 @@ export function textOn(hex: string): string {
   return luminance > 0.42 ? INK : '#ffffff';
 }
 
+/** WCAG relative luminance, from 0 (black) to 1 (white). */
+function luminance(hex: string): number {
+  const linear = (c: number) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+  const [r, g, b] = channels(hex).map((c) => linear(c / 255)) as [number, number, number];
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+/** The WCAG contrast ratio of two colours, from 1 (the same) to 21 (black on white). */
+export function contrast(a: string, b: string): number {
+  const [light, dark] = [luminance(a), luminance(b)].sort((x, y) => y - x) as [number, number];
+  return (light + 0.05) / (dark + 0.05);
+}
+
 export const INK = '#2a1438';
 export const CREAM = '#fff5e1';

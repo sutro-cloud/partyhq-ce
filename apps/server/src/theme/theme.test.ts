@@ -1,8 +1,9 @@
-import { routes } from '@playgiving/shared';
+import { midHue, routes } from '@playgiving/shared';
 import sharp from 'sharp';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { startTestApp, type TestApp } from '../test-helpers.ts';
-import { dominantHues, midHue, paletteFromHues } from './palette.ts';
+import { buildApp } from '../app.ts';
+import { noAi, startTestApp, type TestApp } from '../test-helpers.ts';
+import { dominantHues, paletteFromHues } from './palette.ts';
 
 /** A stand-in AI logo: a red blob with a green leaf and a dark outline, on a flat white background. */
 const fakeLogo = () =>
@@ -49,26 +50,34 @@ describe('theme palette', () => {
   });
 });
 
+/** Waits for the custom theme being drawn to finish, and returns the theme then. */
+const drawn = (t: TestApp, cookie: string) =>
+  vi.waitFor(async () => {
+    const state = (await t.call(routes.getTheme, { cookie })).body;
+    if (state.custom.status === 'generating') throw new Error('still drawing');
+    return state;
+  });
+
 describe('/api/theme', () => {
   const apps: TestApp[] = [];
   afterEach(async () => {
     await Promise.all(apps.splice(0).map((a) => a.stop()));
   });
 
-  it('starts on Thanksgiving, refuses custom until one exists, and switches to a generated one', async () => {
+  it('starts on Party, refuses custom until one exists, and switches to a generated one', async () => {
     const drawLogo = vi.fn(async () => ({ bytes: await fakeLogo(), mime: 'image/png' }));
     const t = await startTestApp({ drawLogo });
     apps.push(t);
     const cookie = t.hostCookie();
 
     expect((await t.call(routes.getTheme, { cookie })).body).toMatchObject({
-      active: 'thanksgiving',
-      custom: { status: 'idle', palette: null, logoUrl: null },
+      active: 'party',
+      custom: { status: 'idle', palette: null, overrides: {}, logoUrl: null },
       title: 'PartyHQ',
     });
     await t.call(routes.updateSettings, { cookie, body: { eventTitle: 'Turkey Bowl 2026' } });
     expect((await t.call(routes.getTheme, { cookie })).body.title).toBe('Turkey Bowl 2026');
-    expect((await t.call(routes.getTheme)).body).toMatchObject({ active: 'thanksgiving', title: 'PartyHQ' });
+    expect((await t.call(routes.getTheme)).body).toMatchObject({ active: 'party', title: 'PartyHQ' });
     expect((await t.call(routes.setTheme, { cookie, body: { active: 'custom' } })).status).toBe(409);
     expect((await t.call(routes.setTheme, { cookie, body: { active: 'xmas' } })).body.active).toBe('xmas');
 
@@ -91,7 +100,19 @@ describe('/api/theme', () => {
     expect(info.width).toBeLessThan(512); // and its empty margins trimmed
   });
 
-  it('clears a custom theme: its logo is deleted and the room goes back to Thanksgiving', async () => {
+  it('keeps a built-in theme the host picked, across a restart', async () => {
+    const t = await startTestApp();
+    apps.push(t);
+    const cookie = t.hostCookie();
+    expect((await t.call(routes.setTheme, { cookie, body: { active: 'thanksgiving' } })).body.active).toBe('thanksgiving');
+
+    const restarted = await buildApp({ config: t.config, db: t.db, makeAi: noAi, webDist: null, logger: false });
+    const read = await restarted.inject({ method: 'GET', url: routes.getTheme.path, headers: { cookie } });
+    await restarted.close();
+    expect(JSON.parse(read.body)).toMatchObject({ active: 'thanksgiving' });
+  });
+
+  it('clears a custom theme: its logo is deleted and the room goes back to Party', async () => {
     const t = await startTestApp({ drawLogo: async () => ({ bytes: await fakeLogo(), mime: 'image/png' }) });
     apps.push(t);
     const cookie = t.hostCookie();
@@ -103,8 +124,10 @@ describe('/api/theme', () => {
     });
     expect((await t.app.inject({ method: 'GET', url: drawn.custom.logoUrl! })).statusCode).toBe(200);
 
+    await t.call(routes.setCustomThemeColors, { cookie, body: { primary: '#ff0000' } });
+
     const cleared = (await t.call(routes.clearCustomTheme, { cookie })).body;
-    expect(cleared).toMatchObject({ active: 'thanksgiving', custom: { prompt: '', status: 'idle', palette: null, logoUrl: null } });
+    expect(cleared).toMatchObject({ active: 'party', custom: { prompt: '', status: 'idle', palette: null, overrides: {}, logoUrl: null } });
     expect((await t.app.inject({ method: 'GET', url: drawn.custom.logoUrl! })).statusCode).toBe(404);
     expect((await t.call(routes.clearCustomTheme)).status).toBe(401);
   });
@@ -153,6 +176,78 @@ describe('/api/theme', () => {
     expect((await t.app.inject({ method: 'GET', url: theme.custom.logoUrl!.replace('/uploads/', '/uploads/icon/huge/') })).statusCode).toBe(404);
   });
 
+  it("lays the host's colours over a custom theme, keeps them across a restart, and resets them to the drawn ones", async () => {
+    const t = await startTestApp({ drawLogo: async () => ({ bytes: await fakeLogo(), mime: 'image/png' }) });
+    apps.push(t);
+    const cookie = t.hostCookie();
+    await t.call(routes.generateTheme, { cookie, body: { prompt: 'Robots' } });
+    const generated = (await drawn(t, cookie)).custom.palette!;
+
+    const edited = await t.call(routes.setCustomThemeColors, { cookie, body: { skyTop: '#000080', primary: '#00aa55' } });
+    expect(edited.status).toBe(200);
+    const palette = edited.body.custom.palette;
+    expect(edited.body.custom.overrides).toEqual({ skyTop: '#000080', primary: '#00aa55' });
+    expect(palette).toMatchObject({ primary: '#00aa55', highlight: generated.highlight, panel: generated.panel });
+    expect(palette.primaryDeep).not.toBe(generated.primaryDeep);
+    expect([palette.sky[0], palette.sky[3]]).toEqual(['#000080', generated.sky[3]]);
+    expect(palette.sky[1]).not.toBe(generated.sky[1]);
+
+    const restarted = await buildApp({ config: t.config, db: t.db, makeAi: noAi, webDist: null, logger: false });
+    const reread = JSON.parse((await restarted.inject({ method: 'GET', url: routes.getTheme.path, headers: { cookie } })).body);
+    await restarted.close();
+    expect(reread.custom).toMatchObject({ palette, overrides: { skyTop: '#000080', primary: '#00aa55' } });
+
+    const reset = (await t.call(routes.resetCustomThemeColors, { cookie })).body;
+    expect(reset.custom).toMatchObject({ palette: generated, overrides: {} });
+  });
+
+  it("drops the host's colours when a new custom theme is drawn: they belong to the old picture", async () => {
+    const t = await startTestApp({ drawLogo: async () => ({ bytes: await fakeLogo(), mime: 'image/png' }) });
+    apps.push(t);
+    const cookie = t.hostCookie();
+    await t.call(routes.generateTheme, { cookie, body: { prompt: 'Robots' } });
+    const generated = (await drawn(t, cookie)).custom.palette!;
+    await t.call(routes.setCustomThemeColors, { cookie, body: { highlight: '#123456' } });
+
+    await t.call(routes.generateTheme, { cookie, body: { prompt: 'More robots' } });
+    const redrawn = await drawn(t, cookie);
+    expect(redrawn.custom).toMatchObject({ prompt: 'More robots', overrides: {}, palette: generated });
+  });
+
+  it("draws a custom theme's home screen icons on the host's sky", async () => {
+    const t = await startTestApp({ drawLogo: async () => ({ bytes: await fakeLogo(), mime: 'image/png' }) });
+    apps.push(t);
+    const cookie = t.hostCookie();
+    await t.call(routes.generateTheme, { cookie, body: { prompt: 'Robots' } });
+    await drawn(t, cookie);
+    const topLeft = async (src: string) => {
+      const icon = await t.app.inject({ method: 'GET', url: src });
+      return [...(await sharp(icon.rawPayload).raw().toBuffer()).subarray(0, 3)];
+    };
+    const before = (await t.call(routes.getAppManifest, { cookie })).body.icons[0].src as string;
+
+    const { sky } = (await t.call(routes.setCustomThemeColors, { cookie, body: { skyTop: '#000000', skyBottom: '#000000' } })).body.custom.palette;
+    const after = (await t.call(routes.getAppManifest, { cookie })).body.icons[0].src as string;
+    expect(after).not.toBe(before);
+    expect(sky).toEqual(['#000000', '#000000', '#000000', '#000000']);
+    expect(await topLeft(after)).toEqual([0, 0, 0]);
+    // The sky comes from the room, so an old address cannot keep the old colours, nor a made-up one choose its own.
+    expect(await topLeft(before)).toEqual([0, 0, 0]);
+  });
+
+  it('refuses colours before a custom theme exists, colours it does not know, and players', async () => {
+    const t = await startTestApp();
+    apps.push(t);
+    const cookie = t.hostCookie();
+    expect((await t.call(routes.setCustomThemeColors, { cookie, body: { primary: '#ff0000' } })).status).toBe(409);
+    expect((await t.call(routes.setCustomThemeColors, { cookie, body: { fresh: '#ff0000' } })).status).toBe(400);
+    expect((await t.call(routes.setCustomThemeColors, { cookie, body: { primary: 'tomato' } })).status).toBe(400);
+    await t.call(routes.createPlayer, { cookie, body: { name: 'Gaby', username: 'gaby', pin: '1234' } });
+    const player = t.cookieFor('gaby');
+    expect((await t.call(routes.setCustomThemeColors, { cookie: player, body: {} })).status).toBe(403);
+    expect((await t.call(routes.resetCustomThemeColors, { cookie: player })).status).toBe(403);
+  });
+
   it('keeps players out, and reports a failed drawing', async () => {
     const t = await startTestApp({ drawLogo: async () => Promise.reject(new Error('content policy')) });
     apps.push(t);
@@ -168,7 +263,7 @@ describe('/api/theme', () => {
       if (state.custom.status === 'generating') throw new Error('still drawing');
       return state;
     });
-    expect(failed).toMatchObject({ active: 'thanksgiving', custom: { status: 'failed', error: 'content policy', palette: null } });
+    expect(failed).toMatchObject({ active: 'party', custom: { status: 'failed', error: 'content policy', palette: null } });
   });
 
   it('says how to turn custom themes on when no AI is set up', async () => {

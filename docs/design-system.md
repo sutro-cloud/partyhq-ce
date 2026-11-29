@@ -10,14 +10,15 @@ Counts on this page were measured on 2026-11-28 by searching `apps/web/src`, wit
 | --- | --- |
 | `apps/web/src/app.css` | Every token: the `@theme` block (fonts, named colours, hard shadows, animations, keyframes), the `--sky-*` defaults, base element styles, the custom utilities, the `short` variant, and the reduced-motion rule. |
 | `apps/web/src/ui/` | The UI kit. Every shared component, plus `cn`, the looks, the brand mark, and the theme hooks. |
-| `apps/web/src/ui/looks.ts` | The looks (`THANKSGIVING`, `XMAS`, `PARTY_HQ`), the list of themed tokens (`TOKENS`), and `useApplyTheme`. No data fetching. |
+| `apps/web/src/ui/looks.ts` | The looks (`PARTY`, `THANKSGIVING`, `XMAS`, and PartyHQ's own `PARTY_HQ`), the list of themed tokens (`TOKENS`), and `useApplyTheme`. No data fetching. |
 | `apps/web/src/ui/theme.ts` | `useThemeLook`, which picks the look from the session and the room's theme. |
 | `apps/web/src/ui/BrandMark.tsx` | PartyHQ's mark and name. |
-| `apps/web/src/lib/color.ts` | TypeScript copies of `INK` and `CREAM`, plus `lighten`, `darken`, and `textOn`, for code that cannot read CSS variables (PixiJS, inline styles). |
+| `apps/web/src/lib/color.ts` | TypeScript copies of `INK` and `CREAM`, plus `lighten`, `darken`, `textOn`, and `contrast`, for code that cannot read CSS variables (PixiJS, inline styles) and the custom theme's colour editor. |
 | `apps/web/src/stage/` | The live show for every screen. `Stage.tsx` holds the phase-to-view table; `views/` holds one view per phase; `scenes/` holds the PixiJS animations. |
 | `apps/web/src/pages/portal/brand.tsx` | The admin portal's look (`LOOK`), backdrop, title, and loading state. |
 | `packages/shared/src/models.ts` | `TEAM_COLORS`, the eight colours a host picks a team colour from. |
-| `packages/shared/src/theme.ts` | The `ThemePalette` schema every look fills, `APP_NAME`, and `PARTY_HQ_HOME_SCREEN`. |
+| `packages/shared/src/theme.ts` | The `ThemePalette` schema every look fills, the host's colour overrides for a custom theme (`ThemeColorOverrides`, `withColorOverrides`), `APP_NAME`, and `PARTY_HQ_HOME_SCREEN`. |
+| `packages/shared/src/color.ts` | The HSL maths a custom theme's palette is built with, on the server (`paletteFromLogo`) and in the colour editor (`blendColors`, `deepShade`). |
 | `apps/server/src/theme/palette.ts` | `paletteFromLogo`, which builds a custom theme's palette from its logo. |
 | `apps/web/src/assets/party-hq.svg` | The PartyHQ mark. `just render-icons` (`scripts/render-icons.mjs`) copies it into `apps/web/public/` as the favicon and renders the home screen icons. |
 
@@ -53,7 +54,7 @@ Tailwind's own palette appears only as `white` and `black`. `text-white` sits on
 
 The screen background is a four-stop gradient. `:root` in `app.css` sets the defaults to PartyHQ's own sky, so the first paint before the app loads matches the first screen (the login page or the portal).
 
-| Variable | Default (`PARTY_HQ`) | Thanksgiving | Christmas |
+| Variable | Default (`PARTY_HQ` and Party) | Thanksgiving | Christmas |
 | --- | --- | --- | --- |
 | `--sky-0` (top) | `#1c6fcf` | `#e8674a` | `#0c2442` |
 | `--sky-1` | `#3a63d6` | `#f79a55` | `#1b4a7a` |
@@ -64,7 +65,7 @@ The `backdrop-sky` utility draws the gradient with a white glow at the horizon. 
 
 ### Colours that live in TypeScript
 
-`apps/web/src/lib/color.ts` exports `INK` (`#2a1438`) and `CREAM` (`#fff5e1`), the same values as `--color-ink` and `--color-cream`. PixiJS scenes and inline style maths use them because they cannot read CSS variables. `lighten(hex, amount)` mixes toward white, `darken(hex, amount)` mixes toward ink, and `textOn(hex)` returns ink or white, whichever reads better on a team colour (luminance above 0.42 gets ink).
+`apps/web/src/lib/color.ts` exports `INK` (`#2a1438`) and `CREAM` (`#fff5e1`), the same values as `--color-ink` and `--color-cream`. PixiJS scenes and inline style maths use them because they cannot read CSS variables. `lighten(hex, amount)` mixes toward white, `darken(hex, amount)` mixes toward ink, `textOn(hex)` returns ink or white, whichever reads better on a team colour (luminance above 0.42 gets ink), and `contrast(a, b)` is the WCAG 2 ratio of two colours.
 
 `TEAM_COLORS` in `packages/shared/src/models.ts` is `#ff4d4d`, `#2fa8ff`, `#ffc93c`, `#4cd964`, `#9b5de5`, `#ff8c42`, `#ff6fb5`, and `#2ec4b6`. A team's colour is data, so components set it with an inline `style` and pick the text colour with `textOn`: `TeamBadge`, the team buttons on the remote, and the turn header on the TV all do this. A player without a team gets the oat ring (`NEUTRAL_RING` in `Avatar.tsx`).
 
@@ -352,7 +353,7 @@ The `tv` prop on `ViewProps` (`stage/Stage.tsx`) switches a view between the two
 - Icon sizes follow the text beside them: `size-4` in small buttons, `size-5` in medium buttons and inputs, `size-6` or `size-7` in large buttons and tabs.
 - Arrow icons that point along the reading direction carry `rtl:-scale-x-100`.
 - Emoji do the work of illustrations. A team has an `emoji`, a game has an `emoji`, `Empty` takes one, and the remote shows the phase as an emoji (`PHASES` in `Remote.tsx`). A decorative emoji sits in a `span` with `aria-hidden`.
-- A room's mascot is a WebP in `apps/web/src/assets/`: `turkey.webp` for Thanksgiving and `santa.webp` for Christmas. A custom theme's mascot is the drawn logo. `WordmarkLook` floats it beside the title and `Loading` floats it above the label. PartyHQ's own mark is `party-hq.svg`, which never floats.
+- A room's mascot is the PartyHQ mark (`party-hq.svg`) for Party, or a WebP in `apps/web/src/assets/`: `turkey.webp` for Thanksgiving and `santa.webp` for Christmas. A custom theme's mascot is the drawn logo. `WordmarkLook` floats it beside the title and `Loading` floats it above the label. Under the Party theme the mark floats like any mascot; in `BrandMark`, on PartyHQ's own screens, it never moves.
 - `Backdrop` draws its particles as inline SVG with ink strokes: a leaf, a snowflake, or a sparkle, chosen by the look's `particles`.
 - PixiJS scenes draw flat shapes with ink strokes (`stroke({ color: INK, … })`, 54 calls). Characters are `Bobblehead` rigs (`scenes/bobblehead.ts`) wearing the player's head sheet.
 - The other inline SVGs are the QR code (`QrCode.tsx`) and the round-robin diagram (`pages/host/RoundRobinExplainer.tsx`).
@@ -372,7 +373,7 @@ The `tv` prop on `ViewProps` (`stage/Stage.tsx`) switches a view between the two
 | Logo and favicon | `party-hq.svg` |
 | Home screen | `PARTY_HQ_HOME_SCREEN` in `packages/shared/src/theme.ts`; icons in `apps/web/public/icons/party-hq-*.png` |
 
-Room themes use `pattern: 'dots'`, which drift, and their falling bits. `Wordmark` compares the look with `PARTY_HQ` and shows `BrandMark` instead of a wobbling title. After changing the mark, run `just render-icons`, which copies it to `apps/web/public/party-hq.svg` and renders the 180 and 512 pixel PNGs on the brand's sky.
+Thanksgiving, Christmas, and custom themes use `pattern: 'dots'`, which drift, and their falling bits. The Party theme (`PARTY` in `looks.ts`) is the brand dressed for a party: the same sky, scan lines, letters, mark, and home screen icons, plus falling sparkles and the room's title. `Wordmark` compares the look with `PARTY_HQ` by identity and shows `BrandMark` instead of a wobbling title, so `PARTY` is a separate object and a room wearing it gets `WordmarkLook`. After changing the mark, run `just render-icons`, which copies it to `apps/web/public/party-hq.svg` and renders the 180 and 512 pixel PNGs on the brand's sky.
 
 ## Theming
 
@@ -380,12 +381,13 @@ A look is a `ThemeLook` (`ui/looks.ts`): a `palette` (`ThemePalette`), the title
 
 | Look | Defined in | Who wears it | Sky | Primary | Pattern | Particles | Mascot |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| PartyHQ | `PARTY_HQ` in `looks.ts` | The admin portal, always; the game before sign-in | `#1c6fcf` to `#7b4bd6` | `#ff7a1a` | lines | none | `party-hq.svg` |
+| PartyHQ | `PARTY_HQ` in `looks.ts` | The admin portal, always; the game before sign-in | `#1c6fcf` to `#7b4bd6` | `#ff7a1a` | lines | none | `party-hq.svg` (as `BrandMark`) |
+| Party | `PARTY` in `looks.ts` | A room, by default | `#1c6fcf` to `#7b4bd6` | `#ff7a1a` | lines | sparkles | `party-hq.svg` |
 | Thanksgiving | `THANKSGIVING` in `looks.ts` | A room | `#e8674a` to `#ffe8b5` | `#ff7a1a` | dots | leaves | `turkey.webp` |
 | Christmas | `XMAS` in `looks.ts` | A room | `#0c2442` to `#d6ecfa` | `#e23b3b` | dots | snow | `santa.webp` |
-| Custom | the room's `kv`, through `useThemeLook` in `theme.ts` | A room | from the logo | from the logo | dots | sparkles | the drawn logo |
+| Custom | the room's `kv`, through `useThemeLook` in `theme.ts` | A room | from the logo, or the host's | from the logo, or the host's | dots | sparkles | the drawn logo |
 
-`useThemeLook` returns `PARTY_HQ` until someone is signed in to a room, then the room's theme. A custom theme falls back to Thanksgiving until its logo and palette exist; its title letters are `[highlight, '#fff5e1', primary, pop, fresh]`. The portal never calls `useThemeLook`: `Brand` applies `PARTY_HQ` directly.
+`useThemeLook` returns `PARTY_HQ` until someone is signed in to a room, then the room's theme. A room that never picked one wears Party, and a custom theme falls back to Party until its logo and palette exist; its title letters are `[highlight, '#fff5e1', primary, pop, fresh]`. The portal never calls `useThemeLook`: `Brand` applies `PARTY_HQ` directly.
 
 `useApplyTheme` writes the palette onto `<html>` as inline CSS variables, which beat the stylesheet's defaults:
 
@@ -401,6 +403,8 @@ A look is a `ThemeLook` (`ui/looks.ts`): a `palette` (`ThemePalette`), the title
 `TOKENS` in `looks.ts` is that list. `--color-cranberry` and `--color-leaf` are left out on purpose, because they mean danger and go, and a theme must never turn a delete button green. `ink`, `ink-soft`, `cream`, `paper`, `oat`, and `grape` are not themed either. The palette's `pop` and `fresh` colours reach only the title letters, and `confetti` only the falling particles. The token names are Thanksgiving's, so under Christmas `bg-sky` is evergreen (`#1f9a73`) and `bg-pumpkin` is red.
 
 `paletteFromLogo` (`apps/server/src/theme/palette.ts`) reads the logo's three strongest hues and rebuilds each colour at a fixed saturation and lightness: `primary` at 85% and 55%, `highlight` at 92% and 62%, `panel` at 68% and 55%, and the sky from 38% to 85% lightness. Fixed lightness keeps contrast close across hues but not equal. Measured against ink, a custom `primary` falls below 4.5:1 for hues from about 213° to 294° and from 318° to 9°, with a low of 2.1:1 at 240°.
+
+A host can change a drawn theme's colours in Settings (**Edit colours**): the sky's top and bottom, `primary`, `highlight`, `panel`, and `pop`. They are stored apart from the logo's colours as overrides, and `withColorOverrides` (`packages/shared/src/theme.ts`) lays them on: the sky's two middle stops are blended between its ends in HSL, the short way round the wheel (`blendColors`), `primaryDeep` and `panelDeep` follow their accent at the step `paletteFromHues` uses (`deepShade`: the same hue, 13 points darker), `fresh` stays the logo's, and `confetti` is rebuilt from the theme's colours in `paletteFromHues`' order. A host's colour skips the fixed lightness, so the editor shows a warning when ink on `primary`, `highlight`, or `panel` measures under 3:1 (`contrast` in `lib/color.ts`), and saves it anyway.
 
 ## Accessibility as it stands
 

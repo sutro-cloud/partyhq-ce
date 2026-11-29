@@ -1,4 +1,4 @@
-import { CustomTheme, DEFAULT_SETTINGS, ThemeKind, type ThemeState, msg } from '@playgiving/shared';
+import { CustomTheme, DEFAULT_SETTINGS, ThemeColorOverrides, ThemeKind, type ThemePalette, type ThemeState, msg, withColorOverrides } from '@playgiving/shared';
 import sharp from 'sharp';
 import { z } from 'zod';
 import type { DrawLogo } from '../avatar/providers.ts';
@@ -15,10 +15,27 @@ import { paletteFromLogo } from './palette.ts';
 const ACTIVE_KEY = 'theme';
 const CUSTOM_KEY = 'customTheme';
 
-/** The custom theme as stored: like the public shape, but with the logo's upload path. */
-const StoredCustom = CustomTheme.omit({ logoUrl: true }).extend({ logoPath: z.string().nullable() });
+/**
+ * The custom theme as stored: like the public shape, but with the logo's upload path, and `palette` as read off the
+ * logo, before the host's `overrides` (which a theme saved before they existed does not have).
+ */
+const StoredCustom = CustomTheme.omit({ logoUrl: true }).extend({ logoPath: z.string().nullable(), overrides: ThemeColorOverrides.default({}) });
 type StoredCustom = z.infer<typeof StoredCustom>;
-const EMPTY: StoredCustom = { prompt: '', status: 'idle', error: null, palette: null, logoPath: null };
+const EMPTY: StoredCustom = { prompt: '', status: 'idle', error: null, palette: null, overrides: {}, logoPath: null };
+
+/** What screens get: the logo's address, and the colours with the host's on top. */
+function toPublic({ logoPath, palette, overrides, ...custom }: StoredCustom): CustomTheme {
+  return { ...custom, palette: palette && withColorOverrides(palette, overrides), overrides, logoUrl: uploadUrl(logoPath) };
+}
+
+/** The sky a custom theme's logo is worn on, with the host's colours, for its home screen icons; null for a logo no room wears. */
+export function customSkyOfLogo(db: Db, logoPath: string): ThemePalette['sky'] | null {
+  for (const { value } of db.select({ value: kv.value }).from(kv).where(eq(kv.key, CUSTOM_KEY)).all()) {
+    const custom = StoredCustom.safeParse(value);
+    if (custom.success && custom.data.logoPath === logoPath && custom.data.palette) return withColorOverrides(custom.data.palette, custom.data.overrides).sky;
+  }
+  return null;
+}
 
 /** How close to the corner colour still counts as a flat background, when the AI did not leave it transparent. */
 const FLAT = 34;
@@ -70,16 +87,16 @@ export async function prepareLogo(bytes: Buffer) {
 }
 
 /**
- * The look of every screen. Which theme is on lives in the kv table; the custom theme's prompt,
- * colours, and logo too. Generating a custom theme runs in the background like an avatar does,
- * and switches the party to it when it is ready.
+ * The look of every screen. Which theme is on lives in the kv table (Party until the host picks another); the custom
+ * theme's prompt, colours, the host's own colours, and logo too. Generating a custom theme runs in the background like
+ * an avatar does, and switches the party to it when it is ready.
  */
 export class ThemeService {
   constructor(private readonly deps: { db: Db; uploads: Uploads; realtime: Realtime; drawLogoFor: (roomId: string) => DrawLogo | null }) {}
 
   private active(roomId: string): ThemeKind {
     const parsed = ThemeKind.safeParse((kvGet(this.deps.db, roomId, ACTIVE_KEY) as { active?: unknown } | null)?.active);
-    return parsed.success ? parsed.data : 'thanksgiving';
+    return parsed.success ? parsed.data : 'party';
   }
 
   private custom(roomId: string): StoredCustom {
@@ -94,13 +111,11 @@ export class ThemeService {
 
   /** The look before anyone logs in, when there is no room to read one from. */
   defaults(): ThemeState {
-    const { logoPath, ...custom } = EMPTY;
-    return { active: 'thanksgiving', custom: { ...custom, logoUrl: uploadUrl(logoPath) }, title: DEFAULT_SETTINGS.eventTitle };
+    return { active: 'party', custom: toPublic(EMPTY), title: DEFAULT_SETTINGS.eventTitle };
   }
 
   state(roomId: string): ThemeState {
-    const { logoPath, ...custom } = this.custom(roomId);
-    return { active: this.active(roomId), custom: { ...custom, logoUrl: uploadUrl(logoPath) }, title: readSettings(this.deps.db, roomId).eventTitle };
+    return { active: this.active(roomId), custom: toPublic(this.custom(roomId)), title: readSettings(this.deps.db, roomId).eventTitle };
   }
 
   setActive(roomId: string, active: ThemeKind): ThemeState {
@@ -118,17 +133,36 @@ export class ThemeService {
     }
   }
 
-  /** Forgets the custom theme and deletes its logo; a room wearing it goes back to Thanksgiving. Not while one is drawing. */
+  /**
+   * Replaces the host's own colours over the custom theme's. Not while a new one is drawing: its colours replace these.
+   * The colours are the host's to choose, so none is corrected for contrast; the editor warns instead.
+   */
+  setColors(roomId: string, overrides: ThemeColorOverrides): ThemeState {
+    const current = this.custom(roomId);
+    if (!current.palette) throw new HttpError(409, msg('customThemeFirst'));
+    if (current.status === 'generating') throw new HttpError(409, msg('themeAlreadyMaking'));
+    this.saveCustom(roomId, { ...current, overrides });
+    return this.state(roomId);
+  }
+
+  /** Back to the colours read off the logo. */
+  resetColors(roomId: string): ThemeState {
+    this.saveCustom(roomId, { ...this.custom(roomId), overrides: {} });
+    return this.state(roomId);
+  }
+
+  /** Forgets the custom theme, the host's colours with it, and deletes its logo; a room wearing it goes back to Party. Not while one is drawing. */
   async clear(roomId: string): Promise<ThemeState> {
     const current = this.custom(roomId);
     if (current.status === 'generating') throw new HttpError(409, msg('themeAlreadyMaking'));
     kvSet(this.deps.db, roomId, CUSTOM_KEY, EMPTY);
-    if (this.active(roomId) === 'custom') kvSet(this.deps.db, roomId, ACTIVE_KEY, { active: 'thanksgiving' });
+    if (this.active(roomId) === 'custom') kvSet(this.deps.db, roomId, ACTIVE_KEY, { active: 'party' });
     await this.deps.uploads.remove(current.logoPath);
     this.deps.realtime.changed(roomId, 'theme');
     return this.state(roomId);
   }
 
+  /** Draws a new custom theme. The host's colours belong to the old picture, so the new one starts without them. */
   generate(roomId: string, prompt: string): ThemeState['custom'] {
     const drawLogo = this.deps.drawLogoFor(roomId);
     if (!drawLogo) throw new HttpError(409, msg('noAiProviderForTheme'));
@@ -146,7 +180,7 @@ export class ThemeService {
       const { logo, palette } = await prepareLogo((await drawLogo(prompt)).bytes);
       saved = await uploads.save('theme', logo, 'image/webp');
       const previous = this.custom(roomId);
-      this.saveCustom(roomId, { prompt, status: 'idle', error: null, palette, logoPath: saved });
+      this.saveCustom(roomId, { prompt, status: 'idle', error: null, palette, overrides: {}, logoPath: saved });
       saved = null;
       await uploads.remove(previous.logoPath);
       kvSet(this.deps.db, roomId, ACTIVE_KEY, { active: 'custom' });
