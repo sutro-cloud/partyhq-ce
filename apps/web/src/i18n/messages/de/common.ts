@@ -6,7 +6,7 @@ const plural = pluralizer('de');
 export const common: Catalog['common'] = {
   host: 'Host',
   jumpTo: 'Springe zu',
-  appName: 'Party HQ',
+  appName: 'PartyHQ',
   save: 'Speichern',
   saving: 'Speichert…',
   cancel: 'Abbrechen',

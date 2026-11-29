@@ -76,7 +76,7 @@ export const PARTY_HQ_HOME_SCREEN: HomeScreenLook = {
   themeColor: '#1c6fcf',
   backgroundColor: '#1c6fcf',
 };
-export const APP_NAME = 'Party HQ';
+export const APP_NAME = 'PartyHQ';
 
 /** A custom theme's icons are drawn by the server from its logo, at `/uploads/icon/<kind>/<the logo's upload path>`. */
 export const customAppIcon = (logoUrl: string, kind: AppIconKind): string => logoUrl.replace(/^\/uploads\//, `/uploads/icon/${kind}/`);

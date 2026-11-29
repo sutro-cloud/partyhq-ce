@@ -1,4 +1,4 @@
-// Copies Party HQ's mark (apps/web/src/assets/party-hq.svg, the one source) into apps/web/public as the SVG favicon,
+// Copies PartyHQ's mark (apps/web/src/assets/party-hq.svg, the one source) into apps/web/public as the SVG favicon,
 // and renders the home screen icons from it. Run `just render-icons` after changing the mark.
 import { copyFileSync } from 'node:fs';
 import { createRequire } from 'node:module';

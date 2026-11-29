@@ -19,7 +19,7 @@ export function useHomeScreen(): void {
   const player = useMe().data?.id ?? '';
   useEffect(() => {
     if (!theme) return;
-    // Signed out, the app is Party HQ itself; signed in, it is the room.
+    // Signed out, the app is PartyHQ itself; signed in, it is the room.
     const { icons } = player ? homeScreenLook(theme) : PARTY_HQ_HOME_SCREEN;
     const title = player ? theme.title : APP_NAME;
     document.querySelector('link[rel="apple-touch-icon"]')?.setAttribute('href', icons.touch);

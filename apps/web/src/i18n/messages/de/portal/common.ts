@@ -4,7 +4,7 @@ import { pluralizer } from '../../../plural.ts';
 const plural = pluralizer('de');
 
 export const common: Catalog['common'] = {
-  pageTitle: 'Party HQ · Admin-Portal',
+  pageTitle: 'PartyHQ · Admin-Portal',
   hostHq: 'Admin-Portal',
   tryAgain: 'Nochmal versuchen',
   save: 'Speichern',

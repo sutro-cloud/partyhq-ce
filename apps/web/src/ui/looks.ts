@@ -7,12 +7,12 @@ import turkeyUrl from '../assets/turkey.webp';
 /* The built-in looks and how a look dresses the page. No data fetching here, so the admin portal can wear them too. */
 
 /** The app's own name. Shown until the server answers, which on a LAN is a blink, and wherever no room's theme applies. */
-export const DEFAULT_TITLE = 'Party HQ';
+export const DEFAULT_TITLE = 'PartyHQ';
 
 /** What falls across the background. */
 export type Particles = 'leaves' | 'snow' | 'sparkles';
 
-/** The pattern over the sky: drifting dots for a room's theme, still scan lines for Party HQ's own screens. */
+/** The pattern over the sky: drifting dots for a room's theme, still scan lines for PartyHQ's own screens. */
 export type Pattern = 'dots' | 'lines';
 
 /** Everything a theme changes: colours, the mascot in the title, what falls from the sky (if anything), the pattern, and the tab icon. Plus the event title. */
@@ -73,7 +73,7 @@ export const XMAS: Omit<ThemeLook, 'title'> = {
 
 /**
  * The app's own look, never a room's: the admin portal always wears it, and so do the screens before anyone is in a
- * room (login, the setup wizard). A party night sky behind the Party HQ mascot, with sparkles for confetti.
+ * room (login, the setup wizard). A party night sky behind the PartyHQ mascot, with sparkles for confetti.
  */
 export const PARTY_HQ: ThemeLook = {
   kind: 'custom',

@@ -1,6 +1,6 @@
-# Party HQ
+# PartyHQ
 
-Party HQ runs a game night for family and friends. Teams play real mini-games in the room, the TV shows the rules, the timer, and the leaderboard, and everyone's phone sends reactions and celebrations to the big screen. Party HQ keeps the score, so the host can enjoy the party.
+PartyHQ runs a game night for family and friends. Teams play real mini-games in the room, the TV shows the rules, the timer, and the leaderboard, and everyone's phone sends reactions and celebrations to the big screen. PartyHQ keeps the score, so the host can enjoy the party.
 
 - **The TV** shows each game, the clock, the results, and the podium. The TV itself runs nothing: a device shows the TV screen on it, either a laptop plugged into the TV (HDMI) or a phone or tablet casting to it (Chromecast, AirPlay, or screen mirroring).
 - **The host** runs the show from a phone: pick a game, start it, tap teams as they finish, save the places.
@@ -70,7 +70,7 @@ For development, `just dev` starts the server and Vite with hot reload (open `ht
 
 ## The admin portal
 
-The admin portal at `/admin` is where you make and manage rooms and add AI keys. It is part of the same server, and it always wears Party HQ's own look; each room's theme applies only inside that room. Guests never need it.
+The admin portal at `/admin` is where you make and manage rooms and add AI keys. It is part of the same server, and it always wears PartyHQ's own look; each room's theme applies only inside that room. Guests never need it.
 
 - **Rooms.** Make, rename, and delete rooms, change the host PIN, copy the invite, and open the TV or the host remote already signed in.
 - **AI keys** (`/admin/ai`). Your keys power every room you make. They are stored encrypted, and the page shows only their last 4 characters. A new key works right away.
@@ -146,6 +146,7 @@ Each room is built and tested for a known party size, and the server refuses any
 | `just dev` | A terminal dashboard ([mprocs](https://github.com/pvolok/mprocs)) running the server and Vite, with logs in `logs/`. `j`/`k` select, `r` restarts, `Ctrl+c` then `e` quits. |
 | `just test` | Runs every test suite. |
 | `just typecheck` | Type-checks every package. |
+| `just release v0.1` | Builds the Docker image from the current commit, pushes it to `ghcr.io/sutro-cloud/partyhq-oss` as `v0.1` and `latest`, and tags the commit. Needs a clean tree that is pushed, and `docker login ghcr.io` with a token that has `write:packages`. `PLATFORMS=linux/amd64,linux/arm64` builds for both. |
 | `pnpm db:generate` | Makes a migration after you change `packages/db/src/schema.ts`. |
 | `just translate-library` | Translates new or edited library games (uses the first admin's OpenAI key). |
 
@@ -155,6 +156,6 @@ Read [docs/architecture.md](docs/architecture.md) for how the pieces fit togethe
 
 ## License
 
-Party HQ is open source under the [MIT License](LICENSE): use it, change it, and share it freely, as long as you keep the copyright and license notice.
+PartyHQ is open source under the [MIT License](LICENSE): use it, change it, and share it freely, as long as you keep the copyright and license notice.
 
 It bundles a few third-party pieces under their own licenses: the Fredoka and Lilita One fonts ([SIL Open Font License 1.1](https://openfontlicense.org)), the emoji data from [Emojibase](https://emojibase.dev) (MIT, `apps/web/public/emojibase/LICENSE`), and, through `sharp`, the libvips image library (LGPL-3.0). The npm dependencies are under MIT, ISC, BSD, Apache-2.0, BlueOak, and MPL-2.0 licenses.

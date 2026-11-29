@@ -9,7 +9,7 @@ export function registerThemeRoutes({ handle, themes }: Deps): void {
   handle(routes.clearCustomTheme, ({ roomId }) => themes.clear(roomId));
 
   handle(routes.getAppManifest, ({ roomId }): WebManifest => {
-    // Before anyone is in a room, the app is Party HQ itself; in a room, it wears the room's theme and title.
+    // Before anyone is in a room, the app is PartyHQ itself; in a room, it wears the room's theme and title.
     const theme = themeOf(roomId);
     const { icons, themeColor, backgroundColor } = roomId ? homeScreenLook(theme) : PARTY_HQ_HOME_SCREEN;
     const name = roomId ? theme.title : APP_NAME;

@@ -200,7 +200,7 @@ export const gameSongSource = (game: Pick<Game, 'music' | 'noMusic'>, settings: 
 export const DEFAULT_SETTINGS: Settings = {
   language: DEFAULT_LANGUAGE,
   translationLanguages: [],
-  eventTitle: 'Party HQ',
+  eventTitle: 'PartyHQ',
   prizeText: '',
   pointsByRank: [10, 6, 3, 1],
   reactionCooldownSec: 4,

@@ -54,9 +54,9 @@ describe('results', () => {
   });
 
   it('merges stored settings over the defaults', async () => {
-    expect((await t.call(routes.getSettings, { cookie })).body).toEqual({ language: 'en', translationLanguages: [], translations: {}, eventTitle: 'Party HQ', prizeText: '', pointsByRank: [10, 6, 3, 1], reactionCooldownSec: 4, superCelebrations: true, wifiName: '', wifiPassword: '', joinMessage: '', pickNameAtLogin: false, podiumPhotos: false, defaultMusic: null, podiumMusic: null, lobbyMusic: null, tourMusic: null });
+    expect((await t.call(routes.getSettings, { cookie })).body).toEqual({ language: 'en', translationLanguages: [], translations: {}, eventTitle: 'PartyHQ', prizeText: '', pointsByRank: [10, 6, 3, 1], reactionCooldownSec: 4, superCelebrations: true, wifiName: '', wifiPassword: '', joinMessage: '', pickNameAtLogin: false, podiumPhotos: false, defaultMusic: null, podiumMusic: null, lobbyMusic: null, tourMusic: null });
     const updated = await t.call(routes.updateSettings, { cookie, body: { prizeText: 'A golden turkey' } });
-    expect(updated.body).toEqual({ language: 'en', translationLanguages: [], translations: {}, eventTitle: 'Party HQ', prizeText: 'A golden turkey', pointsByRank: [10, 6, 3, 1], reactionCooldownSec: 4, superCelebrations: true, wifiName: '', wifiPassword: '', joinMessage: '', pickNameAtLogin: false, podiumPhotos: false, defaultMusic: null, podiumMusic: null, lobbyMusic: null, tourMusic: null });
+    expect(updated.body).toEqual({ language: 'en', translationLanguages: [], translations: {}, eventTitle: 'PartyHQ', prizeText: 'A golden turkey', pointsByRank: [10, 6, 3, 1], reactionCooldownSec: 4, superCelebrations: true, wifiName: '', wifiPassword: '', joinMessage: '', pickNameAtLogin: false, podiumPhotos: false, defaultMusic: null, podiumMusic: null, lobbyMusic: null, tourMusic: null });
     expect((await t.call(routes.getSettings, { cookie })).body.prizeText).toBe('A golden turkey');
   });
 

@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Party HQ">
-  <!-- Party HQ's mark: a TV showing the old no-signal colour bars, in the kit's sticker look (ink outline, hard ink
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="PartyHQ">
+  <!-- PartyHQ's mark: a TV showing the old no-signal colour bars, in the kit's sticker look (ink outline, hard ink
        shadow). Colours are app.css's ink, cream, pumpkin, gold, sky, sky-deep, leaf, grape, and cranberry.
        `just render-icons` copies it and makes the PNG icons from it. -->
   <defs>

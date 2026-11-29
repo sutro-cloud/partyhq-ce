@@ -2,7 +2,7 @@ import type { PortalCatalog as Catalog } from '../../en/portal/index.ts';
 
 /** Words every page uses. Add here only what is truly generic; a page's own wording lives in its namespace. */
 export const common: Catalog['common'] = {
-  pageTitle: 'Party HQ · 管理ポータル',
+  pageTitle: 'PartyHQ · 管理ポータル',
   hostHq: '管理ポータル',
   tryAgain: 'もう一度',
   save: '保存',

@@ -46,7 +46,7 @@ const portIsFree = (port) =>
     server.listen(port, '0.0.0.0');
   });
 
-/** A busy port is fine when the thing holding it is Party HQ itself. */
+/** A busy port is fine when the thing holding it is PartyHQ itself. */
 async function isPartyHq(port) {
   try {
     const response = await fetch(`http://127.0.0.1:${port}/api/health`, { signal: AbortSignal.timeout(800) });
@@ -76,10 +76,10 @@ let port = Number(value('PORT')) || 3000;
 if (!(await portIsFree(port)) && !(await isPartyHq(port))) {
   const free = await freePortFrom(port + 1);
   stdout.write(yellow(`Port ${port} is already used by another program.\n`));
-  port = interactive ? Number(await ask('Port for Party HQ', String(free))) || free : free;
+  port = interactive ? Number(await ask('Port for PartyHQ', String(free))) || free : free;
   if (!interactive) stdout.write(`Using port ${bold(String(port))} instead.\n`);
 } else if (askAll && interactive) {
-  port = Number(await ask('Port for Party HQ', String(port))) || port;
+  port = Number(await ask('Port for PartyHQ', String(port))) || port;
 }
 answers.set('PORT', String(port));
 

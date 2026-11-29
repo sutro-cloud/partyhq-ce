@@ -50,7 +50,11 @@ test:
 typecheck:
     pnpm typecheck
 
-# Copy Party HQ's mark (apps/web/src/assets/party-hq.svg) into the favicon and render its home screen icons
+# Build the Docker image, push it to ghcr.io as <version> and latest, and tag the commit (e.g. just release v0.1)
+release version:
+    ./scripts/release.sh {{version}}
+
+# Copy PartyHQ's mark (apps/web/src/assets/party-hq.svg) into the favicon and render its home screen icons
 render-icons:
     node scripts/render-icons.mjs
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Installs what Party HQ needs and writes .env. Safe to run again.
+# Installs what PartyHQ needs and writes .env. Safe to run again.
 # Flags: --yes accepts every default without asking, --reconfigure asks the .env questions again.
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
@@ -45,7 +45,7 @@ system_install() {
 step "Node.js"
 has node || fail "Node.js 22.12 or later is required. Install it from https://nodejs.org, then run this script again."
 node -e 'const [a, b] = process.versions.node.split(".").map(Number); process.exit(a > 22 || (a === 22 && b >= 12) ? 0 : 1)' \
-  || fail "Node.js $(node --version) is too old. Party HQ needs 22.12 or later."
+  || fail "Node.js $(node --version) is too old. PartyHQ needs 22.12 or later."
 ok "Node.js $(node --version)"
 
 step "pnpm"
@@ -73,7 +73,7 @@ if has just; then ok "just $(just --version | cut -d' ' -f2)"; else warn "Withou
 step "Docker"
 compose_file=$(ls compose.yaml compose.yml docker-compose.yaml docker-compose.yml 2>/dev/null | head -1 || true)
 if [[ -z $compose_file ]]; then
-  ok "Not needed yet. Party HQ stores its data in SQLite, and there is no compose.yaml."
+  ok "Not needed yet. PartyHQ stores its data in SQLite, and there is no compose.yaml."
 elif ! has docker; then
   warn "$compose_file lists containers, but Docker is not installed: https://docs.docker.com/get-docker/"
 elif ! docker info >/dev/null 2>&1; then

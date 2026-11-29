@@ -4,7 +4,7 @@ import type { PortalCatalog as Catalog } from '../../en/portal/index.ts';
 const plural = pluralizer('zh-CN');
 
 export const common: Catalog['common'] = {
-  pageTitle: 'Party HQ · 管理门户',
+  pageTitle: 'PartyHQ · 管理门户',
   hostHq: '管理门户',
   tryAgain: '再试一次',
   save: '保存',

@@ -6,7 +6,7 @@ const plural = pluralizer('es');
 /** Words every page uses. Add here only what is truly generic; a page's own wording lives in its namespace. */
 export const common: Catalog['common'] = {
   /** The browser tab's title. */
-  pageTitle: 'Party HQ · Portal de administración',
+  pageTitle: 'PartyHQ · Portal de administración',
   hostHq: 'Portal de administración',
   tryAgain: 'Intentar de nuevo',
   save: 'Guardar',

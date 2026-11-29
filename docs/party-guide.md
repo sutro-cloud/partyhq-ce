@@ -1,6 +1,6 @@
 # The party guide
 
-Everything a host can do in Party HQ, from setting up a room to the podium. For installing and running the app, see the [README](../README.md).
+Everything a host can do in PartyHQ, from setting up a room to the podium. For installing and running the app, see the [README](../README.md).
 
 ## Before guests arrive
 
@@ -17,7 +17,7 @@ To skip typing everyone in by hand, list your teams, players, and games in `seed
 
 ## Languages
 
-Under **Language**, pick the **Room language**: the TV speaks it, phones start in it, and you write your games in it. Party HQ speaks English, Spanish, German, French, Portuguese, Japanese, Mandarin Chinese, Hindi, Arabic, and Russian. Under **Translate Game Content Into**, pick the languages your guests read: after you save a game or the settings, the server translates game names, instructions, and the party's title, prize, and join message into them with OpenAI, using the key and translation model in the admin portal. Game words, actions, and throw-off words stay as you wrote them, so everyone shouts the same word. A progress bar shows the translating, and each game's editor shows its translations: tap **Edit** to fix one by hand (or **Write it yourself** before the AI gets to it). Your fixes stay even when you change the game later, until you tap **Regenerate translations**, which warns before replacing them. Random action's voice reads the actions in the room's language. Guests change their own phone's language from the gear beside their name on **Home** (**My settings**), or on the login page. The TV stays in the room's language, except that on the lobby, a game's details, and the tour, the remote's **Language on the TV** shows that screen in another language for guests who speak it; the TV goes back to the room's language as soon as it moves to another screen.
+Under **Language**, pick the **Room language**: the TV speaks it, phones start in it, and you write your games in it. PartyHQ speaks English, Spanish, German, French, Portuguese, Japanese, Mandarin Chinese, Hindi, Arabic, and Russian. Under **Translate Game Content Into**, pick the languages your guests read: after you save a game or the settings, the server translates game names, instructions, and the party's title, prize, and join message into them with OpenAI, using the key and translation model in the admin portal. Game words, actions, and throw-off words stay as you wrote them, so everyone shouts the same word. A progress bar shows the translating, and each game's editor shows its translations: tap **Edit** to fix one by hand (or **Write it yourself** before the AI gets to it). Your fixes stay even when you change the game later, until you tap **Regenerate translations**, which warns before replacing them. Random action's voice reads the actions in the room's language. Guests change their own phone's language from the gear beside their name on **Home** (**My settings**), or on the login page. The TV stays in the room's language, except that on the lobby, a game's details, and the tour, the remote's **Language on the TV** shows that screen in another language for guests who speak it; the TV goes back to the room's language as soon as it moves to another screen.
 
 ## Games
 
@@ -48,7 +48,7 @@ Under **Language**, pick the **Room language**: the TV speaks it, phones start i
 
 ## Themes
 
-In **Settings → Theme**, pick how every screen in the room looks. The change shows up right away on the TV and every phone. Screens outside a room (the login page before someone signs in, and the admin portal) always wear Party HQ's own look.
+In **Settings → Theme**, pick how every screen in the room looks. The change shows up right away on the TV and every phone. Screens outside a room (the login page before someone signs in, and the admin portal) always wear PartyHQ's own look.
 
 - **Thanksgiving**: a golden-hour sunset sky with falling leaves, and the angry turkey.
 - **Christmas**: a snowy winter night, and a mean Santa holding a candy cane like a club.

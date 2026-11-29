@@ -1,10 +1,10 @@
-# Run Party HQ on a home server
+# Run PartyHQ on a home server
 
-This runs Party HQ on an always-on machine with Docker Compose. One container serves everything: the game for phones and the TV, and the admin portal at `/admin`. The files are in `deploy/homelab/`.
+This runs PartyHQ on an always-on machine with Docker Compose. One container serves everything: the game for phones and the TV, and the admin portal at `/admin`. The files are in `deploy/homelab/`.
 
 | Container | What it is |
 | --- | --- |
-| `game` | The Party HQ server, on port 3000 (`GAME_PORT`). |
+| `game` | The PartyHQ server, on port 3000 (`GAME_PORT`). |
 | `tunnel` | Optional. A Cloudflare Tunnel for public HTTPS without opening ports. |
 
 The `partyhq_data` volume holds the database, its secret key, and every upload. The image includes ffmpeg and yt-dlp, for Instagram videos and YouTube songs.
@@ -69,6 +69,7 @@ Run these from `deploy/homelab/`.
 | Task | Command |
 | --- | --- |
 | Update | `git pull && docker compose up -d --build` |
+| Run a release instead of building | Set `image: ghcr.io/sutro-cloud/partyhq-oss:v0.1` in `compose.yaml`, remove `build:`, then `docker compose pull && docker compose up -d` (needs `docker login ghcr.io` while the repository is private) |
 | Restart or stop | `docker compose restart` / `docker compose stop` (the data stays) |
 | Logs | `docker compose logs -f game` |
 | Load a party file | `docker compose cp ../../seed/party.json game:/tmp/party.json && docker compose exec game ./node_modules/.bin/tsx src/seed.ts <room> /tmp/party.json` |

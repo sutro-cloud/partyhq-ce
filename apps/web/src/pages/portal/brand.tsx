@@ -1,11 +1,11 @@
 import { Backdrop } from '../../ui/Backdrop.tsx';
 import { PARTY_HQ, useApplyTheme, type ThemeLook } from '../../ui/looks.ts';
-import { WordmarkLook } from '../../ui/WordmarkLook.tsx';
+import { BrandMark } from '../../ui/BrandMark.tsx';
 import { useEffect, type ReactNode } from 'react';
 import { rememberPickedLanguage, setLanguage, useI18n, useT } from '../../i18n/index.ts';
 import { LanguagePicker } from '../../ui/LanguagePicker.tsx';
 
-/** The admin portal always wears Party HQ's own look; each room's theme belongs to that room, never to the portal. */
+/** The admin portal always wears PartyHQ's own look; each room's theme belongs to that room, never to the portal. */
 export const LOOK: ThemeLook = PARTY_HQ;
 
 export function Brand({ children }: { children: ReactNode }) {
@@ -24,14 +24,14 @@ export function Brand({ children }: { children: ReactNode }) {
 }
 
 export function Title({ className }: { className?: string }) {
-  return <WordmarkLook look={LOOK} className={className} />;
+  return <BrandMark className={className} />;
 }
 
 export function Loading({ label }: { label?: string }) {
   const t = useT();
   return (
     <div className="flex min-h-[60dvh] flex-col items-center justify-center gap-3" role="status">
-      <img src={LOOK.logo} alt="" className="size-20 animate-float object-contain" />
+      <img src={LOOK.logo} alt="" className="size-20 object-contain" />
       <p className="font-display text-2xl text-cream ink-outline">{label ?? t.portal.common.warmingUp}</p>
     </div>
   );

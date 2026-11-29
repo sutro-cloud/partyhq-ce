@@ -6,7 +6,7 @@ const plural = pluralizer('en');
 export const common = {
   /** The browser tab's title. */
   // The site's name stays the same in every language, as on its wordmark.
-  pageTitle: 'Party HQ · Admin portal',
+  pageTitle: 'PartyHQ · Admin portal',
   hostHq: 'Admin portal',
   tryAgain: 'Try again',
   save: 'Save',

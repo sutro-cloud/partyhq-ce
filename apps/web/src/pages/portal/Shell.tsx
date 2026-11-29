@@ -5,7 +5,8 @@ import { KeyRound, LayoutGrid, LogOut } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Link, NavLink } from 'react-router';
 import { signOut } from './api.ts';
-import { LOOK, PortalLanguagePicker } from './brand.tsx';
+import { BrandMark } from '../../ui/BrandMark.tsx';
+import { PortalLanguagePicker } from './brand.tsx';
 import { useT } from '../../i18n/index.ts';
 
 const tab = ({ isActive }: { isActive: boolean }) =>
@@ -17,8 +18,7 @@ export function Shell({ account, children }: { account: Account; children: React
     <div className="mx-auto flex min-h-dvh w-full max-w-4xl flex-col gap-5 px-4 pt-4 pb-10">
       <header className="flex flex-wrap items-center gap-3">
         <Link to="/admin" className="flex min-w-0 items-center gap-2">
-          <img src={LOOK.logo} alt="" className="size-12 shrink-0 animate-float object-contain" />
-          <span className="truncate font-display text-2xl leading-none text-cream ink-outline sm:text-3xl">{LOOK.title}</span>
+          <BrandMark className="shrink-0 text-2xl sm:text-3xl" />
           <span className="hidden rounded-full border-[2.5px] border-ink bg-gold px-2.5 py-1 font-display text-sm leading-none sm:inline">{t.portal.common.hostHq}</span>
         </Link>
         <div className="ms-auto flex items-center gap-2">

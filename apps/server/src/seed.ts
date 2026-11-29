@@ -1,4 +1,4 @@
-// Loads teams, players, and games from a JSON file into a running Party HQ server through
+// Loads teams, players, and games from a JSON file into a running PartyHQ server through
 // its HTTP API. Safe to run again: it matches games by name, players by username, and teams by
 // name or, for a renamed team, by the players already on it. Games end up in the file's order.
 // Signs in as the room's host with a one-minute launch pass, the way the admin portal's Open buttons do.
@@ -74,7 +74,7 @@ const seed = SeedFile.parse(JSON.parse(readFileSync(file, 'utf8')));
 try {
   await call(routes.health);
 } catch {
-  console.error(`Party HQ is not running on port ${config.port}. Start it with "just dev" or "just start", then run "just seed" again.`);
+  console.error(`PartyHQ is not running on port ${config.port}. Start it with "just dev" or "just start", then run "just seed" again.`);
   process.exit(1);
 }
 const host = await (async () => {

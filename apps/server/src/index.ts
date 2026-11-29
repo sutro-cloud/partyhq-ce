@@ -18,7 +18,7 @@ function lanUrls(port: number): string[] {
 type WebMode = 'served' | 'missing' | 'vite';
 
 function printBanner(config: Config, web: WebMode): void {
-  const lines = ['', web === 'vite' ? `Party HQ API is running on port ${config.port}.` : 'Party HQ is running.'];
+  const lines = ['', web === 'vite' ? `PartyHQ API is running on port ${config.port}.` : 'PartyHQ is running.'];
   if (web === 'vite') {
     lines.push('  Dev mode: open the web app at the Vite address in the "web" pane (port 5173 unless it was busy).');
   } else {
