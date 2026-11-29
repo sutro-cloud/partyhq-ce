@@ -1,6 +1,6 @@
 # Run PartyHQ on a home server
 
-This runs PartyHQ on an always-on machine with Docker Compose. One container serves everything: the game for phones and the TV, and the admin portal at `/admin`. The files are in `deploy/homelab/`:
+This runs PartyHQ with Docker Compose. One container serves everything: the game for phones and the TV, and the admin portal at `/admin`. The files are in `deploy/homelab/`:
 
 | File | Use it to |
 | --- | --- |

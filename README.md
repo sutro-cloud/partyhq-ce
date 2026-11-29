@@ -11,7 +11,27 @@ PartyHQ runs a game night for family and friends. Teams play real mini-games in 
   <img src="docs/screenshots/tv-race.webp" alt="A game running on the TV, with the timer and each team's players" width="49%">
 </p>
 
-## Quick start
+## Run it with Docker (recommended)
+
+You need Docker with the Compose plugin. The image has everything PartyHQ uses, including ffmpeg and yt-dlp for videos and songs, and keeps the database and uploads in a Docker volume.
+
+```sh
+git clone https://github.com/sutro-cloud/partyhq-oss.git partyhq
+cd partyhq/deploy/homelab
+docker compose up -d
+```
+
+Without the repository, one command does the same:
+
+```sh
+docker run -d --name partyhq --restart unless-stopped -p 8022:3000 -v partyhq_data:/data ghcr.io/sutro-cloud/partyhq-oss:latest
+```
+
+Open `http://<this machine's address>:8022`. A fresh install sends you to the setup wizard, which makes your admin account and asks for your AI keys (optional). Then make a room and start playing. Phones and the device that shows the TV screen open the same address, on the same Wi-Fi.
+
+[docs/homelab.md](docs/homelab.md) covers the settings, keeping the data in a NAS folder (`PUID` and `PGID`), HTTPS with a reverse proxy or a Cloudflare Tunnel, updates, and backups.
+
+## Run it from the source code
 
 You need Node.js 22.12 or later. The bootstrap script installs the rest (pnpm and [just](https://just.systems)). Data lives in SQLite, so there is no database server.
 
@@ -20,9 +40,9 @@ You need Node.js 22.12 or later. The bootstrap script installs the rest (pnpm an
 just start               # builds the app and serves it on one port (8022)
 ```
 
-Open `http://localhost:8022`. A fresh install sends you to the setup wizard, which makes your admin account and asks for your AI keys (optional). Then make a room and start playing. Phones and the device that shows the TV screen open the address that `just start` prints, such as `http://192.168.1.23:8022`, on the same Wi-Fi.
+Open `http://localhost:8022`, and from phones and the TV device, the address that `just start` prints, such as `http://192.168.1.23:8022`.
 
-For development, `just dev` starts the server and Vite with hot reload (open `http://localhost:5173`). Run `just` to list every recipe. To run it on an always-on home server with Docker, see [docs/homelab.md](docs/homelab.md).
+For development, `just dev` starts the server and Vite with hot reload (open `http://localhost:5173`). Run `just` to list every recipe.
 
 ## Your first party
 

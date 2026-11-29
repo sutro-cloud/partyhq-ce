@@ -6,18 +6,7 @@
       "name": "The Gobblers",
       "color": "#ff6fb5",
       "emoji": "🍗",
-      "players": [
-        "Gaby",
-        "Cata",
-        "Ceci",
-        "Ale",
-        "Susy",
-        "Monica",
-        {
-          "name": "Emilio",
-          "username": "emilio"
-        }
-      ]
+      "players": ["Gaby", "Cata", "Ceci", "Ale", "Susy", "Monica", "Emilio"]
     },
     {
       "name": "The Stuffers",
@@ -29,21 +18,7 @@
       "name": "The Gravy Gang",
       "color": "#ffc93c",
       "emoji": "🌽",
-      "players": [
-        "Bruno",
-        "Nico",
-        {
-          "name": "Mateo",
-          "username": "mateo"
-        },
-        "Javo",
-        "Dario",
-        {
-          "name": "Jonathan",
-          "username": "jonathan"
-        },
-        "Carlos"
-      ]
+      "players": ["Bruno", "Nico", "Mateo", "Javo", "Dario", "Jonathan", "Carlos"]
     }
   ],
   "games": [
