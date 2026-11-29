@@ -6,7 +6,7 @@ name: partyhq
 
 services:
   game:
-    image: ghcr.io/sutro-cloud/partyhq-oss:${PARTYHQ_VERSION:-latest}
+    image: ghcr.io/sutro-cloud/partyhq-ce:${PARTYHQ_VERSION:-latest}
     env_file: .env
     restart: unless-stopped
     # The user the app runs as; the container gives the data folder to it on start.

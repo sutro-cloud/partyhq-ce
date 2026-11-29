@@ -1,6 +1,11 @@
-# PartyHQ
+<p align="center">
+  <img src="apps/web/public/party-hq.svg" alt="The PartyHQ logo: a TV showing color bars" width="140"><br>
+  <img src="https://img.shields.io/badge/Community_Edition-7b4bd6?style=for-the-badge" alt="Community Edition">
+</p>
 
-PartyHQ runs a game night for family and friends. Teams play real mini-games in the room, the TV shows the rules, the timer, and the leaderboard, and everyone's phone sends reactions and celebrations to the big screen. PartyHQ keeps the score, so the host can enjoy the party.
+<h1 align="center">PartyHQ - Community Edition</h1>
+
+PartyHQ CE runs a game night for family and friends. Teams play real mini-games in the room, the TV shows the rules, the timer, and the leaderboard, and everyone's phone sends reactions and celebrations to the big screen. PartyHQ keeps the score, so the host can enjoy the party.
 
 - **The TV** shows each game, the clock, the results, and the podium. The TV itself runs nothing: a device shows the TV screen on it, either a laptop plugged into the TV (HDMI) or a phone or tablet casting to it (Chromecast, AirPlay, or screen mirroring).
 - **The host** runs the show from a phone: pick a game, start it, tap teams as they finish, save the places.
@@ -13,18 +18,18 @@ PartyHQ runs a game night for family and friends. Teams play real mini-games in 
 
 ## Run it with Docker (recommended)
 
-You need Docker with the Compose plugin. The image has everything PartyHQ uses, including ffmpeg and yt-dlp for videos and songs, and keeps the database and uploads in a Docker volume.
+You need Docker with the Compose plugin. The image has everything PartyHQ CE uses, including ffmpeg and yt-dlp for videos and songs, and keeps the database and uploads in a Docker volume.
 
 ```sh
-git clone https://github.com/sutro-cloud/partyhq-oss.git partyhq
-cd partyhq/deploy/homelab
+git clone https://github.com/sutro-cloud/partyhq-ce.git partyhq-ce
+cd partyhq-ce/deploy/homelab
 docker compose up -d
 ```
 
 Without the repository, one command does the same:
 
 ```sh
-docker run -d --name partyhq --restart unless-stopped -p 8022:3000 -v partyhq_data:/data ghcr.io/sutro-cloud/partyhq-oss:latest
+docker run -d --name partyhq --restart unless-stopped -p 8022:3000 -v partyhq_data:/data ghcr.io/sutro-cloud/partyhq-ce:latest
 ```
 
 Open `http://<this machine's address>:8022`. A fresh install sends you to the setup wizard, which makes your admin account and asks for your AI keys (optional). Then make a room and start playing. Phones and the device that shows the TV screen open the same address, on the same Wi-Fi.
@@ -90,7 +95,7 @@ For development, `just dev` starts the server and Vite with hot reload (open `ht
 
 ## The admin portal
 
-The admin portal at `/admin` is where you make and manage rooms and add AI keys. It is part of the same server, and it always wears PartyHQ's own look; each room's theme applies only inside that room. Guests never need it.
+The admin portal at `/admin` is where you make and manage rooms and add AI keys. It is part of the same server, and it always wears PartyHQ CE's own look; each room's theme applies only inside that room. Guests never need it.
 
 - **Rooms.** Make, rename, and delete rooms, change the host PIN, copy the invite, and open the TV or the game room (as its host) already signed in. The host's **Settings** page links back to the portal.
 - **AI keys** (`/admin/ai`). Your keys power every room you make. They are stored encrypted, and the page shows only their last 4 characters. A new key works right away.
@@ -166,7 +171,7 @@ Each room is built and tested for a known party size, and the server refuses any
 | `just dev` | A terminal dashboard ([mprocs](https://github.com/pvolok/mprocs)) running the server and Vite, with logs in `logs/`. `j`/`k` select, `r` restarts, `Ctrl+c` then `e` quits. |
 | `just test` | Runs every test suite. |
 | `just typecheck` | Type-checks every package. |
-| `just release v0.1` | Builds the Docker image from the current commit, pushes it to `ghcr.io/sutro-cloud/partyhq-oss` as `v0.1` and `latest`, and tags the commit. Needs a clean tree that is pushed, and `docker login ghcr.io` with a token that has `write:packages`. `PLATFORMS=linux/amd64,linux/arm64` builds for both. |
+| `just release v0.1` | Builds the Docker image from the current commit, pushes it to `ghcr.io/sutro-cloud/partyhq-ce` as `v0.1` and `latest`, and tags the commit. Needs a clean tree that is pushed, and `docker login ghcr.io` with a token that has `write:packages`. `PLATFORMS=linux/amd64,linux/arm64` builds for both. |
 | `pnpm db:generate` | Makes a migration after you change `packages/db/src/schema.ts`. |
 | `just translate-library` | Translates new or edited library games (uses the first admin's OpenAI key). |
 
@@ -187,6 +192,6 @@ Read [docs/architecture.md](docs/architecture.md) for how the pieces fit togethe
 
 ## License
 
-PartyHQ is open source under the [MIT License](LICENSE): use it, change it, and share it freely, as long as you keep the copyright and license notice.
+PartyHQ CE is open source under the [MIT License](LICENSE): use it, change it, and share it freely, as long as you keep the copyright and license notice.
 
 It bundles a few third-party pieces under their own licenses: the Fredoka and Lilita One fonts ([SIL Open Font License 1.1](https://openfontlicense.org)), the emoji data from [Emojibase](https://emojibase.dev) (MIT, `apps/web/public/emojibase/LICENSE`), and, through `sharp`, the libvips image library (LGPL-3.0). The npm dependencies are under MIT, ISC, BSD, Apache-2.0, BlueOak, and MPL-2.0 licenses.

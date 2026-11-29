@@ -4,7 +4,7 @@ This runs PartyHQ with Docker Compose. One container serves everything: the game
 
 | File | Use it to |
 | --- | --- |
-| `compose.yaml` | Run a released image from `ghcr.io/sutro-cloud/partyhq-oss`. `PARTYHQ_VERSION` in `.env` picks it: `latest`, or a version such as `v0.3`. |
+| `compose.yaml` | Run a released image from `ghcr.io/sutro-cloud/partyhq-ce`. `PARTYHQ_VERSION` in `.env` picks it: `latest`, or a version such as `v0.3`. |
 | `compose.tunnel.yaml` | The same, plus a [Cloudflare Tunnel](#choose-your-address) for public HTTPS without opening ports. |
 | `compose.local.yaml` | Build the image from your checkout, with the tunnel behind `--profile tunnel`. Use it to try changes before a release, or on an arm64 machine (releases are built for x86_64 only unless made with `PLATFORMS=linux/amd64,linux/arm64`). |
 
