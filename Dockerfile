@@ -33,10 +33,12 @@ RUN apt-get update \
  && mkdir -p /data && chown node:node /data
 COPY --from=server --chown=node:node /app /app
 COPY --from=build --chown=node:node /app/apps/web/dist /app/apps/web/dist
-USER node
+# Starts as root, gives /data to PUID:PGID, then runs the app as that user (scripts/docker-entrypoint.sh).
+COPY --chmod=755 scripts/docker-entrypoint.sh /usr/local/bin/partyhq-entrypoint
 # The port inside the container stays 3000 whatever the app's own default; compose maps it to GAME_PORT on the host.
 ENV NODE_ENV=production DATA_DIR=/data HOST=0.0.0.0 PORT=3000
 VOLUME /data
 WORKDIR /app/apps/server
 EXPOSE 3000
+ENTRYPOINT ["partyhq-entrypoint"]
 CMD ["./node_modules/.bin/tsx", "src/index.ts"]

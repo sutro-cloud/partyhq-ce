@@ -38,7 +38,7 @@ Then open `http://<server address>:8022`. A fresh install opens the setup wizard
 | Setting | When to set it |
 | --- | --- |
 | `PARTYHQ_VERSION` | You want to stay on a release, such as `v0.4`, instead of `latest`. |
-| `PUID`, `PGID` | You keep the data in a folder of this machine owned by another user (see [Keep the data in a folder](#keep-the-data-in-a-folder-a-nas-share)). |
+| `PUID`, `PGID` | You keep the data in a folder of this machine, and its files should be yours (see [Keep the data in a folder](#keep-the-data-in-a-folder-a-nas-share)). |
 | `CUSTOM_DOMAIN` | People open the app on a domain, such as `party.example.com`. |
 | `SECURE_COOKIES=true` | Everyone opens it at an `https://` address. |
 | `TRUST_PROXY` | It runs behind your own reverse proxy (set the proxy's address). |
@@ -119,9 +119,6 @@ docker run --rm -v playgiving_data:/from -v partyhq_data:/data busybox sh -c 'cp
 
 ## Keep the data in a folder (a NAS share)
 
-The app runs as user `1000` (`PUID` and `PGID` in `.env`), and it must be able to write to its data folder. To keep the data in a folder of this machine instead of the `partyhq_data` volume, replace `data:/data` in the compose file with the folder, such as `/volume2/docker/partyhq/data:/data`, and then do one of these:
+To keep the data in a folder of this machine instead of the `partyhq_data` volume, replace `data:/data` in the compose file with the folder, such as `/volume2/docker/partyhq/data:/data`, and set `PUID` and `PGID` in `.env` to your user's ids (run `id`; on Synology they are often `1026` and `100`).
 
-- Run the app as the folder's owner: run `id` as that user, and set `PUID` and `PGID` in `.env` to what it prints. On Synology this is often `1026` and `100`.
-- Or give the folder to user 1000: `sudo chown -R 1000:1000 /volume2/docker/partyhq/data`.
-
-If the app can't write there, it stops at start with a message that names the folder and the user it runs as (`docker compose logs game`). The restore commands above end with `chown -R 1000:1000`: use your `PUID:PGID` there if you changed them.
+The container starts as root, gives the data folder to `PUID:PGID` when it isn't theirs yet, and then runs the app as that user, so the files it writes belong to you. It only changes the owner on the first start or after you change the ids. If the folder still can't be written (a network share that maps root to nobody, say), the app stops with a message that names the folder and the fix (`docker compose logs game`).

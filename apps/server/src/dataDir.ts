@@ -19,9 +19,9 @@ export function dataDirProblem(dir: string): string | null {
     const gid = process.getgid?.() ?? '?';
     return [
       `PartyHQ can't write to its data folder ${dir} (${code}, running as uid ${uid}, gid ${gid}).`,
-      `  In Docker with a folder from this machine mounted at ${dir}, either make that folder this user's:`,
-      `    sudo chown -R ${uid}:${gid} <the folder on this machine>`,
-      `  or set PUID and PGID in .env to the folder's owner (run \`id\` as that user) and start again.`,
+      `  In Docker the container gives ${dir} to PUID:PGID on start, so the folder on this machine refused it: a network`,
+      `  share that maps root to nobody, or a read-only mount. Set PUID and PGID in .env to the folder's owner (run \`id\` as`,
+      `  that user), or make the folder writable for uid ${uid}: sudo chown -R ${uid}:${gid} <the folder on this machine>`,
       "  Without Docker, check DATA_DIR and that folder's permissions.",
     ].join('\n');
   }
