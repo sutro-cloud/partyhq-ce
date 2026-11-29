@@ -41,7 +41,7 @@ The `@theme` block in `apps/web/src/app.css` defines 13 colours. Tailwind turns 
 | `--color-sky-deep` | `#1c86cf` | `panelDeep` | Defined and themed, used by no class | 0 |
 | `--color-cranberry` | `#d81e5b` | no | The `danger` button, `ErrorNote`, a timer about to run out (`TimerPill hot`), error text | 47 |
 | `--color-leaf` | `#4fc24a` | no | The `go` button (start, save, and the default confirm), the "go" of a countdown | 20 |
-| `--color-grape` | `#7b4bd6` | no | The `grape` button, used for actions that ask the AI to draw or film something; the focus outline | 9 |
+| `--color-grape` | `#7b4bd6` | no | The `grape` button, used for actions that ask the AI to draw or film something | 9 |
 
 `--color-ink` is also the colour of every hard shadow and of `ink-outline`, so changing it changes every edge in the app.
 
@@ -427,14 +427,13 @@ Measured with the WCAG 2 formula on the default values:
 | `leaf` text on `cream` | 2.1:1 |
 | `ink` on Christmas `primary` (`#e23b3b`) | 3.9:1 |
 | `ink` on Christmas `panel` (`#1f9a73`) | 4.7:1 |
-| `grape` focus outline on Thanksgiving `--sky-1` | 2.5:1 |
-| `grape` focus outline on the PartyHQ sky | 1.0:1 to 1.1:1 |
+| The focus ring (ink between white bands) on any sky, panel, or button colour | 4.3:1 or better |
 
 Cream, gold, and white text on the sky rely on `ink-outline` for contrast, not on the sky's colour. Placeholder text (`ink-soft/60` on paper) is about 2.8:1.
 
 ### Focus
 
-`:focus-visible` in `app.css` draws a 3px `grape` outline with a 2px offset on every element. `FileDrop` and `PinPad` move the same outline onto their visible box with `has-[:focus-visible]:` and `peer-focus-visible:`. The emoji search in `EmojiPickerPanel.tsx` replaces it with `ring-4 ring-gold`. `grape` is also the bottom stop of the PartyHQ sky, so an outline drawn straight onto that sky barely shows.
+`:focus-visible` in `app.css` draws a 3px `ink` outline with a 2px offset, inside a 7px white ring (`--tw-ring-shadow`), on every element. The white shows in the gap and outside the outline, so the ring reads on every sky, panel, and button colour; no single colour does (grape is the PartyHQ sky's own colour, ink vanishes on the Christmas night, white on cream). The ring is a ring shadow, which Tailwind's `shadow-*` utilities add to their own, so a focused sticker keeps its hard shadow. `FileDrop` and `PinPad` move the same ring onto their visible box with `has-[:focus-visible]:` and `peer-focus-visible:` (`outline-ink ring-7 ring-white`). The emoji search in `EmojiPickerPanel.tsx` replaces it with `ring-4 ring-gold`.
 
 ### Names, roles, and live regions
 
@@ -451,5 +450,5 @@ Kit controls are at least 48px tall (`min-h-12`). Smaller targets exist: the `He
 - The i18n store sets `dir` and `lang` on `<html>` (`apps/web/src/i18n/store.ts`).
 - Layout uses logical classes (`ps-`, `pe-`, `ms-`, `me-`, `start-`, `end-`, `text-start`, about 110 uses). No `ml-`, `mr-`, `pl-`, or `pr-` class is used. Physical sides appear only where the side is physical: a figure's arms (`Character.tsx`), coordinates measured from the screen (`views/Tour.tsx`, `ReactionLayer.tsx`), a speech bubble's tail (`LobbyChatter.tsx`), and centring with `left-1/2 -translate-x-1/2`.
 - `WordmarkLook` takes the title's direction from its own first letter and wobbles joined scripts (Arabic, Devanagari) a word at a time. `BrandMark` is always left to right.
-- The game editor sets `lang` and `dir` on fields that hold another language's translation (`GameEditor.tsx`).
+- The game editor sets `lang` and `dir` on fields that hold another language's translation (`GameTranslations.tsx`).
 - `TranslationProgress.tsx` forces `dir="ltr"` on a numeric fraction.

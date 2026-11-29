@@ -124,9 +124,14 @@
   textarea {
     font: inherit;
   }
+  /* Ink between two white bands, so the ring reads on every sky, panel, and button colour (4.3:1 or better; one colour can't:
+     grape is the PartyHQ sky's own colour, ink vanishes on the Christmas night, white on cream). The white is a ring
+     shadow, which Tailwind's shadow utilities add to their own, so a focused sticker keeps its hard shadow. */
   :focus-visible {
-    outline: 3px solid var(--color-grape);
+    outline: 3px solid var(--color-ink);
     outline-offset: 2px;
+    --tw-ring-shadow: 0 0 0 7px #fff;
+    box-shadow: var(--tw-ring-shadow);
   }
 }
 

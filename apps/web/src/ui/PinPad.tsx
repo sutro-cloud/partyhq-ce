@@ -41,7 +41,7 @@ export function PinPad({
           className="peer absolute inset-0 size-full cursor-pointer rounded-2xl opacity-0"
         />
         <div
-          className="flex h-[clamp(2.75rem,7dvh,4rem)] short:h-10 items-center justify-center gap-3 rounded-2xl border-[3px] border-ink bg-paper peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-grape"
+          className="flex h-[clamp(2.75rem,7dvh,4rem)] short:h-10 items-center justify-center gap-3 rounded-2xl border-[3px] border-ink bg-paper peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ink peer-focus-visible:ring-7 peer-focus-visible:ring-white"
           aria-hidden
         >
           {Array.from({ length: PIN_MAX }, (_, i) => (

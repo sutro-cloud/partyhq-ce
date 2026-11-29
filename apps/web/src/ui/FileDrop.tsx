@@ -53,7 +53,7 @@ export function FileDrop({
     <label
       className={cn(
         'relative flex min-h-20 cursor-pointer items-center gap-3 overflow-hidden rounded-2xl border-[3px] border-dashed border-ink px-4 py-3 transition-colors',
-        'has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-grape',
+        'has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ink has-[:focus-visible]:ring-7 has-[:focus-visible]:ring-white',
         dragging ? 'bg-gold' : 'bg-paper',
         busy && 'pointer-events-none',
         className,
