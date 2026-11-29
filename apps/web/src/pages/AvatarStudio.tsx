@@ -64,10 +64,21 @@ export function AvatarStudio({ player, team, host = false }: { player: Player; t
       />
       {blocked === null && (
         <Field label={t.avatar.fixLabel} hint={t.avatar.fixHint}>
-          <TextInput value={instructions} onChange={(e) => setInstructions(e.target.value)} placeholder={t.avatar.fixPlaceholder} maxLength={300} disabled={generating} />
+          <TextInput
+            value={instructions}
+            onChange={(e) => setInstructions(e.target.value)}
+            placeholder={t.avatar.fixPlaceholder}
+            maxLength={300}
+            disabled={generating}
+          />
         </Field>
       )}
-      <Button variant="grape" block disabled={generating || blocked !== null} onClick={() => generate.mutate({ params, body: { instructions: instructions.trim() || undefined } })}>
+      <Button
+        variant="grape"
+        block
+        disabled={generating || blocked !== null}
+        onClick={() => generate.mutate({ params, body: { instructions: instructions.trim() || undefined } })}
+      >
         <Sparkles className="size-5" strokeWidth={2.75} />
         {generating ? t.avatar.drawingAvatar : player.avatarUrl ? t.avatar.redraw : t.avatar.generate}
       </Button>
@@ -102,15 +113,17 @@ function ReactionFaces({ player, aiOff }: { player: Player; aiOff: boolean }) {
     <div className="flex flex-col gap-2.5 rounded-2xl border-[3px] border-ink bg-paper p-3">
       <div className="flex items-baseline justify-between gap-2">
         <h3 className="text-xl">{t.avatar.reactionFaces}</h3>
-        <span className="text-sm font-semibold text-ink-soft">
-          {t.avatar.facesCount(REACTION_KEYS.length - missing, REACTION_KEYS.length)}
-        </span>
+        <span className="text-sm font-semibold text-ink-soft">{t.avatar.facesCount(REACTION_KEYS.length - missing, REACTION_KEYS.length)}</span>
       </div>
       <div className="grid grid-cols-5 gap-1.5 sm:grid-cols-9">
         {REACTION_KEYS.map((kind) => (
           <figure key={kind} className="flex flex-col items-center gap-0.5" title={t.reactions[kind].label}>
             {player.reactionFaces[kind] ? (
-              <img src={player.reactionFaces[kind]} alt={t.reactions[kind].label} className="aspect-square w-full rounded-full border-2 border-ink object-cover" />
+              <img
+                src={player.reactionFaces[kind]}
+                alt={t.reactions[kind].label}
+                className="aspect-square w-full rounded-full border-2 border-ink object-cover"
+              />
             ) : (
               <span className="flex aspect-square w-full items-center justify-center rounded-full border-2 border-dashed border-ink/40 text-2xl">
                 {REACTIONS[kind].emoji}

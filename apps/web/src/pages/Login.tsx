@@ -60,7 +60,11 @@ export function LoginPage() {
         transition={{ type: 'spring', stiffness: 240, damping: 18 }}
       >
         <Panel className="short:p-3 sm:p-5">
-          {step === 'room' ? <RoomStep room={room} setRoom={setRoom} onNext={() => setStep('player')} /> : <PlayerStep room={room} onChangeRoom={() => setStep('room')} />}
+          {step === 'room' ? (
+            <RoomStep room={room} setRoom={setRoom} onNext={() => setStep('player')} />
+          ) : (
+            <PlayerStep room={room} onChangeRoom={() => setStep('room')} />
+          )}
         </Panel>
       </motion.div>
       <LanguagePicker
@@ -119,7 +123,11 @@ function PlayerStep({ room, onChangeRoom }: { room: string; onChangeRoom: () => 
   const players = choices.data?.players?.length ? choices.data.players : null;
   const [username, setUsername] = useState('');
   const [pin, setPin] = useState('');
-  const attempt = useMutation({ mutationFn: () => signIn(roomName, username, pin), onSuccess: () => navigate(from, { replace: true }), onError: () => setPin('') });
+  const attempt = useMutation({
+    mutationFn: () => signIn(roomName, username, pin),
+    onSuccess: () => navigate(from, { replace: true }),
+    onError: () => setPin(''),
+  });
 
   // Before anyone has picked a language, a room's own language is the best guess.
   const roomLanguage = choices.data?.language ?? null;

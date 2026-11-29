@@ -14,17 +14,20 @@ export const gameTypes: Record<GameType, { label: string; timeLabel: string; sum
   guess: {
     label: 'Wort erraten',
     timeLabel: 'Zeit pro Team',
-    summary: 'Die Teams sind nacheinander dran. Zieh für jedes Team ein Wort; es erscheint auf dem TV und die Stoppuhr läuft, bis das Team es errät oder die Zeit um ist. Die schnellste Antwort gewinnt.',
+    summary:
+      'Die Teams sind nacheinander dran. Zieh für jedes Team ein Wort; es erscheint auf dem TV und die Stoppuhr läuft, bis das Team es errät oder die Zeit um ist. Die schnellste Antwort gewinnt.',
   },
   roundrobin: {
     label: 'Jeder gegen jeden',
     timeLabel: 'Zeit pro Match',
-    summary: 'Jedes Team spielt gegen jedes andere, immer zwei gleichzeitig. Tipp den Sieger jedes Matches an; die meisten Siege bringen Platz 1, schnellere Siege entscheiden bei Gleichstand.',
+    summary:
+      'Jedes Team spielt gegen jedes andere, immer zwei gleichzeitig. Tipp den Sieger jedes Matches an; die meisten Siege bringen Platz 1, schnellere Siege entscheiden bei Gleichstand.',
   },
   hotpotato: {
     label: 'Heiße Kartoffel',
     timeLabel: 'Musik spielt bis zu',
-    summary: 'Alle spielen mit. Der Song stoppt zufällig, spätestens nach dieser Zeit; tipp an, wer raus ist, und mach dann weiter. Ein Team ist raus, wenn alle seine Spieler raus sind. Das letzte Team im Spiel belegt Platz 1.',
+    summary:
+      'Alle spielen mit. Der Song stoppt zufällig, spätestens nach dieser Zeit; tipp an, wer raus ist, und mach dann weiter. Ein Team ist raus, wenn alle seine Spieler raus sind. Das letzte Team im Spiel belegt Platz 1.',
   },
   randomaction: {
     label: 'Zufallsaktion',
@@ -41,5 +44,8 @@ export const playModes: Record<PlayMode, { label: string; summary: string }> = {
 
 export const rankings: Record<CheckpointRanking, { label: string; summary: string }> = {
   'first-wins': { label: 'Wer zuerst fertig ist, gewinnt', summary: 'Das erste Team im Ziel ist 1., das nächste 2. und so weiter.' },
-  'first-loses': { label: 'Wer zuerst fertig ist, verliert', summary: 'Das erste Team im Ziel (oder das zuerst ausscheidet) ist Letztes; die Teams, die am Ende noch dabei sind, teilen sich Platz 1.' },
+  'first-loses': {
+    label: 'Wer zuerst fertig ist, verliert',
+    summary: 'Das erste Team im Ziel (oder das zuerst ausscheidet) ist Letztes; die Teams, die am Ende noch dabei sind, teilen sich Platz 1.',
+  },
 };

@@ -11,7 +11,8 @@ beforeAll(async () => {
 afterAll(() => t.stop());
 
 const team = async (name: string) => (await t.call(routes.createTeam, { cookie, body: { name, color: '#ff4d4d' } })).body;
-const player = async (name: string, teamId: string) => (await t.call(routes.createPlayer, { cookie, body: { name, username: name.toLowerCase(), pin: '1234', role: 'player', teamId } })).body;
+const player = async (name: string, teamId: string) =>
+  (await t.call(routes.createPlayer, { cookie, body: { name, username: name.toLowerCase(), pin: '1234', role: 'player', teamId } })).body;
 const command = (body: Record<string, unknown>) => t.call(routes.liveCommand, { cookie, body });
 
 describe('tiebreakers', () => {
@@ -21,7 +22,17 @@ describe('tiebreakers', () => {
     const trivia = (await t.call(routes.createGame, { cookie, body: { name: 'Trivia' } })).body;
     const duel = (await t.call(routes.createGame, { cookie, body: { name: 'Duel', type: 'roundrobin' } })).body;
     // A and B share 1st, so they are level on 10 points with the same finishes; C has 3.
-    await t.call(routes.submitResults, { cookie, params: { id: trivia.id }, body: { ranks: [{ teamId: a.id, rank: 1 }, { teamId: b.id, rank: 1 }, { teamId: c.id, rank: 3 }] } });
+    await t.call(routes.submitResults, {
+      cookie,
+      params: { id: trivia.id },
+      body: {
+        ranks: [
+          { teamId: a.id, rank: 1 },
+          { teamId: b.id, rank: 1 },
+          { teamId: c.id, rank: 3 },
+        ],
+      },
+    });
 
     const start = (teamIds: string[], participants: string[]) => t.call(routes.startTiebreak, { cookie, body: { gameId: duel.id, teamIds, participants } });
     expect((await start([a.id, c.id], [ann.id, cy.id])).status).toBe(409);
@@ -43,10 +54,23 @@ describe('tiebreakers', () => {
     expect((await command({ type: 'won', teamId: b.id })).body.state).toMatchObject({ phase: 'results', tiebreak: tie.id });
 
     const save = (ranks: { teamId: string; rank: number }[]) => t.call(routes.submitTiebreakResults, { cookie, params: { id: tie.id }, body: { ranks } });
-    expect((await save([{ teamId: b.id, rank: 1 }, { teamId: c.id, rank: 2 }])).status).toBe(400);
+    expect(
+      (
+        await save([
+          { teamId: b.id, rank: 1 },
+          { teamId: c.id, rank: 2 },
+        ])
+      ).status,
+    ).toBe(400);
     expect((await save([{ teamId: b.id, rank: 1 }])).status).toBe(400);
-    const saved = await save([{ teamId: b.id, rank: 1 }, { teamId: a.id, rank: 2 }]);
-    expect(saved.body.ranks).toEqual([{ teamId: b.id, rank: 1 }, { teamId: a.id, rank: 2 }]);
+    const saved = await save([
+      { teamId: b.id, rank: 1 },
+      { teamId: a.id, rank: 2 },
+    ]);
+    expect(saved.body.ranks).toEqual([
+      { teamId: b.id, rank: 1 },
+      { teamId: a.id, rank: 2 },
+    ]);
 
     // The duel scored nothing and is not completed; the tiebreaker only orders A and B.
     const results = (await t.call(routes.listResults, { cookie })).body;
@@ -65,7 +89,13 @@ describe('tiebreakers', () => {
 
     // Deleting the game keeps the result; a fresh scoreboard clears it.
     await t.call(routes.deleteGame, { cookie, params: { id: duel.id } });
-    expect((await t.call(routes.listTiebreaks, { cookie })).body[0]).toMatchObject({ gameId: null, ranks: [{ teamId: b.id, rank: 1 }, { teamId: a.id, rank: 2 }] });
+    expect((await t.call(routes.listTiebreaks, { cookie })).body[0]).toMatchObject({
+      gameId: null,
+      ranks: [
+        { teamId: b.id, rank: 1 },
+        { teamId: a.id, rank: 2 },
+      ],
+    });
     await t.call(routes.clearAllResults, { cookie });
     expect((await t.call(routes.listTiebreaks, { cookie })).body).toEqual([]);
   });

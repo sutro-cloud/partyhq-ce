@@ -138,7 +138,9 @@ export function omniMaker({ apiKey, model, pollEveryMs = POLL_EVERY_MS }: { apiK
         const reason = interaction.errors?.[0] ?? interaction.error;
         if (isBlock(reason?.code, reason?.message)) throw new VideoFailure(BLOCKED_MESSAGE, true);
         if (reason?.message)
-          throw new VideoFailure(`Google couldn't make this video: ${withoutBilling(reason.message)}${typeof reason.code === 'string' ? ` (${reason.code})` : ''}`);
+          throw new VideoFailure(
+            `Google couldn't make this video: ${withoutBilling(reason.message)}${typeof reason.code === 'string' ? ` (${reason.code})` : ''}`,
+          );
         throw new VideoFailure(`The video ${interaction.status === 'cancelled' ? 'was cancelled' : 'could not be made'}.`);
       }
       if (Date.now() > giveUpAt) throw new VideoFailure('The video took too long to make. Try again later.');

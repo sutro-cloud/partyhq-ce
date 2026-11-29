@@ -161,7 +161,7 @@ export const think: SceneFactory = ({ stage, teams, getClock }) => {
             });
           }
 
-          const pop = eureka && clock.stage !== 'timeup' ? 1 + 0.25 * Math.max(0, 1 - ((u - EUREKA_FROM) / 0.06)) : 1;
+          const pop = eureka && clock.stage !== 'timeup' ? 1 + 0.25 * Math.max(0, 1 - (u - EUREKA_FROM) / 0.06) : 1;
           const float = Math.sin(t * 2.2 + phase * TAU) * 5;
           bubble.view.position.set(feet.x + side * 26 * unit, feet.y - (190 + float + lift) * unit);
           bubble.view.scale.set(unit * pop * side, unit * pop);

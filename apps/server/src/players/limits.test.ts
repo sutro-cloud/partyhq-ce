@@ -16,11 +16,15 @@ afterEach(() => t.stop());
 const fill = (count: number, teamId: string | null = null) =>
   Array.from({ length: count }, (_, i) => {
     const id = randomUUID();
-    t.db.insert(players).values({ id, roomId: t.roomId, name: `P${i}`, username: `fill.${randomUUID().slice(0, 8)}`, pinHash: 'x', role: 'player', teamId }).run();
+    t.db
+      .insert(players)
+      .values({ id, roomId: t.roomId, name: `P${i}`, username: `fill.${randomUUID().slice(0, 8)}`, pinHash: 'x', role: 'player', teamId })
+      .run();
     return id;
   });
 const team = async (name: string) => (await t.call(routes.createTeam, { cookie, body: { name, color: '#ff4d4d' } })).body.id as string;
-const newPlayer = (username: string, teamId?: string) => t.call(routes.createPlayer, { cookie, body: { name: username, username, pin: '1234', ...(teamId && { teamId }) } });
+const newPlayer = (username: string, teamId?: string) =>
+  t.call(routes.createPlayer, { cookie, body: { name: username, username, pin: '1234', ...(teamId && { teamId }) } });
 
 describe('room and team limits', () => {
   it(`holds up to ${MAX_PLAYERS} players in a room, the host included`, async () => {
@@ -36,9 +40,20 @@ describe('room and team limits', () => {
     const reds = fill(MAX_TEAM_SIZE, red);
     const [stray] = fill(1);
     expect((await newPlayer('new.red', red)).body.code).toBe('teamFull');
-    expect((await t.call(routes.updatePlayer, { cookie, params: { id: stray! }, body: { teamId: red } })).body).toMatchObject({ code: 'teamFull', error: expect.stringContaining('Red') });
+    expect((await t.call(routes.updatePlayer, { cookie, params: { id: stray! }, body: { teamId: red } })).body).toMatchObject({
+      code: 'teamFull',
+      error: expect.stringContaining('Red'),
+    });
     // A swap keeps Red at ten, so it goes through; Red gaining one without losing one does not.
-    const swap = await t.call(routes.assignTeams, { cookie, body: { assignments: [{ playerId: reds[0]!, teamId: blue }, { playerId: stray!, teamId: red }] } });
+    const swap = await t.call(routes.assignTeams, {
+      cookie,
+      body: {
+        assignments: [
+          { playerId: reds[0]!, teamId: blue },
+          { playerId: stray!, teamId: red },
+        ],
+      },
+    });
     expect(swap.status).toBe(200);
     expect((await t.call(routes.assignTeams, { cookie, body: { assignments: [{ playerId: reds[0]!, teamId: red }] } })).body.code).toBe('teamFull');
     // Leaving a full team and saving a player who stays put are always fine.

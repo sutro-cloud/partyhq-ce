@@ -20,7 +20,9 @@ export function toTiebreak(row: typeof tiebreaks.$inferSelect): Tiebreak {
 }
 
 export function registerTiebreakRoutes({ db, handle, live, realtime }: Deps): void {
-  handle(routes.listTiebreaks, ({ roomId }) => db.select().from(tiebreaks).where(eq(tiebreaks.roomId, roomId)).orderBy(asc(tiebreaks.createdAt)).all().map(toTiebreak));
+  handle(routes.listTiebreaks, ({ roomId }) =>
+    db.select().from(tiebreaks).where(eq(tiebreaks.roomId, roomId)).orderBy(asc(tiebreaks.createdAt)).all().map(toTiebreak),
+  );
 
   handle(routes.startTiebreak, ({ body, roomId }) => {
     const game = db

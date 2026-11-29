@@ -36,7 +36,10 @@ function PlayersOut({ state, show, send, busy, locked }: Props<Elimination> & { 
         return (
           <section key={team.id} className="flex flex-col gap-2 rounded-3xl border-[3px] border-ink bg-oat p-3">
             <div className="flex items-center justify-between gap-2">
-              <span className="truncate rounded-full border-2 border-ink px-2.5 py-0.5 font-display text-lg" style={{ background: team.color, color: textOn(team.color) }}>
+              <span
+                className="truncate rounded-full border-2 border-ink px-2.5 py-0.5 font-display text-lg"
+                style={{ background: team.color, color: textOn(team.color) }}
+              >
                 {team.emoji} {team.name}
               </span>
               <span className="shrink-0 font-display">{still === 0 ? t.remote.elimination.teamOut : t.remote.elimination.stillIn(still, players.length)}</span>
@@ -81,7 +84,10 @@ function PlayersOut({ state, show, send, busy, locked }: Props<Elimination> & { 
 function LastTeamStanding({ team }: { team: NonNullable<ReturnType<typeof useStanding>['winner']> }) {
   const t = useT();
   return (
-    <p className="rounded-2xl border-[3px] border-ink px-3 py-2 text-center font-display text-2xl" style={{ background: team.color, color: textOn(team.color) }}>
+    <p
+      className="rounded-2xl border-[3px] border-ink px-3 py-2 text-center font-display text-2xl"
+      style={{ background: team.color, color: textOn(team.color) }}
+    >
       🏆 {t.remote.elimination.lastStanding(`${team.emoji} ${team.name}`)}
     </p>
   );
@@ -187,7 +193,11 @@ export function ActionControls(props: Props<StateOf<'action'>>) {
     <div className="flex flex-col gap-3">
       <div className={cn('flex flex-col gap-1 rounded-3xl border-[3px] border-ink px-3 py-2', state.decoy ? 'bg-gold' : 'bg-paper')}>
         <span className="text-sm font-bold tracking-wide text-ink-soft uppercase">
-          {state.round === 0 ? t.remote.elimination.noActionYet : state.decoy ? t.remote.elimination.decoyOnTv(state.round) : t.remote.elimination.actionOnTv(state.round)}
+          {state.round === 0
+            ? t.remote.elimination.noActionYet
+            : state.decoy
+              ? t.remote.elimination.decoyOnTv(state.round)
+              : t.remote.elimination.actionOnTv(state.round)}
         </span>
         <p className="font-display text-3xl leading-tight break-words">{state.action ?? `🎲 ${t.remote.elimination.tapBelow}`}</p>
         {state.decoy && <p className="font-semibold">{t.remote.elimination.nobodyMove}</p>}

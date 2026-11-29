@@ -25,7 +25,17 @@ const roleOptions = (t: Catalog) =>
 const NO_TEAM = '';
 
 /** A full team can't be picked, unless the player is already on it. */
-function TeamSelect({ teams, value, onChange, current = null }: { teams: Team[]; value: TeamId | null; onChange: (teamId: TeamId | null) => void; current?: TeamId | null }) {
+function TeamSelect({
+  teams,
+  value,
+  onChange,
+  current = null,
+}: {
+  teams: Team[];
+  value: TeamId | null;
+  onChange: (teamId: TeamId | null) => void;
+  current?: TeamId | null;
+}) {
   const t = useT();
   const players = usePlayers().data ?? [];
   const full = (team: Team) => team.id !== current && players.filter((p) => p.teamId === team.id).length >= MAX_TEAM_SIZE;
@@ -63,7 +73,14 @@ function AddPlayerForm({ teams, onDone }: { teams: Team[]; onDone: () => void })
         <TextInput value={name} onChange={(e) => setName(e.target.value)} placeholder={t.players.namePlaceholder} autoFocus maxLength={40} />
       </Field>
       <Field label={t.players.username} hint={t.players.usernameHint}>
-        <TextInput value={handle} onChange={(e) => setUsername(e.target.value)} autoCapitalize="none" autoCorrect="off" spellCheck={false} placeholder={t.players.usernamePlaceholder} />
+        <TextInput
+          value={handle}
+          onChange={(e) => setUsername(e.target.value)}
+          autoCapitalize="none"
+          autoCorrect="off"
+          spellCheck={false}
+          placeholder={t.players.usernamePlaceholder}
+        />
       </Field>
       <Field label={t.players.pin} hint={t.players.pinHint}>
         <TextInput value={pin} onChange={(e) => setPin(e.target.value.replace(/\D/g, '').slice(0, 6))} inputMode="numeric" placeholder="1234" />
@@ -90,13 +107,13 @@ function StyleReference() {
   return (
     <Panel className="flex items-center gap-3">
       <div className="flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-2xl border-[3px] border-ink bg-oat">
-        {style.url ? <img src={style.url} alt={t.players.styleReferenceAlt} className="size-full object-cover" /> : <Palette className="size-7 text-ink-soft" strokeWidth={2.5} />}
+        {style.url ? (
+          <img src={style.url} alt={t.players.styleReferenceAlt} className="size-full object-cover" />
+        ) : (
+          <Palette className="size-7 text-ink-soft" strokeWidth={2.5} />
+        )}
       </div>
-      <p className="min-w-0 flex-1 text-sm font-semibold text-ink-soft">
-        {style.url
-          ? t.players.styleSet
-          : t.players.styleUnset}
-      </p>
+      <p className="min-w-0 flex-1 text-sm font-semibold text-ink-soft">{style.url ? t.players.styleSet : t.players.styleUnset}</p>
       {style.url && (
         <Button variant="plain" size="sm" disabled={setStyle.isPending} onClick={() => setStyle.mutate({ body: { playerId: null } })}>
           {t.players.clearStyle}

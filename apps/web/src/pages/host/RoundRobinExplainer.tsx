@@ -25,9 +25,7 @@ export function RoundRobinExplainer({ teams, durationSec }: { teams: Team[]; dur
 
   if (teams.length < 2) {
     return (
-      <p className="rounded-2xl border-2 border-dashed border-ink/40 bg-paper px-3 py-2 font-semibold text-ink-soft">
-        {t.remote.roundRobin.needTwoTeams}
-      </p>
+      <p className="rounded-2xl border-2 border-dashed border-ink/40 bg-paper px-3 py-2 font-semibold text-ink-soft">{t.remote.roundRobin.needTwoTeams}</p>
     );
   }
 
@@ -43,9 +41,7 @@ export function RoundRobinExplainer({ teams, durationSec }: { teams: Team[]; dur
 
   return (
     <div className="flex flex-col gap-3 rounded-2xl border-[3px] border-ink bg-paper p-3" aria-label={t.remote.roundRobin.ariaLabel}>
-      <p className="font-semibold">
-        {t.remote.roundRobin.summary(teams.length, matches, teams.length - 1, total)}
-      </p>
+      <p className="font-semibold">{t.remote.roundRobin.summary(teams.length, matches, teams.length - 1, total)}</p>
       <div className="relative mx-auto aspect-square w-full max-w-72">
         <svg viewBox="0 0 100 100" className="absolute inset-0 size-full" aria-hidden>
           {schedule.map(([a, b], i) => {
@@ -102,12 +98,13 @@ export function RoundRobinExplainer({ teams, durationSec }: { teams: Team[]; dur
           return (
             <li
               key={`${a}-${b}`}
-              className={cn('flex items-center gap-2 rounded-xl px-2 py-1 text-sm font-semibold transition-colors', i === current ? 'bg-gold' : 'text-ink-soft')}
+              className={cn(
+                'flex items-center gap-2 rounded-xl px-2 py-1 text-sm font-semibold transition-colors',
+                i === current ? 'bg-gold' : 'text-ink-soft',
+              )}
             >
               <span className="w-16 shrink-0 font-display">{t.remote.roundRobin.matchNumber(i + 1)}</span>
-              <span className="truncate">
-                {t.remote.roundRobin.matchup(`${ta.emoji} ${ta.name}`, `${tb.emoji} ${tb.name}`)}
-              </span>
+              <span className="truncate">{t.remote.roundRobin.matchup(`${ta.emoji} ${ta.name}`, `${tb.emoji} ${tb.name}`)}</span>
             </li>
           );
         })}

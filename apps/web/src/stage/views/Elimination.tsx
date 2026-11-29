@@ -100,7 +100,10 @@ function EliminationStage({
         </AnimatePresence>
       </div>
 
-      <div className={cn('grid w-full', tv ? 'gap-[2vmin]' : 'gap-2')} style={{ gridTemplateColumns: tv ? `repeat(${Math.min(teams.length, 4)}, minmax(0, 1fr))` : undefined }}>
+      <div
+        className={cn('grid w-full', tv ? 'gap-[2vmin]' : 'gap-2')}
+        style={{ gridTemplateColumns: tv ? `repeat(${Math.min(teams.length, 4)}, minmax(0, 1fr))` : undefined }}
+      >
         {teams.map(({ team, players, still, gone }) => (
           <TeamCard key={team.id} team={team} total={players.length} still={still} gone={gone} tv={tv} mood={mood} />
         ))}
@@ -109,7 +112,21 @@ function EliminationStage({
   );
 }
 
-function TeamCard({ team, total, still, gone, tv, mood }: { team: Team; total: number; still: Roster['players']; gone: Roster['players']; tv: boolean; mood: Mood }) {
+function TeamCard({
+  team,
+  total,
+  still,
+  gone,
+  tv,
+  mood,
+}: {
+  team: Team;
+  total: number;
+  still: Roster['players'];
+  gone: Roster['players'];
+  tv: boolean;
+  mood: Mood;
+}) {
   const t = useT();
   const out = still.length === 0;
   return (
@@ -130,14 +147,20 @@ function TeamCard({ team, total, still, gone, tv, mood }: { team: Team; total: n
         >
           {team.emoji} {team.name}
         </span>
-        <span className={cn('shrink-0 font-display tabular-nums', tv ? 'text-[2.8vmin]' : 'text-sm')}>{out ? t.stage.elimination.out : t.stage.elimination.stillIn(still.length, total)}</span>
+        <span className={cn('shrink-0 font-display tabular-nums', tv ? 'text-[2.8vmin]' : 'text-sm')}>
+          {out ? t.stage.elimination.out : t.stage.elimination.stillIn(still.length, total)}
+        </span>
       </div>
       {tv ? (
         <div className="flex flex-wrap items-end justify-center">
           {[...still, ...gone].map((player, i) => {
             const isOut = i >= still.length;
             return (
-              <div key={player.id} className={cn('transition-[filter,opacity]', isOut && 'opacity-45 grayscale')} style={{ marginInlineStart: i === 0 ? 0 : '-1.6vmin' }}>
+              <div
+                key={player.id}
+                className={cn('transition-[filter,opacity]', isOut && 'opacity-45 grayscale')}
+                style={{ marginInlineStart: i === 0 ? 0 : '-1.6vmin' }}
+              >
                 <Character player={player} color={team.color} mood={isOut ? 'sad' : mood} size={6} unit="vmin" delay={i * 0.17} />
               </div>
             );
@@ -187,7 +210,13 @@ export function PotatoView({ state, show, tv, game }: GameViewProps<StateOf<'pot
         mood={music ? 'cheer' : 'happy'}
       >
         {music ? (
-          <motion.div key="music" className="flex flex-col items-center" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: 0 } }}>
+          <motion.div
+            key="music"
+            className="flex flex-col items-center"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0, transition: { duration: 0 } }}
+          >
             <motion.span
               aria-hidden
               className={cn('leading-none drop-shadow-[0_0.6vmin_0_var(--color-ink)]', tv ? 'text-[24vmin]' : 'text-7xl')}
@@ -308,7 +337,9 @@ export function ActionView({ state, show, tv, game }: GameViewProps<StateOf<'act
             transition={{ type: 'spring', stiffness: 240, damping: 15 }}
             className={cn(
               'max-w-full border-ink bg-cream text-center font-display leading-[1.05] break-words text-ink',
-              tv ? 'rounded-[5vmin] border-[0.8vmin] px-[6vmin] py-[3.5vmin] shadow-[0_1.6vmin_0_0_var(--color-ink)]' : 'rounded-3xl border-[3px] px-5 py-3 shadow-hard',
+              tv
+                ? 'rounded-[5vmin] border-[0.8vmin] px-[6vmin] py-[3.5vmin] shadow-[0_1.6vmin_0_0_var(--color-ink)]'
+                : 'rounded-3xl border-[3px] px-5 py-3 shadow-hard',
               tv ? (state.action.length > 18 ? 'text-[10vmin]' : 'text-[16vmin]') : 'text-3xl',
             )}
             style={{ transformPerspective: 900 }}

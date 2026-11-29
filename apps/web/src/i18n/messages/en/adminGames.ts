@@ -13,7 +13,10 @@ export const adminGames = {
   gamesFull: (max: number) => `A room holds up to ${max} games. Delete one to add another.`,
   materialsReady: 'Materials ready',
   materialsWarning: (count: number) =>
-    plural(count, { one: '# game still needs materials. Check them off as they’re ready.', other: '# games still need materials. Check them off as they’re ready.' }),
+    plural(count, {
+      one: '# game still needs materials. Check them off as they’re ready.',
+      other: '# games still need materials. Check them off as they’re ready.',
+    }),
   materialsCount: (ready: number, total: number) => `Materials ${ready}/${total}`,
   whatYouNeed: 'What you need',
   perTeam: (count: number) => `${count} per team`,
@@ -51,7 +54,7 @@ export const adminGames = {
     default: { label: 'Default song', hint: 'Plays the default song from Settings.' },
     off: { label: 'No music', hint: 'Set to play no music.' },
     missing: { label: 'No default song', hint: 'Would play the default song, but Settings has none, so it is quiet.' },
-    needed: { label: 'Needs a song', hint: 'Hot potato can\'t start without a song: give it one, or set a default song in Settings.' },
+    needed: { label: 'Needs a song', hint: "Hot potato can't start without a song: give it one, or set a default song in Settings." },
   },
   played: 'Played',
 

@@ -30,7 +30,15 @@ export const balance: SceneFactory = ({ stage, teams, getClock }) => {
   stage.addChild(root);
 
   const drawBall = () =>
-    new Graphics().circle(0, 0, 10).fill('#ffffff').circle(3, 3.5, 6.5).fill('#d3dde6').circle(0, 0, 10).stroke({ color: INK, width: 3 }).ellipse(-3.6, -4, 3, 2).fill('#ffffff');
+    new Graphics()
+      .circle(0, 0, 10)
+      .fill('#ffffff')
+      .circle(3, 3.5, 6.5)
+      .fill('#d3dde6')
+      .circle(0, 0, 10)
+      .stroke({ color: INK, width: 3 })
+      .ellipse(-3.6, -4, 3, 2)
+      .fill('#ffffff');
 
   const lanes = teams.map((team) => {
     const badge = new Text({ text: team.emoji, style: { fontFamily: 'sans-serif', fontSize: 64 }, resolution: 2 });
@@ -45,7 +53,18 @@ export const balance: SceneFactory = ({ stage, teams, getClock }) => {
     rollers.addChild(ball);
     const balls = Array.from({ length: CUPS }, () => cupBalls.addChild(drawBall()));
     // Teams stay at slightly different points so the screen reads as a race, but never past the true progress.
-    const lane = { team, badge, members, ball, balls, pace: 0.84 + random() * 0.16, wobble: random() * TAU, wobble2: random() * TAU, slipAt: [0.15 + random() * 0.2, 0.45 + random() * 0.2], slipDepth: 0.16 + random() * 0.14 };
+    const lane = {
+      team,
+      badge,
+      members,
+      ball,
+      balls,
+      pace: 0.84 + random() * 0.16,
+      wobble: random() * TAU,
+      wobble2: random() * TAU,
+      slipAt: [0.15 + random() * 0.2, 0.45 + random() * 0.2],
+      slipDepth: 0.16 + random() * 0.14,
+    };
     return lane;
   });
 
@@ -91,11 +110,17 @@ export const balance: SceneFactory = ({ stage, teams, getClock }) => {
           .fill(dark)
           .stroke({ color: INK, width: 3 });
       }
-      const post = lane.members.length < 2 ? { x: xB - tune, y: feetY + (SHOULDER.y + REACH * Math.cos(1.7)) * headPx / 100 } : null;
+      const post = lane.members.length < 2 ? { x: xB - tune, y: feetY + ((SHOULDER.y + REACH * Math.cos(1.7)) * headPx) / 100 } : null;
       if (post) {
         const pw = headPx * 0.1;
-        cupLayer.roundRect(post.x - pw / 2, post.y, pw, feetY - post.y, pw / 2).fill('#a8603a').stroke({ color: INK, width: 4 });
-        cupLayer.circle(post.x, post.y, pw * 0.9).fill(lighten(lane.team.color, 0.3)).stroke({ color: INK, width: 3.5 });
+        cupLayer
+          .roundRect(post.x - pw / 2, post.y, pw, feetY - post.y, pw / 2)
+          .fill('#a8603a')
+          .stroke({ color: INK, width: 4 });
+        cupLayer
+          .circle(post.x, post.y, pw * 0.9)
+          .fill(lighten(lane.team.color, 0.3))
+          .stroke({ color: INK, width: 3.5 });
       }
       const ball = cupW * 0.3;
       lane.ball.scale.set(ball / 10);
@@ -150,8 +175,14 @@ export const balance: SceneFactory = ({ stage, teams, getClock }) => {
             const dir = k === 0 ? 1 : -1;
             view.position.set(k === 0 ? g.xA : g.xB, g.feetY);
             if (done) return m.figure.pose(celebratePose(t, m.phase));
-            
-            m.figure.pose({ ...(k === 0 ? { armR: raise[0], armL: 0.5 } : { armL: raise[1], armR: 0.5 }), lean: lean[k === 0 ? 0 : 1], tilt: -lean[k === 0 ? 0 : 1] * (1 + tension), squash: 1 - tension * 0.03, bob: 2 + tension * 3 });
+
+            m.figure.pose({
+              ...(k === 0 ? { armR: raise[0], armL: 0.5 } : { armL: raise[1], armR: 0.5 }),
+              lean: lean[k === 0 ? 0 : 1],
+              tilt: -lean[k === 0 ? 0 : 1] * (1 + tension),
+              squash: 1 - tension * 0.03,
+              bob: 2 + tension * 3,
+            });
             const r = raise[k === 0 ? 0 : 1];
             const l = lean[k === 0 ? 0 : 1];
             const lx = dir * (SHOULDER.x + REACH * Math.sin(r));
@@ -164,7 +195,14 @@ export const balance: SceneFactory = ({ stage, teams, getClock }) => {
             const cheer = Math.sin(t * 6 + m.phase * TAU);
             if (done) m.figure.pose(celebratePose(t, m.phase));
             else if (phase === 'countdown') m.figure.pose(idlePose(t, m.phase));
-            else m.figure.pose({ armL: 2.3 + cheer * 0.5, armR: 2.3 - cheer * 0.5, lean: wob * 0.05 * (m.side), bob: 2 + tension * 4, lift: Math.max(0, cheer) * tension * 8 });
+            else
+              m.figure.pose({
+                armL: 2.3 + cheer * 0.5,
+                armR: 2.3 - cheer * 0.5,
+                lean: wob * 0.05 * m.side,
+                bob: 2 + tension * 4,
+                lift: Math.max(0, cheer) * tension * 8,
+              });
           }
         });
         if (lane.members.length < 2 && g.post && !done) hands[1] = g.post;
@@ -187,7 +225,10 @@ export const balance: SceneFactory = ({ stage, teams, getClock }) => {
           const twinkle = done ? 0.6 + 0.4 * Math.sin(t * 5 + k * 1.7) : k === cup - 1 ? Math.sin(Math.PI * clamp01(f / 0.25)) : 0;
           if (twinkle <= 0) return;
           const R = g.ball * 1.7 * twinkle;
-          const star = Array.from({ length: 8 }, (_, n) => [x + Math.cos((n * Math.PI) / 4) * (n % 2 ? R * 0.35 : R), rest - g.ball * 1.8 + Math.sin((n * Math.PI) / 4) * (n % 2 ? R * 0.35 : R)]).flat();
+          const star = Array.from({ length: 8 }, (_, n) => [
+            x + Math.cos((n * Math.PI) / 4) * (n % 2 ? R * 0.35 : R),
+            rest - g.ball * 1.8 + Math.sin((n * Math.PI) / 4) * (n % 2 ? R * 0.35 : R),
+          ]).flat();
           fills.poly(star).fill('#ffd23f').stroke({ color: INK, width: 2, join: 'round' });
         });
         if (done || hands.length < 2) return;
@@ -197,7 +238,10 @@ export const balance: SceneFactory = ({ stage, teams, getClock }) => {
         const cx = (a.x + b.x) / 2;
         const cy = (a.y + b.y) / 2 + sag * 2;
         const sw = Math.max(2, headPx * 0.04);
-        for (const [color, width] of [[INK, sw + 3], [CREAM, sw]] as const) {
+        for (const [color, width] of [
+          [INK, sw + 3],
+          [CREAM, sw],
+        ] as const) {
           strings.moveTo(a.x, a.y).quadraticCurveTo(cx, cy, b.x, b.y).stroke({ color, width, cap: 'round' });
         }
         if (!rolling) return;

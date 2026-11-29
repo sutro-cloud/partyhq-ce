@@ -18,4 +18,3 @@ export const portal: Catalog = {
   setup,
   aiKeys,
 };
-

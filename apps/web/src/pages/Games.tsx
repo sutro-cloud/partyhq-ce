@@ -85,7 +85,10 @@ export function GamesPage() {
                   role="radio"
                   aria-checked={view === option}
                   onClick={() => setView(option)}
-                  className={cn('flex min-h-10 items-center gap-1 rounded-full px-3 font-display text-sm', view === option ? 'bg-ink text-cream' : 'text-ink-soft')}
+                  className={cn(
+                    'flex min-h-10 items-center gap-1 rounded-full px-3 font-display text-sm',
+                    view === option ? 'bg-ink text-cream' : 'text-ink-soft',
+                  )}
                 >
                   <Icon className="size-4" strokeWidth={2.75} aria-hidden />
                   {option === 'list' ? t.games.viewList : t.games.viewGrid}
@@ -119,11 +122,19 @@ export function GamesPage() {
         <ul className="flex flex-col gap-2.5 sm:gap-3">
           {games.map((game, i) => [
             game === firstPlayed && <PlayedDivider key="played" />,
-            <motion.li key={game.id} initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ type: 'spring', stiffness: 300, damping: 22, delay: i * 0.05 }}>
+            <motion.li
+              key={game.id}
+              initial={{ opacity: 0, y: 24 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ type: 'spring', stiffness: 300, damping: 22, delay: i * 0.05 }}
+            >
               <Link to={`/games/${game.id}`} className="block active:translate-y-[2px]">
                 {/* Small on a phone, so the name and the description get the width; each may take two lines there. */}
                 <Panel className="flex items-center gap-2.5 p-2.5 sm:gap-3 sm:p-3">
-                  <span className="flex size-11 shrink-0 items-center justify-center rounded-xl border-2 border-ink bg-gold text-2xl sm:size-16 sm:rounded-2xl sm:border-[3px] sm:text-4xl" aria-hidden>
+                  <span
+                    className="flex size-11 shrink-0 items-center justify-center rounded-xl border-2 border-ink bg-gold text-2xl sm:size-16 sm:rounded-2xl sm:border-[3px] sm:text-4xl"
+                    aria-hidden
+                  >
                     {game.emoji}
                   </span>
                   <span className="min-w-0 flex-1">

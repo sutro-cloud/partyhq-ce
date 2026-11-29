@@ -14,7 +14,13 @@ export type MaterialTranslations = z.infer<typeof MaterialTranslations>;
  * `translations` came from the library: it reads in each host's language, so it can't be renamed or removed until
  * the host customizes the list, which turns it into the host's own words.
  */
-export const Material = z.object({ id: z.string().min(1).max(40), name: MaterialName, perTeam: z.boolean(), ready: z.boolean(), translations: MaterialTranslations.optional() });
+export const Material = z.object({
+  id: z.string().min(1).max(40),
+  name: MaterialName,
+  perTeam: z.boolean(),
+  ready: z.boolean(),
+  translations: MaterialTranslations.optional(),
+});
 export type Material = z.infer<typeof Material>;
 
 /** A material as written in a game's definition (the library, a new game): not checked off yet. */
@@ -36,7 +42,8 @@ export function materialsStatus(materials: readonly Material[]): { ready: number
 }
 
 /** A material's name in `language`: a library item's translation when it has one, else its name as written. */
-export const materialName = (material: Pick<Material, 'name' | 'translations'>, language: Language): string => material.translations?.[language] ?? material.name;
+export const materialName = (material: Pick<Material, 'name' | 'translations'>, language: Language): string =>
+  material.translations?.[language] ?? material.name;
 
 /** Whether an item came from the library and so reads in every language, but can't be renamed or removed. */
 export const isLibraryMaterial = (material: Pick<Material, 'translations'>): boolean => material.translations !== undefined;

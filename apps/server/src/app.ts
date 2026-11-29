@@ -212,7 +212,11 @@ export async function buildApp({
     if (entity === 'settings') {
       const { language } = readSettings(db, roomId);
       const { speaker } = ai(roomId);
-      for (const row of db.select({ words: games.words, decoys: games.decoys }).from(games).where(and(eq(games.roomId, roomId), eq(games.gameType, 'randomaction'))).all()) {
+      for (const row of db
+        .select({ words: games.words, decoys: games.decoys })
+        .from(games)
+        .where(and(eq(games.roomId, roomId), eq(games.gameType, 'randomaction')))
+        .all()) {
         speech.ensure([...row.words, ...row.decoys], language, speaker);
       }
     }

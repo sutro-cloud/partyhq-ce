@@ -24,7 +24,8 @@ export async function purgeDeletedRooms(db: Db, uploads: Uploads): Promise<strin
   for (const { id } of doomed) {
     const files = new Set<string>();
     // Players, games, celebration videos, party photos, and the room's settings, theme, and avatar style all name their files somewhere in their rows.
-    for (const table of [players, games, superCelebrations, galleryPhotos, kv]) collectUploads(db.select().from(table).where(eq(table.roomId, id)).all(), files);
+    for (const table of [players, games, superCelebrations, galleryPhotos, kv])
+      collectUploads(db.select().from(table).where(eq(table.roomId, id)).all(), files);
     await Promise.all([...files].map((file) => uploads.remove(file)));
     db.delete(rooms).where(eq(rooms.id, id)).run();
   }

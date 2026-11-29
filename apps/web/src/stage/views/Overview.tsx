@@ -63,7 +63,9 @@ export function GameFacts({ game, tv = false }: { game: Game; tv?: boolean }) {
       {game.type !== 'roundrobin' && !isElimination(game.type) && game.playMode !== defaultPlayMode(game.type) && (
         <Chip className={chip}>{game.playMode === 'turns' ? `👤 ${t.stage.overview.oneTeamAtATime}` : `👥 ${t.stage.overview.allTeamsAtOnce}`}</Chip>
       )}
-      {game.ranking === 'first-loses' && !isElimination(game.type) && <Chip className={cn(chip, 'bg-cranberry text-white')}>{t.rankings['first-loses'].label}</Chip>}
+      {game.ranking === 'first-loses' && !isElimination(game.type) && (
+        <Chip className={cn(chip, 'bg-cranberry text-white')}>{t.rankings['first-loses'].label}</Chip>
+      )}
       {hasAnimation(game.type, game.playMode) && (
         <Chip className={chip}>
           <span aria-hidden>{scene.emoji}</span>
@@ -153,7 +155,12 @@ export function OverviewView({ state, show, tv, game }: GameViewProps<StateOf<'o
         animate={{ y: 0, opacity: 1 }}
         transition={{ type: 'spring', stiffness: 200, damping: 16 }}
       >
-        <span className={cn('rounded-full border-[0.4vmin] border-ink px-[2.4vmin] py-[0.7vmin] font-display text-[2.8vmin]', label ? 'bg-cranberry text-white' : 'bg-ink text-cream')}>
+        <span
+          className={cn(
+            'rounded-full border-[0.4vmin] border-ink px-[2.4vmin] py-[0.7vmin] font-display text-[2.8vmin]',
+            label ? 'bg-cranberry text-white' : 'bg-ink text-cream',
+          )}
+        >
           {label ?? t.stage.overview.gameNumber(number, show.games.length)}
         </span>
         <h1 className="mt-[1vmin] text-[11vmin] text-gold ink-outline">{game.name}</h1>
@@ -184,7 +191,12 @@ export function OverviewView({ state, show, tv, game }: GameViewProps<StateOf<'o
             animate={{ x: 0, opacity: 1, rotate: 0 }}
             transition={{ type: 'spring', stiffness: 200, damping: 18, delay: 0.2 }}
           >
-            <div className={cn('overflow-hidden bg-ink', full ? 'size-full' : 'w-full rounded-[3.5vmin] border-[0.55vmin] border-ink shadow-[0_1.1vmin_0_0_var(--color-ink)]')}>
+            <div
+              className={cn(
+                'overflow-hidden bg-ink',
+                full ? 'size-full' : 'w-full rounded-[3.5vmin] border-[0.55vmin] border-ink shadow-[0_1.1vmin_0_0_var(--color-ink)]',
+              )}
+            >
               <ControlledVideo video={game.video} control={state.video} className={full ? 'size-full' : 'aspect-video w-full'} />
             </div>
           </motion.div>

@@ -14,7 +14,9 @@ export const celebrate: Catalog['celebrate'] = {
   whoIsInIt: 'Quem aparece?',
   whoIsInItHint: 'Escolha um ou dois personagens. Não precisa ser você.',
   missingFromCast: (names, count) =>
-    count === 1 ? `${names} está na sua descrição mas não foi escolhido, então o vídeo vai inventar como a pessoa é.` : `${names} estão na sua descrição mas não foram escolhidos, então o vídeo vai inventar como eles são.`,
+    count === 1
+      ? `${names} está na sua descrição mas não foi escolhido, então o vídeo vai inventar como a pessoa é.`
+      : `${names} estão na sua descrição mas não foram escolhidos, então o vídeo vai inventar como eles são.`,
   pickThemBelow: 'Escolha abaixo para usar o personagem.',
   onlyTwoStar: 'Só dois personagens podem estrelar um vídeo.',
   noCharacterYet: 'Essa pessoa ainda não tem um personagem.',

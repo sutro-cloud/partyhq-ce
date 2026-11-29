@@ -40,7 +40,10 @@ export function moveToSecretKey(db: Db, dataDir: string, secrets: Secrets): numb
       const stored = SealedWifi.safeParse(row.value);
       const wifi = stored.success ? moved(stored.data.sealed) : null;
       if (wifi === null) continue;
-      tx.update(kv).set({ value: { sealed: wifi } }).where(and(eq(kv.roomId, row.roomId), eq(kv.key, 'wifi'))).run();
+      tx.update(kv)
+        .set({ value: { sealed: wifi } })
+        .where(and(eq(kv.roomId, row.roomId), eq(kv.key, 'wifi')))
+        .run();
       count++;
     }
   });

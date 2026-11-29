@@ -21,15 +21,12 @@ export class ApiError extends Error {
   }
 }
 
-type ParamsOption<R extends RouteDef> = keyof PathParams<R['path']> extends never
-  ? { params?: undefined }
-  : { params: PathParams<R['path']> };
+type ParamsOption<R extends RouteDef> = keyof PathParams<R['path']> extends never ? { params?: undefined } : { params: PathParams<R['path']> };
 type BodyOption<R extends RouteDef> = undefined extends RouteBody<R> ? { body?: RouteBody<R> } : { body: RouteBody<R> };
 type QueryOption<R extends RouteDef> = R['query'] extends undefined ? { query?: undefined } : { query?: RouteQuery<R> };
 
 export type CallOptions<R extends RouteDef> = ParamsOption<R> & BodyOption<R> & QueryOption<R>;
-type CallArgs<R extends RouteDef> =
-  Record<never, never> extends CallOptions<R> ? [options?: CallOptions<R>] : [options: CallOptions<R>];
+type CallArgs<R extends RouteDef> = Record<never, never> extends CallOptions<R> ? [options?: CallOptions<R>] : [options: CallOptions<R>];
 
 type LooseOptions = { params?: Record<string, string>; body?: unknown; query?: Record<string, string | undefined> };
 
@@ -54,7 +51,12 @@ export async function call<R extends RouteDef>(route: R, ...args: CallArgs<R>): 
   let response: Response;
   try {
     // The server writes its messages in the language the app shows.
-    response = await fetch(url, { method: route.method, credentials: 'same-origin', ...encoded, headers: { ...encoded.headers, 'x-language': getI18n().language } });
+    response = await fetch(url, {
+      method: route.method,
+      credentials: 'same-origin',
+      ...encoded,
+      headers: { ...encoded.headers, 'x-language': getI18n().language },
+    });
   } catch {
     throw new ApiError(0, getI18n().t.common.errors.unreachable);
   }

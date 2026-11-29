@@ -94,7 +94,9 @@ export async function startTestApp(
   }
 
   const roomId = ensureRoom(db, TEST_ROOM);
-  db.insert(players).values({ id: randomUUID(), roomId, name: 'Host', username: TEST_HOST, pinHash: await hashPin(TEST_PIN), role: 'admin' }).run();
+  db.insert(players)
+    .values({ id: randomUUID(), roomId, name: 'Host', username: TEST_HOST, pinHash: await hashPin(TEST_PIN), role: 'admin' })
+    .run();
 
   /** Logs in a player of the test room, or of `room` when given. */
   const cookieFor = (username: string, room = roomId) => {

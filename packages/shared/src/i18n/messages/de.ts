@@ -87,7 +87,8 @@ export const de: SharedMessages = {
   uploadPhotoFirst: 'Lade zuerst ein Foto dieses Spielers hoch.',
   makeAvatarFirst: 'Erstelle zuerst einen Avatar. Die Reaktionsgesichter werden daraus gezeichnet.',
   avatarAlreadyGenerating: 'Für diesen Spieler wird bereits ein Avatar erstellt.',
-  noAiProviderForAvatar: 'KI-Avatare sind aus: Der Admin des Raums hat im Admin-Portal keinen OpenAI-Schlüssel hinzugefügt. Lade stattdessen ein Avatar-Bild hoch.',
+  noAiProviderForAvatar:
+    'KI-Avatare sind aus: Der Admin des Raums hat im Admin-Portal keinen OpenAI-Schlüssel hinzugefügt. Lade stattdessen ein Avatar-Bild hoch.',
   noAiProviderForFaces: 'KI-Gesichter sind aus: Der Admin des Raums hat im Admin-Portal keinen OpenAI-Schlüssel hinzugefügt.',
   noAiProviderForTheme: 'Eigene Themen sind aus: Der Admin des Raums hat im Admin-Portal keinen OpenAI-Schlüssel hinzugefügt.',
   customThemeFirst: 'Erstelle zuerst ein eigenes Thema.',

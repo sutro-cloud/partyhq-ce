@@ -48,7 +48,8 @@ export const remote: Catalog['remote'] = {
     showPodium: '表彰台を表示',
   },
   overview: {
-    tiebreakNote: '⚖️ タイブレーク：選んだプレイヤーだけが遊びます。順位は同点の決着に使われ、ポイントは入りません。出場者を変えるには、ロビーに戻ってもう一度設定してください。',
+    tiebreakNote:
+      '⚖️ タイブレーク：選んだプレイヤーだけが遊びます。順位は同点の決着に使われ、ポイントは入りません。出場者を変えるには、ロビーに戻ってもう一度設定してください。',
     whoIsPlaying: (summary) => `出場メンバー：${summary}`,
     whoPlays: (game) => `${game}の出場メンバー`,
     start: 'ゲームを始める',
@@ -202,7 +203,8 @@ export const remote: Catalog['remote'] = {
     emptyTitle: 'ゲームはまだありません',
     emptyBody: 'ゲームタブから追加してください。',
     notCompletedTitle: '未完了に戻しますか？',
-    notCompletedBody: (game) => `「${game}」はこれから遊ぶリストに戻ります。保存した結果とポイントは残ります。変える場合は、ゲームの結果ボタンを使ってください。`,
+    notCompletedBody: (game) =>
+      `「${game}」はこれから遊ぶリストに戻ります。保存した結果とポイントは残ります。変える場合は、ゲームの結果ボタンを使ってください。`,
     notCompletedConfirm: '未完了にする',
     completedTitle: '完了にしますか？',
     completedBody: (game) => `「${game}」にチェックマークがつきます。ポイントは入力した結果からのみ入ります。`,

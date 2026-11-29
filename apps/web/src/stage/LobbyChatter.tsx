@@ -87,7 +87,14 @@ export function useLobbyChatter(rosters: Roster[], moodOf: (teamId: string) => M
       const face = faces.current.get(player.id)?.getBoundingClientRect();
       const box = root.current?.getBoundingClientRect();
       if (!alive || !face || !box) return void active.delete(player.id);
-      const chat: Chat = { id: nextId++, playerId: player.id, kind, text: say(t, kind, roster, rosters), x: face.left + face.width / 2 - box.left, y: face.top - box.top };
+      const chat: Chat = {
+        id: nextId++,
+        playerId: player.id,
+        kind,
+        text: say(t, kind, roster, rosters),
+        x: face.left + face.width / 2 - box.left,
+        y: face.top - box.top,
+      };
       setChats((current) => [...current, chat]);
       later(() => {
         active.delete(player.id);
@@ -130,7 +137,11 @@ function Bubble({ chat }: { chat: Chat }) {
   }, [chat.x]);
 
   return (
-    <div ref={ref} className="absolute z-30 w-max max-w-[34vmin]" style={{ left: chat.x, top: chat.y, transform: `translate(calc(-50% + ${shift}px), calc(-100% - 1.2vmin))` }}>
+    <div
+      ref={ref}
+      className="absolute z-30 w-max max-w-[34vmin]"
+      style={{ left: chat.x, top: chat.y, transform: `translate(calc(-50% + ${shift}px), calc(-100% - 1.2vmin))` }}
+    >
       <motion.div
         className="relative rounded-[2.5vmin] border-[0.5vmin] border-ink bg-cream px-[2vmin] py-[1vmin] text-center font-display text-[3vmin] leading-tight text-ink shadow-[0_0.7vmin_0_0_var(--color-ink)]"
         style={{ transformOrigin: `calc(50% - ${shift}px) 100%` }}

@@ -61,7 +61,11 @@ describe('/api/theme', () => {
     apps.push(t);
     const cookie = t.hostCookie();
 
-    expect((await t.call(routes.getTheme, { cookie })).body).toMatchObject({ active: 'thanksgiving', custom: { status: 'idle', palette: null, logoUrl: null }, title: 'PartyHQ' });
+    expect((await t.call(routes.getTheme, { cookie })).body).toMatchObject({
+      active: 'thanksgiving',
+      custom: { status: 'idle', palette: null, logoUrl: null },
+      title: 'PartyHQ',
+    });
     await t.call(routes.updateSettings, { cookie, body: { eventTitle: 'Turkey Bowl 2026' } });
     expect((await t.call(routes.getTheme, { cookie })).body.title).toBe('Turkey Bowl 2026');
     expect((await t.call(routes.getTheme)).body).toMatchObject({ active: 'thanksgiving', title: 'PartyHQ' });
@@ -110,7 +114,14 @@ describe('/api/theme', () => {
     apps.push(t);
     const cookie = t.hostCookie();
     const signedOut = (await t.call(routes.getAppManifest)).body;
-    expect(signedOut).toMatchObject({ id: '/', name: 'PartyHQ', icons: [{ src: '/icons/party-hq-512.png', purpose: 'any' }, { src: '/icons/party-hq-maskable-512.png', purpose: 'maskable' }] });
+    expect(signedOut).toMatchObject({
+      id: '/',
+      name: 'PartyHQ',
+      icons: [
+        { src: '/icons/party-hq-512.png', purpose: 'any' },
+        { src: '/icons/party-hq-maskable-512.png', purpose: 'maskable' },
+      ],
+    });
 
     await t.call(routes.updateSettings, { cookie, body: { eventTitle: 'Turkey Bowl' } });
     await t.call(routes.setTheme, { cookie, body: { active: 'xmas' } });
@@ -126,7 +137,11 @@ describe('/api/theme', () => {
     });
     const custom = (await t.call(routes.getAppManifest, { cookie })).body;
     expect(custom.theme_color).toBe(theme.custom.palette!.sky[0]);
-    for (const [src, px] of [[custom.icons[0]!.src, 512], [custom.icons[1]!.src, 512], [theme.custom.logoUrl!.replace('/uploads/', '/uploads/icon/touch/'), 180]] as const) {
+    for (const [src, px] of [
+      [custom.icons[0]!.src, 512],
+      [custom.icons[1]!.src, 512],
+      [theme.custom.logoUrl!.replace('/uploads/', '/uploads/icon/touch/'), 180],
+    ] as const) {
       const icon = await t.app.inject({ method: 'GET', url: src });
       expect(icon.headers['content-type']).toBe('image/png');
       const { data, info } = await sharp(icon.rawPayload).raw().toBuffer({ resolveWithObject: true });

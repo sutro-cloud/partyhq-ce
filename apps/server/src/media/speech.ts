@@ -16,7 +16,9 @@ const VOICE_DIRECTION =
 
 /** The direction in the room's language: the words are said as a native speaker of it would say them. English is the original. */
 export const voiceDirection = (language: Language): string =>
-  language === 'en' ? VOICE_DIRECTION : `${VOICE_DIRECTION} Speak ${LANGUAGE_INFO[language].english}, pronouncing the words as a native ${LANGUAGE_INFO[language].english} speaker would.`;
+  language === 'en'
+    ? VOICE_DIRECTION
+    : `${VOICE_DIRECTION} Speak ${LANGUAGE_INFO[language].english}, pronouncing the words as a native ${LANGUAGE_INFO[language].english} speaker would.`;
 
 /**
  * Every clip is evened out to this loudness (LUFS), a little louder than a typical song (about -14),
@@ -30,7 +32,8 @@ const SILENT_LUFS = -60;
 /** Text to speech draws single words out; this plays them faster without changing the pitch. */
 const TEMPO = 1.3;
 /** Cuts the silence before and after the word, so it lands the moment it is called. */
-const TRIM = 'silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.02,areverse,silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.04,areverse';
+const TRIM =
+  'silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.02,areverse,silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.04,areverse';
 
 /** Shouted words have sharp peaks; squeezing them first lets the whole word come up to the target. */
 const COMPRESS = 'acompressor=threshold=-30dB:ratio=6:attack=2:release=60';
@@ -68,7 +71,10 @@ async function shapeClip(mp3: Buffer, filters: string): Promise<Buffer | null> {
   const loudness = Number(/Integrated loudness:\s+I:\s+(-?[\d.]+) LUFS/.exec(measured.stderr)?.[1]);
   if (!measured.ok || !Number.isFinite(loudness) || loudness < SILENT_LUFS) return null;
   const gain = (CLIP_LUFS - loudness).toFixed(1);
-  const leveled = await ffmpeg(['-loglevel', 'error', '-i', 'pipe:0', '-af', `${shape},volume=${gain}dB,${PEAK_LIMIT}`, '-ar', '24000', '-f', 'mp3', 'pipe:1'], mp3);
+  const leveled = await ffmpeg(
+    ['-loglevel', 'error', '-i', 'pipe:0', '-af', `${shape},volume=${gain}dB,${PEAK_LIMIT}`, '-ar', '24000', '-f', 'mp3', 'pipe:1'],
+    mp3,
+  );
   return leveled.ok && leveled.stdout.length ? leveled.stdout : null;
 }
 
@@ -134,7 +140,10 @@ export class SpeechClips {
 
   private relPath({ text, language, voice }: Clip) {
     // The direction (which names the language) and loudness are part of the name too, so changing either makes new clips.
-    const hash = createHash('sha1').update(`${voice}\n${voiceDirection(language)}\n${CLIP_LUFS}/${LEVELING}\n${text}`).digest('hex').slice(0, 24);
+    const hash = createHash('sha1')
+      .update(`${voice}\n${voiceDirection(language)}\n${CLIP_LUFS}/${LEVELING}\n${text}`)
+      .digest('hex')
+      .slice(0, 24);
     return `speech/${hash}.mp3`;
   }
 

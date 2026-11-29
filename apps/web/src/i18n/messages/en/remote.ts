@@ -52,7 +52,8 @@ export const remote = {
     showPodium: 'Show the podium',
   },
   overview: {
-    tiebreakNote: '⚖️ A tiebreaker: only the players you picked play. Its places settle the tie and score no points. To change who plays, go back to the lobby and set it up again.',
+    tiebreakNote:
+      '⚖️ A tiebreaker: only the players you picked play. Its places settle the tie and score no points. To change who plays, go back to the lobby and set it up again.',
     whoIsPlaying: (summary: string) => `Who's playing: ${summary}`,
     whoPlays: (game: string) => `Who plays ${game}`,
     start: 'Start the game',
@@ -129,7 +130,7 @@ export const remote = {
     redrawBody: (team: string) => `${team} gets a new word. Their stopwatch keeps running.`,
   },
   results: {
-    pickPlaces: 'Tap each team\'s place. Teams on the same place are tied.',
+    pickPlaces: "Tap each team's place. Teams on the same place are tied.",
     placeOf: (team: string) => `Place for ${team}`,
     countsAs: (place: string) => `Counts as ${place}: the tie above takes the places before it.`,
     tiedFor: (place: string, count: number) => `${count} teams tied for ${place}`,

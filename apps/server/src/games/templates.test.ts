@@ -18,7 +18,8 @@ beforeAll(async () => {
 });
 afterAll(() => t.stop());
 
-const search = async (query: Record<string, string> = {}) => (await t.call(routes.listGameTemplates, { cookie: host, query })).body as { templates: GameTemplate[]; tags: string[] };
+const search = async (query: Record<string, string> = {}) =>
+  (await t.call(routes.listGameTemplates, { cookie: host, query })).body as { templates: GameTemplate[]; tags: string[] };
 const ids = async (query: Record<string, string>) => (await search(query)).templates.map((template) => template.id);
 
 describe('the game library', () => {
@@ -35,7 +36,9 @@ describe('the game library', () => {
 
   it('comes translated into every language, up to date with each template (run `just translate-library` after an edit)', () => {
     const others = LANGUAGES.filter((language) => language !== LIBRARY_LANGUAGE);
-    const stale = loadGameTemplates().flatMap((template) => staleLanguages(template, GAME_TRANSLATED_FIELDS, others, LIBRARY_LANGUAGE).map((language) => `${template.id}: ${language}`));
+    const stale = loadGameTemplates().flatMap((template) =>
+      staleLanguages(template, GAME_TRANSLATED_FIELDS, others, LIBRARY_LANGUAGE).map((language) => `${template.id}: ${language}`),
+    );
     expect(stale).toEqual([]);
   });
 
@@ -119,10 +122,26 @@ describe('a template file', () => {
     for (const [name, content] of Object.entries(files)) writeFileSync(path.join(dir, name), JSON.stringify(content));
     return dir;
   };
-  const valid = { name: 'Pie Toss', emoji: '🥧', instructions: 'Toss it.', type: 'countdown', playMode: 'together', durationSec: 60, ranking: 'first-wins', words: [], scene: 'toss', videoUrl: null, tags: ['toss'] };
+  const valid = {
+    name: 'Pie Toss',
+    emoji: '🥧',
+    instructions: 'Toss it.',
+    type: 'countdown',
+    playMode: 'together',
+    durationSec: 60,
+    ranking: 'first-wins',
+    words: [],
+    scene: 'toss',
+    videoUrl: null,
+    tags: ['toss'],
+  };
 
   it('stops the server with its name when it is not right', () => {
-    const dirs = [library({ 'pie-toss.json': { ...valid, typo: true } }), library({ 'Pie Toss.json': valid }), library({ 'pie-toss.json': { ...valid, type: 'darts' } })];
+    const dirs = [
+      library({ 'pie-toss.json': { ...valid, typo: true } }),
+      library({ 'Pie Toss.json': valid }),
+      library({ 'pie-toss.json': { ...valid, type: 'darts' } }),
+    ];
     try {
       expect(() => loadGameTemplates(dirs[0])).toThrow(/pie-toss\.json/);
       expect(() => loadGameTemplates(dirs[1])).toThrow(/Pie Toss\.json/);

@@ -4,7 +4,8 @@ import { useRemotePresence } from '../../api/live.ts';
 import { useT } from '../../i18n/index.ts';
 import { cn } from '../../ui/cn.ts';
 
-const LINKS: { to: string; label: 'remote' | 'players' | 'teams' | 'games' | 'settings'; icon: LucideIcon; end?: boolean }[] = [ // i18n-ignore: a catalog key
+const LINKS: { to: string; label: 'remote' | 'players' | 'teams' | 'games' | 'settings'; icon: LucideIcon; end?: boolean }[] = [
+  // i18n-ignore: a catalog key
   { to: '/host', label: 'remote', icon: Radio, end: true }, // i18n-ignore: a catalog key
   { to: '/host/players', label: 'players', icon: Users }, // i18n-ignore: a catalog key
   { to: '/host/teams', label: 'teams', icon: Flag }, // i18n-ignore: a catalog key

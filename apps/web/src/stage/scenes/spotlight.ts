@@ -19,7 +19,11 @@ function createCard(color: string) {
   const face = new Container();
   const board = new Graphics().roundRect(-48, -62, 96, 124, 16).fill(CREAM).stroke({ color: INK, width: 5 });
   board.roundRect(-38, -52, 76, 104, 10).stroke({ color: color, width: 5 });
-  const question = new Text({ text: '?', style: { fontFamily: 'Lilita One', fontSize: 96, fill: '#7b4bd6', stroke: { color: INK, width: 6, join: 'round' } }, resolution: 2 });
+  const question = new Text({
+    text: '?',
+    style: { fontFamily: 'Lilita One', fontSize: 96, fill: '#7b4bd6', stroke: { color: INK, width: 6, join: 'round' } },
+    resolution: 2,
+  });
   question.anchor.set(0.5);
   const star = new Graphics().star(0, 0, 5, 40, 18).fill('#ffc93c').stroke({ color: INK, width: 5, join: 'round' });
   star.visible = false;
@@ -108,7 +112,9 @@ export const spotlight: SceneFactory = ({ stage, teams, getClock }) => {
     crews.forEach((crew, i) => {
       crew.stageX = zoneW * (i + 0.5);
       crew.stageY = feetY;
-      beams.poly([crew.stageX - perfPx * 0.25, 0, crew.stageX + perfPx * 0.25, 0, crew.stageX + perfPx * 1.7, feetY, crew.stageX - perfPx * 1.7, feetY]).fill({ color: '#fff2b0', alpha: 0.2 });
+      beams
+        .poly([crew.stageX - perfPx * 0.25, 0, crew.stageX + perfPx * 0.25, 0, crew.stageX + perfPx * 1.7, feetY, crew.stageX - perfPx * 1.7, feetY])
+        .fill({ color: '#fff2b0', alpha: 0.2 });
       beams.ellipse(crew.stageX, feetY, perfPx * 1.7, perfPx * 0.3).fill({ color: '#fff2b0', alpha: 0.4 });
       const zone = packing.zones[i]!;
       crew.slots = zone.slots;
@@ -123,11 +129,17 @@ export const spotlight: SceneFactory = ({ stage, teams, getClock }) => {
       drapes.poly([inner, lip * 0.8, inner - dir * curtainW * 0.3, lip * 0.45, inner, lip * 0.1]).fill(darken(CURTAIN, 0.2));
       for (let k = 1; k < 4; k++) {
         const x = edge - dir * ((curtainW * k) / 4);
-        drapes.moveTo(x, 0).lineTo(x, lip - ((lip * 0.2 * k) / 4)).stroke({ color: darken(CURTAIN, 0.35), width: 3 });
+        drapes
+          .moveTo(x, 0)
+          .lineTo(x, lip - (lip * 0.2 * k) / 4)
+          .stroke({ color: darken(CURTAIN, 0.35), width: 3 });
       }
       drapes.poly([edge, 0, inner, 0, inner, lip * 0.8, edge, lip]).stroke({ color: INK, width: 4, join: 'round' });
     }
-    drapes.rect(0, 0, w, Math.max(10, h * 0.05)).fill(darken(CURTAIN, 0.15)).stroke({ color: INK, width: 4 });
+    drapes
+      .rect(0, 0, w, Math.max(10, h * 0.05))
+      .fill(darken(CURTAIN, 0.15))
+      .stroke({ color: INK, width: 4 });
   }
 
   return {

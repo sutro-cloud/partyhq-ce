@@ -16,7 +16,13 @@ export type SettingsTranslatedField = (typeof SETTINGS_TRANSLATED_FIELDS)[number
  */
 export const GameTranslation = z.object({ name: z.string(), instructions: z.string(), source: z.string(), edited: z.boolean().optional() });
 export type GameTranslation = z.infer<typeof GameTranslation>;
-export const SettingsTranslation = z.object({ eventTitle: z.string(), prizeText: z.string(), joinMessage: z.string(), source: z.string(), edited: z.boolean().optional() });
+export const SettingsTranslation = z.object({
+  eventTitle: z.string(),
+  prizeText: z.string(),
+  joinMessage: z.string(),
+  source: z.string(),
+  edited: z.boolean().optional(),
+});
 export type SettingsTranslation = z.infer<typeof SettingsTranslation>;
 
 export const GameTranslations = z.partialRecord(Language, GameTranslation);
@@ -43,13 +49,25 @@ type Translatable<F extends string> = Record<F, string> & { translations: Partia
 export function localized<F extends string, T extends Translatable<F>>(item: T, fields: readonly F[], language: Language, sourceLanguage: Language): T {
   if (language === sourceLanguage) return item;
   const translation = item.translations[language];
-  if (!translation || (!translation.edited && translation.source !== contentFingerprint(sourceLanguage, fields.map((f) => item[f])))) return item;
+  if (
+    !translation ||
+    (!translation.edited &&
+      translation.source !==
+        contentFingerprint(
+          sourceLanguage,
+          fields.map((f) => item[f]),
+        ))
+  )
+    return item;
   return { ...item, ...Object.fromEntries(fields.map((f) => [f, translation[f]])) };
 }
 
 /** The languages `item` can be read in besides its own: the host's translations, and the AI's that are up to date. */
 export function translatedLanguages<F extends string>(item: Translatable<F>, fields: readonly F[], sourceLanguage: Language): Language[] {
-  const fingerprint = contentFingerprint(sourceLanguage, fields.map((f) => item[f]));
+  const fingerprint = contentFingerprint(
+    sourceLanguage,
+    fields.map((f) => item[f]),
+  );
   return (Object.keys(item.translations) as Language[]).filter((language) => {
     const translation = item.translations[language];
     return language !== sourceLanguage && translation && (translation.edited || translation.source === fingerprint);
@@ -57,16 +75,32 @@ export function translatedLanguages<F extends string>(item: Translatable<F>, fie
 }
 
 /** The languages, among `targets`, the AI should translate: missing or out of date, and not written by the host. */
-export function staleLanguages<F extends string>(item: Translatable<F>, fields: readonly F[], targets: readonly Language[], sourceLanguage: Language): Language[] {
-  const fingerprint = contentFingerprint(sourceLanguage, fields.map((f) => item[f]));
-  return targets.filter((language) => language !== sourceLanguage && !item.translations[language]?.edited && item.translations[language]?.source !== fingerprint);
+export function staleLanguages<F extends string>(
+  item: Translatable<F>,
+  fields: readonly F[],
+  targets: readonly Language[],
+  sourceLanguage: Language,
+): Language[] {
+  const fingerprint = contentFingerprint(
+    sourceLanguage,
+    fields.map((f) => item[f]),
+  );
+  return targets.filter(
+    (language) => language !== sourceLanguage && !item.translations[language]?.edited && item.translations[language]?.source !== fingerprint,
+  );
 }
 
 /**
  * Where a room's translations stand, for the host. A piece is one game, or the party's text, in one language: `total`
  * counts every piece the room's languages call for, and `pending` the ones not translated yet.
  */
-export const TranslationStatus = z.object({ available: z.boolean(), pending: z.number().int().min(0), total: z.number().int().min(0), running: z.boolean(), error: z.string().nullable() });
+export const TranslationStatus = z.object({
+  available: z.boolean(),
+  pending: z.number().int().min(0),
+  total: z.number().int().min(0),
+  running: z.boolean(),
+  error: z.string().nullable(),
+});
 export type TranslationStatus = z.infer<typeof TranslationStatus>;
 
 /** The language the game library is written in; its files carry translations into the others. */
@@ -80,15 +114,22 @@ type GameText = Record<GameTranslatedField, string> & { translations: GameTransl
  * new game needs no AI. Without a translation into the room's language, the original stays the text.
  */
 export function libraryGameText(template: GameText, room: Language): GameText {
-  const text = (item: Record<GameTranslatedField, string>) => Object.fromEntries(GAME_TRANSLATED_FIELDS.map((f) => [f, item[f]])) as Record<GameTranslatedField, string>;
+  const text = (item: Record<GameTranslatedField, string>) =>
+    Object.fromEntries(GAME_TRANSLATED_FIELDS.map((f) => [f, item[f]])) as Record<GameTranslatedField, string>;
   const original = text(template);
-  const fingerprint = contentFingerprint(LIBRARY_LANGUAGE, GAME_TRANSLATED_FIELDS.map((f) => original[f]));
+  const fingerprint = contentFingerprint(
+    LIBRARY_LANGUAGE,
+    GAME_TRANSLATED_FIELDS.map((f) => original[f]),
+  );
   const versions = new Map<Language, Record<GameTranslatedField, string>>([[LIBRARY_LANGUAGE, original]]);
   for (const [language, translation] of Object.entries(template.translations) as [Language, GameTranslation][]) {
     if (translation.source === fingerprint) versions.set(language, text(translation));
   }
   const source = versions.get(room) ?? original;
-  const roomFingerprint = contentFingerprint(room, GAME_TRANSLATED_FIELDS.map((f) => source[f]));
+  const roomFingerprint = contentFingerprint(
+    room,
+    GAME_TRANSLATED_FIELDS.map((f) => source[f]),
+  );
   const translations: GameTranslations = {};
   for (const [language, version] of versions) if (language !== room) translations[language] = { ...version, source: roomFingerprint };
   return { ...source, translations };

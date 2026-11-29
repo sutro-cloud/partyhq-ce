@@ -39,7 +39,14 @@ export function WordmarkLook({ look, mascot = true, className }: { look: ThemeLo
   };
   return (
     <h1 dir={direction(text)} className={cn('flex flex-wrap items-center justify-center gap-x-[0.28em] gap-y-0 ink-outline', className)} aria-label={text}>
-      {mascot && <img src={look.logo} alt="" draggable={false} className="h-[1.5em] w-[1.5em] animate-float object-contain drop-shadow-[0_0.06em_0_#2a1438] select-none" />}
+      {mascot && (
+        <img
+          src={look.logo}
+          alt=""
+          draggable={false}
+          className="h-[1.5em] w-[1.5em] animate-float object-contain drop-shadow-[0_0.06em_0_#2a1438] select-none"
+        />
+      )}
       {text.split(' ').map((word, w) => (
         <span key={w} dir={direction(word)} className={cn('inline-flex', UNSPACED.test(word) ? 'flex-wrap justify-center' : 'whitespace-nowrap')} aria-hidden>
           {JOINED.test(word) ? wobble(word) : [...graphemes.segment(word)].map(({ segment }) => wobble(segment))}

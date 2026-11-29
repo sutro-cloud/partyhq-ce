@@ -38,7 +38,11 @@ function NameStatus({ name }: { name: string }) {
   if (!name.trim()) return <>{t.portal.newRoom.nameHint}</>;
   if (!valid) return <span className="text-cranberry">{message(issueMessage(RoomName.safeParse(name).error?.issues[0]?.message))}</span>;
   if (!check.data || settled !== name.trim().toLowerCase()) return <>{t.portal.newRoom.checking}</>;
-  return check.data.available ? <span className="text-leaf">✓ {t.portal.newRoom.nameFree(settled)}</span> : <span className="text-cranberry">{check.data.reason}</span>;
+  return check.data.available ? (
+    <span className="text-leaf">✓ {t.portal.newRoom.nameFree(settled)}</span>
+  ) : (
+    <span className="text-cranberry">{check.data.reason}</span>
+  );
 }
 
 export function NewRoomPage() {
@@ -82,7 +86,13 @@ function RoomForm({ host }: { host: { name: string; username: string } }) {
         <Field label={t.portal.common.roomName} hint={<NameStatus name={name} />}>
           <div className="flex gap-2">
             <TextInput value={name} onChange={(e) => setName(e.target.value)} autoCapitalize="none" autoCorrect="off" spellCheck={false} maxLength={32} />
-            <Button variant="gold" size="icon" aria-label={t.portal.newRoom.suggestName} title={t.portal.newRoom.suggestName} onClick={() => setName(suggestName())}>
+            <Button
+              variant="gold"
+              size="icon"
+              aria-label={t.portal.newRoom.suggestName}
+              title={t.portal.newRoom.suggestName}
+              onClick={() => setName(suggestName())}
+            >
               <Dices className="size-6" />
             </Button>
           </div>
@@ -101,7 +111,13 @@ function RoomForm({ host }: { host: { name: string; username: string } }) {
             <TextInput value={host.username} readOnly tabIndex={-1} className="bg-ink/5" />
           </Field>
           <Field label={t.portal.newRoom.pin} hint={t.portal.newRoom.pinHint}>
-            <TextInput value={hostPin} onChange={(e) => setHostPin(e.target.value.replace(/\D/g, '').slice(0, 6))} inputMode="numeric" autoComplete="off" placeholder="••••" />
+            <TextInput
+              value={hostPin}
+              onChange={(e) => setHostPin(e.target.value.replace(/\D/g, '').slice(0, 6))}
+              inputMode="numeric"
+              autoComplete="off"
+              placeholder="••••"
+            />
           </Field>
         </div>
       </Panel>

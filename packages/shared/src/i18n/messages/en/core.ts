@@ -5,7 +5,7 @@ export const core = {
   translationNameRequired: 'Give the translation a name.',
   materialNameRequired: 'Give the item a name.',
   translationIsRoomLanguage: "That is the room's own language: edit the game itself instead.",
-  tvLanguageNotHere: 'The TV can switch languages only in the lobby, on a game\'s details, and in the tour.',
+  tvLanguageNotHere: "The TV can switch languages only in the lobby, on a game's details, and in the tour.",
   serverError: 'Something went wrong on the server.',
   tooManyAttempts: ({ wait }: { wait: string }) => `Too many attempts. Try again in ${wait}.`,
   // Who you are and what you may do

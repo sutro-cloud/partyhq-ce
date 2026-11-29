@@ -3,9 +3,11 @@ import type { PortalCatalog as Catalog } from '../../en/portal/index.ts';
 /** The account's AI keys and models, used by every room it makes. */
 export const aiKeys: Catalog['aiKeys'] = {
   title: 'KI-Schlüssel',
-  intro: 'Jeder Raum, den du anlegst, nutzt diese Schlüssel. Sie werden verschlüsselt gespeichert, und niemand sieht sie je wieder, auch du nicht: nur die letzten 4 Zeichen.',
+  intro:
+    'Jeder Raum, den du anlegst, nutzt diese Schlüssel. Sie werden verschlüsselt gespeichert, und niemand sieht sie je wieder, auch du nicht: nur die letzten 4 Zeichen.',
   openaiTitle: 'OpenAI',
-  openaiBody: 'Zeichnet Avatare, Reaktionsgesichter und eigene Themen, liest die Zufallsaktion auf dem TV vor und übersetzt deine Spiele für Handys in anderen Sprachen.',
+  openaiBody:
+    'Zeichnet Avatare, Reaktionsgesichter und eigene Themen, liest die Zufallsaktion auf dem TV vor und übersetzt deine Spiele für Handys in anderen Sprachen.',
   geminiTitle: 'Gemini',
   geminiBody: 'Dreht die Super-Jubel-Videos: kurze Clips der Figuren der Gäste. Jedes Video wird über diesen Schlüssel abgerechnet.',
   getKey: 'Hol dir einen unter {link}.',
@@ -18,7 +20,8 @@ export const aiKeys: Catalog['aiKeys'] = {
   cancel: 'Abbrechen',
   saving: 'Speichert…',
   modelsTitle: 'Modelle',
-  modelsBody: 'Die Standardmodelle sind die, mit denen die App gebaut und getestet wurde. Um ein neueres Modell auszuprobieren, tippe seinen genauen Namen ein; leere das Feld, um zum Standard zurückzukehren.',
+  modelsBody:
+    'Die Standardmodelle sind die, mit denen die App gebaut und getestet wurde. Um ein neueres Modell auszuprobieren, tippe seinen genauen Namen ein; leere das Feld, um zum Standard zurückzukehren.',
   models: {
     image: 'Avatare, Gesichter und Themen (OpenAI)',
     translation: 'Übersetzung (OpenAI)',
@@ -44,6 +47,7 @@ export const aiKeys: Catalog['aiKeys'] = {
   secretFromEnv: 'SECRET_KEY aus der .env-Datei',
   secretFromFile: 'secret.key im Datenordner: Sichere sie zusammen mit den Daten',
   noKeysTitle: 'KI-Funktionen sind aus',
-  noKeysBody: 'Füge einen OpenAI-Schlüssel, einen Gemini-Schlüssel oder beide hinzu, um KI-Avatare, Übersetzungen, Stimmen und Videos in deinen Räumen einzuschalten.',
+  noKeysBody:
+    'Füge einen OpenAI-Schlüssel, einen Gemini-Schlüssel oder beide hinzu, um KI-Avatare, Übersetzungen, Stimmen und Videos in deinen Räumen einzuschalten.',
   addKeys: 'KI-Schlüssel hinzufügen',
 };

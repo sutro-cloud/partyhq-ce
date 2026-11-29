@@ -33,9 +33,12 @@ describe('parseInstagramId', () => {
     expect(parseInstagramId(input)).toBe(id);
   });
 
-  it.each(['https://www.instagram.com/somebody/', 'https://www.instagram.com/explore/tags/turkey/', 'https://example.com/reel/DCgGzKqyB4j/', 'not a url'])('rejects %s', (input) => {
-    expect(parseInstagramId(input)).toBeNull();
-  });
+  it.each(['https://www.instagram.com/somebody/', 'https://www.instagram.com/explore/tags/turkey/', 'https://example.com/reel/DCgGzKqyB4j/', 'not a url'])(
+    'rejects %s',
+    (input) => {
+      expect(parseInstagramId(input)).toBeNull();
+    },
+  );
 
   it('tells YouTube and Instagram links apart, and writes each back as a link', () => {
     expect(parseVideoLink('https://youtu.be/dQw4w9WgXcQ')).toEqual({ kind: 'youtube', youtubeId: 'dQw4w9WgXcQ' });

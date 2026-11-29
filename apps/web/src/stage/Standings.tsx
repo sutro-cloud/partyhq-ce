@@ -29,13 +29,18 @@ export function StandingsList({ standings, tv = false, highlightTeamId }: { stan
           transition={{ type: 'spring', stiffness: 260, damping: 28 }}
           className={cn(
             'flex items-center rounded-full border-ink bg-paper font-display leading-none',
-            tv ? 'gap-[1.4vmin] border-[0.4vmin] py-[0.9vmin] pe-[2.4vmin] ps-[1.2vmin] text-[3.3vmin] shadow-[0_0.6vmin_0_0_var(--color-ink)]' : 'gap-2.5 border-[2.5px] py-1.5 pe-4 ps-2 text-xl shadow-hard-sm',
+            tv
+              ? 'gap-[1.4vmin] border-[0.4vmin] py-[0.9vmin] pe-[2.4vmin] ps-[1.2vmin] text-[3.3vmin] shadow-[0_0.6vmin_0_0_var(--color-ink)]'
+              : 'gap-2.5 border-[2.5px] py-1.5 pe-4 ps-2 text-xl shadow-hard-sm',
             highlightTeamId === row.team.id && 'bg-gold',
           )}
         >
           <PlaceMark place={row.place} />
           <span
-            className={cn('flex shrink-0 items-center justify-center rounded-full border-ink', tv ? 'size-[5vmin] border-[0.35vmin] text-[2.8vmin]' : 'size-9 border-2 text-lg')}
+            className={cn(
+              'flex shrink-0 items-center justify-center rounded-full border-ink',
+              tv ? 'size-[5vmin] border-[0.35vmin] text-[2.8vmin]' : 'size-9 border-2 text-lg',
+            )}
             style={{ background: row.team.color, color: textOn(row.team.color) }}
             aria-hidden
           >
@@ -44,13 +49,15 @@ export function StandingsList({ standings, tv = false, highlightTeamId }: { stan
           <span className="min-w-0 flex-1 truncate">{row.team.name}</span>
           {/* A phone row has no room for words beside the name; the leaderboard spells it out. */}
           {row.decidedBy && (
-            <span className={cn('shrink-0 font-sans font-semibold text-ink-soft', tv ? 'text-[2vmin]' : 'text-sm')} title={tieSplitText(t, row.decidedBy).long} aria-label={tieSplitText(t, row.decidedBy).long}>
+            <span
+              className={cn('shrink-0 font-sans font-semibold text-ink-soft', tv ? 'text-[2vmin]' : 'text-sm')}
+              title={tieSplitText(t, row.decidedBy).long}
+              aria-label={tieSplitText(t, row.decidedBy).long}
+            >
               ⚖️{tv && ` ${tieSplitText(t, row.decidedBy).short}`}
             </span>
           )}
-          <span className="tabular-nums">
-            {t.common.points(row.points)}
-          </span>
+          <span className="tabular-nums">{t.common.points(row.points)}</span>
         </motion.li>
       ))}
     </ol>

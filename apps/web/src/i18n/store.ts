@@ -22,7 +22,14 @@ export type I18n = {
 function build(language: Language, catalogs: Catalogs): I18n {
   const { locale, dir } = LANGUAGE_INFO[language];
   const message = (m: Msg) => renderMessage(catalogs.shared, m);
-  return { language, t: catalogs.app, locale, dir, message, stored: (text) => (isMessageKey(text) && typeof englishMessages[text] === 'string' ? message({ key: text } as Msg) : text) };
+  return {
+    language,
+    t: catalogs.app,
+    locale,
+    dir,
+    message,
+    stored: (text) => (isMessageKey(text) && typeof englishMessages[text] === 'string' ? message({ key: text } as Msg) : text),
+  };
 }
 
 let current: I18n = build(DEFAULT_LANGUAGE, ENGLISH);

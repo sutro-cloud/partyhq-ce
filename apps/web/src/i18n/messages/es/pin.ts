@@ -9,5 +9,6 @@ export const pin: Catalog['pin'] = {
   newHint: 'De 4 a 6 dígitos.',
   newAgain: 'Repite el PIN nuevo',
   mismatch: 'Los dos PIN nuevos no coinciden.',
-  aftermath: 'Este teléfono sigue con la sesión iniciada; cualquier otro teléfono con tu sesión se cierra. ¿Lo olvidaste? El anfitrión puede ponerte uno nuevo.',
+  aftermath:
+    'Este teléfono sigue con la sesión iniciada; cualquier otro teléfono con tu sesión se cierra. ¿Lo olvidaste? El anfitrión puede ponerte uno nuevo.',
 };

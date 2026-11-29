@@ -20,7 +20,10 @@ function Choice({ on, onClick, disabled, lead, children }: { on: boolean; onClic
       aria-checked={on}
       disabled={disabled}
       onClick={onClick}
-      className={cn('flex min-h-12 w-full items-center gap-3 rounded-2xl border-[2.5px] px-3 text-start font-display text-lg', on ? 'border-ink bg-gold shadow-hard-sm' : 'border-ink/20 bg-paper')}
+      className={cn(
+        'flex min-h-12 w-full items-center gap-3 rounded-2xl border-[2.5px] px-3 text-start font-display text-lg',
+        on ? 'border-ink bg-gold shadow-hard-sm' : 'border-ink/20 bg-paper',
+      )}
     >
       <span className="flex w-8 shrink-0 justify-center text-xl" aria-hidden>
         {lead}
@@ -38,7 +41,8 @@ function LanguageChoices() {
   const room = useSettings().data?.language ?? DEFAULT_LANGUAGE;
   const queryClient = useQueryClient();
   const set = useApi('setMyLanguage');
-  const pick = (language: Language | null) => set.mutate({ body: { language } }, { onSuccess: ({ player }) => queryClient.setQueryData(meQuery.queryKey, player) });
+  const pick = (language: Language | null) =>
+    set.mutate({ body: { language } }, { onSuccess: ({ player }) => queryClient.setQueryData(meQuery.queryKey, player) });
   // While it saves, the list shows the new pick already.
   const current = set.isPending ? set.variables.body.language : (me?.language ?? null);
   return (
@@ -72,14 +76,21 @@ export function MySettingsButton({ className }: { className?: string }) {
         type="button"
         aria-label={t.home.mySettings}
         onClick={show}
-        className={cn('flex size-10 shrink-0 items-center justify-center rounded-full border-[2.5px] border-ink bg-cream shadow-hard-sm active:translate-y-[2px] active:shadow-none', className)}
+        className={cn(
+          'flex size-10 shrink-0 items-center justify-center rounded-full border-[2.5px] border-ink bg-cream shadow-hard-sm active:translate-y-[2px] active:shadow-none',
+          className,
+        )}
       >
         <Settings className="size-5" strokeWidth={2.75} />
       </button>
       <Sheet open={open} onClose={() => setOpen(false)} title={view === 'pin' ? t.pin.change : t.home.mySettings}>
         {view === 'pin' ? (
           <div className="flex flex-col gap-3">
-            <button type="button" onClick={() => setView('menu')} className="inline-flex min-h-11 items-center gap-1 self-start font-display text-lg text-ink-soft">
+            <button
+              type="button"
+              onClick={() => setView('menu')}
+              className="inline-flex min-h-11 items-center gap-1 self-start font-display text-lg text-ink-soft"
+            >
               <ChevronLeft className="size-5 rtl:-scale-x-100" strokeWidth={3} />
               {t.common.back}
             </button>

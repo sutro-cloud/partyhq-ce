@@ -16,7 +16,9 @@ export default function EmojiPickerPanel({ value, onPick }: { value: string; onP
         className="min-h-12 w-full rounded-2xl border-[3px] border-ink bg-paper px-4 text-lg font-semibold placeholder:text-ink-soft/60 focus:outline-none focus-visible:ring-4 focus-visible:ring-gold"
       />
       <EmojiPicker.Viewport className="relative h-[min(22rem,50dvh)] overflow-y-auto rounded-2xl border-[3px] border-ink bg-paper">
-        <EmojiPicker.Loading className="absolute inset-0 flex items-center justify-center font-display text-lg text-ink-soft">{t.ui.emoji.loading}</EmojiPicker.Loading>
+        <EmojiPicker.Loading className="absolute inset-0 flex items-center justify-center font-display text-lg text-ink-soft">
+          {t.ui.emoji.loading}
+        </EmojiPicker.Loading>
         <EmojiPicker.Empty className="absolute inset-0 flex items-center justify-center px-4 text-center font-display text-lg text-ink-soft">
           {({ search }) => <>{t.ui.emoji.noMatch(search)}</>}
         </EmojiPicker.Empty>
@@ -48,7 +50,9 @@ export default function EmojiPickerPanel({ value, onPick }: { value: string; onP
         />
       </EmojiPicker.Viewport>
       <EmojiPicker.ActiveEmoji>
-        {({ emoji }) => <p className="h-6 truncate ps-1 text-sm font-semibold text-ink-soft">{emoji ? `${emoji.emoji} ${emoji.label}` : t.ui.emoji.tapToPick}</p>}
+        {({ emoji }) => (
+          <p className="h-6 truncate ps-1 text-sm font-semibold text-ink-soft">{emoji ? `${emoji.emoji} ${emoji.label}` : t.ui.emoji.tapToPick}</p>
+        )}
       </EmojiPicker.ActiveEmoji>
     </EmojiPicker.Root>
   );

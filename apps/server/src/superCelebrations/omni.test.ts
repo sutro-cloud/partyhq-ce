@@ -70,7 +70,9 @@ describe('the Gemini Omni Flash video maker', () => {
       json({
         id: 'v1_job',
         status: 'failed',
-        errors: [{ message: 'There was a problem processing your request. You will only be charged for tokens successfully generated.', code: 'INVALID_ARGUMENT' }],
+        errors: [
+          { message: 'There was a problem processing your request. You will only be charged for tokens successfully generated.', code: 'INVALID_ARGUMENT' },
+        ],
       }),
     );
     expect(await maker.collect('v1_job').catch((error: VideoFailure) => error)).toMatchObject({
@@ -83,11 +85,17 @@ describe('the Gemini Omni Flash video maker', () => {
     const maker = omniMaker({ apiKey: 'key', model: 'gemini-omni-1.2-flash', pollEveryMs: 1 });
     const blocked = { message: BLOCKED_MESSAGE, blocked: true };
     // Refused up front.
-    vi.stubGlobal('fetch', async () => json({ error: { code: 'content_blocked', message: "Input blocked: This request was blocked by Gemini's filters." } }, 400));
+    vi.stubGlobal('fetch', async () =>
+      json({ error: { code: 'content_blocked', message: "Input blocked: This request was blocked by Gemini's filters." } }, 400),
+    );
     expect(await maker.submit({ prompt: 'x', references: [] }).catch((error: VideoFailure) => error)).toMatchObject(blocked);
     // Failed while being made.
     vi.stubGlobal('fetch', async () =>
-      json({ id: 'v1_job', status: 'failed', error: { message: "The video was filtered out because it violated Google's Generative AI Prohibited Use policy." } }),
+      json({
+        id: 'v1_job',
+        status: 'failed',
+        error: { message: "The video was filtered out because it violated Google's Generative AI Prohibited Use policy." },
+      }),
     );
     expect(await maker.collect('v1_job').catch((error: VideoFailure) => error)).toMatchObject(blocked);
     // Finished with no video in it.

@@ -8,7 +8,21 @@ import { ErrorNote } from './fields.tsx';
  * The save button for a long form, floating above the bottom bar while there are unsaved changes, so the host sees
  * them pending wherever they have scrolled to. It submits the form named by `form`.
  */
-export function FloatingSave({ dirty, form, label, pending, disabled, error }: { dirty: boolean; form: string; label: string; pending: boolean; disabled: boolean; error?: unknown }) {
+export function FloatingSave({
+  dirty,
+  form,
+  label,
+  pending,
+  disabled,
+  error,
+}: {
+  dirty: boolean;
+  form: string;
+  label: string;
+  pending: boolean;
+  disabled: boolean;
+  error?: unknown;
+}) {
   const t = useT();
   return (
     <AnimatePresence>

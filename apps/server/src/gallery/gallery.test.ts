@@ -75,7 +75,11 @@ describe('party photos', () => {
       .png()
       .toBuffer();
     // All but the last photo go straight into the table: uploading hundreds would only test the upload rate limit.
-    for (let i = 0; i < GALLERY_MAX_PHOTOS - 1; i++) t.db.insert(galleryPhotos).values({ id: randomUUID(), roomId: t.roomId, path: `gallery/filler-${i}.webp`, width: 4, height: 4 }).run();
+    for (let i = 0; i < GALLERY_MAX_PHOTOS - 1; i++)
+      t.db
+        .insert(galleryPhotos)
+        .values({ id: randomUUID(), roomId: t.roomId, path: `gallery/filler-${i}.webp`, width: 4, height: 4 })
+        .run();
     expect((await t.call(routes.uploadGalleryPhoto, { cookie, body: file('a.png', 'image/png', tiny) })).status).toBe(200);
     const over = await t.call(routes.uploadGalleryPhoto, { cookie, body: file('a.png', 'image/png', tiny) });
     expect(over.status).toBe(409);

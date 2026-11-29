@@ -15,7 +15,9 @@ export const celebrate: Catalog['celebrate'] = {
   whoIsInIt: '出演するのはだれ？',
   whoIsInItHint: '1人か2人のキャラクターを選んでください。自分でなくてもOKです。',
   missingFromCast: (names, count) =>
-    count === 1 ? `${names}さんは説明に登場しますが選ばれていないため、動画では見た目が想像で作られます。` : `${names}は説明に登場しますが選ばれていないため、動画では見た目が想像で作られます。`,
+    count === 1
+      ? `${names}さんは説明に登場しますが選ばれていないため、動画では見た目が想像で作られます。`
+      : `${names}は説明に登場しますが選ばれていないため、動画では見た目が想像で作られます。`,
   pickThemBelow: '下で選ぶと、そのキャラクターが使われます。',
   onlyTwoStar: '1本の動画に出演できるのは2人までです。',
   noCharacterYet: 'まだキャラクターがありません。',

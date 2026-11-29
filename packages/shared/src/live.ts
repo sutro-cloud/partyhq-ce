@@ -46,7 +46,13 @@ const ScreenLanguage = Language.nullable().optional();
 
 export const LiveState = z.discriminatedUnion('phase', [
   z.object({ phase: z.literal('lobby'), language: ScreenLanguage }),
-  z.object({ phase: z.literal('overview'), gameId: GameId, tiebreak: OnTiebreak, video: VideoControl.default(INITIAL_VIDEO_CONTROL), language: ScreenLanguage }),
+  z.object({
+    phase: z.literal('overview'),
+    gameId: GameId,
+    tiebreak: OnTiebreak,
+    video: VideoControl.default(INITIAL_VIDEO_CONTROL),
+    language: ScreenLanguage,
+  }),
   z.object({
     phase: z.literal('playing'),
     gameId: GameId,
@@ -330,7 +336,17 @@ const handlers: Handlers = {
       if (!game.hasMusic) return fail(msg('potatoNeedsSong'));
       if (!enoughTeams(game)) return fail(msg('potatoNeedsTeams'));
       const maxStretchMs = game.durationMs;
-      return ok({ phase: 'potato', ...onGame(state), round: 0, playedMs: 0, resumedAt: env.now, stopsAt: env.now + stretchMs(maxStretchMs, env), maxStretchMs, outs: [], checkpoints: [] });
+      return ok({
+        phase: 'potato',
+        ...onGame(state),
+        round: 0,
+        playedMs: 0,
+        resumedAt: env.now,
+        stopsAt: env.now + stretchMs(maxStretchMs, env),
+        maxStretchMs,
+        outs: [],
+        checkpoints: [],
+      });
     }
     if (game.type === 'randomaction') {
       if (game.words.length === 0) return fail(msg('addActionsFirst'));
@@ -349,7 +365,17 @@ const handlers: Handlers = {
       const word = game.type === 'guess' ? drawWord({ ...onGame(state), word: null, used: [] }, env) : null;
       return ok(startPlaying(state, game.durationMs, game.durationMs, env.now, { checkpoints: [], word, used: word ? [word] : [] }));
     }
-    return ok({ phase: 'turn', ...onGame(state), rounds, index: 0, word: null, used: [], timer: { state: 'idle' }, durationMs: game.durationMs, checkpoints: [] });
+    return ok({
+      phase: 'turn',
+      ...onGame(state),
+      rounds,
+      index: 0,
+      word: null,
+      used: [],
+      timer: { state: 'idle' },
+      durationMs: game.durationMs,
+      checkpoints: [],
+    });
   },
   pause: (state, _command, env) => {
     // Hot potato: the host stops the music now, rather than waiting for the random moment.
@@ -363,7 +389,15 @@ const handlers: Handlers = {
     if (state.phase !== 'playing') return fail(msg('nothingRunning'));
     const remainingMs = state.endsAt - Math.max(env.now, state.goAt);
     if (remainingMs <= 0) return fail(msg('timeAlreadyUp'));
-    return ok({ phase: 'paused', ...onGame(state), remainingMs, durationMs: state.durationMs, checkpoints: state.checkpoints, word: state.word, used: state.used });
+    return ok({
+      phase: 'paused',
+      ...onGame(state),
+      remainingMs,
+      durationMs: state.durationMs,
+      checkpoints: state.checkpoints,
+      word: state.word,
+      used: state.used,
+    });
   },
   resume: (state, _command, env) => {
     if (state.phase === 'potato') {
@@ -372,7 +406,8 @@ const handlers: Handlers = {
       const playedMs = state.playedMs + (state.stopsAt - state.resumedAt);
       return ok({ ...state, round: state.round + 1, playedMs, resumedAt: env.now, stopsAt: env.now + stretchMs(state.maxStretchMs, env) });
     }
-    if (state.phase === 'turn' && state.timer.state === 'paused') return ok({ ...state, timer: { state: 'running', endsAt: env.now + state.timer.remainingMs } });
+    if (state.phase === 'turn' && state.timer.state === 'paused')
+      return ok({ ...state, timer: { state: 'running', endsAt: env.now + state.timer.remainingMs } });
     if (state.phase !== 'paused') return fail(msg('nothingPaused'));
     return ok(startPlaying(state, state.durationMs, state.remainingMs, env.now, { checkpoints: state.checkpoints, word: state.word, used: state.used }));
   },
@@ -461,7 +496,14 @@ const handlers: Handlers = {
     const out = state.outs.find((o) => o.playerId === playerId);
     if (!out) return fail(msg('playerNotOut'));
     if (out.round !== state.round) return fail(msg('wentOutEarlier'));
-    return ok(withOuts(state, state.outs.filter((o) => o !== out), rosters, env));
+    return ok(
+      withOuts(
+        state,
+        state.outs.filter((o) => o !== out),
+        rosters,
+        env,
+      ),
+    );
   },
   uncheckpoint: (state, { teamId }) => {
     if (!isRunning(state)) return fail(msg('nothingRunning'));
@@ -481,10 +523,7 @@ export type LiveClock =
   | { stage: 'timeup'; durationMs: number };
 
 /** Derives what the countdown/timer shows at `serverNow`. Pure, so every screen agrees. */
-export function liveClock(
-  state: Extract<LiveState, { phase: 'playing' | 'paused' }>,
-  serverNow: number,
-): LiveClock {
+export function liveClock(state: Extract<LiveState, { phase: 'playing' | 'paused' }>, serverNow: number): LiveClock {
   const { durationMs } = state;
   if (state.phase === 'paused') {
     const elapsedMs = durationMs - state.remainingMs;

@@ -49,7 +49,13 @@ function HostPinForm({ id }: { id: string }) {
     <form onSubmit={submit} className="flex flex-col gap-3">
       <Field label={t.portal.room.newPin} hint={t.portal.room.newPinHint}>
         <div className="flex gap-2">
-          <TextInput value={pin} onChange={(e) => setPin(e.target.value.replace(/\D/g, '').slice(0, 6))} inputMode="numeric" autoComplete="off" placeholder={t.portal.room.pinPlaceholder} />
+          <TextInput
+            value={pin}
+            onChange={(e) => setPin(e.target.value.replace(/\D/g, '').slice(0, 6))}
+            inputMode="numeric"
+            autoComplete="off"
+            placeholder={t.portal.room.pinPlaceholder}
+          />
           <Button type="submit" variant="go" disabled={!Pin.safeParse(pin).success || save.isPending}>
             {t.portal.common.save}
           </Button>

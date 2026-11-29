@@ -55,7 +55,10 @@ export const race: SceneFactory = ({ stage, teams, getClock }) => {
 
     ground.clear();
     for (let i = 0; i < 5; i++) {
-      ground.ellipse((w / 4) * i, top + h * 0.02, w * 0.19, h * (i % 2 === 0 ? 0.085 : 0.06)).fill(GRASS).stroke({ color: INK, width: 4 });
+      ground
+        .ellipse((w / 4) * i, top + h * 0.02, w * 0.19, h * (i % 2 === 0 ? 0.085 : 0.06))
+        .fill(GRASS)
+        .stroke({ color: INK, width: 4 });
     }
     lanes.forEach((lane, i) => {
       ground.rect(0, top + i * laneH, w, laneH).fill(i % 2 === 0 ? TRACK : TRACK_ALT);

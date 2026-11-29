@@ -13,7 +13,10 @@ afterAll(() => t.stop());
 const team = async (name: string, size: number) => {
   const { id } = (await t.call(routes.createTeam, { cookie, body: { name, color: '#ff4d4d' } })).body;
   const players: string[] = [];
-  for (let i = 1; i <= size; i++) players.push((await t.call(routes.createPlayer, { cookie, body: { name: `${name} ${i}`, username: `${name.toLowerCase()}.${i}`, pin: '1234', teamId: id } })).body.id);
+  for (let i = 1; i <= size; i++)
+    players.push(
+      (await t.call(routes.createPlayer, { cookie, body: { name: `${name} ${i}`, username: `${name.toLowerCase()}.${i}`, pin: '1234', teamId: id } })).body.id,
+    );
   return players;
 };
 const game = async (name: string, body: Record<string, unknown> = {}) => (await t.call(routes.createGame, { cookie, body: { name, ...body } })).body;

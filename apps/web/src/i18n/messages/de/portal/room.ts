@@ -2,8 +2,10 @@ import type { PortalCatalog as Catalog } from '../../en/portal/index.ts';
 
 export const room: Catalog['room'] = {
   startParty: 'Party starten',
-  openWithHost: 'Jeder Button öffnet einen neuen Tab, in dem du als {host} angemeldet bist. Auf einem anderen Gerät öffnest du {url} und meldest dich mit dem Raum {room}, dem Benutzernamen {username} und deiner PIN an.',
-  openWithoutHost: 'Jeder Button öffnet einen neuen Tab, in dem du als Host angemeldet bist. Auf einem anderen Gerät öffnest du {url} und meldest dich mit dem Raum {room} und deiner PIN an.',
+  openWithHost:
+    'Jeder Button öffnet einen neuen Tab, in dem du als {host} angemeldet bist. Auf einem anderen Gerät öffnest du {url} und meldest dich mit dem Raum {room}, dem Benutzernamen {username} und deiner PIN an.',
+  openWithoutHost:
+    'Jeder Button öffnet einen neuen Tab, in dem du als Host angemeldet bist. Auf einem anderen Gerät öffnest du {url} und meldest dich mit dem Raum {room} und deiner PIN an.',
   guestsOpen: 'Gäste öffnen {url} und geben den Raum {room} ein.',
   copyInvite: 'Einladung kopieren',
   copied: 'Kopiert!',

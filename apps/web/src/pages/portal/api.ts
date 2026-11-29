@@ -35,7 +35,8 @@ export function storeRoom(room: RoomSummary): void {
   void queryClient.invalidateQueries({ queryKey: roomsQuery.queryKey, exact: true });
 }
 
-const signedIn = ({ account }: { account: AdminMe['account'] }) => queryClient.setQueryData<AdminMe>(ME_KEY, (me) => me && { ...me, account, needsSetup: false });
+const signedIn = ({ account }: { account: AdminMe['account'] }) =>
+  queryClient.setQueryData<AdminMe>(ME_KEY, (me) => me && { ...me, account, needsSetup: false });
 
 export async function signIn(body: { username: string; password: string }): Promise<void> {
   signedIn(await call(adminRoutes.signIn, { body }));

@@ -13,7 +13,10 @@ export const adminGames: Catalog['adminGames'] = {
   gamesFull: (max: number) => `Une salle accueille jusqu’à ${max} jeux. Supprimez-en un pour en ajouter un autre.`,
   materialsReady: 'Matériel prêt',
   materialsWarning: (count: number) =>
-    plural(count, { one: '# jeu attend encore du matériel. Cochez-le quand il est prêt.', other: '# jeux attendent encore du matériel. Cochez-le quand il est prêt.' }),
+    plural(count, {
+      one: '# jeu attend encore du matériel. Cochez-le quand il est prêt.',
+      other: '# jeux attendent encore du matériel. Cochez-le quand il est prêt.',
+    }),
   materialsCount: (ready: number, total: number) => `Matériel ${ready}/${total}`,
   whatYouNeed: 'Ce qu’il faut',
   perTeam: (count: number) => `${count} par équipe`,
@@ -48,7 +51,10 @@ export const adminGames: Catalog['adminGames'] = {
     default: { label: 'Chanson par défaut', hint: 'Joue la chanson par défaut des réglages.' },
     off: { label: 'Sans musique', hint: 'Réglé pour ne jouer aucune musique.' },
     missing: { label: 'Pas de chanson par défaut', hint: 'Jouerait la chanson par défaut, mais les réglages n’en ont pas : il reste silencieux.' },
-    needed: { label: 'Il faut une chanson', hint: 'La patate chaude ne peut pas démarrer sans chanson : donnez-lui-en une, ou choisissez une chanson par défaut dans les réglages.' },
+    needed: {
+      label: 'Il faut une chanson',
+      hint: 'La patate chaude ne peut pas démarrer sans chanson : donnez-lui-en une, ou choisissez une chanson par défaut dans les réglages.',
+    },
   },
   played: 'Joué',
 

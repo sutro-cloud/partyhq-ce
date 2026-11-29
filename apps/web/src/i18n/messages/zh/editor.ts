@@ -10,7 +10,8 @@ export const editor: Catalog['editor'] = {
     libraryNote: '来自游戏库的物品会以你的语言显示，无法修改。自定义列表后即可删除物品或添加自己的物品。',
     customize: '自定义',
     customizeTitle: '要自定义所需物品吗？',
-    customizeBody: (language: string) => `游戏库的物品会变成你自己的，用${language}写成。之后你可以删除或添加，但它们不再随每位主持人的语言变化。已勾选的保持不变。`,
+    customizeBody: (language: string) =>
+      `游戏库的物品会变成你自己的，用${language}写成。之后你可以删除或添加，但它们不再随每位主持人的语言变化。已勾选的保持不变。`,
     title: '所需物品',
     hint: '列出这个游戏需要的东西，准备好一样就勾一样。不需要任何东西的游戏可以留空。',
     count: (ready: number, total: number) => `已准备 ${ready}/${total}`,
@@ -64,10 +65,8 @@ export const editor: Catalog['editor'] = {
   throwOffOptional: '干扰词（可选）',
   listTooLong: (maxLength: number, maxLines: number) => `每行不要超过 ${maxLength} 个字符，整个清单不要超过 ${maxLines} 行。`,
   wordsHint: (count: number) => `词库里有 ${count} 个。每行一个；每局每个词只抽一次，一轮中途也可以重抽。`,
-  actionsHint: (count: number) =>
-    `${plural(count, { other: '#个动作' })}。每行一个；每次“显示动作”都会随机抽一个，同一个动作可能再次出现。`,
-  throwOffHint: (count: number) =>
-    `${plural(count, { other: '#个干扰词' })}。“显示动作”不会抽到它们：在遥控器上点“干扰词”叫出一个，抓住忍不住动的人。`,
+  actionsHint: (count: number) => `${plural(count, { other: '#个动作' })}。每行一个；每次“显示动作”都会随机抽一个，同一个动作可能再次出现。`,
+  throwOffHint: (count: number) => `${plural(count, { other: '#个干扰词' })}。“显示动作”不会抽到它们：在遥控器上点“干扰词”叫出一个，抓住忍不住动的人。`,
   wordsPlaceholder: '火鸡快跑\n南瓜派\n尴尬的全家福',
   actionsPlaceholder: '火鸡\n肉汁\n南瓜派',
   throwOffPlaceholder: '猴子\n海军\n萝卜',

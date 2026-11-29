@@ -15,17 +15,20 @@ export const gameTypes: Record<GameType, { label: string; timeLabel: string; sum
   guess: {
     label: 'Adivina la palabra',
     timeLabel: 'Tiempo por equipo',
-    summary: 'Los equipos juegan por turnos. Saca una palabra para cada equipo; aparece en la TV y su cronómetro corre hasta que la adivinan o se acaba el tiempo. Gana la adivinanza más rápida.',
+    summary:
+      'Los equipos juegan por turnos. Saca una palabra para cada equipo; aparece en la TV y su cronómetro corre hasta que la adivinan o se acaba el tiempo. Gana la adivinanza más rápida.',
   },
   roundrobin: {
     label: 'Todos contra todos',
     timeLabel: 'Tiempo por partida',
-    summary: 'Cada equipo juega contra todos los demás, de dos en dos. Toca al ganador de cada partida; quien tenga más victorias se lleva el 1.º y las victorias más rápidas desempatan.',
+    summary:
+      'Cada equipo juega contra todos los demás, de dos en dos. Toca al ganador de cada partida; quien tenga más victorias se lleva el 1.º y las victorias más rápidas desempatan.',
   },
   hotpotato: {
     label: 'Papa caliente',
     timeLabel: 'La música suena hasta',
-    summary: 'Juegan todos. La canción se detiene en un momento al azar, como máximo en este tiempo; toca a quien quede fuera y reanuda. Un equipo queda fuera cuando todos sus jugadores lo están, y el último equipo en pie se lleva el 1.º.',
+    summary:
+      'Juegan todos. La canción se detiene en un momento al azar, como máximo en este tiempo; toca a quien quede fuera y reanuda. Un equipo queda fuera cuando todos sus jugadores lo están, y el último equipo en pie se lleva el 1.º.',
   },
   randomaction: {
     label: 'Acción al azar',
@@ -42,5 +45,8 @@ export const playModes: Record<PlayMode, { label: string; summary: string }> = {
 
 export const rankings: Record<CheckpointRanking, { label: string; summary: string }> = {
   'first-wins': { label: 'Gana quien termine primero', summary: 'El primer equipo en terminar queda 1.º, el siguiente 2.º, y así sucesivamente.' },
-  'first-loses': { label: 'Pierde quien termine primero', summary: 'El primer equipo en terminar (o en salir) queda último; los equipos que siguen en juego al final comparten el 1.º.' },
+  'first-loses': {
+    label: 'Pierde quien termine primero',
+    summary: 'El primer equipo en terminar (o en salir) queda último; los equipos que siguen en juego al final comparten el 1.º.',
+  },
 };

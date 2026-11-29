@@ -144,7 +144,13 @@ class PhoneDriver {
     );
     const start = Math.max(0, Math.min(at - 2, options.length - PICKER.rows));
     const box = select.getBoundingClientRect();
-    const picker: Picker = { top: box.bottom + 6, left: box.left, width: box.width, names: options.slice(start, start + PICKER.rows).map((o) => o.text), lit: -1 };
+    const picker: Picker = {
+      top: box.bottom + 6,
+      left: box.left,
+      width: box.width,
+      names: options.slice(start, start + PICKER.rows).map((o) => o.text),
+      lit: -1,
+    };
     this.draw.setPicker(picker);
     await this.wait(1000);
     const row = at - start;

@@ -79,7 +79,13 @@ export function checkpointNotes(game: Game, checkpoints: readonly Checkpoint[], 
     const checkpoint = checkpoints.find((c) => c.teamId === team.id);
     if (!checkpoint) notes.set(team.id, isElimination(game.type) ? t.stage.checkpointNotes.stillIn : t.stage.checkpointNotes.noTime);
     else if (game.type === 'hotpotato') notes.set(team.id, t.stage.checkpointNotes.outAtMusic(formatSplit(checkpoint.atMs)));
-    else notes.set(team.id, (out ? t.stage.checkpointNotes.outAt : game.type === 'guess' ? t.stage.checkpointNotes.guessedIn : t.stage.checkpointNotes.doneIn)(formatSplit(checkpoint.atMs)));
+    else
+      notes.set(
+        team.id,
+        (out ? t.stage.checkpointNotes.outAt : game.type === 'guess' ? t.stage.checkpointNotes.guessedIn : t.stage.checkpointNotes.doneIn)(
+          formatSplit(checkpoint.atMs),
+        ),
+      );
   }
   return notes;
 }

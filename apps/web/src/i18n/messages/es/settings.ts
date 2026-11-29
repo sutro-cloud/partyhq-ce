@@ -8,7 +8,8 @@ export const settings: Catalog['settings'] = {
   themeClear: 'Borrar tema personalizado',
   themeClearTitle: '¿Borrar el tema personalizado?',
   themeClearBody: 'Se borran su imagen, sus colores y su descripción. Puedes describir uno nuevo cuando quieras.',
-  themeClearBodyActive: 'Se borran su imagen, sus colores y su descripción, y todas las pantallas vuelven a Acción de Gracias. Puedes describir uno nuevo cuando quieras.',
+  themeClearBodyActive:
+    'Se borran su imagen, sus colores y su descripción, y todas las pantallas vuelven a Acción de Gracias. Puedes describir uno nuevo cuando quieras.',
   partyTitle: 'La fiesta',
   songsTitle: 'Canciones',
   title: 'Ajustes',
@@ -22,7 +23,8 @@ export const settings: Catalog['settings'] = {
     voices: 'Lectura en voz alta de las acciones de Acción al azar (clave de OpenAI; mientras tanto la TV usa su propia voz)',
     videos: 'Videos de súper celebración (clave de Gemini)',
   },
-  aiOffHowTo: 'Para activarlas, abre el portal de administración, inicia sesión como el administrador que creó esta sala y agrega las claves en Claves de IA. Funcionan de inmediato.',
+  aiOffHowTo:
+    'Para activarlas, abre el portal de administración, inicia sesión como el administrador que creó esta sala y agrega las claves en Claves de IA. Funcionan de inmediato.',
   openAdminPortal: 'Abrir el portal de administración',
   languageTitle: 'Idioma',
   roomLanguage: 'Idioma de la sala',
@@ -32,7 +34,8 @@ export const settings: Catalog['settings'] = {
   translating: (left: number) => plural(left, { one: 'Traduciendo… falta # parte.', other: 'Traduciendo… faltan # partes.' }),
   translationsWaiting: (left: number) => plural(left, { one: '# parte está esperando traducción.', other: '# partes están esperando traducción.' }),
   translationFailed: (reason: string) => `La traducción se detuvo: ${reason}`,
-  translationUnavailable: 'La traducción necesita una clave de OpenAI en el portal de administración. Mientras tanto, los teléfonos en otros idiomas muestran tus propias palabras.',
+  translationUnavailable:
+    'La traducción necesita una clave de OpenAI en el portal de administración. Mientras tanto, los teléfonos en otros idiomas muestran tus propias palabras.',
   translateNow: 'Traducir ahora',
   translateIntoHint:
     'Los nombres e instrucciones de los juegos, y el título, el premio y el mensaje de bienvenida de la fiesta, se traducen con IA a estos idiomas para los teléfonos que los usen. Las palabras y acciones de los juegos nunca se traducen.',
@@ -59,7 +62,8 @@ export const settings: Catalog['settings'] = {
   /** {first} is a place such as "1.º", {firstPoints} the points it earns. */
   exampleOnePlace: 'En cada juego, el equipo que llega en {first} recibe {firstPoints}.',
   exampleTwoPlaces: 'En cada juego, el equipo que llega en {first} recibe {firstPoints} y el que llega en {second} recibe {secondPoints}.',
-  exampleTies: 'Los equipos empatados comparten el puesto y ambos reciben sus puntos. El siguiente equipo se salta un puesto (dos equipos empatados en 1.º, luego 3.º).',
+  exampleTies:
+    'Los equipos empatados comparten el puesto y ambos reciben sus puntos. El siguiente equipo se salta un puesto (dos equipos empatados en 1.º, luego 3.º).',
   exampleBelow: 'Los puestos por debajo del último de la lista reciben 0 puntos.',
   exampleRecalculates: 'Cambiar esto actualiza los puntajes de los juegos ya jugados.',
   /** Screen readers: the points field of one place, such as "1.º". */
@@ -97,7 +101,8 @@ export const settings: Catalog['settings'] = {
     },
     lobbyMusic: {
       title: 'Canción del lobby',
-      blurb: 'Suena en la TV en el lobby y sigue en los detalles de un juego; se pausa mientras se reproduce el video del juego. Sin canción aquí, el lobby queda en silencio.',
+      blurb:
+        'Suena en la TV en el lobby y sigue en los detalles de un juego; se pausa mientras se reproduce el video del juego. Sin canción aquí, el lobby queda en silencio.',
       remove: 'Quitar la canción del lobby',
     },
     tourMusic: {
@@ -122,7 +127,8 @@ export const settings: Catalog['settings'] = {
   themeGenerate: 'Generar tema personalizado',
 
   photosTitle: 'Fotos de la fiesta',
-  photosBlurb: 'Fotos de la fiesta para la TV. El servidor guarda una copia más pequeña de cada una, del tamaño adecuado para la TV, y elimina el original en tamaño completo.',
+  photosBlurb:
+    'Fotos de la fiesta para la TV. El servidor guarda una copia más pequeña de cada una, del tamaño adecuado para la TV, y elimina el original en tamaño completo.',
   photosFloat: 'Hacerlas flotar detrás del podio',
   photosFloatHint: 'El podio de la TV desliza estas fotos por el fondo mientras muestra a los ganadores.',
   photosAddSome: 'Agrega algunas fotos para verlas allí.',
@@ -154,7 +160,8 @@ export const settings: Catalog['settings'] = {
   resetScores: 'Reiniciar puntajes',
   resetAll: 'Reiniciar todos los puntajes',
   resetAllTitle: '¿Reiniciar todos los puntajes?',
-  resetAllBody: 'Se borran los resultados y puntos de todos los juegos y todos se marcan como no completados. La tabla de posiciones vuelve a cero. No se puede deshacer.',
+  resetAllBody:
+    'Se borran los resultados y puntos de todos los juegos y todos se marcan como no completados. La tabla de posiciones vuelve a cero. No se puede deshacer.',
   /** The word to type is shown in capitals and stays the same in every language. */
   typeToConfirm: (word: string) => `Escribe ${word} para confirmar`,
   resetEverything: 'Reiniciar todo',

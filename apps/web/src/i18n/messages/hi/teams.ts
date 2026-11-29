@@ -5,7 +5,8 @@ export const teams: Catalog['teams'] = {
   searchPlaceholder: 'नाम से टीम खोजें',
   noMatch: 'इस नाम की कोई टीम नहीं है।',
   dragOff: 'खिलाड़ियों को टीमों के बीच खींचने के लिए खोज साफ़ करें।',
-  needMoreTeams: (players: number, teams: number, max: number) => `${players} खिलाड़ियों को फेंटने के लिए कम से कम ${teams} टीमें चाहिए: एक टीम में ज़्यादा से ज़्यादा ${max} खिलाड़ी होते हैं।`,
+  needMoreTeams: (players: number, teams: number, max: number) =>
+    `${players} खिलाड़ियों को फेंटने के लिए कम से कम ${teams} टीमें चाहिए: एक टीम में ज़्यादा से ज़्यादा ${max} खिलाड़ी होते हैं।`,
   shuffleConfirm: {
     title: 'टीमें फेंटें?',
     body: 'हर खिलाड़ी किसी रैंडम टीम में जाएगा, और टीमें बराबर रहेंगी। अभी की टीमें मिट जाएँगी।',

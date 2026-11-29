@@ -13,7 +13,10 @@ export const adminGames: Catalog['adminGames'] = {
   gamesFull: (max: number) => `Ein Raum fasst bis zu ${max} Spiele. Lösche eins, um ein anderes hinzuzufügen.`,
   materialsReady: 'Material bereit',
   materialsWarning: (count: number) =>
-    plural(count, { one: '# Spiel braucht noch Material. Hake es ab, sobald es bereitliegt.', other: '# Spiele brauchen noch Material. Hake es ab, sobald es bereitliegt.' }),
+    plural(count, {
+      one: '# Spiel braucht noch Material. Hake es ab, sobald es bereitliegt.',
+      other: '# Spiele brauchen noch Material. Hake es ab, sobald es bereitliegt.',
+    }),
   materialsCount: (ready: number, total: number) => `Material ${ready}/${total}`,
   whatYouNeed: 'Das brauchst du',
   perTeam: (count: number) => `${count} pro Team`,
@@ -48,7 +51,10 @@ export const adminGames: Catalog['adminGames'] = {
     default: { label: 'Standard-Song', hint: 'Spielt den Standard-Song aus den Einstellungen.' },
     off: { label: 'Keine Musik', hint: 'Spielt absichtlich keine Musik.' },
     missing: { label: 'Kein Standard-Song', hint: 'Würde den Standard-Song spielen, aber in den Einstellungen ist keiner, also bleibt es still.' },
-    needed: { label: 'Braucht einen Song', hint: 'Heiße Kartoffel startet nicht ohne Song: Gib ihm einen oder wähle in den Einstellungen einen Standard-Song.' },
+    needed: {
+      label: 'Braucht einen Song',
+      hint: 'Heiße Kartoffel startet nicht ohne Song: Gib ihm einen oder wähle in den Einstellungen einen Standard-Song.',
+    },
   },
   played: 'Gespielt',
 

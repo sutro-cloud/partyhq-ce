@@ -7,11 +7,12 @@ export const editor = {
   /** The game's checklist of what to bring. */
   materials: {
     full: (max: number) => `A game holds up to ${max} items.`,
-    fromLibrary: 'From the library: it shows in each host\'s language',
-    libraryNote: 'Items from the library show in your language and can\'t be changed. Customize the list to remove items or add your own.',
+    fromLibrary: "From the library: it shows in each host's language",
+    libraryNote: "Items from the library show in your language and can't be changed. Customize the list to remove items or add your own.",
     customize: 'Customize',
     customizeTitle: 'Customize the materials?',
-    customizeBody: (language: string) => `The library's items become your own, written in ${language}. You can then remove them and add others, but they no longer change with each host's language. Checkmarks stay.`,
+    customizeBody: (language: string) =>
+      `The library's items become your own, written in ${language}. You can then remove them and add others, but they no longer change with each host's language. Checkmarks stay.`,
     title: 'Materials',
     hint: 'List what this game needs, then check items off as you get them ready. A game that needs nothing can leave this empty.',
     count: (ready: number, total: number) => `${ready} of ${total} ready`,
@@ -93,7 +94,8 @@ export const editor = {
   videoModeFile: 'Upload a file',
   videoLink: 'Video link',
   videoLinkBad: "That doesn't look like a YouTube or Instagram video link.",
-  videoLinkInstagram: 'Save, and the server downloads the Instagram video so the remote can play, pause, and skip it. It plays as an Instagram post until then.',
+  videoLinkInstagram:
+    'Save, and the server downloads the Instagram video so the remote can play, pause, and skip it. It plays as an Instagram post until then.',
   videoLinkHint: 'Paste a YouTube link or an Instagram post or reel, then save. It replaces an uploaded file.',
   videoLinkPlaceholder: 'https://youtu.be/… or https://www.instagram.com/reel/…',
   videoUpload: 'Upload a video',

@@ -37,7 +37,8 @@ export function AccountFields({ value, onChange, usernameHint }: { value: NewAcc
   );
 }
 
-export const accountReady = ({ name, username, password }: NewAccount) => name.trim() !== '' && Username.safeParse(username).success && Password.safeParse(password).success;
+export const accountReady = ({ name, username, password }: NewAccount) =>
+  name.trim() !== '' && Username.safeParse(username).success && Password.safeParse(password).success;
 
 type Mode = 'signIn' | 'signUp';
 
@@ -83,7 +84,12 @@ function SignInForm({ signUpOpen }: { signUpOpen: boolean }) {
             />
           </Field>
           <Field label={t.portal.signIn.password} hint={t.portal.signIn.forgot}>
-            <TextInput type="password" value={account.password} onChange={(e) => setAccount({ ...account, password: e.target.value })} autoComplete="current-password" />
+            <TextInput
+              type="password"
+              value={account.password}
+              onChange={(e) => setAccount({ ...account, password: e.target.value })}
+              autoComplete="current-password"
+            />
           </Field>
         </>
       )}

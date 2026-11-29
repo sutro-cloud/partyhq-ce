@@ -102,7 +102,12 @@ export function ResultsView({ state, show, tv, game }: GameViewProps<StateOf<'re
               <span className="min-w-0 flex-1 truncate">{row.team.name}</span>
               {tv && <AvatarStack players={players} color={row.team.color} size={winner ? '7vmin' : '5.6vmin'} max={4} />}
               {!tiebreak && (
-                <span className={cn('rounded-full border-ink bg-paper text-ink tabular-nums', tv ? 'border-[0.4vmin] px-[2vmin] py-[0.6vmin]' : 'border-2 px-2.5 py-0.5')}>
+                <span
+                  className={cn(
+                    'rounded-full border-ink bg-paper text-ink tabular-nums',
+                    tv ? 'border-[0.4vmin] px-[2vmin] py-[0.6vmin]' : 'border-2 px-2.5 py-0.5',
+                  )}
+                >
                   +{row.points}
                 </span>
               )}

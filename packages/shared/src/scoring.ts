@@ -66,8 +66,11 @@ export function computeStandings(
   }
 
   const rankIn = (row: (typeof totals)[number]) => tiebreakRank.get(row.team.id) ?? 0;
-  const tied = (a: (typeof totals)[number], b: (typeof totals)[number]) => a.points === b.points && rankIn(a) === rankIn(b) && compareFinishes(a.finishes, b.finishes) === 0;
-  const rows = [...totals].sort((a, b) => b.points - a.points || rankIn(a) - rankIn(b) || compareFinishes(a.finishes, b.finishes) || a.team.sortOrder - b.team.sortOrder);
+  const tied = (a: (typeof totals)[number], b: (typeof totals)[number]) =>
+    a.points === b.points && rankIn(a) === rankIn(b) && compareFinishes(a.finishes, b.finishes) === 0;
+  const rows = [...totals].sort(
+    (a, b) => b.points - a.points || rankIn(a) - rankIn(b) || compareFinishes(a.finishes, b.finishes) || a.team.sortOrder - b.team.sortOrder,
+  );
 
   return rows.map((row) => {
     const sharing = rows.filter((other) => tied(other, row));
@@ -93,12 +96,7 @@ export function pointTies(standings: readonly Standing[]): Standing[][] {
 
 export type GameRanking = { team: Team; rank: number; points: number };
 
-export function rankingForGame(
-  gameId: GameId,
-  teams: readonly Team[],
-  results: readonly GameResult[],
-  pointsByRank: readonly number[],
-): GameRanking[] {
+export function rankingForGame(gameId: GameId, teams: readonly Team[], results: readonly GameResult[], pointsByRank: readonly number[]): GameRanking[] {
   const teamById = new Map(teams.map((t) => [t.id, t]));
   return results
     .filter((r) => r.gameId === gameId)

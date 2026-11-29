@@ -27,8 +27,7 @@ export function LineupPicker({ game, show, onSaved }: { game: Game; show: Show; 
       return next;
     });
 
-  const save = () =>
-    update.mutate({ params: { id: game.id }, body: { participants: everyone ? null : [...chosen] } }, { onSuccess: () => onSaved?.() });
+  const save = () => update.mutate({ params: { id: game.id }, body: { participants: everyone ? null : [...chosen] } }, { onSuccess: () => onSaved?.() });
   const picked = show.rosters.reduce((sum, r) => sum + r.players.filter((p) => chosen.has(p.id)).length, 0);
   // Saved means the picks match the game's lineup, so the button says so instead of asking again.
   const saved = game.participants;
@@ -71,7 +70,15 @@ export function LineupPicker({ game, show, onSaved }: { game: Game; show: Show; 
 }
 
 /** Each team's players as toggles, with a button to pick or drop the whole team. */
-export function RosterToggles({ rosters, chosen, toggle }: { rosters: Roster[]; chosen: ReadonlySet<PlayerId>; toggle: (ids: PlayerId[], on: boolean) => void }) {
+export function RosterToggles({
+  rosters,
+  chosen,
+  toggle,
+}: {
+  rosters: Roster[];
+  chosen: ReadonlySet<PlayerId>;
+  toggle: (ids: PlayerId[], on: boolean) => void;
+}) {
   const t = useT();
   return (
     <>
@@ -82,10 +89,18 @@ export function RosterToggles({ rosters, chosen, toggle }: { rosters: Roster[]; 
           <section key={team.id} className="flex flex-col gap-2">
             <div className="flex items-center gap-2">
               <TeamBadge team={team} className="min-w-0" />
-              <span className="font-semibold text-ink-soft">
-                {t.remote.lineup.teamCount(inTeam, players.length)}
-              </span>
-              <Button variant={all ? 'plain' : 'gold'} size="sm" className="ms-auto" onClick={() => toggle(players.map((p) => p.id), !all)}>
+              <span className="font-semibold text-ink-soft">{t.remote.lineup.teamCount(inTeam, players.length)}</span>
+              <Button
+                variant={all ? 'plain' : 'gold'}
+                size="sm"
+                className="ms-auto"
+                onClick={() =>
+                  toggle(
+                    players.map((p) => p.id),
+                    !all,
+                  )
+                }
+              >
                 {all ? t.remote.lineup.none : t.remote.lineup.all}
               </Button>
             </div>

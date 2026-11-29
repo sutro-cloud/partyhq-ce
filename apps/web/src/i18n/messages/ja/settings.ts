@@ -19,7 +19,8 @@ export const settings: Catalog['settings'] = {
     voices: 'ランダムアクションの内容を読み上げ（OpenAIキー。設定するまではテレビ自身の声を使います）',
     videos: 'スーパーお祝い動画（Geminiキー）',
   },
-  aiOffHowTo: 'オンにするには、管理ポータルを開き、このルームを作った管理者としてサインインして、「AIキー」にキーを追加してください。すぐに使えるようになります。',
+  aiOffHowTo:
+    'オンにするには、管理ポータルを開き、このルームを作った管理者としてサインインして、「AIキー」にキーを追加してください。すぐに使えるようになります。',
   openAdminPortal: '管理ポータルを開く',
   languageTitle: '言語',
   roomLanguage: 'ルームの言語',
@@ -43,8 +44,7 @@ export const settings: Catalog['settings'] = {
   reactionCooldownHint: 'テレビへのリアクションの間に、各スマホが待つ秒数です。0なら待ちません。',
   secondsUnit: '秒',
   superCelebrations: 'スーパーお祝い',
-  superCelebrationsHint:
-    'プレイヤーは、自分のキャラクターがお祝いするAI動画を作ってテレビに送れます。テレビでは全画面で再生されます。',
+  superCelebrationsHint: 'プレイヤーは、自分のキャラクターがお祝いするAI動画を作ってテレビに送れます。テレビでは全画面で再生されます。',
   superCelebrationsOff: 'このルームには管理ポータルでGeminiキーが設定されていないため、まだだれも作れません。',
 
   pointsTitle: '順位ごとのポイント',

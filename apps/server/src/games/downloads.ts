@@ -109,7 +109,10 @@ export class VideoDownloads {
         await rm(absPath, { force: true });
         return;
       }
-      db.update(games).set({ videoKind: 'file', videoRef: relPath, videoSource: source, videoJob: 'idle', videoJobError: null }).where(eq(games.id, gameId)).run();
+      db.update(games)
+        .set({ videoKind: 'file', videoRef: relPath, videoSource: source, videoJob: 'idle', videoJobError: null })
+        .where(eq(games.id, gameId))
+        .run();
       realtime.changed(roomId, 'games');
     } catch (error) {
       await rm(absPath, { force: true });

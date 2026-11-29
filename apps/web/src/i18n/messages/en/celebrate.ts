@@ -1,7 +1,7 @@
 /** Super celebrations: the page where a guest films a victory video, and the way into it from Home. */
 export const celebrate = {
   yoursFull: (max: number) => `You have ${max} super celebrations, the most each player keeps. Delete one below to make another.`,
-  pausedOnTv: 'The host paused super celebrations on the TV for now. Your video is saved: send it once they\'re back.',
+  pausedOnTv: "The host paused super celebrations on the TV for now. Your video is saved: send it once they're back.",
   title: 'Super celebration',
   intro: 'A generated video of characters having a celebration moment. Watch it here, then send it to the TV for everyone.',
   entryBlurb: 'AI victory videos of anyone, on the TV',
@@ -16,7 +16,9 @@ export const celebrate = {
   whoIsInItHint: "Pick one or two characters. It doesn't have to be you.",
   /** People the description names who are not picked: the video AI would make up how they look. */
   missingFromCast: (names: string, count: number) =>
-    count === 1 ? `${names} is in your description but not picked, so the video will make up how they look.` : `${names} are in your description but not picked, so the video will make up how they look.`,
+    count === 1
+      ? `${names} is in your description but not picked, so the video will make up how they look.`
+      : `${names} are in your description but not picked, so the video will make up how they look.`,
   pickThemBelow: 'Pick them below to use their character.',
   onlyTwoStar: 'Only two characters can star in one video.',
   noCharacterYet: "They don't have a character yet.",

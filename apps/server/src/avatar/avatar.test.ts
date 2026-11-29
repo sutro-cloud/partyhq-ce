@@ -175,7 +175,9 @@ describe('avatar generation', () => {
     const mine = { cookie: own, params: { id: player.id } };
     const theirs = { cookie: own, params: { id: other.id } };
 
-    expect((await t.call(routes.uploadPlayerPhoto, { ...mine, body: file('me.jpg', 'image/jpeg', await image('jpeg')) })).body.photoUrl).toMatch(/^\/uploads\/small\/v1\/photo\//);
+    expect((await t.call(routes.uploadPlayerPhoto, { ...mine, body: file('me.jpg', 'image/jpeg', await image('jpeg')) })).body.photoUrl).toMatch(
+      /^\/uploads\/small\/v1\/photo\//,
+    );
     expect((await t.call(routes.generatePlayerAvatar, mine)).status).toBe(200);
     expect((await settled()).avatarUrl).toMatch(/^\/uploads\/small\/v1\/avatar\//);
 
@@ -225,7 +227,9 @@ describe('avatar generation', () => {
 
   it('serves a small animated version of an avatar, made on first request, and draws heads from the original', async () => {
     const { t, cookie, player } = await setup(null);
-    const uploaded = (await t.call(routes.uploadPlayerAvatar, { cookie, params: { id: player.id }, body: file('big.gif', 'image/gif', await image('gif', '#3cb371', 512)) })).body;
+    const uploaded = (
+      await t.call(routes.uploadPlayerAvatar, { cookie, params: { id: player.id }, body: file('big.gif', 'image/gif', await image('gif', '#3cb371', 512)) })
+    ).body;
     const small = await t.app.inject({ method: 'GET', url: uploaded.avatarUrl });
     expect(small.statusCode).toBe(200);
     expect(small.headers['content-type']).toBe('image/webp');

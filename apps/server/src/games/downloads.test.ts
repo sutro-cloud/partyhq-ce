@@ -49,7 +49,9 @@ describe('Instagram downloads', () => {
   });
 
   it('keeps the embed and says why when the download fails', async () => {
-    const { t, cookie, game, settled } = await setup(async () => Promise.reject(new Error('Requested content is not available, rate-limit reached or login required')));
+    const { t, cookie, game, settled } = await setup(async () =>
+      Promise.reject(new Error('Requested content is not available, rate-limit reached or login required')),
+    );
     await t.call(routes.updateGame, { cookie, params: { id: game.id }, body: { videoUrl: REEL } });
     expect((await settled()).video).toEqual({
       kind: 'instagram',

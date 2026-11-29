@@ -101,15 +101,26 @@ export const CreateGameBody = z.object({
 export const GenerateAvatarBody = z.object({ instructions: z.string().trim().max(300).optional() }).optional();
 
 /** A library template's id, which is its file's name: `stache-and-dash` for `stache-and-dash.json`. */
-export const GameTemplateId = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, 'templateIdFormat').max(60);
-const TemplateTag = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, 'templateTagFormat').max(24);
+export const GameTemplateId = z
+  .string()
+  .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, 'templateIdFormat')
+  .max(60);
+const TemplateTag = z
+  .string()
+  .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, 'templateTagFormat')
+  .max(24);
 /**
  * A ready-made game in the library: how to set one up, with nothing from a room in it (no players,
  * results, or uploads; videos are links). A template file holds everything but the id.
  */
 /** `translations` are the library's own, into every other language, each fingerprinted against the English text (`just translate-library` keeps them up to date). */
 /** A library game says how many players each team sends, so a room can pick its lineups at random. */
-export const GameTemplateFile = CreateGameBody.extend({ playMode: PlayMode, playersPerTeam: PlayersPerTeam, tags: z.array(TemplateTag).max(8), translations: GameTranslations.default({}) }).strict();
+export const GameTemplateFile = CreateGameBody.extend({
+  playMode: PlayMode,
+  playersPerTeam: PlayersPerTeam,
+  tags: z.array(TemplateTag).max(8),
+  translations: GameTranslations.default({}),
+}).strict();
 export const GameTemplate = GameTemplateFile.extend({ id: GameTemplateId });
 export type GameTemplate = z.infer<typeof GameTemplate>;
 /** Every filter is optional; `q` matches words anywhere in a template, ignoring case and accents. */
@@ -331,7 +342,13 @@ export const routes = {
   /** The caller's super celebrations (the host's: everyone's) and what the TV plays. */
   getSuperCelebrations: route({ method: 'GET', path: '/api/super-celebrations', auth: 'user', response: SuperCelebrationState }),
   /** Queues a video of the caller, and a teammate if they pick one. One at a time per player: queued or generating. */
-  createSuperCelebration: route({ method: 'POST', path: '/api/super-celebrations', auth: 'user', body: CreateSuperCelebrationBody, response: SuperCelebration }),
+  createSuperCelebration: route({
+    method: 'POST',
+    path: '/api/super-celebrations',
+    auth: 'user',
+    body: CreateSuperCelebrationBody,
+    response: SuperCelebration,
+  }),
   /** Cancels a queued one, or deletes a finished or failed one. One being generated can't be stopped. */
   deleteSuperCelebration: route({ method: 'DELETE', path: '/api/super-celebrations/:id', auth: 'user', response: Ok }),
   /** Books a ready video on the TV, after whatever is already booked. */
@@ -339,7 +356,13 @@ export const routes = {
   /** The host takes whatever is on the TV off it; anything booked after it moves up. */
   skipSuperCelebration: route({ method: 'POST', path: '/api/super-celebrations/skip', auth: 'admin', response: SuperCelebrationState }),
   /** Pauses super celebrations on the TV (taking off whatever plays), or lets them back on. */
-  pauseSuperCelebrations: route({ method: 'PUT', path: '/api/super-celebrations/paused', auth: 'admin', body: PauseSuperCelebrationsBody, response: SuperCelebrationState }),
+  pauseSuperCelebrations: route({
+    method: 'PUT',
+    path: '/api/super-celebrations/paused',
+    auth: 'admin',
+    body: PauseSuperCelebrationsBody,
+    response: SuperCelebrationState,
+  }),
 } as const;
 
 export type Routes = typeof routes;

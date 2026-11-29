@@ -49,7 +49,8 @@ export const remote: Catalog['remote'] = {
     showPodium: 'Siegerpodest zeigen',
   },
   overview: {
-    tiebreakNote: '⚖️ Ein Stechen: Es spielen nur die Spieler, die du gewählt hast. Die Plätze entscheiden den Gleichstand und geben keine Punkte. Um zu ändern, wer spielt, geh zurück zur Lobby und richte es neu ein.',
+    tiebreakNote:
+      '⚖️ Ein Stechen: Es spielen nur die Spieler, die du gewählt hast. Die Plätze entscheiden den Gleichstand und geben keine Punkte. Um zu ändern, wer spielt, geh zurück zur Lobby und richte es neu ein.',
     whoIsPlaying: (summary) => `Wer spielt mit: ${summary}`,
     whoPlays: (game) => `Wer bei ${game} mitspielt`,
     start: 'Spiel starten',
@@ -203,7 +204,8 @@ export const remote: Catalog['remote'] = {
     emptyTitle: 'Noch keine Spiele',
     emptyBody: 'Füge im Tab „Spiele“ welche hinzu.',
     notCompletedTitle: 'Als nicht abgeschlossen markieren?',
-    notCompletedBody: (game) => `„${game}“ kommt zurück auf die Liste der noch zu spielenden Spiele. Gespeicherte Ergebnisse und Punkte bleiben; ändern kannst du sie über die Ergebnis-Taste des Spiels.`,
+    notCompletedBody: (game) =>
+      `„${game}“ kommt zurück auf die Liste der noch zu spielenden Spiele. Gespeicherte Ergebnisse und Punkte bleiben; ändern kannst du sie über die Ergebnis-Taste des Spiels.`,
     notCompletedConfirm: 'Nicht abgeschlossen',
     completedTitle: 'Als abgeschlossen markieren?',
     completedBody: (game) => `„${game}“ bekommt einen Haken. Punkte gibt es weiterhin nur für die Ergebnisse, die du einträgst.`,

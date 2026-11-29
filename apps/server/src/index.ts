@@ -23,7 +23,11 @@ function printBanner(config: Config, web: WebMode): void {
     lines.push('  Dev mode: open the web app at the Vite address in the "web" pane (port 5173 unless it was busy).');
   } else {
     // Behind Docker or a proxy, the address people use is CUSTOM_DOMAIN, not this machine's own.
-    const urls = config.customDomain ? [config.customDomain] : config.host === '0.0.0.0' || config.host === '::' ? lanUrls(config.port) : [`http://${config.host}:${config.port}`];
+    const urls = config.customDomain
+      ? [config.customDomain]
+      : config.host === '0.0.0.0' || config.host === '::'
+        ? lanUrls(config.port)
+        : [`http://${config.host}:${config.port}`];
     lines.push('  Open on phones and the TV:', ...urls.map((url) => `    ${url}`), `  On this computer: http://localhost:${config.port}`);
   }
   const portal = `${web === 'vite' ? 'the Vite address' : (config.customDomain ?? `http://localhost:${config.port}`)}/admin`;
@@ -31,8 +35,11 @@ function printBanner(config: Config, web: WebMode): void {
     accountCount(db) === 0 ? `  First time here: open ${portal} to make the admin account and add the AI keys.` : `  Admin portal (rooms, AI keys): ${portal}`,
   );
   const stale = ['OPENAI_API_KEY', 'GEMINI_API_KEY'].filter((key) => process.env[key]?.trim());
-  if (stale.length) lines.push(`  ${stale.join(' and ')} in .env ${stale.length > 1 ? 'are' : 'is'} no longer read: add the keys in the admin portal, under AI keys.`);
-  lines.push(ytDlp ? '  Instagram videos: downloaded so the remote can control them' : '  Instagram videos: embedded only (run "just bootstrap" to install yt-dlp)');
+  if (stale.length)
+    lines.push(`  ${stale.join(' and ')} in .env ${stale.length > 1 ? 'are' : 'is'} no longer read: add the keys in the admin portal, under AI keys.`);
+  lines.push(
+    ytDlp ? '  Instagram videos: downloaded so the remote can control them' : '  Instagram videos: embedded only (run "just bootstrap" to install yt-dlp)',
+  );
   if (web === 'missing') lines.push('  The web app is not built. Run "just start", or "just dev" and open the Vite address.');
   console.log(lines.join('\n'));
 }

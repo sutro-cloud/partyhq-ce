@@ -66,9 +66,11 @@ export const es: SharedMessages = {
   uploadPhotoFirst: 'Primero sube una foto de este jugador.',
   makeAvatarFirst: 'Primero crea un avatar. Las caras de reacción se dibujan a partir de él.',
   avatarAlreadyGenerating: 'Ya se está generando un avatar para este jugador.',
-  noAiProviderForAvatar: 'Los avatares con IA están desactivados: el administrador de la sala no ha agregado una clave de OpenAI en el portal de administración. Sube una imagen de avatar.',
+  noAiProviderForAvatar:
+    'Los avatares con IA están desactivados: el administrador de la sala no ha agregado una clave de OpenAI en el portal de administración. Sube una imagen de avatar.',
   noAiProviderForFaces: 'Las caras con IA están desactivadas: el administrador de la sala no ha agregado una clave de OpenAI en el portal de administración.',
-  noAiProviderForTheme: 'Los temas personalizados están desactivados: el administrador de la sala no ha agregado una clave de OpenAI en el portal de administración.',
+  noAiProviderForTheme:
+    'Los temas personalizados están desactivados: el administrador de la sala no ha agregado una clave de OpenAI en el portal de administración.',
   customThemeFirst: 'Primero genera un tema personalizado.',
   themeAlreadyMaking: 'Ya se está creando un tema. Dale un minuto.',
 

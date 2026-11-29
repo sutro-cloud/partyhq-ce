@@ -70,9 +70,7 @@ export function HomePage() {
               {knockedOut ? t.home.knockedOut(upNextGame.name) : playingNow ? t.home.playingNow(upNextGame.name) : t.home.sittingOut(upNextGame.name)}
             </Chip>
           )}
-          {standing && scored && (
-            <Chip>{t.home.standing(t.common.ordinal(standing.place), t.common.points(standing.points))}</Chip>
-          )}
+          {standing && scored && <Chip>{t.home.standing(t.common.ordinal(standing.place), t.common.points(standing.points))}</Chip>}
         </div>
       </section>
 

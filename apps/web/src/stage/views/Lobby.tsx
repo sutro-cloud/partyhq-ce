@@ -25,7 +25,12 @@ function WaitingDots() {
   return (
     <span className="inline-flex gap-[0.18em] ps-[0.1em]" aria-hidden>
       {[0, 1, 2].map((i) => (
-        <motion.span key={i} className="inline-block" animate={{ y: ['0%', '-35%', '0%'] }} transition={{ duration: 0.9, repeat: Infinity, delay: i * 0.15, ease: 'easeInOut' }}>
+        <motion.span
+          key={i}
+          className="inline-block"
+          animate={{ y: ['0%', '-35%', '0%'] }}
+          transition={{ duration: 0.9, repeat: Infinity, delay: i * 0.15, ease: 'easeInOut' }}
+        >
           .
         </motion.span>
       ))}
@@ -119,7 +124,10 @@ function TvRosterCard({ roster, standing, wins, badgeRow, bodyRef, index, fit, c
             >
               <Avatar player={player} color={team.color} size={`${fit.avatar}vmin`} />
             </motion.span>
-            <span className={cn('w-full text-center leading-[1.12] font-semibold', fit.lines === 2 ? 'line-clamp-2' : 'truncate')} style={{ fontSize: `${fit.font}vmin` }}>
+            <span
+              className={cn('w-full text-center leading-[1.12] font-semibold', fit.lines === 2 ? 'line-clamp-2' : 'truncate')}
+              style={{ fontSize: `${fit.font}vmin` }}
+            >
               {player.name}
             </span>
           </div>
@@ -135,7 +143,11 @@ function TvRosterCard({ roster, standing, wins, badgeRow, bodyRef, index, fit, c
             {t.stage.lobby.placeLine(t.common.ordinal(standing.place), t.common.points(standing.points))}
           </p>
           {badgeRow && (
-            <ul className="flex max-w-full items-center justify-center gap-[0.7vmin] overflow-hidden" style={{ height: `${FOOTER.badge}vmin` }} aria-label={t.stage.lobby.gamesWon}>
+            <ul
+              className="flex max-w-full items-center justify-center gap-[0.7vmin] overflow-hidden"
+              style={{ height: `${FOOTER.badge}vmin` }}
+              aria-label={t.stage.lobby.gamesWon}
+            >
               {wins.map((game) => (
                 <li
                   key={game.id}

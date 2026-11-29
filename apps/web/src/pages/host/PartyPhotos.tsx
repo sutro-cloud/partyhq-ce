@@ -118,9 +118,7 @@ export function PartyPhotos({ settings }: { settings: Settings }) {
 
       {photos.length > 0 && (
         <>
-          <p className="text-sm font-semibold text-ink-soft">
-            {t.settings.photosCount(photos.length, GALLERY_MAX_PHOTOS)}
-          </p>
+          <p className="text-sm font-semibold text-ink-soft">{t.settings.photosCount(photos.length, GALLERY_MAX_PHOTOS)}</p>
           <ul className="grid grid-cols-3 gap-2 sm:grid-cols-4 lg:grid-cols-6">
             {photos.map((photo) => (
               <li key={photo.id} className="relative aspect-square overflow-hidden rounded-xl border-[2.5px] border-ink bg-paper">

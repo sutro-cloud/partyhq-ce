@@ -45,7 +45,11 @@ describe('the first run', () => {
   it('gives the first account every room without an owner, and its host player there', async () => {
     const owner = t.db.select().from(rooms).where(eq(rooms.id, t.roomId)).get()!.ownerAccountId;
     expect(owner).toEqual(expect.any(String));
-    const host = t.db.select().from(players).where(and(eq(players.roomId, t.roomId), eq(players.username, 'host'))).get()!;
+    const host = t.db
+      .select()
+      .from(players)
+      .where(and(eq(players.roomId, t.roomId), eq(players.username, 'host')))
+      .get()!;
     expect(host.accountId).toBe(owner);
   });
 
@@ -110,7 +114,9 @@ describe('rooms, with ALLOW_MULTIPLE_ADMINS', () => {
   let theirs: string;
   beforeAll(async () => {
     t = await startTestApp({ env: { ALLOW_MULTIPLE_ADMINS: 'true' } });
-    mine = sessionOf((await t.call(adminRoutes.setup, { body: { name: 'Boss', username: 'boss', password: 'longenough', openai: null, gemini: null } })).headers)!;
+    mine = sessionOf(
+      (await t.call(adminRoutes.setup, { body: { name: 'Boss', username: 'boss', password: 'longenough', openai: null, gemini: null } })).headers,
+    )!;
     expect((await t.call(adminRoutes.me)).body.signUpOpen).toBe(true);
     theirs = sessionOf((await t.call(adminRoutes.signUp, { body: { name: 'Other', username: 'other', password: 'longenough' } })).headers)!;
   });
@@ -224,11 +230,18 @@ describe('the party Wi-Fi', () => {
 
   it('saved in the clear before, is sealed on the next start', async () => {
     kvSet(t.db, t.roomId, 'settings', { eventTitle: 'Old Party', wifiName: 'Old Net', wifiPassword: 'old-secret' });
-    t.db.delete(kv).where(and(eq(kv.roomId, t.roomId), eq(kv.key, 'wifi'))).run();
+    t.db
+      .delete(kv)
+      .where(and(eq(kv.roomId, t.roomId), eq(kv.key, 'wifi')))
+      .run();
     const restarted = await buildApp({ config: t.config, db: t.db, makeAi: noAi, webDist: null, logger: false });
     await restarted.close();
 
     expect(kvGet(t.db, t.roomId, 'settings')).toEqual({ eventTitle: 'Old Party' });
-    expect((await t.call(routes.getSettings, { cookie: t.hostCookie() })).body).toMatchObject({ eventTitle: 'Old Party', wifiName: 'Old Net', wifiPassword: 'old-secret' });
+    expect((await t.call(routes.getSettings, { cookie: t.hostCookie() })).body).toMatchObject({
+      eventTitle: 'Old Party',
+      wifiName: 'Old Net',
+      wifiPassword: 'old-secret',
+    });
   });
 });

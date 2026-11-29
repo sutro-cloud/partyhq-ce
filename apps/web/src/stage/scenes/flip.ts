@@ -139,7 +139,11 @@ export const flip: SceneFactory = ({ stage, teams, getClock }) => {
 
     ground.clear().rect(0, 0, w, horizon).fill(WALL);
     for (let x = 0; x < w; x += headPx * 1.2) ground.rect(x, 0, headPx * 0.6, horizon).fill(WALL_STRIPE);
-    ground.rect(0, horizon - 4, w, 6).fill(darken(WALL_STRIPE, 0.15)).rect(0, horizon, w, h - horizon).fill(FLOOR);
+    ground
+      .rect(0, horizon - 4, w, 6)
+      .fill(darken(WALL_STRIPE, 0.15))
+      .rect(0, horizon, w, h - horizon)
+      .fill(FLOOR);
     for (let i = 0; i < 9; i++) {
       ground.ellipse((w / 8) * i, horizon + (h - horizon) * (0.2 + (i % 4) * 0.22), w * 0.08, (h - horizon) * 0.05).fill({ color: FLOOR_DARK, alpha: 0.7 });
     }
@@ -151,7 +155,10 @@ export const flip: SceneFactory = ({ stage, teams, getClock }) => {
     ground.stroke({ color: INK, width: 3 });
     for (let i = 0, x = flagW * 0.3; x < w; i++, x += flagW * 1.15) {
       const y = stringY(x);
-      ground.poly([x, y, x + flagW, y, x + flagW / 2, y + flagW * 1.2]).fill(i % 4 === 3 ? GOLD : teams[i % teams.length]!.color).stroke({ color: INK, width: 3, join: 'round' });
+      ground
+        .poly([x, y, x + flagW, y, x + flagW / 2, y + flagW * 1.2])
+        .fill(i % 4 === 3 ? GOLD : teams[i % teams.length]!.color)
+        .stroke({ color: INK, width: 3, join: 'round' });
     }
 
     squads.forEach((squad, i) => {

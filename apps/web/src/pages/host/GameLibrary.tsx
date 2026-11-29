@@ -45,7 +45,10 @@ function FilterChip({ on, onClick, children }: { on: boolean; onClick: () => voi
       type="button"
       aria-pressed={on}
       onClick={onClick}
-      className={cn('shrink-0 rounded-full border-[2.5px] border-ink px-3 py-1.5 font-display text-base leading-none', on ? 'bg-pumpkin shadow-hard-sm' : 'bg-paper text-ink-soft')}
+      className={cn(
+        'shrink-0 rounded-full border-[2.5px] border-ink px-3 py-1.5 font-display text-base leading-none',
+        on ? 'bg-pumpkin shadow-hard-sm' : 'bg-paper text-ink-soft',
+      )}
     >
       {children}
     </button>
@@ -135,9 +138,7 @@ function TemplatePreview({ template, add }: { template: GameTemplate; add: Retur
       )}
       {wordsLabel && template.words.length > 0 && (
         <section>
-          <h4 className="text-xl">
-            {t.adminGames.wordsHeading(wordsLabel, template.words.length)}
-          </h4>
+          <h4 className="text-xl">{t.adminGames.wordsHeading(wordsLabel, template.words.length)}</h4>
           <ul className="mt-1 flex flex-wrap gap-1.5">
             {template.words.map((word) => (
               <li key={word}>

@@ -88,7 +88,9 @@ function SharedWordCard({ word, counting, tv }: { word: string; counting: boolea
         transition={{ type: 'spring', stiffness: 220, damping: 16 }}
         className={cn(
           'max-w-[90%] border-ink bg-cream text-center font-display leading-[1.05] text-ink',
-          tv ? 'rounded-[4vmin] border-[0.7vmin] px-[5vmin] py-[2.5vmin] shadow-[0_1.4vmin_0_0_var(--color-ink)]' : 'rounded-2xl border-[3px] px-4 py-2 shadow-hard-sm',
+          tv
+            ? 'rounded-[4vmin] border-[0.7vmin] px-[5vmin] py-[2.5vmin] shadow-[0_1.4vmin_0_0_var(--color-ink)]'
+            : 'rounded-2xl border-[3px] px-4 py-2 shadow-hard-sm',
           tv ? (counting ? 'text-[6vmin]' : word.length > 18 ? 'text-[8vmin]' : 'text-[12vmin]') : 'text-lg',
         )}
         style={{ transformPerspective: 900 }}
@@ -170,7 +172,13 @@ function PlayOverlay({ state, game, show, tv }: { state: PlayState; game: Game; 
 
       <AnimatePresence>
         {clock.stage === 'paused' && (
-          <motion.div key="paused" className="absolute inset-0 flex items-center justify-center bg-ink/55" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+          <motion.div
+            key="paused"
+            className="absolute inset-0 flex items-center justify-center bg-ink/55"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+          >
             <motion.p
               className={cn(
                 'flex items-center rounded-full border-ink bg-cream font-display leading-none',
@@ -198,7 +206,9 @@ function PlayOverlay({ state, game, show, tv }: { state: PlayState; game: Game; 
             <div className={cn('relative flex items-center justify-center', tv ? 'h-[62vmin] w-[112vmin]' : 'h-44 w-[19rem]')}>
               <div className="absolute inset-0 bg-ink" style={{ clipPath: SPLAT_SHAPE }} />
               <div className={cn('absolute bg-cranberry', tv ? 'inset-[1.4vmin]' : 'inset-1.5')} style={{ clipPath: SPLAT_SHAPE }} />
-              <p className={cn('relative text-center font-display leading-[0.9] whitespace-pre-line text-gold ink-outline', tv ? 'text-[17vmin]' : 'text-5xl')}>{t.stage.playing.timeUp}</p>
+              <p className={cn('relative text-center font-display leading-[0.9] whitespace-pre-line text-gold ink-outline', tv ? 'text-[17vmin]' : 'text-5xl')}>
+                {t.stage.playing.timeUp}
+              </p>
             </div>
           </motion.div>
         )}

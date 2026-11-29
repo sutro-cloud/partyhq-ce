@@ -46,5 +46,8 @@ export async function startPhoneTour(): Promise<void> {
     }
   });
 
-  (window as TourWindow).playgivingTour = { setSignedIn: (signedIn) => queryClient.setQueryData(meQuery.queryKey, signedIn ? tourGuest : null), setLanguage: (language) => void setLanguage(language) };
+  (window as TourWindow).playgivingTour = {
+    setSignedIn: (signedIn) => queryClient.setQueryData(meQuery.queryKey, signedIn ? tourGuest : null),
+    setLanguage: (language) => void setLanguage(language),
+  };
 }

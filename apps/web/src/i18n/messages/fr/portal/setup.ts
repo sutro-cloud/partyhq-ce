@@ -6,7 +6,8 @@ export const setup: Catalog['setup'] = {
   intro: 'Personne n’administre encore cette appli. Configure son admin : tu créeras des salles, tu animeras les fêtes et tu garderas les clés IA.',
   step: (n, of) => `Étape ${n} sur ${of}`,
   youTitle: 'Qui es-tu ?',
-  youBody: 'Tu es l’hôte dans chaque salle que tu crées, donc tu joues aussi. Les invités voient ton nom affiché sur la télé. Tu te connectes ici, et au jeu depuis ton téléphone ou la télé, avec ton nom d’utilisateur.',
+  youBody:
+    'Tu es l’hôte dans chaque salle que tu crées, donc tu joues aussi. Les invités voient ton nom affiché sur la télé. Tu te connectes ici, et au jeu depuis ton téléphone ou la télé, avec ton nom d’utilisateur.',
   usernameHint: 'À toi seul, et il ne pourra plus changer.',
   confirmPassword: 'Mot de passe, encore une fois',
   passwordsDiffer: 'Les deux mots de passe ne correspondent pas.',

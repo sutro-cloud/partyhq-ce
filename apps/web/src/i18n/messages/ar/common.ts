@@ -26,20 +26,16 @@ export const common: Catalog['common'] = {
   off: 'متوقف',
   backToLobby: 'العودة إلى الصالة',
   ordinal: (n: number) => `المركز ${PLACES[n - 1] ?? n}`,
-  points: (n: number) =>
-    plural(n, { zero: '# نقطة', one: 'نقطة واحدة', two: 'نقطتان', few: '# نقاط', many: '# نقطة', other: '# نقطة' }),
+  points: (n: number) => plural(n, { zero: '# نقطة', one: 'نقطة واحدة', two: 'نقطتان', few: '# نقاط', many: '# نقطة', other: '# نقطة' }),
   duration: (seconds: number) => {
     if (seconds < 60) return `${seconds} ث`;
     const minutes = Math.floor(seconds / 60);
     const rest = seconds % 60;
     return rest ? `${minutes} د ${rest} ث` : `${minutes} د`;
   },
-  players: (n: number) =>
-    plural(n, { zero: 'بلا لاعبين', one: 'لاعب واحد', two: 'لاعبان', few: '# لاعبين', many: '# لاعبًا', other: '# لاعب' }),
-  teams: (n: number) =>
-    plural(n, { zero: 'بلا فرق', one: 'فريق واحد', two: 'فريقان', few: '# فرق', many: '# فريقًا', other: '# فريق' }),
-  games: (n: number) =>
-    plural(n, { zero: 'بلا ألعاب', one: 'لعبة واحدة', two: 'لعبتان', few: '# ألعاب', many: '# لعبة', other: '# لعبة' }),
+  players: (n: number) => plural(n, { zero: 'بلا لاعبين', one: 'لاعب واحد', two: 'لاعبان', few: '# لاعبين', many: '# لاعبًا', other: '# لاعب' }),
+  teams: (n: number) => plural(n, { zero: 'بلا فرق', one: 'فريق واحد', two: 'فريقان', few: '# فرق', many: '# فريقًا', other: '# فريق' }),
+  games: (n: number) => plural(n, { zero: 'بلا ألعاب', one: 'لعبة واحدة', two: 'لعبتان', few: '# ألعاب', many: '# لعبة', other: '# لعبة' }),
   language: {
     label: 'اللغة',
     followRoom: (name: string) => `لغة الغرفة (${name})`,

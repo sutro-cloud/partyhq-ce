@@ -10,7 +10,8 @@ export const editor: Catalog['editor'] = {
     libraryNote: 'Os itens da biblioteca aparecem no seu idioma e não podem ser alterados. Personalize a lista para remover itens ou adicionar os seus.',
     customize: 'Personalizar',
     customizeTitle: 'Personalizar os materiais?',
-    customizeBody: (language: string) => `Os itens da biblioteca passam a ser seus, escritos em ${language}. Depois você pode removê-los e adicionar outros, mas eles não mudam mais com o idioma de cada anfitrião. As marcações continuam.`,
+    customizeBody: (language: string) =>
+      `Os itens da biblioteca passam a ser seus, escritos em ${language}. Depois você pode removê-los e adicionar outros, mas eles não mudam mais com o idioma de cada anfitrião. As marcações continuam.`,
     title: 'Materiais',
     hint: 'Liste o que este jogo precisa e marque cada item quando estiver pronto. Um jogo que não precisa de nada pode deixar a lista vazia.',
     count: (ready: number, total: number) => `${ready} de ${total} prontos`,
@@ -64,8 +65,7 @@ export const editor: Catalog['editor'] = {
   throwOffOptional: 'Palavras-isca (opcional)',
   listTooLong: (maxLength, maxLines) => `Mantenha cada linha com menos de ${maxLength} caracteres e a lista com menos de ${maxLines} linhas.`,
   wordsHint: (count) => `${count} no sorteio. Uma por linha; cada uma sai uma vez por jogo, e você pode sortear de novo durante a vez.`,
-  actionsHint: (count) =>
-    `${plural(count, { one: '# ação', other: '# ações' })}. Uma por linha; cada Mostrar ação sorteia uma, e a mesma pode sair de novo.`,
+  actionsHint: (count) => `${plural(count, { one: '# ação', other: '# ações' })}. Uma por linha; cada Mostrar ação sorteia uma, e a mesma pode sair de novo.`,
   throwOffHint: (count) =>
     `${plural(count, { one: '# palavra-isca', other: '# palavras-isca' })}. Nunca sai em Mostrar ação: toque em Palavra-isca no controle remoto para chamar uma e pegar quem se mexer.`,
   wordsPlaceholder: 'Corrida do peru\nTorta de abóbora\nFoto de família sem graça',
@@ -87,7 +87,8 @@ export const editor: Catalog['editor'] = {
   videoModeFile: 'Enviar um arquivo',
   videoLink: 'Link do vídeo',
   videoLinkBad: 'Isso não parece um link de vídeo do YouTube ou do Instagram.',
-  videoLinkInstagram: 'Salve, e o servidor baixa o vídeo do Instagram para o controle remoto poder tocar, pausar e pular. Até lá, ele toca como um post do Instagram.',
+  videoLinkInstagram:
+    'Salve, e o servidor baixa o vídeo do Instagram para o controle remoto poder tocar, pausar e pular. Até lá, ele toca como um post do Instagram.',
   videoLinkHint: 'Cole um link do YouTube ou um post ou reel do Instagram e salve. Substitui um arquivo enviado.',
   videoLinkPlaceholder: 'https://youtu.be/… ou https://www.instagram.com/reel/…',
   videoUpload: 'Enviar um vídeo',

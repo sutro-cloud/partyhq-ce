@@ -43,7 +43,13 @@ export const SuperCelebration = z.object({
 export type SuperCelebration = z.infer<typeof SuperCelebration>;
 
 /** A ready video booked on the TV from `startsAt` to `endsAt` (server time). Bookings play one after another. */
-export const SuperCelebrationOnAir = z.object({ id: SuperCelebrationId, cast: SuperCelebrationCast, videoUrl: z.string(), startsAt: z.number(), endsAt: z.number() });
+export const SuperCelebrationOnAir = z.object({
+  id: SuperCelebrationId,
+  cast: SuperCelebrationCast,
+  videoUrl: z.string(),
+  startsAt: z.number(),
+  endsAt: z.number(),
+});
 export type SuperCelebrationOnAir = z.infer<typeof SuperCelebrationOnAir>;
 
 export const SuperCelebrationState = z.object({

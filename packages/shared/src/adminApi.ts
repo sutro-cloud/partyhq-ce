@@ -63,7 +63,10 @@ export type ServerSettings = z.infer<typeof ServerSettings>;
 export const AiSettingsBody = z.object({
   openai: ApiKey.nullable().optional(),
   gemini: ApiKey.nullable().optional(),
-  models: z.object({ image: ModelName.nullable(), translation: ModelName.nullable(), speech: ModelName.nullable(), video: ModelName.nullable() }).partial().optional(),
+  models: z
+    .object({ image: ModelName.nullable(), translation: ModelName.nullable(), speech: ModelName.nullable(), video: ModelName.nullable() })
+    .partial()
+    .optional(),
 });
 export type AiSettingsBody = z.infer<typeof AiSettingsBody>;
 

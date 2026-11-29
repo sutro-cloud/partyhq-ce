@@ -10,8 +10,7 @@ export const adminGames: Catalog['adminGames'] = {
   },
   gamesFull: (max: number) => `1つのルームに追加できるゲームは最大${max}個です。追加するには1つ削除してください。`,
   materialsReady: '準備OK',
-  materialsWarning: (count: number) =>
-    `${count}個のゲームで準備するものが足りていません。用意できたらチェックしてください。`,
+  materialsWarning: (count: number) => `${count}個のゲームで準備するものが足りていません。用意できたらチェックしてください。`,
   materialsCount: (ready: number, total: number) => `準備 ${ready}/${total}`,
   whatYouNeed: '必要なもの',
   perTeam: (count: number) => `1チーム${count}人`,

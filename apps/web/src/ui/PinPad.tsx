@@ -49,7 +49,11 @@ export function PinPad({
               key={i}
               animate={{ scale: i < value.length ? 1 : 0.55 }}
               transition={{ type: 'spring', stiffness: 600, damping: 14 }}
-              className={cn('size-5 rounded-full border-[2.5px] border-ink', i < value.length ? 'bg-pumpkin' : 'bg-oat', i >= 4 && i >= value.length && 'opacity-40')}
+              className={cn(
+                'size-5 rounded-full border-[2.5px] border-ink',
+                i < value.length ? 'bg-pumpkin' : 'bg-oat',
+                i >= 4 && i >= value.length && 'opacity-40',
+              )}
             />
           ))}
         </div>

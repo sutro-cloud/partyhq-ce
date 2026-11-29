@@ -39,7 +39,13 @@ function Snowflake({ color }: { color: string }) {
 function Sparkle({ color }: { color: string }) {
   return (
     <svg viewBox="0 0 40 40" className="size-full" aria-hidden>
-      <path d="M20 2 C22 14 26 18 38 20 C26 22 22 26 20 38 C18 26 14 22 2 20 C14 18 18 14 20 2 Z" fill={color} stroke="#2a1438" strokeWidth="2.5" strokeLinejoin="round" />
+      <path
+        d="M20 2 C22 14 26 18 38 20 C26 22 22 26 20 38 C18 26 14 22 2 20 C14 18 18 14 20 2 Z"
+        fill={color}
+        stroke="#2a1438"
+        strokeWidth="2.5"
+        strokeLinejoin="round"
+      />
     </svg>
   );
 }

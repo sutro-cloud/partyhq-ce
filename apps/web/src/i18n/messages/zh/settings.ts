@@ -33,8 +33,7 @@ export const settings: Catalog['settings'] = {
   translationFailed: (reason: string) => `翻译中断了：${reason}`,
   translationUnavailable: '翻译需要在管理门户里添加 OpenAI 密钥。在此之前，其他语言的手机会显示你写的原文。',
   translateNow: '立即翻译',
-  translateIntoHint:
-    '游戏名称和说明，以及派对的标题、奖品和加入消息，会由 AI 翻译成这些语言，供设置为这些语言的手机使用。游戏中的词语和动作不会被翻译。',
+  translateIntoHint: '游戏名称和说明，以及派对的标题、奖品和加入消息，会由 AI 翻译成这些语言，供设置为这些语言的手机使用。游戏中的词语和动作不会被翻译。',
 
   eventTitle: '活动标题',
   eventTitleHint: '电视上那个晃来晃去的大标题。',

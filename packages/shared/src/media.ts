@@ -11,18 +11,7 @@ export const UPLOAD_KINDS = {
   theme: { mimes: IMAGE_MIMES, maxBytes: 20 * MB },
   video: { mimes: ['video/mp4', 'video/webm', 'video/quicktime'], maxBytes: 800 * MB },
   music: {
-    mimes: [
-      'audio/mpeg',
-      'audio/mp3',
-      'audio/mp4',
-      'audio/x-m4a',
-      'audio/aac',
-      'audio/ogg',
-      'audio/wav',
-      'audio/x-wav',
-      'audio/webm',
-      'video/mp4',
-    ],
+    mimes: ['audio/mpeg', 'audio/mp3', 'audio/mp4', 'audio/x-m4a', 'audio/aac', 'audio/ogg', 'audio/wav', 'audio/x-wav', 'audio/webm', 'video/mp4'],
     maxBytes: 200 * MB,
   },
 } as const satisfies Record<string, { mimes: readonly string[]; maxBytes: number }>;

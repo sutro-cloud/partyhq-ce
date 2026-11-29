@@ -15,7 +15,8 @@ export function useThemeLook(): ThemeLook {
   const signedIn = Boolean(useMe().data);
   const settings = useQuery({ ...entityQueries.settings, enabled: signedIn }).data;
   const { language } = useI18n();
-  const translated = settings && theme?.title === settings.eventTitle ? localized(settings, SETTINGS_TRANSLATED_FIELDS, language, settings.language).eventTitle : null;
+  const translated =
+    settings && theme?.title === settings.eventTitle ? localized(settings, SETTINGS_TRANSLATED_FIELDS, language, settings.language).eventTitle : null;
   return useMemo(() => {
     if (!signedIn) return PARTY_HQ;
     const title = translated ?? theme?.title ?? DEFAULT_TITLE;

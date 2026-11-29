@@ -52,9 +52,7 @@ export function ChangePinForm({ onDone }: { onDone: () => void }) {
       <Button type="submit" variant="go" size="lg" block disabled={!ready || change.isPending}>
         {change.isPending ? t.common.saving : t.pin.change}
       </Button>
-      <p className="text-center text-sm font-semibold text-ink-soft">
-        {t.pin.aftermath}
-      </p>
+      <p className="text-center text-sm font-semibold text-ink-soft">{t.pin.aftermath}</p>
     </form>
   );
 }

@@ -66,7 +66,10 @@ function TeamForm({ team, taken, onDone }: { team?: Team; taken: string[]; onDon
 
   return (
     <form onSubmit={submit} className="flex flex-col gap-4">
-      <div className="flex items-center justify-center gap-2 rounded-2xl border-[3px] border-ink py-4 font-display text-3xl" style={{ background: color, color: textOn(color) }}>
+      <div
+        className="flex items-center justify-center gap-2 rounded-2xl border-[3px] border-ink py-4 font-display text-3xl"
+        style={{ background: color, color: textOn(color) }}
+      >
         <span aria-hidden>{emoji}</span>
         {name || t.teams.nameFallback}
       </div>
@@ -83,7 +86,10 @@ function TeamForm({ team, taken, onDone }: { team?: Team; taken: string[]; onDon
               aria-label={t.teams.colorSwatch(swatch)}
               aria-pressed={swatch === color}
               onClick={() => setColor(swatch)}
-              className={cn('h-12 rounded-full border-[3px] border-ink transition-transform', swatch === color ? 'scale-105 shadow-hard-sm ring-4 ring-paper' : 'opacity-75')}
+              className={cn(
+                'h-12 rounded-full border-[3px] border-ink transition-transform',
+                swatch === color ? 'scale-105 shadow-hard-sm ring-4 ring-paper' : 'opacity-75',
+              )}
               style={{ background: swatch }}
             />
           ))}
@@ -98,7 +104,10 @@ function TeamForm({ team, taken, onDone }: { team?: Team; taken: string[]; onDon
               type="button"
               aria-pressed={idea === emoji}
               onClick={() => setEmoji(idea)}
-              className={cn('flex aspect-square min-h-12 items-center justify-center rounded-2xl border-[3px] text-2xl', idea === emoji ? 'border-ink bg-gold shadow-hard-sm' : 'border-ink/25 bg-paper')}
+              className={cn(
+                'flex aspect-square min-h-12 items-center justify-center rounded-2xl border-[3px] text-2xl',
+                idea === emoji ? 'border-ink bg-gold shadow-hard-sm' : 'border-ink/25 bg-paper',
+              )}
             >
               {idea}
             </button>
@@ -120,10 +129,27 @@ function TeamForm({ team, taken, onDone }: { team?: Team; taken: string[]; onDon
   );
 }
 
-function PlayerChip({ player, color, teams, onMove, dragging = false }: { player: Player; color?: string; teams?: Team[]; onMove?: (teamId: TeamId | null) => void; dragging?: boolean }) {
+function PlayerChip({
+  player,
+  color,
+  teams,
+  onMove,
+  dragging = false,
+}: {
+  player: Player;
+  color?: string;
+  teams?: Team[];
+  onMove?: (teamId: TeamId | null) => void;
+  dragging?: boolean;
+}) {
   const t = useT();
   return (
-    <div className={cn('flex min-h-14 items-center gap-2 rounded-full border-[2.5px] border-ink bg-paper py-0.5 pe-1 ps-1', dragging ? 'rotate-3 shadow-hard' : 'shadow-hard-sm')}>
+    <div
+      className={cn(
+        'flex min-h-14 items-center gap-2 rounded-full border-[2.5px] border-ink bg-paper py-0.5 pe-1 ps-1',
+        dragging ? 'rotate-3 shadow-hard' : 'shadow-hard-sm',
+      )}
+    >
       <Avatar player={player} color={color} size="2.75rem" />
       <span className="min-w-0 flex-1 truncate font-display text-lg leading-none">{player.name}</span>
       {teams && onMove && (
@@ -153,7 +179,19 @@ function PlayerChip({ player, color, teams, onMove, dragging = false }: { player
 }
 
 /** `draggable` is off while the teams are filtered: a player could only be dropped on the teams still showing. */
-function DraggablePlayer({ player, color, teams, onMove, draggable }: { player: Player; color?: string; teams: Team[]; onMove: (teamId: TeamId | null) => void; draggable: boolean }) {
+function DraggablePlayer({
+  player,
+  color,
+  teams,
+  onMove,
+  draggable,
+}: {
+  player: Player;
+  color?: string;
+  teams: Team[];
+  onMove: (teamId: TeamId | null) => void;
+  draggable: boolean;
+}) {
   const { attributes, listeners, setNodeRef, isDragging } = useDraggable({ id: player.id, disabled: !draggable });
   return (
     <li ref={setNodeRef} {...attributes} {...listeners} className={cn('touch-manipulation list-none', draggable && 'cursor-grab', isDragging && 'opacity-30')}>
@@ -168,13 +206,20 @@ function Column({ id, header, tint, count, children }: { id: string; header: Rea
   return (
     <section
       ref={setNodeRef}
-      className={cn('flex flex-col overflow-hidden rounded-[1.75rem] border-[3px] border-ink shadow-hard transition-transform', isOver && 'scale-[1.02] ring-4 ring-gold')}
+      className={cn(
+        'flex flex-col overflow-hidden rounded-[1.75rem] border-[3px] border-ink shadow-hard transition-transform',
+        isOver && 'scale-[1.02] ring-4 ring-gold',
+      )}
       style={{ background: tint }}
     >
       {header}
       <ul className="flex min-h-20 flex-col gap-2 p-2.5">
         {children}
-        {count === 0 && <li className="flex min-h-14 list-none items-center justify-center rounded-full border-[2.5px] border-dashed border-ink/40 text-sm font-semibold text-ink-soft">{t.teams.dropHere}</li>}
+        {count === 0 && (
+          <li className="flex min-h-14 list-none items-center justify-center rounded-full border-[2.5px] border-dashed border-ink/40 text-sm font-semibold text-ink-soft">
+            {t.teams.dropHere}
+          </li>
+        )}
       </ul>
     </section>
   );
@@ -225,7 +270,9 @@ export function TeamsPage() {
           <Button
             variant="gold"
             disabled={teams.length === 0 || players.length === 0 || tooFewTeams}
-            onClick={() => ask({ title: t.teams.shuffleConfirm.title, body: t.teams.shuffleConfirm.body, confirm: t.teams.shuffleConfirm.confirm, onConfirm: shuffle })}
+            onClick={() =>
+              ask({ title: t.teams.shuffleConfirm.title, body: t.teams.shuffleConfirm.body, confirm: t.teams.shuffleConfirm.confirm, onConfirm: shuffle })
+            }
           >
             <Shuffle className="size-5" strokeWidth={2.75} />
             {t.teams.shuffle}
@@ -236,9 +283,17 @@ export function TeamsPage() {
           </Button>
         </div>
       </div>
-      {teams.length > 0 && tooFewTeams && <p className="ps-1 text-sm font-semibold text-cream ink-outline-thin">{t.teams.needMoreTeams(players.length, Math.ceil(players.length / MAX_TEAM_SIZE), MAX_TEAM_SIZE)}</p>}
+      {teams.length > 0 && tooFewTeams && (
+        <p className="ps-1 text-sm font-semibold text-cream ink-outline-thin">
+          {t.teams.needMoreTeams(players.length, Math.ceil(players.length / MAX_TEAM_SIZE), MAX_TEAM_SIZE)}
+        </p>
+      )}
       {teams.length > 0 && <SearchField value={query} onChange={setQuery} label={t.teams.searchLabel} placeholder={t.teams.searchPlaceholder} />}
-      {searching && <p className="ps-1 text-sm font-semibold text-cream ink-outline-thin">{shownTeams.length === 0 && !showUnassigned ? t.teams.noMatch : t.teams.dragOff}</p>}
+      {searching && (
+        <p className="ps-1 text-sm font-semibold text-cream ink-outline-thin">
+          {shownTeams.length === 0 && !showUnassigned ? t.teams.noMatch : t.teams.dragOff}
+        </p>
+      )}
       <ErrorNote error={error} />
       {confirmSheet}
       {teams.length === 0 && (
@@ -247,7 +302,12 @@ export function TeamsPage() {
         </Empty>
       )}
 
-      <DndContext sensors={sensors} onDragStart={({ active }) => setDraggingId(String(active.id))} onDragEnd={onDragEnd} onDragCancel={() => setDraggingId(null)}>
+      <DndContext
+        sensors={sensors}
+        onDragStart={({ active }) => setDraggingId(String(active.id))}
+        onDragEnd={onDragEnd}
+        onDragCancel={() => setDraggingId(null)}
+      >
         <div className="grid grid-cols-1 items-start gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {showUnassigned && (
             <Column
@@ -262,7 +322,13 @@ export function TeamsPage() {
               }
             >
               {unassigned.map((player) => (
-                <DraggablePlayer key={player.id} player={player} teams={teams} draggable={!searching} onMove={(teamId) => move([{ playerId: player.id, teamId }])} />
+                <DraggablePlayer
+                  key={player.id}
+                  player={player}
+                  teams={teams}
+                  draggable={!searching}
+                  onMove={(teamId) => move([{ playerId: player.id, teamId }])}
+                />
               ))}
             </Column>
           )}
@@ -275,7 +341,10 @@ export function TeamsPage() {
                 tint={lighten(team.color, 0.72)}
                 count={members.length}
                 header={
-                  <header className="flex min-h-14 items-center gap-2 border-b-[3px] border-ink py-1 pe-1.5 ps-4 font-display text-xl" style={{ background: team.color, color: textOn(team.color) }}>
+                  <header
+                    className="flex min-h-14 items-center gap-2 border-b-[3px] border-ink py-1 pe-1.5 ps-4 font-display text-xl"
+                    style={{ background: team.color, color: textOn(team.color) }}
+                  >
                     <span aria-hidden>{team.emoji}</span>
                     <span className="min-w-0 flex-1 truncate">{team.name}</span>
                     <span className="tabular-nums">
@@ -293,7 +362,14 @@ export function TeamsPage() {
                 }
               >
                 {members.map((player) => (
-                  <DraggablePlayer key={player.id} player={player} color={team.color} teams={teams} draggable={!searching} onMove={(teamId) => move([{ playerId: player.id, teamId }])} />
+                  <DraggablePlayer
+                    key={player.id}
+                    player={player}
+                    color={team.color}
+                    teams={teams}
+                    draggable={!searching}
+                    onMove={(teamId) => move([{ playerId: player.id, teamId }])}
+                  />
                 ))}
               </Column>
             );

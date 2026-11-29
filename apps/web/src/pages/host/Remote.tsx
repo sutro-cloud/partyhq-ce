@@ -17,7 +17,26 @@ import {
   type LiveState,
   type GameType,
 } from '@playgiving/shared';
-import { Check, Circle, CirclePause, ListOrdered, Pencil, Flag, Maximize, Minimize, Pause, Play, RotateCcw, RotateCw, Smartphone, Trophy, Tv, Undo2, Users, VolumeX } from 'lucide-react';
+import {
+  Check,
+  Circle,
+  CirclePause,
+  ListOrdered,
+  Pencil,
+  Flag,
+  Maximize,
+  Minimize,
+  Pause,
+  Play,
+  RotateCcw,
+  RotateCw,
+  Smartphone,
+  Trophy,
+  Tv,
+  Undo2,
+  Users,
+  VolumeX,
+} from 'lucide-react';
 import { motion } from 'motion/react';
 import { useState, type FC } from 'react';
 import { applySnapshot, useLive, useServerNow } from '../../api/live.ts';
@@ -124,7 +143,12 @@ function TvLanguagePicker({ state, show, send, busy }: RemoteProps<StateOf<'lobb
   return (
     <HelpField label={t.remote.tvLanguage.label} help={t.remote.tvLanguage.hint}>
       {(id) => (
-        <Select id={id} value={state.language ?? ''} disabled={busy} onChange={(e) => send({ type: 'tvLanguage', language: e.target.value ? (e.target.value as Language) : null })}>
+        <Select
+          id={id}
+          value={state.language ?? ''}
+          disabled={busy}
+          onChange={(e) => send({ type: 'tvLanguage', language: e.target.value ? (e.target.value as Language) : null })}
+        >
           <option value="">{t.common.language.followRoom(LANGUAGE_INFO[room].name)}</option>
           {languages.map((language) => (
             <option key={language} value={language} lang={LANGUAGE_INFO[language].locale}>
@@ -168,14 +192,18 @@ function VideoControls({ state, show, send, busy }: RemoteProps<StateOf<'overvie
       <p className="font-display text-lg leading-none text-ink-soft">{t.remote.video.title}</p>
       {video?.kind === 'instagram' && (
         <p className="text-sm font-semibold text-ink-soft">
-          {video.download.status === 'downloading'
-            ? t.remote.video.instagramDownloading
-            : t.remote.video.instagramFailed}
+          {video.download.status === 'downloading' ? t.remote.video.instagramDownloading : t.remote.video.instagramFailed}
         </p>
       )}
       {remote && (
         <div className="grid grid-cols-[1fr_1.3fr_1fr] gap-2">
-          <Button variant="plain" className="min-w-0 px-2" disabled={busy} aria-label={t.remote.video.back(SEEK_SEC)} onClick={() => send({ type: 'video', seekBySec: -SEEK_SEC })}>
+          <Button
+            variant="plain"
+            className="min-w-0 px-2"
+            disabled={busy}
+            aria-label={t.remote.video.back(SEEK_SEC)}
+            onClick={() => send({ type: 'video', seekBySec: -SEEK_SEC })}
+          >
             <RotateCcw className="size-5" strokeWidth={3} />
             {t.remote.video.step(SEEK_SEC)}
           </Button>
@@ -183,7 +211,13 @@ function VideoControls({ state, show, send, busy }: RemoteProps<StateOf<'overvie
             {playing ? <Pause className="size-6" strokeWidth={3} fill="currentColor" /> : <Play className="size-6" strokeWidth={3} fill="currentColor" />}
             {playing ? t.remote.controls.pause : t.remote.video.play}
           </Button>
-          <Button variant="plain" className="min-w-0 px-2" disabled={busy} aria-label={t.remote.video.forward(SEEK_SEC)} onClick={() => send({ type: 'video', seekBySec: SEEK_SEC })}>
+          <Button
+            variant="plain"
+            className="min-w-0 px-2"
+            disabled={busy}
+            aria-label={t.remote.video.forward(SEEK_SEC)}
+            onClick={() => send({ type: 'video', seekBySec: SEEK_SEC })}
+          >
             {t.remote.video.step(SEEK_SEC)}
             <RotateCw className="size-5" strokeWidth={3} />
           </Button>
@@ -206,19 +240,19 @@ function OverviewControls(props: RemoteProps<StateOf<'overview'>>) {
     <div className="flex flex-col gap-3">
       {game?.video && <VideoControls {...props} />}
       {game && state.tiebreak !== null ? (
-        <p className="rounded-2xl border-2 border-ink/30 bg-paper px-3 py-2 text-sm font-semibold text-ink-soft">
-          {t.remote.overview.tiebreakNote}
-        </p>
-      ) : game && (
-        <>
-          <Button variant="sky" block onClick={() => setPicking(true)}>
-            <Users className="size-5" strokeWidth={2.75} />
-            {t.remote.overview.whoIsPlaying(lineupSummary(game, t))}
-          </Button>
-          <Sheet open={picking} onClose={() => setPicking(false)} title={t.remote.overview.whoPlays(game.name)}>
-            <LineupPicker key={JSON.stringify(game.participants)} game={game} show={show} onSaved={() => setPicking(false)} />
-          </Sheet>
-        </>
+        <p className="rounded-2xl border-2 border-ink/30 bg-paper px-3 py-2 text-sm font-semibold text-ink-soft">{t.remote.overview.tiebreakNote}</p>
+      ) : (
+        game && (
+          <>
+            <Button variant="sky" block onClick={() => setPicking(true)}>
+              <Users className="size-5" strokeWidth={2.75} />
+              {t.remote.overview.whoIsPlaying(lineupSummary(game, t))}
+            </Button>
+            <Sheet open={picking} onClose={() => setPicking(false)} title={t.remote.overview.whoPlays(game.name)}>
+              <LineupPicker key={JSON.stringify(game.participants)} game={game} show={show} onSaved={() => setPicking(false)} />
+            </Sheet>
+          </>
+        )
       )}
       <TvLanguagePicker {...props} />
       <Button variant="go" size="lg" block disabled={busy} onClick={() => send({ type: 'start' })}>
@@ -248,7 +282,9 @@ function PlayControls({ state, show, send, busy }: RemoteProps<StateOf<'playing'
         <p className={cn('font-display text-6xl tabular-nums', over && 'text-cranberry')}>{readout}</p>
         {game && !counting && !over && (
           <p className="font-semibold text-ink-soft">
-            {info ? `${info.emoji} ${t.remote.play.endsAt(t.gameTypes[game.type].label, formatClock(clock.durationMs))}` : `${GAME_TYPE_INFO.countdown.emoji} ${t.gameTypes.countdown.label}`}
+            {info
+              ? `${info.emoji} ${t.remote.play.endsAt(t.gameTypes[game.type].label, formatClock(clock.durationMs))}`
+              : `${GAME_TYPE_INFO.countdown.emoji} ${t.gameTypes.countdown.label}`}
           </p>
         )}
       </div>
@@ -294,7 +330,9 @@ function SharedWord({ word, busy, onRedraw }: { word: string; busy: boolean; onR
         variant="plain"
         size="sm"
         disabled={busy}
-        onClick={() => ask({ title: t.remote.word.redrawTitle, body: t.remote.word.redrawAllBody, confirm: t.remote.word.redraw, variant: 'gold', onConfirm: onRedraw })}
+        onClick={() =>
+          ask({ title: t.remote.word.redrawTitle, body: t.remote.word.redrawAllBody, confirm: t.remote.word.redraw, variant: 'gold', onConfirm: onRedraw })
+        }
       >
         <RotateCcw className="size-4" strokeWidth={3} />
         {t.remote.word.redraw}
@@ -396,7 +434,11 @@ function TeamTurnControls({ state, show, send, busy }: RemoteProps<StateOf<'turn
   const counting = game?.type === 'countdown';
   const idle = clock.stage === 'draw';
   const timeup = clock.stage === 'timeup';
-  const readout = idle ? formatClock(counting ? clock.durationMs : 0) : timeup ? t.remote.controls.timeUp : formatClock(counting ? clock.remainingMs : clock.elapsedMs);
+  const readout = idle
+    ? formatClock(counting ? clock.durationMs : 0)
+    : timeup
+      ? t.remote.controls.timeUp
+      : formatClock(counting ? clock.remainingMs : clock.elapsedMs);
   const last = state.index + 1 >= state.rounds.length;
   return (
     <div className="flex flex-col gap-3">
@@ -707,9 +749,7 @@ function ResultsControls({ state, show, send, busy }: RemoteProps<StateOf<'resul
       {entering ? (
         <>
           {suggested && !redoing && (
-            <p className="rounded-2xl border-2 border-ink/30 bg-paper px-3 py-2 text-sm font-semibold text-ink-soft">
-              {t.remote.results.suggestedNote}
-            </p>
+            <p className="rounded-2xl border-2 border-ink/30 bg-paper px-3 py-2 text-sm font-semibold text-ink-soft">{t.remote.results.suggestedNote}</p>
           )}
           <ResultsEntry
             key={redoing ? 'redo' : 'new'}
@@ -765,9 +805,7 @@ function TourControls(props: RemoteProps<StateOf<'tour'>>) {
   const t = useT();
   return (
     <div className="flex flex-col gap-3">
-      <p className="text-lg font-semibold">
-        {t.remote.tour.onTv}
-      </p>
+      <p className="text-lg font-semibold">{t.remote.tour.onTv}</p>
       <TvLanguagePicker {...props} />
       <Button variant="plain" disabled={busy} onClick={() => send({ type: 'lobby' })}>
         {t.common.backToLobby}
@@ -799,7 +837,9 @@ function CompletedResults({ game, show }: { game: Game; show: Show }) {
   const ranking = rankingForGame(game.id, show.teams, show.results, show.settings.pointsByRank);
   const [editing, setEditing] = useState(ranking.length === 0);
   // The game's teams now, and any team a saved result still names.
-  const teams = [...lineup(show, game).map((r) => r.team), ...ranking.map((r) => r.team)].filter((team, i, all) => all.findIndex((other) => other.id === team.id) === i);
+  const teams = [...lineup(show, game).map((r) => r.team), ...ranking.map((r) => r.team)].filter(
+    (team, i, all) => all.findIndex((other) => other.id === team.id) === i,
+  );
   if (editing) {
     return (
       <div className="flex flex-col gap-3">
@@ -914,7 +954,13 @@ function GamePicker({ show, currentId, busy, onPick }: { show: Show; currentId: 
                 <span className="min-w-0 flex-1">
                   <span className="block truncate font-display text-lg leading-tight sm:text-xl">{game.name}</span>
                   <span className="block truncate text-xs font-semibold text-ink-soft sm:text-sm">
-                    {current ? t.remote.gamePicker.onScreen : played ? t.remote.gamePicker.completed : game === next ? `${t.remote.gamePicker.upNext} · ${formatClock(game.durationSec * 1000)}` : formatClock(game.durationSec * 1000)}
+                    {current
+                      ? t.remote.gamePicker.onScreen
+                      : played
+                        ? t.remote.gamePicker.completed
+                        : game === next
+                          ? `${t.remote.gamePicker.upNext} · ${formatClock(game.durationSec * 1000)}`
+                          : formatClock(game.durationSec * 1000)}
                     {game.participants && ` · ${lineupSummary(game, t)}`}
                   </span>
                 </span>
@@ -1052,7 +1098,9 @@ export function RemotePage() {
               </span>
               <div className="min-w-0 flex-1">
                 <p className="text-sm font-bold tracking-wide text-ink-soft uppercase">{t.remote.page.onTvNow}</p>
-                <h1 className="truncate text-3xl">{game ? ('tiebreak' in state && state.tiebreak !== null ? `⚖️ ${game.name}` : game.name) : t.remote.phases[phase]}</h1>
+                <h1 className="truncate text-3xl">
+                  {game ? ('tiebreak' in state && state.tiebreak !== null ? `⚖️ ${game.name}` : game.name) : t.remote.phases[phase]}
+                </h1>
               </div>
               <Chip className="bg-ink text-cream">{t.remote.phases[phase]}</Chip>
             </div>

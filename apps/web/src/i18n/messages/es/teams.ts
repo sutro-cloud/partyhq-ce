@@ -6,7 +6,8 @@ export const teams: Catalog['teams'] = {
   searchPlaceholder: 'Busca equipos por nombre',
   noMatch: 'Ningún equipo se llama así.',
   dragOff: 'Borra la búsqueda para arrastrar jugadores entre equipos.',
-  needMoreTeams: (players: number, teams: number, max: number) => `Para mezclar a ${players} jugadores hacen falta al menos ${teams} equipos: cada equipo admite hasta ${max}.`,
+  needMoreTeams: (players: number, teams: number, max: number) =>
+    `Para mezclar a ${players} jugadores hacen falta al menos ${teams} equipos: cada equipo admite hasta ${max}.`,
   shuffleConfirm: {
     title: '¿Mezclar los equipos?',
     body: 'Cada jugador pasa a un equipo al azar, manteniendo los equipos parejos. Los equipos actuales se pierden.',

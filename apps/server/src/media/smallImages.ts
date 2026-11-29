@@ -46,9 +46,13 @@ export class SmallImages {
   warm(relPaths: readonly string[]): void {
     void relPaths
       .filter((relPath) => SOURCE.test(relPath))
-      .reduce<
-        Promise<void>
-      >((done, relPath) => done.then(() => this.ensure(relPath).catch((error) => console.warn(`Small picture for ${relPath} failed:`, error instanceof Error ? error.message : error))), Promise.resolve());
+      .reduce<Promise<void>>(
+        (done, relPath) =>
+          done.then(() =>
+            this.ensure(relPath).catch((error) => console.warn(`Small picture for ${relPath} failed:`, error instanceof Error ? error.message : error)),
+          ),
+        Promise.resolve(),
+      );
   }
 
   private async make(relPath: string): Promise<void> {

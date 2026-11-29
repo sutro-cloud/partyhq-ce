@@ -7,7 +7,8 @@ export const settings: Catalog['settings'] = {
   themeClear: 'Effacer le thème personnalisé',
   themeClearTitle: 'Effacer le thème personnalisé ?',
   themeClearBody: 'Son image, ses couleurs et sa description sont supprimées. Vous pourrez en décrire un nouveau à tout moment.',
-  themeClearBodyActive: 'Son image, ses couleurs et sa description sont supprimées, et tous les écrans repassent à Thanksgiving. Vous pourrez en décrire un nouveau à tout moment.',
+  themeClearBodyActive:
+    'Son image, ses couleurs et sa description sont supprimées, et tous les écrans repassent à Thanksgiving. Vous pourrez en décrire un nouveau à tout moment.',
   partyTitle: 'La fête',
   songsTitle: 'Chansons',
   title: 'Réglages',
@@ -21,7 +22,8 @@ export const settings: Catalog['settings'] = {
     voices: 'Lecture à voix haute des actions d’Action au hasard (clé OpenAI ; d’ici là, la télé utilise sa propre voix)',
     videos: 'Vidéos de super célébration (clé Gemini)',
   },
-  aiOffHowTo: 'Pour les activer, ouvre le portail d’administration, connecte-toi en tant qu’admin qui a créé cette salle et ajoute les clés sous Clés IA. Elles fonctionnent tout de suite.',
+  aiOffHowTo:
+    'Pour les activer, ouvre le portail d’administration, connecte-toi en tant qu’admin qui a créé cette salle et ajoute les clés sous Clés IA. Elles fonctionnent tout de suite.',
   openAdminPortal: 'Ouvrir le portail d’administration',
   languageTitle: 'Langue',
   roomLanguage: 'Langue de la salle',
@@ -31,7 +33,8 @@ export const settings: Catalog['settings'] = {
   translating: (left: number) => plural(left, { one: 'Traduction en cours… # morceau restant.', other: 'Traduction en cours… # morceaux restants.' }),
   translationsWaiting: (left: number) => plural(left, { one: '# morceau attend d’être traduit.', other: '# morceaux attendent d’être traduits.' }),
   translationFailed: (reason: string) => `La traduction s’est arrêtée : ${reason}`,
-  translationUnavailable: 'La traduction demande une clé OpenAI dans le portail d’administration. D’ici là, les téléphones dans d’autres langues affichent tes propres mots.',
+  translationUnavailable:
+    'La traduction demande une clé OpenAI dans le portail d’administration. D’ici là, les téléphones dans d’autres langues affichent tes propres mots.',
   translateNow: 'Traduire maintenant',
   translateIntoHint:
     'Les noms et les consignes des jeux, ainsi que le titre de la fête, le prix et le message d’accueil, sont traduits par l’IA dans ces langues pour les téléphones qui y sont réglés. Les mots et les actions des jeux ne sont jamais traduits.',
@@ -55,7 +58,8 @@ export const settings: Catalog['settings'] = {
   points: (n: number) => plural(n, { one: '# point', other: '# points' }),
   exampleOnePlace: 'À chaque jeu, l’équipe classée {first} reçoit {firstPoints}.',
   exampleTwoPlaces: 'À chaque jeu, l’équipe classée {first} reçoit {firstPoints} et l’équipe classée {second} reçoit {secondPoints}.',
-  exampleTies: 'Les équipes à égalité partagent la place et reçoivent toutes deux ses points. L’équipe suivante saute une place (deux équipes ex aequo à la 1re place, puis la 3e).',
+  exampleTies:
+    'Les équipes à égalité partagent la place et reçoivent toutes deux ses points. L’équipe suivante saute une place (deux équipes ex aequo à la 1re place, puis la 3e).',
   exampleBelow: 'Les places en dessous de la dernière listée valent 0 point.',
   exampleRecalculates: 'Modifier ces valeurs met à jour les scores des jeux déjà joués.',
   pointsForPlace: (place: string) => `Points pour la place ${place}`,
@@ -90,7 +94,8 @@ export const settings: Catalog['settings'] = {
     },
     lobbyMusic: {
       title: 'Chanson du salon',
-      blurb: 'Joue sur la télé dans le salon et continue sur la présentation d’un jeu, en pause pendant la vidéo du jeu. Sans chanson ici, le salon est silencieux.',
+      blurb:
+        'Joue sur la télé dans le salon et continue sur la présentation d’un jeu, en pause pendant la vidéo du jeu. Sans chanson ici, le salon est silencieux.',
       remove: 'Retirer la chanson du salon',
     },
     tourMusic: {
@@ -115,7 +120,8 @@ export const settings: Catalog['settings'] = {
   themeGenerate: 'Générer un thème personnalisé',
 
   photosTitle: 'Photos de la fête',
-  photosBlurb: 'Des photos de la fête pour la télé. Le serveur garde une copie plus petite de chacune, à la taille de la télé, et supprime l’original en pleine taille.',
+  photosBlurb:
+    'Des photos de la fête pour la télé. Le serveur garde une copie plus petite de chacune, à la taille de la télé, et supprime l’original en pleine taille.',
   photosFloat: 'Les faire flotter derrière le podium',
   photosFloatHint: 'Le podium sur la télé fait dériver ces photos en arrière-plan pendant qu’il montre les gagnants.',
   photosAddSome: 'Ajoute quelques photos pour les voir là.',
@@ -145,7 +151,8 @@ export const settings: Catalog['settings'] = {
   resetScores: 'Réinitialiser les scores',
   resetAll: 'Réinitialiser tous les scores',
   resetAllTitle: 'Réinitialiser tous les scores ?',
-  resetAllBody: 'Les résultats et les points de tous les jeux sont effacés, et chaque jeu est marqué comme non terminé. Le classement repart de zéro. Cette action est irréversible.',
+  resetAllBody:
+    'Les résultats et les points de tous les jeux sont effacés, et chaque jeu est marqué comme non terminé. Le classement repart de zéro. Cette action est irréversible.',
   typeToConfirm: (word: string) => `Tape ${word} pour confirmer`,
   resetEverything: 'Tout réinitialiser',
 };

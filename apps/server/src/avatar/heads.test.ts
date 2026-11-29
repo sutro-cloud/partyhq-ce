@@ -10,14 +10,22 @@ import { drawHeadSheet } from './heads.ts';
 const fakeAvatar = (format: 'png' | 'gif') =>
   sharp({ create: { width: 512, height: 512, channels: 3, background: '#f5c76a' } })
     .composite([
-      { input: Buffer.from('<svg width="512" height="512"><circle cx="256" cy="210" r="130" fill="#6b3b1f"/><rect x="150" y="330" width="212" height="200" fill="#8b1e2d"/></svg>') },
+      {
+        input: Buffer.from(
+          '<svg width="512" height="512"><circle cx="256" cy="210" r="130" fill="#6b3b1f"/><rect x="150" y="330" width="212" height="200" fill="#8b1e2d"/></svg>',
+        ),
+      },
     ])
     [format]()
     .toBuffer();
 
 /** A busy photo: no flat background to remove. */
 const busyPhoto = () =>
-  sharp(Buffer.from('<svg width="400" height="400"><defs><linearGradient id="g"><stop offset="0" stop-color="#123456"/><stop offset="1" stop-color="#ffcc00"/></linearGradient></defs><rect width="400" height="400" fill="url(#g)"/></svg>'))
+  sharp(
+    Buffer.from(
+      '<svg width="400" height="400"><defs><linearGradient id="g"><stop offset="0" stop-color="#123456"/><stop offset="1" stop-color="#ffcc00"/></linearGradient></defs><rect width="400" height="400" fill="url(#g)"/></svg>',
+    ),
+  )
     .jpeg()
     .toBuffer();
 
@@ -70,9 +78,12 @@ describe('POST /api/heads', () => {
     apps.push(t);
     const cookie = t.hostCookie();
     const player = (await t.call(routes.createPlayer, { cookie, body: { name: 'Dee', username: 'dee', pin: '1234' } })).body;
-    const avatar = (await t.call(routes.uploadPlayerAvatar, { cookie, params: { id: player.id }, body: file('a.png', 'image/png', await fakeAvatar('png')) })).body;
+    const avatar = (await t.call(routes.uploadPlayerAvatar, { cookie, params: { id: player.id }, body: file('a.png', 'image/png', await fakeAvatar('png')) }))
+      .body;
 
-    const sheets = (await t.call(routes.headSheets, { cookie, body: { sources: [avatar.avatarUrl, '/uploads/../../etc/passwd', '/uploads/avatar/missing.gif'] } })).body;
+    const sheets = (
+      await t.call(routes.headSheets, { cookie, body: { sources: [avatar.avatarUrl, '/uploads/../../etc/passwd', '/uploads/avatar/missing.gif'] } })
+    ).body;
     expect(sheets[0]).toMatchObject({ size: 192, cutout: true, frameMs: [100] });
     expect(sheets.slice(1)).toEqual([null, null]);
     const served = await t.app.inject({ method: 'GET', url: sheets[0].url });

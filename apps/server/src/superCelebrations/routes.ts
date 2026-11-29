@@ -4,7 +4,9 @@ import { OK } from '../http.ts';
 
 export function registerSuperCelebrationRoutes({ handle, superCelebrations }: Deps): void {
   handle(routes.getSuperCelebrations, ({ roomId, user }) => superCelebrations.state(roomId, user));
-  handle(routes.createSuperCelebration, ({ roomId, user, body }) => superCelebrations.create(roomId, user, body), { rateLimit: { max: 10, timeWindow: '1 minute' } });
+  handle(routes.createSuperCelebration, ({ roomId, user, body }) => superCelebrations.create(roomId, user, body), {
+    rateLimit: { max: 10, timeWindow: '1 minute' },
+  });
   handle(routes.deleteSuperCelebration, async ({ roomId, user, id }) => {
     await superCelebrations.remove(roomId, user, id);
     return OK;

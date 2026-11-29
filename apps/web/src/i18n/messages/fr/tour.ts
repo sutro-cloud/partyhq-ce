@@ -23,7 +23,8 @@ export const tour: Catalog['tour'] = {
     },
     celebrate: {
       title: 'Fais une super célébration',
-      caption: 'Décris une scène, choisis un ou deux personnages, et l’IA crée une courte vidéo avec eux en vedettes. Quand elle est prête, envoie-la sur la télé.',
+      caption:
+        'Décris une scène, choisis un ou deux personnages, et l’IA crée une courte vidéo avec eux en vedettes. Quand elle est prête, envoie-la sur la télé.',
     },
   },
   shout: {

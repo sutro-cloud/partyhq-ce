@@ -8,10 +8,12 @@ export const editor: Catalog['editor'] = {
   materials: {
     full: (max: number) => `Un juego admite hasta ${max} artículos.`,
     fromLibrary: 'De la biblioteca: se muestra en el idioma de cada anfitrión',
-    libraryNote: 'Los artículos de la biblioteca se muestran en tu idioma y no se pueden cambiar. Personaliza la lista para quitar artículos o agregar los tuyos.',
+    libraryNote:
+      'Los artículos de la biblioteca se muestran en tu idioma y no se pueden cambiar. Personaliza la lista para quitar artículos o agregar los tuyos.',
     customize: 'Personalizar',
     customizeTitle: '¿Personalizar los materiales?',
-    customizeBody: (language: string) => `Los artículos de la biblioteca pasan a ser tuyos, escritos en ${language}. Después podrás quitarlos y agregar otros, pero ya no cambiarán con el idioma de cada anfitrión. Las marcas se conservan.`,
+    customizeBody: (language: string) =>
+      `Los artículos de la biblioteca pasan a ser tuyos, escritos en ${language}. Después podrás quitarlos y agregar otros, pero ya no cambiarán con el idioma de cada anfitrión. Las marcas se conservan.`,
     title: 'Materiales',
     hint: 'Anota lo que necesita este juego y marca cada cosa cuando la tengas lista. Un juego que no necesita nada puede dejarlo vacío.',
     count: (ready: number, total: number) => `${ready} de ${total} listos`,
@@ -92,7 +94,8 @@ export const editor: Catalog['editor'] = {
   videoModeFile: 'Subir un archivo',
   videoLink: 'Enlace del video',
   videoLinkBad: 'Eso no parece un enlace de video de YouTube o Instagram.',
-  videoLinkInstagram: 'Guarda y el servidor descargará el video de Instagram para que el control remoto pueda reproducirlo, pausarlo y saltarlo. Mientras tanto, se reproduce como una publicación de Instagram.',
+  videoLinkInstagram:
+    'Guarda y el servidor descargará el video de Instagram para que el control remoto pueda reproducirlo, pausarlo y saltarlo. Mientras tanto, se reproduce como una publicación de Instagram.',
   videoLinkHint: 'Pega un enlace de YouTube o una publicación o reel de Instagram y luego guarda. Reemplaza un archivo subido.',
   videoLinkPlaceholder: 'https://youtu.be/… o https://www.instagram.com/reel/…',
   videoUpload: 'Subir un video',
@@ -100,7 +103,8 @@ export const editor: Catalog['editor'] = {
   instagramDownloaded: 'Descargado de Instagram, así que el control remoto puede reproducirlo, pausarlo y saltarlo.',
   instagramDownloading: 'Descargando el video para que el control remoto pueda manejarlo. Suele tardar unos segundos.',
   /** {reason} is the server's note on why it failed, or empty. */
-  instagramFailed: (reason: string) => `No se pudo descargar, así que se reproduce como una publicación de Instagram y el control remoto no puede pausarlo. ${reason}`,
+  instagramFailed: (reason: string) =>
+    `No se pudo descargar, así que se reproduce como una publicación de Instagram y el control remoto no puede pausarlo. ${reason}`,
 
   songTitle: 'Canción del juego',
   musicOn: '🎵 Música',

@@ -74,37 +74,52 @@ export function GamesGrid({ show, games, self }: { show: Show; games: Game[]; se
                       )}
                     >
                       <span aria-hidden>{game.emoji}</span>
-                      <span className="absolute -end-1.5 -bottom-1.5 flex min-w-4 items-center justify-center rounded-full border-[1.5px] border-ink bg-cream px-0.5 font-sans text-[0.65rem] leading-tight font-bold tabular-nums" aria-hidden>
+                      <span
+                        className="absolute -end-1.5 -bottom-1.5 flex min-w-4 items-center justify-center rounded-full border-[1.5px] border-ink bg-cream px-0.5 font-sans text-[0.65rem] leading-tight font-bold tabular-nums"
+                        aria-hidden
+                      >
                         {number.get(game.id)}
                       </span>
                     </button>
                   </span>
                   {teams.map(({ team, players: everyone }) => (
-                    <TeamCell key={team.id} team={team} players={rosters.get(team.id) ?? []} whole={everyone.length} self={self} played={game.completed} picked={here?.playerId ?? null} onPick={(playerId) => pick({ gameId: game.id, playerId })} />
+                    <TeamCell
+                      key={team.id}
+                      team={team}
+                      players={rosters.get(team.id) ?? []}
+                      whole={everyone.length}
+                      self={self}
+                      played={game.completed}
+                      picked={here?.playerId ?? null}
+                      onPick={(playerId) => pick({ gameId: game.id, playerId })}
+                    />
                   ))}
                 </div>
                 {here && (
                   <div role="status" className="border-b-2 border-ink/10 bg-paper px-3 py-2 text-sm font-semibold">
                     {/* Pinned to the left edge too, so it stays in view however far the grid has scrolled. */}
                     <div className="sticky start-3 flex w-max max-w-[calc(100vw-5rem)] flex-wrap items-center gap-x-3 gap-y-1">
-                    {player ? (
-                      <>
-                        <Avatar player={player} color={player.teamId ? show.teamById.get(player.teamId)?.color : undefined} size="1.75rem" />
-                        <span className="font-display text-base">{player.id === self.id ? t.celebrate.you : player.name}</span>
-                        {player.teamId && show.teamById.get(player.teamId) && <TeamBadge team={show.teamById.get(player.teamId)!} size="sm" />}
-                      </>
-                    ) : (
-                      <>
-                        <span className="min-w-0 flex-1 font-display text-base">
-                          <span className="text-ink-soft tabular-nums">{number.get(game.id)}. </span>
-                          {game.name}
-                        </span>
-                        <Link to={`/games/${game.id}`} className="inline-flex min-h-10 items-center gap-0.5 font-display text-base text-pumpkin-deep underline">
-                          {t.games.grid.viewDetails}
-                          <ChevronRight className="size-4 rtl:-scale-x-100" strokeWidth={3} />
-                        </Link>
-                      </>
-                    )}
+                      {player ? (
+                        <>
+                          <Avatar player={player} color={player.teamId ? show.teamById.get(player.teamId)?.color : undefined} size="1.75rem" />
+                          <span className="font-display text-base">{player.id === self.id ? t.celebrate.you : player.name}</span>
+                          {player.teamId && show.teamById.get(player.teamId) && <TeamBadge team={show.teamById.get(player.teamId)!} size="sm" />}
+                        </>
+                      ) : (
+                        <>
+                          <span className="min-w-0 flex-1 font-display text-base">
+                            <span className="text-ink-soft tabular-nums">{number.get(game.id)}. </span>
+                            {game.name}
+                          </span>
+                          <Link
+                            to={`/games/${game.id}`}
+                            className="inline-flex min-h-10 items-center gap-0.5 font-display text-base text-pumpkin-deep underline"
+                          >
+                            {t.games.grid.viewDetails}
+                            <ChevronRight className="size-4 rtl:-scale-x-100" strokeWidth={3} />
+                          </Link>
+                        </>
+                      )}
                     </div>
                   </div>
                 )}
@@ -118,15 +133,39 @@ export function GamesGrid({ show, games, self }: { show: Show; games: Game[]; se
 }
 
 /** One team's players in one game: their faces, "All" when the whole team plays, a dash when none do. */
-function TeamCell({ team, players, whole, self, played, picked, onPick }: { team: Team; players: Player[]; whole: number; self: Player; played: boolean; picked: PlayerId | null; onPick: (playerId: PlayerId) => void }) {
+function TeamCell({
+  team,
+  players,
+  whole,
+  self,
+  played,
+  picked,
+  onPick,
+}: {
+  team: Team;
+  players: Player[];
+  whole: number;
+  self: Player;
+  played: boolean;
+  picked: PlayerId | null;
+  onPick: (playerId: PlayerId) => void;
+}) {
   const t = useT();
   // A played game's cells are faded, as its badge is.
   const faded = played && 'opacity-50';
-  if (players.length === 0) return <span className={cn('text-center font-display text-ink-soft/50', faded)} aria-label={t.games.grid.nobody(team.name)}>–</span>;
+  if (players.length === 0)
+    return (
+      <span className={cn('text-center font-display text-ink-soft/50', faded)} aria-label={t.games.grid.nobody(team.name)}>
+        –
+      </span>
+    );
   if (players.length === whole) {
     return (
       <span
-        className={cn('flex items-center justify-center gap-1 justify-self-center rounded-full border-2 border-ink px-2.5 py-1 font-display text-sm leading-none', faded)}
+        className={cn(
+          'flex items-center justify-center gap-1 justify-self-center rounded-full border-2 border-ink px-2.5 py-1 font-display text-sm leading-none',
+          faded,
+        )}
         style={{ background: team.color, color: textOn(team.color) }}
         aria-label={t.games.grid.wholeTeam(team.name)}
       >

@@ -115,9 +115,15 @@ describe('translations of the host text', () => {
     await service.run(t.roomId);
     expect(row(game.id).translations.es).toMatchObject({ name: '[es] Sack Race' });
 
-    const fixed = await t.call(routes.setGameTranslation, { cookie, params: { id: game.id }, body: { language: 'es', name: 'Carrera de sacos', instructions: '¡Salta!' } });
+    const fixed = await t.call(routes.setGameTranslation, {
+      cookie,
+      params: { id: game.id },
+      body: { language: 'es', name: 'Carrera de sacos', instructions: '¡Salta!' },
+    });
     expect(fixed.body.translations.es).toMatchObject({ name: 'Carrera de sacos', edited: true });
-    expect((await t.call(routes.setGameTranslation, { cookie, params: { id: game.id }, body: { language: 'en', name: 'x', instructions: '' } })).body.code).toBe('translationIsRoomLanguage');
+    expect(
+      (await t.call(routes.setGameTranslation, { cookie, params: { id: game.id }, body: { language: 'en', name: 'x', instructions: '' } })).body.code,
+    ).toBe('translationIsRoomLanguage');
 
     // The original changes: French is translated again, the host's Spanish stays as they wrote it.
     await t.call(routes.updateGame, { cookie, params: { id: game.id }, body: { instructions: 'Hop to the end!' } });

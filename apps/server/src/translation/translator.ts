@@ -10,13 +10,18 @@ const INSTRUCTIONS = [
   'You translate the text of a party game app for families and friends: game names, rules, a party title, a prize, and a short welcome message.',
   'Translate every field into every requested language. Keep the meaning, the playful tone, and the length about the same.',
   'Keep line breaks, emoji, numbers, and the names of people and teams exactly as they are.',
-  'When the request lists words to keep, they are the game\'s own words and actions that players say aloud: keep each exactly as written wherever it appears. Words in quotes that players shout together stay as written too. Words in capitals only for emphasis are translated, keeping the emphasis.',
+  "When the request lists words to keep, they are the game's own words and actions that players say aloud: keep each exactly as written wherever it appears. Words in quotes that players shout together stay as written too. Words in capitals only for emphasis are translated, keeping the emphasis.",
   'Write the way a host would speak to guests in that language, not a literal translation.',
 ].join(' ');
 
 /** A JSON schema the model must fill: one object per language, one string per field. */
 function schema(to: readonly Language[], fields: readonly string[]) {
-  const strings = { type: 'object', additionalProperties: false, required: [...fields], properties: Object.fromEntries(fields.map((f) => [f, { type: 'string' }])) };
+  const strings = {
+    type: 'object',
+    additionalProperties: false,
+    required: [...fields],
+    properties: Object.fromEntries(fields.map((f) => [f, { type: 'string' }])),
+  };
   return { type: 'object', additionalProperties: false, required: [...to], properties: Object.fromEntries(to.map((language) => [language, strings])) };
 }
 
@@ -64,7 +69,8 @@ export async function translateFields<F extends string>(
   return Object.fromEntries(
     to.map((language) => {
       const got = answer[language] ?? {};
-      if (Object.keys(filled).some((field) => typeof got[field] !== 'string' || got[field]!.trim() === '')) throw new Error('The translation came back incomplete.');
+      if (Object.keys(filled).some((field) => typeof got[field] !== 'string' || got[field]!.trim() === ''))
+        throw new Error('The translation came back incomplete.');
       return [language, Object.fromEntries(Object.keys(fields).map((field) => [field, field in filled ? got[field]! : '']))];
     }),
   );

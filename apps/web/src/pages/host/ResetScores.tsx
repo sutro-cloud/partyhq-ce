@@ -83,12 +83,18 @@ export function ResetScores() {
             clearAll.mutate({}, { onSuccess: closeWipe });
           }}
         >
-          <p className="text-lg font-semibold text-ink-soft">
-            {t.settings.resetAllBody}
-          </p>
+          <p className="text-lg font-semibold text-ink-soft">{t.settings.resetAllBody}</p>
           <label className="flex flex-col gap-1.5 font-semibold">
             {t.settings.typeToConfirm(CONFIRM_WORD)}
-            <TextInput value={typed} onChange={(event) => setTyped(event.target.value)} autoCapitalize="characters" autoComplete="off" autoCorrect="off" spellCheck={false} placeholder={CONFIRM_WORD} />
+            <TextInput
+              value={typed}
+              onChange={(event) => setTyped(event.target.value)}
+              autoCapitalize="characters"
+              autoComplete="off"
+              autoCorrect="off"
+              spellCheck={false}
+              placeholder={CONFIRM_WORD}
+            />
           </label>
           <div className="grid grid-cols-2 gap-2.5">
             <Button variant="plain" onClick={closeWipe}>

@@ -52,7 +52,9 @@ function requireAnotherHost(db: Db, current: PlayerRow, refusal: 'lastHostCantBe
 }
 
 export function registerPlayerRoutes({ db, uploads, handle, realtime, avatars, superCelebrations }: Deps): void {
-  handle(routes.listPlayers, ({ roomId }) => db.select().from(players).where(eq(players.roomId, roomId)).orderBy(asc(players.createdAt), asc(players.name)).all().map(toPlayer));
+  handle(routes.listPlayers, ({ roomId }) =>
+    db.select().from(players).where(eq(players.roomId, roomId)).orderBy(asc(players.createdAt), asc(players.name)).all().map(toPlayer),
+  );
 
   handle(routes.createPlayer, async ({ body, roomId }) => {
     const pinHash = await hashPin(body.pin);
@@ -60,7 +62,11 @@ export function registerPlayerRoutes({ db, uploads, handle, realtime, avatars, s
     requireTeam(db, roomId, body.teamId);
     requireRoomForPlayer(db, roomId);
     requireTeamRoom(db, roomId, [{ playerId: null, teamId: body.teamId ?? null }]);
-    const row = db.insert(players).values({ id: randomUUID(), roomId, name: body.name, username: body.username, pinHash, role: body.role, teamId: body.teamId }).returning().get();
+    const row = db
+      .insert(players)
+      .values({ id: randomUUID(), roomId, name: body.name, username: body.username, pinHash, role: body.role, teamId: body.teamId })
+      .returning()
+      .get();
     realtime.changed(roomId, 'players');
     return toPlayer(row);
   });
@@ -92,7 +98,12 @@ export function registerPlayerRoutes({ db, uploads, handle, realtime, avatars, s
     requireAnotherHost(db, current, 'lastHostCantBeDeleted');
     const videos = superCelebrations.filesOf(id);
     db.delete(players).where(eq(players.id, id)).run();
-    await Promise.all([uploads.remove(current.photoPath), uploads.remove(current.avatarPath), avatars.forgetReactions(current), ...videos.map((file) => uploads.remove(file))]);
+    await Promise.all([
+      uploads.remove(current.photoPath),
+      uploads.remove(current.avatarPath),
+      avatars.forgetReactions(current),
+      ...videos.map((file) => uploads.remove(file)),
+    ]);
     realtime.changed(roomId, 'players');
     realtime.changed(roomId, 'superCelebrations');
     return OK;
@@ -111,7 +122,12 @@ export function registerPlayerRoutes({ db, uploads, handle, realtime, avatars, s
   handle(routes.uploadPlayerAvatar, async ({ id, body, user, roomId }) => {
     requireSelfOrHost(user, id);
     const current = requirePlayer(db, id);
-    const row = db.update(players).set({ avatarPath: body.relPath, avatarJobStatus: 'idle', avatarJobError: null, reactionFaces: {} }).where(eq(players.id, id)).returning().get();
+    const row = db
+      .update(players)
+      .set({ avatarPath: body.relPath, avatarJobStatus: 'idle', avatarJobError: null, reactionFaces: {} })
+      .where(eq(players.id, id))
+      .returning()
+      .get();
     await Promise.all([uploads.remove(current.avatarPath), avatars.forgetReactions(current)]);
     avatars.heads.warm(row.avatarPath);
     realtime.changed(roomId, 'players');

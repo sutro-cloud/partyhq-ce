@@ -47,7 +47,8 @@ export async function createAccount(db: Db, { name, username, password }: NewAcc
   }
 }
 
-export const accountByUsername = (db: Db, username: string): AccountRow | null => db.select().from(accounts).where(eq(accounts.username, username)).get() ?? null;
+export const accountByUsername = (db: Db, username: string): AccountRow | null =>
+  db.select().from(accounts).where(eq(accounts.username, username)).get() ?? null;
 
 /**
  * Gives an account a new password and signs it out everywhere. For a forgotten password: there is no email to send a

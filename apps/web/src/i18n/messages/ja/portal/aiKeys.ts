@@ -18,7 +18,8 @@ export const aiKeys: Catalog['aiKeys'] = {
   cancel: 'キャンセル',
   saving: '保存中…',
   modelsTitle: 'モデル',
-  modelsBody: 'デフォルトは、アプリの開発とテストに使ったモデルです。新しいモデルを試すには、正確な名前を入力してください。入力欄を空にするとデフォルトに戻ります。',
+  modelsBody:
+    'デフォルトは、アプリの開発とテストに使ったモデルです。新しいモデルを試すには、正確な名前を入力してください。入力欄を空にするとデフォルトに戻ります。',
   models: {
     image: 'アバター、顔、テーマ（OpenAI）',
     translation: '翻訳（OpenAI）',

@@ -22,7 +22,12 @@ export function TranslationProgress({ status, onRetry, retrying }: { status: Tra
           ? t.settings.translationsWaiting(status.pending)
           : t.settings.translationsReady;
   return (
-    <div className={cn('flex flex-col gap-2 rounded-2xl border-2 px-3 py-2 text-sm font-semibold', status.error && !status.running ? 'border-cranberry/60 bg-paper text-cranberry' : 'border-ink/30 bg-paper text-ink-soft')}>
+    <div
+      className={cn(
+        'flex flex-col gap-2 rounded-2xl border-2 px-3 py-2 text-sm font-semibold',
+        status.error && !status.running ? 'border-cranberry/60 bg-paper text-cranberry' : 'border-ink/30 bg-paper text-ink-soft',
+      )}
+    >
       <div className="flex flex-wrap items-center gap-2">
         {status.running && <LoaderCircle className="size-4 shrink-0 animate-spin" strokeWidth={3} aria-hidden />}
         <span className="min-w-0 flex-1">{text}</span>
@@ -38,8 +43,17 @@ export function TranslationProgress({ status, onRetry, retrying }: { status: Tra
         )}
       </div>
       {status.available && status.total > 0 && status.pending > 0 && (
-        <div className="h-2.5 overflow-hidden rounded-full border-2 border-ink/40 bg-oat" role="progressbar" aria-valuemin={0} aria-valuemax={status.total} aria-valuenow={done}>
-          <div className={cn('h-full rounded-full transition-[width] duration-500', status.running ? 'bg-sky' : 'bg-ink/30')} style={{ width: `${(done / status.total) * 100}%` }} />
+        <div
+          className="h-2.5 overflow-hidden rounded-full border-2 border-ink/40 bg-oat"
+          role="progressbar"
+          aria-valuemin={0}
+          aria-valuemax={status.total}
+          aria-valuenow={done}
+        >
+          <div
+            className={cn('h-full rounded-full transition-[width] duration-500', status.running ? 'bg-sky' : 'bg-ink/30')}
+            style={{ width: `${(done / status.total) * 100}%` }}
+          />
         </div>
       )}
     </div>

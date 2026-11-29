@@ -6,7 +6,20 @@ const hasFfmpeg = spawnSync('ffmpeg', ['-version'], { stdio: 'ignore' }).status 
 
 /** An MP3 tone at the given volume in dB, standing in for a voice clip. */
 const tone = (volumeDb: number) =>
-  spawnSync('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-f', 'lavfi', '-i', 'sine=frequency=440:duration=1.5', '-af', `volume=${volumeDb}dB`, '-f', 'mp3', 'pipe:1']).stdout;
+  spawnSync('ffmpeg', [
+    '-hide_banner',
+    '-loglevel',
+    'error',
+    '-f',
+    'lavfi',
+    '-i',
+    'sine=frequency=440:duration=1.5',
+    '-af',
+    `volume=${volumeDb}dB`,
+    '-f',
+    'mp3',
+    'pipe:1',
+  ]).stdout;
 
 /** Seconds of audio in an MP3. */
 function seconds(mp3: Buffer): number {
@@ -17,11 +30,26 @@ function seconds(mp3: Buffer): number {
 
 /** A burst of noise with half a second of silence before and after, like a padded text-to-speech clip. */
 const padded = () =>
-  spawnSync('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-f', 'lavfi', '-i', 'anoisesrc=d=1.5:c=pink:a=0.3', '-af', 'adelay=500,apad=pad_dur=0.5', '-f', 'mp3', 'pipe:1']).stdout;
+  spawnSync('ffmpeg', [
+    '-hide_banner',
+    '-loglevel',
+    'error',
+    '-f',
+    'lavfi',
+    '-i',
+    'anoisesrc=d=1.5:c=pink:a=0.3',
+    '-af',
+    'adelay=500,apad=pad_dur=0.5',
+    '-f',
+    'mp3',
+    'pipe:1',
+  ]).stdout;
 
 /** Integrated loudness in LUFS, as ffmpeg measures it. */
 function loudness(mp3: Buffer): number {
-  const report = spawnSync('ffmpeg', ['-hide_banner', '-i', 'pipe:0', '-af', 'loudnorm=print_format=summary', '-f', 'null', '-'], { input: mp3 }).stderr.toString();
+  const report = spawnSync('ffmpeg', ['-hide_banner', '-i', 'pipe:0', '-af', 'loudnorm=print_format=summary', '-f', 'null', '-'], {
+    input: mp3,
+  }).stderr.toString();
   return Number(/Input Integrated:\s+(-?[\d.]+)/.exec(report)![1]);
 }
 

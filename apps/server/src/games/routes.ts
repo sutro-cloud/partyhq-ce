@@ -1,5 +1,25 @@
 import { randomUUID } from 'node:crypto';
-import { CreateGameBody, GAME_TRANSLATED_FIELDS, type GameType, wordLimits, type MaterialTranslations, GameId, PlayerId, PlayersPerTeam, TeamId, dealLineups, gameOnTv, GameTranslations, contentFingerprint, defaultPlayMode, libraryGameText, parseVideoLink, parseYouTubeId, routes, msg } from '@playgiving/shared';
+import {
+  CreateGameBody,
+  GAME_TRANSLATED_FIELDS,
+  type GameType,
+  wordLimits,
+  type MaterialTranslations,
+  GameId,
+  PlayerId,
+  PlayersPerTeam,
+  TeamId,
+  dealLineups,
+  gameOnTv,
+  GameTranslations,
+  contentFingerprint,
+  defaultPlayMode,
+  libraryGameText,
+  parseVideoLink,
+  parseYouTubeId,
+  routes,
+  msg,
+} from '@playgiving/shared';
 import type { z } from 'zod';
 import { and, asc, eq, inArray, max } from 'drizzle-orm';
 import { type Db, games, players } from '@playgiving/db';
@@ -99,7 +119,10 @@ export function registerGameRoutes({ db, ai, uploads, handle, realtime, live, do
     const room = readSettings(db, roomId).language;
     if (language === room) throw new HttpError(400, msg('translationIsRoomLanguage'));
     // Fingerprinted against the original as it is now, so the editor can tell when the original moves on.
-    const source = contentFingerprint(room, GAME_TRANSLATED_FIELDS.map((field) => row[field]));
+    const source = contentFingerprint(
+      room,
+      GAME_TRANSLATED_FIELDS.map((field) => row[field]),
+    );
     return update(id, { translations: { ...GameTranslations.catch({}).parse(row.translations), [language]: { ...text, source, edited: true } } });
   });
 
@@ -135,7 +158,13 @@ export function registerGameRoutes({ db, ai, uploads, handle, realtime, live, do
         decoys: body.decoys,
         scene: body.scene,
         playersPerTeam: body.playersPerTeam,
-        materials: body.materials.map((m) => ({ id: materialId(), name: m.name, perTeam: m.perTeam, ready: false, ...(m.translations && { translations: m.translations }) })),
+        materials: body.materials.map((m) => ({
+          id: materialId(),
+          name: m.name,
+          perTeam: m.perTeam,
+          ready: false,
+          ...(m.translations && { translations: m.translations }),
+        })),
         ...video,
         translations,
         sortOrder: top + 1,

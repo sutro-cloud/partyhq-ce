@@ -12,17 +12,7 @@ type AvatarPlayer = Pick<Player, 'name' | 'avatarUrl' | 'photoUrl'> & Partial<Pi
 const NEUTRAL_RING = '#f3e2c3';
 
 /** `size` is any CSS length so the same face works in rem on phones and vmin on the TV. */
-export function Avatar({
-  player,
-  color,
-  size = '3rem',
-  className,
-}: {
-  player: AvatarPlayer;
-  color?: string | null;
-  size?: string;
-  className?: string;
-}) {
+export function Avatar({ player, color, size = '3rem', className }: { player: AvatarPlayer; color?: string | null; size?: string; className?: string }) {
   const t = useT();
   const ring = color ?? NEUTRAL_RING;
   const image = player.avatarUrl ?? player.photoUrl;
@@ -72,29 +62,13 @@ export function Avatar({
   );
 }
 
-export function AvatarStack({
-  players,
-  color,
-  size = '2.5rem',
-  max = 6,
-}: {
-  players: AvatarPlayer[];
-  color?: string;
-  size?: string;
-  max?: number;
-}) {
+export function AvatarStack({ players, color, size = '2.5rem', max = 6 }: { players: AvatarPlayer[]; color?: string; size?: string; max?: number }) {
   const shown = players.slice(0, max);
   const extra = players.length - shown.length;
   return (
     <span className="inline-flex items-center" style={{ '--s': size } as CSSProperties}>
       {shown.map((player, i) => (
-        <Avatar
-          key={i}
-          player={player}
-          color={color}
-          size={size}
-          className={i > 0 ? '-ms-[calc(var(--s)*0.28)]' : undefined}
-        />
+        <Avatar key={i} player={player} color={color} size={size} className={i > 0 ? '-ms-[calc(var(--s)*0.28)]' : undefined} />
       ))}
       {extra > 0 && (
         <span className="ms-1 font-display text-ink" style={{ fontSize: 'calc(var(--s) * 0.42)' }}>
@@ -105,15 +79,7 @@ export function AvatarStack({
   );
 }
 
-export function TeamBadge({
-  team,
-  className,
-  size = 'md',
-}: {
-  team: Pick<Team, 'name' | 'color' | 'emoji'>;
-  className?: string;
-  size?: 'sm' | 'md' | 'lg';
-}) {
+export function TeamBadge({ team, className, size = 'md' }: { team: Pick<Team, 'name' | 'color' | 'emoji'>; className?: string; size?: 'sm' | 'md' | 'lg' }) {
   return (
     <span
       className={cn(

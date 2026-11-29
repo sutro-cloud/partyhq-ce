@@ -11,7 +11,19 @@ const EmojiPickerPanel = lazy(() => import('./EmojiPickerPanel.tsx'));
  * Picks one emoji: a few quick ideas inline, and the whole searchable set in a sheet. The current
  * pick shows first even when it isn't one of the ideas.
  */
-export function EmojiField({ label, hint, value, ideas, onChange }: { label: string; hint?: string; value: string; ideas: readonly string[]; onChange: (emoji: string) => void }) {
+export function EmojiField({
+  label,
+  hint,
+  value,
+  ideas,
+  onChange,
+}: {
+  label: string;
+  hint?: string;
+  value: string;
+  ideas: readonly string[];
+  onChange: (emoji: string) => void;
+}) {
   const t = useT();
   const [open, setOpen] = useState(false);
   const shown = ideas.includes(value) ? ideas : [value, ...ideas.slice(0, -1)];

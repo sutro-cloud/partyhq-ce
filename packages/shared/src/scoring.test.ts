@@ -47,7 +47,8 @@ describe('breaking ties', () => {
     ranks: ranks && ranks.map(([teamId, rank]) => ({ teamId: TeamId.parse(teamId), rank })),
     createdAt,
   });
-  const order = (tiebreaks: Tiebreak[] = []) => computeStandings(teams.slice(0, 2), level, table, tiebreaks).map((s) => [s.team.id, s.points, s.place, s.decidedBy]);
+  const order = (tiebreaks: Tiebreak[] = []) =>
+    computeStandings(teams.slice(0, 2), level, table, tiebreaks).map((s) => [s.team.id, s.points, s.place, s.decidedBy]);
 
   it('splits teams level on points by count-back: more 1st places, then more 2nd places', () => {
     expect(order()).toEqual([
@@ -57,20 +58,63 @@ describe('breaking ties', () => {
   });
 
   it('lets a saved tiebreaker game decide over count-back', () => {
-    expect(order([tiebreak([['blue', 1], ['red', 2]])])).toEqual([
+    expect(
+      order([
+        tiebreak([
+          ['blue', 1],
+          ['red', 2],
+        ]),
+      ]),
+    ).toEqual([
       ['blue', 6, 1, 'tiebreak'],
       ['red', 6, 2, 'tiebreak'],
     ]);
   });
 
   it('uses the latest tiebreaker for the tie, and ignores one not saved yet or played on other points', () => {
-    expect(order([tiebreak([['blue', 1], ['red', 2]], 6, 1), tiebreak([['red', 1], ['blue', 2]], 6, 2)])[0]).toEqual(['red', 6, 1, 'tiebreak']);
+    expect(
+      order([
+        tiebreak(
+          [
+            ['blue', 1],
+            ['red', 2],
+          ],
+          6,
+          1,
+        ),
+        tiebreak(
+          [
+            ['red', 1],
+            ['blue', 2],
+          ],
+          6,
+          2,
+        ),
+      ])[0],
+    ).toEqual(['red', 6, 1, 'tiebreak']);
     expect(order([tiebreak(null)])[0]).toEqual(['red', 6, 1, 'countback']);
-    expect(order([tiebreak([['blue', 1], ['red', 2]], 4)])[0]).toEqual(['red', 6, 1, 'countback']);
+    expect(
+      order([
+        tiebreak(
+          [
+            ['blue', 1],
+            ['red', 2],
+          ],
+          4,
+        ),
+      ])[0],
+    ).toEqual(['red', 6, 1, 'countback']);
   });
 
   it('falls back to count-back when the tiebreaker left them level too', () => {
-    expect(order([tiebreak([['blue', 1], ['red', 1]])])).toEqual([
+    expect(
+      order([
+        tiebreak([
+          ['blue', 1],
+          ['red', 1],
+        ]),
+      ]),
+    ).toEqual([
       ['red', 6, 1, 'countback'],
       ['blue', 6, 2, 'countback'],
     ]);
@@ -79,14 +123,28 @@ describe('breaking ties', () => {
   it('settles only a tie the tiebreaker covers in full', () => {
     // Gold joins the tie on 6 points with a 1st and a 3rd, like red; a tiebreaker between red and blue cannot place it.
     const three = [...level, result('g3', 'gold', 1), result('g4', 'gold', 3)];
-    const standings = computeStandings(teams.slice(0, 3), three, table, [tiebreak([['blue', 1], ['red', 2]])]);
+    const standings = computeStandings(teams.slice(0, 3), three, table, [
+      tiebreak([
+        ['blue', 1],
+        ['red', 2],
+      ]),
+    ]);
     expect(standings.map((s) => [s.team.id, s.place, s.decidedBy])).toEqual([
       ['red', 1, null],
       ['gold', 1, null],
       ['blue', 3, 'countback'],
     ]);
     // Played between all three, it still orders the two left level when the third moves on.
-    const wide = tiebreak([['blue', 1], ['red', 2], ['gold', 3]], 6, 1, ['red', 'blue', 'gold']);
+    const wide = tiebreak(
+      [
+        ['blue', 1],
+        ['red', 2],
+        ['gold', 3],
+      ],
+      6,
+      1,
+      ['red', 'blue', 'gold'],
+    );
     const goldAhead = [...level, result('g3', 'gold', 1), result('g4', 'gold', 1)];
     expect(computeStandings(teams.slice(0, 3), goldAhead, table, [wide]).map((s) => [s.team.id, s.decidedBy])).toEqual([
       ['gold', null],
@@ -117,9 +175,51 @@ describe('rankingForGame', () => {
 describe('competitionRanks', () => {
   const picks = (entries: [string, number][]) => competitionRanks(new Map(entries.map(([id, place]) => [TeamId.parse(id), place])));
   it('keeps distinct places, shares a place on a tie, and skips the places a tie takes', () => {
-    expect([...picks([['red', 1], ['blue', 2], ['gold', 3]])]).toEqual([['red', 1], ['blue', 2], ['gold', 3]]);
-    expect([...picks([['red', 1], ['blue', 1], ['gold', 2]])]).toEqual([['red', 1], ['blue', 1], ['gold', 3]]);
-    expect([...picks([['red', 2], ['blue', 2], ['gold', 2]])]).toEqual([['red', 1], ['blue', 1], ['gold', 1]]);
-    expect([...picks([['red', 1], ['blue', 4], ['gold', 4], ['green', 2]])]).toEqual([['red', 1], ['blue', 3], ['gold', 3], ['green', 2]]);
+    expect([
+      ...picks([
+        ['red', 1],
+        ['blue', 2],
+        ['gold', 3],
+      ]),
+    ]).toEqual([
+      ['red', 1],
+      ['blue', 2],
+      ['gold', 3],
+    ]);
+    expect([
+      ...picks([
+        ['red', 1],
+        ['blue', 1],
+        ['gold', 2],
+      ]),
+    ]).toEqual([
+      ['red', 1],
+      ['blue', 1],
+      ['gold', 3],
+    ]);
+    expect([
+      ...picks([
+        ['red', 2],
+        ['blue', 2],
+        ['gold', 2],
+      ]),
+    ]).toEqual([
+      ['red', 1],
+      ['blue', 1],
+      ['gold', 1],
+    ]);
+    expect([
+      ...picks([
+        ['red', 1],
+        ['blue', 4],
+        ['gold', 4],
+        ['green', 2],
+      ]),
+    ]).toEqual([
+      ['red', 1],
+      ['blue', 3],
+      ['gold', 3],
+      ['green', 2],
+    ]);
   });
 });

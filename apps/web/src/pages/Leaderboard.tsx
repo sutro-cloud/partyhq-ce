@@ -41,9 +41,15 @@ export function LeaderboardPage() {
               initial={{ opacity: 0, y: 24 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ type: 'spring', stiffness: 300, damping: 24, delay: i * 0.05 }}
-              className={cn('overflow-hidden rounded-[1.75rem] border-[3px] border-ink bg-cream shadow-hard', self.teamId === row.team.id && 'ring-4 ring-gold')}
+              className={cn(
+                'overflow-hidden rounded-[1.75rem] border-[3px] border-ink bg-cream shadow-hard',
+                self.teamId === row.team.id && 'ring-4 ring-gold',
+              )}
             >
-              <div className="flex items-center gap-2 border-b-[3px] border-ink px-3 py-2 font-display text-2xl leading-none" style={{ background: row.team.color, color: textOn(row.team.color) }}>
+              <div
+                className="flex items-center gap-2 border-b-[3px] border-ink px-3 py-2 font-display text-2xl leading-none"
+                style={{ background: row.team.color, color: textOn(row.team.color) }}
+              >
                 <PlaceMark place={row.place} className="text-3xl" />
                 <span aria-hidden>{row.team.emoji}</span>
                 <span className="min-w-0 flex-1 truncate">{row.team.name}</span>

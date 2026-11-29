@@ -16,7 +16,8 @@ export const avatar: Catalog['avatar'] = {
   drawingAvatar: 'Desenhando o avatar…',
   redraw: 'Redesenhar o avatar com IA',
   generate: 'Gerar avatar com IA',
-  aiOffHost: 'Os avatares de IA estão desligados: esta sala não tem uma chave da OpenAI no portal de administração. Você ainda pode enviar um avatar pronto logo abaixo.',
+  aiOffHost:
+    'Os avatares de IA estão desligados: esta sala não tem uma chave da OpenAI no portal de administração. Você ainda pode enviar um avatar pronto logo abaixo.',
   aiOffPlayer: 'O artista de IA está de folga hoje. Você ainda pode enviar uma imagem para ser seu personagem logo abaixo.',
   needPhotoHost: 'Envie uma foto primeiro, e a IA transforma em desenho.',
   needPhotoPlayer: 'Tire uma selfie primeiro, e a IA transforma você num desenho.',

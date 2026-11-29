@@ -29,7 +29,9 @@ try {
     .where(and(eq(players.roomId, room.id), eq(players.username, account.username), eq(players.role, 'admin')))
     .returning()
     .get();
-  console.log(host ? `${host.username} is their host player there.` : `${room.name} has no host named ${account.username}, so "Open room" signs in as its first host.`);
+  console.log(
+    host ? `${host.username} is their host player there.` : `${room.name} has no host named ${account.username}, so "Open room" signs in as its first host.`,
+  );
 } catch (error) {
   console.error(error instanceof Error ? error.message : error);
   process.exitCode = 1;

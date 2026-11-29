@@ -31,7 +31,24 @@ import {
   type LiveClock,
   type SceneKey,
 } from '@playgiving/shared';
-import { Check, ChevronLeft, Clapperboard, Languages, Lock, Music, Package, PackageCheck, Pencil, Plus, RefreshCw, Save, Trash2, Users, Volume2, X } from 'lucide-react';
+import {
+  Check,
+  ChevronLeft,
+  Clapperboard,
+  Languages,
+  Lock,
+  Music,
+  Package,
+  PackageCheck,
+  Pencil,
+  Plus,
+  RefreshCw,
+  Save,
+  Trash2,
+  Users,
+  Volume2,
+  X,
+} from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { useState, type FormEvent } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
@@ -291,9 +308,7 @@ function MusicSection({ game, type }: { game: Game; type: GameType }) {
         ]}
       />
       {type === 'hotpotato' && !song ? (
-        <p className="font-semibold text-cranberry">
-          {game.noMusic ? t.editor.hotPotatoMusicOff : t.editor.hotPotatoNeedsSong}
-        </p>
+        <p className="font-semibold text-cranberry">{game.noMusic ? t.editor.hotPotatoMusicOff : t.editor.hotPotatoNeedsSong}</p>
       ) : game.noMusic ? (
         <p className="text-ink-soft">{t.editor.noMusicNote}</p>
       ) : (
@@ -365,15 +380,23 @@ function ActionVoices({ game }: { game: Game }) {
       <span className="ps-1 font-display text-lg leading-none">{t.editor.voicesTitle}</span>
       {group(t.editor.actions, game.words)}
       {group(t.editor.throwOffWords, game.decoys)}
-      <p className="ps-1 text-sm text-ink-soft">
-        {ready === all.length ? t.editor.voicesReady : t.editor.voicesMaking(all.length - ready)}
-      </p>
+      <p className="ps-1 text-sm text-ink-soft">{ready === all.length ? t.editor.voicesReady : t.editor.voicesMaking(all.length - ready)}</p>
     </div>
   );
 }
 
 /** One language's version of the game, written or fixed by the host; starts from what readers see now. */
-function TranslationForm({ game, language, initial, onDone }: { game: Game; language: Language; initial: Record<'name' | 'instructions', string>; onDone: () => void }) {
+function TranslationForm({
+  game,
+  language,
+  initial,
+  onDone,
+}: {
+  game: Game;
+  language: Language;
+  initial: Record<'name' | 'instructions', string>;
+  onDone: () => void;
+}) {
   const t = useT();
   const save = useApi('setGameTranslation');
   const [text, setText] = useState(initial);
@@ -429,7 +452,12 @@ function TranslationRow({ game, language, source, waiting }: { game: Game; langu
         {shown?.edited && <Chip className="ms-2 bg-gold px-2 py-0.5 align-middle font-sans text-xs">{t.editor.translations.editedBadge}</Chip>}
       </summary>
       {editing ? (
-        <TranslationForm game={game} language={language} initial={shown ?? { name: game.name, instructions: game.instructions }} onDone={() => setEditing(false)} />
+        <TranslationForm
+          game={game}
+          language={language}
+          initial={shown ?? { name: game.name, instructions: game.instructions }}
+          onDone={() => setEditing(false)}
+        />
       ) : (
         <div className="mt-2 flex flex-col gap-2">
           {shown ? (
@@ -463,7 +491,10 @@ function TranslationsSection({ game }: { game: Game }) {
   const targets = settings ? settings.translationLanguages.filter((l) => l !== settings.language) : [];
   const status = useQuery({ ...entityQueries.translations, enabled: targets.length > 0 }).data;
   if (!settings || targets.length === 0) return null;
-  const source = contentFingerprint(settings.language, GAME_TRANSLATED_FIELDS.map((f) => game[f]));
+  const source = contentFingerprint(
+    settings.language,
+    GAME_TRANSLATED_FIELDS.map((f) => game[f]),
+  );
   const edited = targets.filter((language) => game.translations[language]?.edited);
   const run = () => regenerate.mutate({ params: { id: game.id } });
   const onRegenerate = () =>
@@ -493,7 +524,13 @@ function TranslationsSection({ game }: { game: Game }) {
       <p className="text-sm font-semibold text-ink-soft">{t.editor.translations.hint}</p>
       {status && (status.running || status.error) && <TranslationProgress status={status} />}
       {targets.map((language) => (
-        <TranslationRow key={language} game={game} language={language} source={source} waiting={status && !status.available ? t.editor.translations.unavailable : t.editor.translations.pending} />
+        <TranslationRow
+          key={language}
+          game={game}
+          language={language}
+          source={source}
+          waiting={status && !status.available ? t.editor.translations.unavailable : t.editor.translations.pending}
+        />
       ))}
       <ErrorNote error={regenerate.error} />
       {sheet}
@@ -524,7 +561,13 @@ function MaterialsSection({ game }: { game: Game }) {
       title: t.editor.materials.customizeTitle,
       body: t.editor.materials.customizeBody(LANGUAGE_INFO[language].name),
       confirm: t.editor.materials.customize,
-      onConfirm: () => save(game.materials.map(({ translations: _translations, ...material }) => ({ ...material, name: materialName({ name: material.name, translations: _translations }, language) }))),
+      onConfirm: () =>
+        save(
+          game.materials.map(({ translations: _translations, ...material }) => ({
+            ...material,
+            name: materialName({ name: material.name, translations: _translations }, language),
+          })),
+        ),
     });
   const add = (event: FormEvent) => {
     event.preventDefault();
@@ -536,7 +579,11 @@ function MaterialsSection({ game }: { game: Game }) {
       <h2 className="flex items-center gap-2 text-2xl">
         {status && status.ready === status.total ? <PackageCheck className="size-6" strokeWidth={2.75} /> : <Package className="size-6" strokeWidth={2.75} />}
         {t.editor.materials.title}
-        {status && <span className="ms-auto font-sans text-base font-semibold text-ink-soft">{status.ready === status.total ? t.editor.materials.allReady : t.editor.materials.count(status.ready, status.total)}</span>}
+        {status && (
+          <span className="ms-auto font-sans text-base font-semibold text-ink-soft">
+            {status.ready === status.total ? t.editor.materials.allReady : t.editor.materials.count(status.ready, status.total)}
+          </span>
+        )}
       </h2>
       {shown.length === 0 && <p className="text-sm font-semibold text-ink-soft">{t.editor.materials.hint}</p>}
       {shown.length > 0 && (
@@ -554,15 +601,27 @@ function MaterialsSection({ game }: { game: Game }) {
                   material.ready ? 'border-ink/30 bg-leaf/15' : 'border-ink bg-paper shadow-hard-sm',
                 )}
               >
-                <span className={cn('flex size-7 shrink-0 items-center justify-center rounded-lg border-[2.5px] border-ink', material.ready ? 'bg-leaf' : 'bg-cream')}>
+                <span
+                  className={cn(
+                    'flex size-7 shrink-0 items-center justify-center rounded-lg border-[2.5px] border-ink',
+                    material.ready ? 'bg-leaf' : 'bg-cream',
+                  )}
+                >
                   {material.ready && <Check className="size-5" strokeWidth={4} />}
                 </span>
-                <span className={cn('min-w-0 flex-1 font-semibold leading-snug', material.ready && 'text-ink-soft line-through')}>{materialName(material, language)}</span>
+                <span className={cn('min-w-0 flex-1 font-semibold leading-snug', material.ready && 'text-ink-soft line-through')}>
+                  {materialName(material, language)}
+                </span>
                 {material.perTeam && <Chip className="shrink-0 px-2 py-0.5 text-xs">{t.editor.materials.perTeam}</Chip>}
               </button>
               {isLibraryMaterial(material) ? (
                 // A library item can't be removed until the list is customized: it reads in every host's language.
-                <span className="flex size-11 shrink-0 items-center justify-center text-ink-soft/60" title={t.editor.materials.fromLibrary} role="img" aria-label={t.editor.materials.fromLibrary}>
+                <span
+                  className="flex size-11 shrink-0 items-center justify-center text-ink-soft/60"
+                  title={t.editor.materials.fromLibrary}
+                  role="img"
+                  aria-label={t.editor.materials.fromLibrary}
+                >
                   <Lock className="size-4" strokeWidth={2.75} />
                 </span>
               ) : (
@@ -581,10 +640,18 @@ function MaterialsSection({ game }: { game: Game }) {
         </ul>
       )}
       {/* A list with library items changes only after Customize, adding included. */}
-      {!fromLibrary && game.materials.length >= MATERIALS_MAX && <p className="text-sm font-semibold text-ink-soft">{t.editor.materials.full(MATERIALS_MAX)}</p>}
+      {!fromLibrary && game.materials.length >= MATERIALS_MAX && (
+        <p className="text-sm font-semibold text-ink-soft">{t.editor.materials.full(MATERIALS_MAX)}</p>
+      )}
       {!fromLibrary && game.materials.length < MATERIALS_MAX && (
         <form onSubmit={add} className="flex flex-col gap-2">
-          <TextInput value={name} onChange={(e) => setName(e.target.value)} maxLength={120} placeholder={t.editor.materials.placeholder} aria-label={t.editor.materials.newItem} />
+          <TextInput
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            maxLength={120}
+            placeholder={t.editor.materials.placeholder}
+            aria-label={t.editor.materials.newItem}
+          />
           <div className="flex flex-wrap items-center justify-between gap-2">
             <label className="flex min-h-11 items-center gap-2 font-semibold">
               <input type="checkbox" checked={perTeam} onChange={(e) => setPerTeam(e.target.checked)} className="size-5 accent-[var(--color-pumpkin)]" />
@@ -699,13 +766,7 @@ function GameEditor({ game }: { game: Game }) {
             <Field label={t.editor.name}>
               <TextInput value={draft.name} onChange={(e) => set('name', e.target.value)} maxLength={40} />
             </Field>
-            <EmojiField
-              label={t.editor.badge}
-              hint={t.editor.badgeHint}
-              value={draft.emoji}
-              ideas={BADGE_IDEAS}
-              onChange={(emoji) => set('emoji', emoji)}
-            />
+            <EmojiField label={t.editor.badge} hint={t.editor.badgeHint} value={draft.emoji} ideas={BADGE_IDEAS} onChange={(emoji) => set('emoji', emoji)} />
             <Field label={t.editor.instructions} hint={t.editor.instructionsHint}>
               <TextArea value={draft.instructions} onChange={(e) => set('instructions', e.target.value)} maxLength={4000} rows={6} />
             </Field>
@@ -872,7 +933,11 @@ function GameEditor({ game }: { game: Game }) {
           <Button variant="plain" onClick={() => setConfirmingDelete(false)}>
             {t.editor.keep}
           </Button>
-          <Button variant="danger" disabled={remove.isPending} onClick={() => remove.mutate({ params: { id: game.id } }, { onSuccess: () => navigate('/host/games') })}>
+          <Button
+            variant="danger"
+            disabled={remove.isPending}
+            onClick={() => remove.mutate({ params: { id: game.id } }, { onSuccess: () => navigate('/host/games') })}
+          >
             {t.editor.confirmDelete}
           </Button>
         </div>

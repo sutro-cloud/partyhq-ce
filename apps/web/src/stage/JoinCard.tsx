@@ -47,7 +47,13 @@ export function JoinCard({
   const both = Boolean(wifiName && address);
   const details = labelsAbove ? DETAILS_STACKED : DETAILS;
   return (
-    <div className={cn('flex min-w-0 items-center gap-[0.45em] font-display text-[min(2.3vmin,1.55vw)] leading-tight', stackInPortrait && 'portrait:flex-col', className)}>
+    <div
+      className={cn(
+        'flex min-w-0 items-center gap-[0.45em] font-display text-[min(2.3vmin,1.55vw)] leading-tight',
+        stackInPortrait && 'portrait:flex-col',
+        className,
+      )}
+    >
       {wifiName && (
         <JoinStep
           step={both ? 1 : null}
@@ -55,7 +61,9 @@ export function JoinCard({
           tone="bg-sky"
           // In a narrow column the game step, with the message to wrap, gives up its width first.
           className={labelsAbove ? 'shrink-0' : undefined}
-          qr={wifiQrText(wifiName, wifiPassword)} qrLabel={t.stage.joinCard.scanWifi(wifiName)}>
+          qr={wifiQrText(wifiName, wifiPassword)}
+          qrLabel={t.stage.joinCard.scanWifi(wifiName)}
+        >
           <dl className={details}>
             <Detail label={`📶 ${t.stage.joinCard.wifiName}`} value={wifiName} />
             {wifiPassword && <Detail label={`🔑 ${t.stage.joinCard.wifiPassword}`} value={wifiPassword} />}
@@ -68,7 +76,13 @@ export function JoinCard({
         </span>
       )}
       {address && (
-        <JoinStep step={both ? 2 : null} title={both ? t.stage.joinCard.thenOpenGame : t.stage.joinCard.joinGame} tone="bg-pumpkin" qr={joinUrl(address, room)} qrLabel={t.stage.joinCard.scanGame(address)}>
+        <JoinStep
+          step={both ? 2 : null}
+          title={both ? t.stage.joinCard.thenOpenGame : t.stage.joinCard.joinGame}
+          tone="bg-pumpkin"
+          qr={joinUrl(address, room)}
+          qrLabel={t.stage.joinCard.scanGame(address)}
+        >
           <dl className={details}>
             <Detail label={`📱 ${t.stage.joinCard.open}`} value={address} />
             {room && <Detail label={`🚪 ${t.stage.joinCard.room}`} value={room} />}
@@ -108,7 +122,12 @@ function JoinStep({
   children: ReactNode;
 }) {
   return (
-    <section className={cn('flex min-w-0 flex-col overflow-hidden rounded-[0.8em] border-[0.14em] border-ink bg-paper shadow-[0_0.22em_0_0_var(--color-ink)]', className)}>
+    <section
+      className={cn(
+        'flex min-w-0 flex-col overflow-hidden rounded-[0.8em] border-[0.14em] border-ink bg-paper shadow-[0_0.22em_0_0_var(--color-ink)]',
+        className,
+      )}
+    >
       <h3 className={cn('flex items-center gap-[0.4em] border-b-[0.14em] border-ink px-[0.45em] py-[0.25em] whitespace-nowrap text-ink', tone)}>
         {step !== null && (
           <span className="flex size-[1.45em] shrink-0 items-center justify-center rounded-full border-[0.12em] border-ink bg-paper leading-none">{step}</span>

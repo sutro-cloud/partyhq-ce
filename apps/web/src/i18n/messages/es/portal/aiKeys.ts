@@ -5,7 +5,8 @@ export const aiKeys: Catalog['aiKeys'] = {
   title: 'Claves de IA',
   intro: 'Todas las salas que crees usan estas claves. Se guardan cifradas y nadie vuelve a verlas, ni siquiera tú: solo sus últimos 4 caracteres.',
   openaiTitle: 'OpenAI',
-  openaiBody: 'Dibuja avatares, caras de reacción y temas personalizados, lee en voz alta la acción al azar en la TV y traduce tus juegos para teléfonos en otros idiomas.',
+  openaiBody:
+    'Dibuja avatares, caras de reacción y temas personalizados, lee en voz alta la acción al azar en la TV y traduce tus juegos para teléfonos en otros idiomas.',
   geminiTitle: 'Gemini',
   geminiBody: 'Filma las súper celebraciones: videos cortos de los personajes de los invitados. Cada video se cobra a esta clave.',
   getKey: 'Consigue una en {link}.',
@@ -18,7 +19,8 @@ export const aiKeys: Catalog['aiKeys'] = {
   cancel: 'Cancelar',
   saving: 'Guardando…',
   modelsTitle: 'Modelos',
-  modelsBody: 'Los predeterminados son con los que se creó y probó la app. Para probar un modelo más nuevo, escribe su nombre exacto; borra el cuadro para volver al predeterminado.',
+  modelsBody:
+    'Los predeterminados son con los que se creó y probó la app. Para probar un modelo más nuevo, escribe su nombre exacto; borra el cuadro para volver al predeterminado.',
   models: {
     image: 'Avatares, caras y temas (OpenAI)',
     translation: 'Traducción (OpenAI)',

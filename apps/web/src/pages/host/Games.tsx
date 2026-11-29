@@ -2,7 +2,21 @@ import { DndContext, KeyboardSensor, PointerSensor, closestCenter, useSensor, us
 import { SortableContext, arrayMove, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { MAX_GAMES, gameSongSource, materialsStatus, type Game, type Settings } from '@playgiving/shared';
-import { BookOpen, Check, ChevronRight, Clapperboard, Dices, GripVertical, Music, Package, PackageCheck, Plus, TriangleAlert, Users, VolumeX } from 'lucide-react';
+import {
+  BookOpen,
+  Check,
+  ChevronRight,
+  Clapperboard,
+  Dices,
+  GripVertical,
+  Music,
+  Package,
+  PackageCheck,
+  Plus,
+  TriangleAlert,
+  Users,
+  VolumeX,
+} from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { entityQueries, queryClient, useApi, useGames, useSettings, useShow } from '../../api/queries.ts';
@@ -78,14 +92,20 @@ function GameRow({ game, number, played, sortable }: { game: Game; number: numbe
     <li
       ref={setNodeRef}
       style={{ transform: CSS.Transform.toString(transform), transition }}
-      className={cn('flex items-stretch overflow-hidden rounded-[1.5rem] border-[3px] border-ink bg-cream', isDragging ? 'relative z-10 shadow-hard-lg' : 'shadow-hard')}
+      className={cn(
+        'flex items-stretch overflow-hidden rounded-[1.5rem] border-[3px] border-ink bg-cream',
+        isDragging ? 'relative z-10 shadow-hard-lg' : 'shadow-hard',
+      )}
     >
       {/* The game's place in the order sits on the handle that changes it. */}
       <button
         ref={setActivatorNodeRef}
         type="button"
         aria-label={t.adminGames.reorder(game.name)}
-        className={cn('flex w-10 shrink-0 flex-col items-center justify-center gap-0.5 border-e-[3px] border-ink bg-oat sm:w-12 sm:gap-1', sortable ? 'cursor-grab touch-none' : 'cursor-default')}
+        className={cn(
+          'flex w-10 shrink-0 flex-col items-center justify-center gap-0.5 border-e-[3px] border-ink bg-oat sm:w-12 sm:gap-1',
+          sortable ? 'cursor-grab touch-none' : 'cursor-default',
+        )}
         {...attributes}
         {...listeners}
       >
@@ -93,14 +113,20 @@ function GameRow({ game, number, played, sortable }: { game: Game; number: numbe
         <GripVertical className={cn('size-5 sm:size-6', !sortable && 'opacity-20')} strokeWidth={2.75} />
       </button>
       <Link to={`/host/games/${game.id}`} className="flex min-w-0 flex-1 items-center gap-2.5 p-2.5 sm:gap-3 sm:p-3">
-        <span className="flex size-10 shrink-0 items-center justify-center rounded-xl border-2 border-ink bg-gold text-2xl sm:size-14 sm:rounded-2xl sm:border-[3px] sm:text-3xl" aria-hidden>
+        <span
+          className="flex size-10 shrink-0 items-center justify-center rounded-xl border-2 border-ink bg-gold text-2xl sm:size-14 sm:rounded-2xl sm:border-[3px] sm:text-3xl"
+          aria-hidden
+        >
           {game.emoji}
         </span>
         <span className="min-w-0 flex-1">
           <span className="block truncate font-display text-lg leading-tight sm:text-2xl">{game.name}</span>
           <span className="mt-1 flex flex-wrap items-center gap-1 sm:gap-1.5">
             {game.type !== 'randomaction' && <Chip className={ROW_CHIP}>{t.common.duration(game.durationSec)}</Chip>}
-            <Clapperboard className={cn('size-4 sm:size-5', !game.video && 'opacity-20')} aria-label={game.video ? t.adminGames.hasVideo : t.adminGames.noVideo} />
+            <Clapperboard
+              className={cn('size-4 sm:size-5', !game.video && 'opacity-20')}
+              aria-label={game.video ? t.adminGames.hasVideo : t.adminGames.noVideo}
+            />
             {settings && <SongChip game={game} settings={settings} />}
             {game.playersPerTeam !== null && (
               <Chip className={ROW_CHIP}>
@@ -155,7 +181,10 @@ export function AdminGamesPage() {
   const [summary, setSummary] = useState(false);
   const show = useShow();
   const [query, setQuery] = useState('');
-  const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 4 } }), useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }));
+  const sensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
+    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
+  );
 
   if (!gamesData) return <Loading />;
   const games = [...gamesData].sort((a, b) => a.sortOrder - b.sortOrder);
@@ -202,7 +231,13 @@ export function AdminGamesPage() {
             <Dices className="size-5" strokeWidth={2.75} />
             {t.adminGames.deal.button}
           </Button>
-          <LinkButton to="/host/games/library" size="sm" variant="gold" aria-disabled={games.length >= MAX_GAMES || undefined} className={games.length >= MAX_GAMES ? 'pointer-events-none opacity-50' : undefined}>
+          <LinkButton
+            to="/host/games/library"
+            size="sm"
+            variant="gold"
+            aria-disabled={games.length >= MAX_GAMES || undefined}
+            className={games.length >= MAX_GAMES ? 'pointer-events-none opacity-50' : undefined}
+          >
             <BookOpen className="size-5" strokeWidth={2.75} />
             {t.adminGames.library}
           </LinkButton>
@@ -214,7 +249,10 @@ export function AdminGamesPage() {
       </div>
       {games.length >= MAX_GAMES && <p className="ps-1 text-sm font-semibold text-cream ink-outline-thin">{t.adminGames.gamesFull(MAX_GAMES)}</p>}
       {games.some(missingMaterials) && (
-        <p role="status" className="flex items-start gap-2 rounded-2xl border-[3px] border-ink bg-cranberry px-3 py-2.5 font-semibold leading-snug text-white shadow-hard-sm">
+        <p
+          role="status"
+          className="flex items-start gap-2 rounded-2xl border-[3px] border-ink bg-cranberry px-3 py-2.5 font-semibold leading-snug text-white shadow-hard-sm"
+        >
           <TriangleAlert className="mt-0.5 size-5 shrink-0" strokeWidth={2.75} aria-hidden />
           {t.adminGames.materialsWarning(games.filter(missingMaterials).length)}
         </p>
@@ -224,11 +262,24 @@ export function AdminGamesPage() {
       {confirmSheet}
       {games.length === 0 && (
         <Empty emoji="🎲" title={t.adminGames.emptyTitle}>
-          <Interpolate text={t.adminGames.emptyBody} values={{ library: <Link to="/host/games/library" className="underline">{t.adminGames.emptyLibraryLink}</Link> }} />
+          <Interpolate
+            text={t.adminGames.emptyBody}
+            values={{
+              library: (
+                <Link to="/host/games/library" className="underline">
+                  {t.adminGames.emptyLibraryLink}
+                </Link>
+              ),
+            }}
+          />
         </Empty>
       )}
-      {games.length > 0 && <SearchField value={query} onChange={setQuery} label={t.adminGames.listSearchLabel} placeholder={t.adminGames.listSearchPlaceholder} />}
-      {searching && <p className="ps-1 text-sm font-semibold text-cream ink-outline-thin">{shown.length === 0 ? t.adminGames.listNoMatch : t.adminGames.reorderOff}</p>}
+      {games.length > 0 && (
+        <SearchField value={query} onChange={setQuery} label={t.adminGames.listSearchLabel} placeholder={t.adminGames.listSearchPlaceholder} />
+      )}
+      {searching && (
+        <p className="ps-1 text-sm font-semibold text-cream ink-outline-thin">{shown.length === 0 ? t.adminGames.listNoMatch : t.adminGames.reorderOff}</p>
+      )}
       <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
         <SortableContext items={shown.map((g) => g.id)} strategy={verticalListSortingStrategy}>
           <ol className="flex flex-col gap-2.5 sm:gap-3">

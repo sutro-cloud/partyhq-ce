@@ -2,7 +2,8 @@
 export const room = {
   startParty: 'Start the party',
   /** Bold `{host}`, `{url}`, `{room}`, `{username}`. */
-  openWithHost: 'Each button opens a new tab signed in as {host}. On another device, open {url} and sign in with room {room}, username {username} and your PIN.',
+  openWithHost:
+    'Each button opens a new tab signed in as {host}. On another device, open {url} and sign in with room {room}, username {username} and your PIN.',
   /** Bold `{url}` and `{room}`. */
   openWithoutHost: 'Each button opens a new tab signed in as the host. On another device, open {url} and sign in with room {room} and your PIN.',
   /** Bold `{url}` and `{room}`. */

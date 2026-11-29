@@ -21,7 +21,14 @@ export function requireRoomForGame(db: Db, roomId: string): void {
  * still lose players.
  */
 export function requireTeamRoom(db: Db, roomId: string, moves: readonly { playerId: string | null; teamId: string | null }[]): void {
-  const teamOf = new Map(db.select({ id: players.id, teamId: players.teamId }).from(players).where(eq(players.roomId, roomId)).all().map((p) => [p.id, p.teamId]));
+  const teamOf = new Map(
+    db
+      .select({ id: players.id, teamId: players.teamId })
+      .from(players)
+      .where(eq(players.roomId, roomId))
+      .all()
+      .map((p) => [p.id, p.teamId]),
+  );
   let added = 0;
   for (const { playerId, teamId } of moves) teamOf.set(playerId ?? `new-${added++}`, teamId);
   const size = new Map<string, number>();

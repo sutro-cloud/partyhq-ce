@@ -65,7 +65,8 @@ export const ja: SharedMessages = {
   uploadPhotoFirst: 'まずこのプレイヤーの写真をアップロードしてください。',
   makeAvatarFirst: 'まずアバターを作ってください。リアクション顔はそこから描かれます。',
   avatarAlreadyGenerating: 'このプレイヤーのアバターは、すでに作成中です。',
-  noAiProviderForAvatar: 'AIアバターはオフです：このルームの管理者が、管理ポータルでOpenAIのキーを追加していません。代わりにアバター画像をアップロードしてください。',
+  noAiProviderForAvatar:
+    'AIアバターはオフです：このルームの管理者が、管理ポータルでOpenAIのキーを追加していません。代わりにアバター画像をアップロードしてください。',
   noAiProviderForFaces: 'AIの顔はオフです：このルームの管理者が、管理ポータルでOpenAIのキーを追加していません。',
   noAiProviderForTheme: 'カスタムテーマはオフです：このルームの管理者が、管理ポータルでOpenAIのキーを追加していません。',
   customThemeFirst: 'まずカスタムテーマを作ってください。',

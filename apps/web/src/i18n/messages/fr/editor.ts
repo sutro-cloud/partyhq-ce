@@ -7,10 +7,12 @@ export const editor: Catalog['editor'] = {
   materials: {
     full: (max: number) => `Un jeu compte au plus ${max} éléments.`,
     fromLibrary: 'De la bibliothèque : s’affiche dans la langue de chaque hôte',
-    libraryNote: 'Les éléments de la bibliothèque s’affichent dans votre langue et ne peuvent pas être modifiés. Personnalisez la liste pour en retirer ou ajouter les vôtres.',
+    libraryNote:
+      'Les éléments de la bibliothèque s’affichent dans votre langue et ne peuvent pas être modifiés. Personnalisez la liste pour en retirer ou ajouter les vôtres.',
     customize: 'Personnaliser',
     customizeTitle: 'Personnaliser le matériel ?',
-    customizeBody: (language: string) => `Les éléments de la bibliothèque deviennent les vôtres, écrits en ${language}. Vous pourrez ensuite les retirer et en ajouter d’autres, mais ils ne suivront plus la langue de chaque hôte. Les coches restent.`,
+    customizeBody: (language: string) =>
+      `Les éléments de la bibliothèque deviennent les vôtres, écrits en ${language}. Vous pourrez ensuite les retirer et en ajouter d’autres, mais ils ne suivront plus la langue de chaque hôte. Les coches restent.`,
     title: 'Matériel',
     hint: 'Listez ce dont ce jeu a besoin, puis cochez chaque élément une fois prêt. Un jeu qui ne demande rien peut laisser la liste vide.',
     count: (ready: number, total: number) => `${ready} sur ${total} prêts`,
@@ -87,14 +89,16 @@ export const editor: Catalog['editor'] = {
   videoModeFile: 'Envoyer un fichier',
   videoLink: 'Lien de la vidéo',
   videoLinkBad: 'Ça ne ressemble pas à un lien de vidéo YouTube ou Instagram.',
-  videoLinkInstagram: 'Enregistre, et le serveur télécharge la vidéo Instagram pour que la télécommande puisse la lire, la mettre en pause et la faire avancer. D’ici là, elle s’affiche comme une publication Instagram.',
+  videoLinkInstagram:
+    'Enregistre, et le serveur télécharge la vidéo Instagram pour que la télécommande puisse la lire, la mettre en pause et la faire avancer. D’ici là, elle s’affiche comme une publication Instagram.',
   videoLinkHint: 'Colle un lien YouTube ou une publication ou un reel Instagram, puis enregistre. Cela remplace un fichier envoyé.',
   videoLinkPlaceholder: 'https://youtu.be/… ou https://www.instagram.com/reel/…',
   videoUpload: 'Envoyer une vidéo',
   videoUploadHint: 'MP4, WebM ou MOV. Envoi immédiat.',
   instagramDownloaded: 'Téléchargée depuis Instagram, donc la télécommande peut la lire, la mettre en pause et la faire avancer.',
   instagramDownloading: 'Téléchargement de la vidéo pour que la télécommande puisse la contrôler. Cela prend en général quelques secondes.',
-  instagramFailed: (reason: string) => `Téléchargement impossible, donc elle s’affiche comme une publication Instagram et la télécommande ne peut pas la mettre en pause. ${reason}`,
+  instagramFailed: (reason: string) =>
+    `Téléchargement impossible, donc elle s’affiche comme une publication Instagram et la télécommande ne peut pas la mettre en pause. ${reason}`,
 
   songTitle: 'Chanson du jeu',
   musicOn: '🎵 Musique',

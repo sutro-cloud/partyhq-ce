@@ -5,7 +5,8 @@ export const teams: Catalog['teams'] = {
   searchPlaceholder: 'Найти команду по названию',
   noMatch: 'Команды с таким названием нет.',
   dragOff: 'Очисти поиск, чтобы перетаскивать игроков между командами.',
-  needMoreTeams: (players: number, teams: number, max: number) => `Чтобы перемешать игроков (${players}), нужно хотя бы ${teams} команд(ы): в команде не больше ${max} игроков.`,
+  needMoreTeams: (players: number, teams: number, max: number) =>
+    `Чтобы перемешать игроков (${players}), нужно хотя бы ${teams} команд(ы): в команде не больше ${max} игроков.`,
   shuffleConfirm: {
     title: 'Перемешать команды?',
     body: 'Каждый игрок попадёт в случайную команду, команды останутся равными. Нынешний состав команд пропадёт.',

@@ -43,18 +43,30 @@ export const hop: SceneFactory = ({ stage, teams, getClock }) => {
     const matTop = backFeet - head * 0.34;
 
     house.clear();
-    house.roundRect(pillarW * 0.5, top * 0.75, w - pillarW, h, pillarW).fill({ color: WALL, alpha: 0.5 }).stroke({ color: INK, width: 4 });
+    house
+      .roundRect(pillarW * 0.5, top * 0.75, w - pillarW, h, pillarW)
+      .fill({ color: WALL, alpha: 0.5 })
+      .stroke({ color: INK, width: 4 });
     for (let x = pillarW * 2.4; x < w - pillarW * 2; x += Math.max(36, w * 0.05)) {
       house.rect(x, top * 0.75, 3, matTop - top * 0.75).fill({ color: lighten(WALL, 0.5), alpha: 0.45 });
     }
     for (const x of [pillarW * 0.35, w - pillarW * 1.85]) {
-      house.roundRect(x, top * 0.55, pillarW * 1.5, h, pillarW * 0.75).fill(PILLAR).stroke({ color: INK, width: 4 });
+      house
+        .roundRect(x, top * 0.55, pillarW * 1.5, h, pillarW * 0.75)
+        .fill(PILLAR)
+        .stroke({ color: INK, width: 4 });
       for (let y = top * 0.55 + pillarW; y < h; y += pillarW * 1.6) {
         house.roundRect(x + 2, y, pillarW * 1.5 - 4, pillarW * 0.5, pillarW * 0.25).fill({ color: MAT_STRIPE, alpha: 0.9 });
       }
-      house.circle(x + pillarW * 0.75, top * 0.55, pillarW * 0.95).fill(MAT_STRIPE).stroke({ color: INK, width: 4 });
+      house
+        .circle(x + pillarW * 0.75, top * 0.55, pillarW * 0.95)
+        .fill(MAT_STRIPE)
+        .stroke({ color: INK, width: 4 });
     }
-    house.roundRect(-10, matTop, w + 20, h, Math.min(40, h * 0.08)).fill(MAT).stroke({ color: INK, width: 5 });
+    house
+      .roundRect(-10, matTop, w + 20, h, Math.min(40, h * 0.08))
+      .fill(MAT)
+      .stroke({ color: INK, width: 5 });
     const bump = Math.max(46, w / 14);
     for (let x = bump * 0.5; x < w; x += bump) {
       house.roundRect(x - bump * 0.42, matTop + 9, bump * 0.84, h, bump * 0.3).fill({ color: MAT_STRIPE, alpha: 0.55 });
@@ -71,8 +83,14 @@ export const hop: SceneFactory = ({ stage, teams, getClock }) => {
       const y0 = Math.min(...ys) - head * 0.3;
       const padW = Math.max(...xs) - Math.min(...xs) + head * 1.56;
       const padH = Math.max(...ys) - Math.min(...ys) + head * 0.6;
-      pads.roundRect(x0, y0 + head * 0.08, padW, padH, head * 0.3).fill(darken(team.color, 0.25)).stroke({ color: INK, width: 4 });
-      pads.roundRect(x0, y0, padW, padH, head * 0.3).fill(lighten(team.color, 0.25)).stroke({ color: INK, width: 4 });
+      pads
+        .roundRect(x0, y0 + head * 0.08, padW, padH, head * 0.3)
+        .fill(darken(team.color, 0.25))
+        .stroke({ color: INK, width: 4 });
+      pads
+        .roundRect(x0, y0, padW, padH, head * 0.3)
+        .fill(lighten(team.color, 0.25))
+        .stroke({ color: INK, width: 4 });
       slots.forEach((slot, k) => {
         const jumper = jumpers[i]![k]!;
         jumper.figure.view.position.set(slot.x, slot.y);

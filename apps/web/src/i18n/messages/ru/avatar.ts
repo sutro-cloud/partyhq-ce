@@ -28,6 +28,11 @@ export const avatar: Catalog['avatar'] = {
   reactionFaces: 'Лица для реакций',
   facesCount: (done: number, total: number) => `${done} из ${total}`,
   drawMissing: (count: number) =>
-    plural(count, { one: 'Дорисовать # недостающее лицо', few: 'Дорисовать # недостающих лица', many: 'Дорисовать # недостающих лиц', other: 'Дорисовать # недостающих лица' }),
+    plural(count, {
+      one: 'Дорисовать # недостающее лицо',
+      few: 'Дорисовать # недостающих лица',
+      many: 'Дорисовать # недостающих лиц',
+      other: 'Дорисовать # недостающих лица',
+    }),
   drawingFaces: 'Рисуем… лица появляются по мере готовности',
 };

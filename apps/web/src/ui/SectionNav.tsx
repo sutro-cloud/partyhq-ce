@@ -59,7 +59,10 @@ export function SectionNav({ sections }: { sections: readonly NavSection[] }) {
               type="button"
               aria-current={current === section.id ? 'true' : undefined}
               onClick={() => go(section.id)}
-              className={cn('min-h-10 rounded-full px-3.5 font-display text-base leading-none', current === section.id ? 'bg-ink text-cream' : 'text-ink-soft hover:bg-oat')}
+              className={cn(
+                'min-h-10 rounded-full px-3.5 font-display text-base leading-none',
+                current === section.id ? 'bg-ink text-cream' : 'text-ink-soft hover:bg-oat',
+              )}
             >
               {section.title}
             </button>

@@ -17,7 +17,9 @@ export type Realtime = {
 };
 
 export function createRealtime(httpServer: HttpServer, { db, currentLive }: { db: Db; currentLive: (roomId: string) => LiveSnapshot }): Realtime {
-  const io = new Server<ClientToServerEvents, ServerToClientEvents, Record<string, never>, { isHost: boolean; roomId: string }>(httpServer, { serveClient: false });
+  const io = new Server<ClientToServerEvents, ServerToClientEvents, Record<string, never>, { isHost: boolean; roomId: string }>(httpServer, {
+    serveClient: false,
+  });
 
   io.use((socket, next) => {
     const cookies = fastifyCookie.parse(socket.handshake.headers.cookie ?? '');

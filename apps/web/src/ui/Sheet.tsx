@@ -5,17 +5,7 @@ import { createPortal } from 'react-dom';
 import { useT } from '../i18n/index.ts';
 import { Button } from './Button.tsx';
 
-export function Sheet({
-  open,
-  onClose,
-  title,
-  children,
-}: {
-  open: boolean;
-  onClose: () => void;
-  title: string;
-  children: ReactNode;
-}) {
+export function Sheet({ open, onClose, title, children }: { open: boolean; onClose: () => void; title: string; children: ReactNode }) {
   const t = useT();
   useEffect(() => {
     if (!open) return;
@@ -30,13 +20,7 @@ export function Sheet({
     <AnimatePresence>
       {open && (
         <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-6" role="dialog" aria-modal aria-label={title}>
-          <motion.div
-            className="absolute inset-0 bg-ink/60"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onClick={onClose}
-          />
+          <motion.div className="absolute inset-0 bg-ink/60" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose} />
           <motion.div
             className="relative flex max-h-[92dvh] w-full max-w-lg flex-col rounded-t-[2rem] border-[3px] border-b-0 border-ink bg-cream sm:rounded-[2rem] sm:border-b-[3px] sm:shadow-hard-lg"
             initial={{ y: '100%' }}

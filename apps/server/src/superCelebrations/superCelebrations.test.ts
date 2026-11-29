@@ -54,7 +54,8 @@ async function setup({ concurrency = 3, maker = fakeMaker() as ReturnType<typeof
   /** A player with an avatar, on the first team unless told otherwise. */
   const player = async (username: string, { teamId = team.id, avatar = true } = {}) => {
     const row = (await t.call(routes.createPlayer, { cookie: host, body: { name: username.toUpperCase(), username, pin: '1234', teamId } })).body;
-    if (avatar) await t.call(routes.uploadPlayerAvatar, { cookie: host, params: { id: row.id }, body: file(`${username}.png`, 'image/png', await png('#88aaff')) });
+    if (avatar)
+      await t.call(routes.uploadPlayerAvatar, { cookie: host, params: { id: row.id }, body: file(`${username}.png`, 'image/png', await png('#88aaff')) });
     return { ...row, cookie: t.cookieFor(username) };
   };
   const state = async (cookie: string) => (await t.call(routes.getSuperCelebrations, { cookie })).body;
@@ -179,7 +180,9 @@ describe('super celebrations', { timeout: 20_000 }, () => {
     await request(ann, 'Juggling pies');
     await eventually(() => expect(maker!.pending.size).toBe(1));
     maker!.finish('operations/1', new Error('Google is busy right now.'));
-    await eventually(async () => expect((await state(ann.cookie)).items[0].job).toEqual({ status: 'failed', error: 'Google is busy right now.', blocked: false }));
+    await eventually(async () =>
+      expect((await state(ann.cookie)).items[0].job).toEqual({ status: 'failed', error: 'Google is busy right now.', blocked: false }),
+    );
     // A failed one is out of the way: the player can try again.
     expect((await request(ann, 'Something the filters refuse')).status).toBe(200);
     await eventually(() => expect(maker!.pending.size).toBe(1));
@@ -318,7 +321,11 @@ describe('super celebrations', { timeout: 20_000 }, () => {
     const [ana, ben] = [await player('ana'), await player('ben')];
     // Finished videos straight into the table: making hundreds would only test the fake video AI.
     const made = (who: { id: string }, count: number) => {
-      for (let i = 0; i < count; i++) t.db.insert(superCelebrations).values({ id: randomUUID(), roomId: t.roomId, playerId: who.id, cast: [who.id], prompt: `Video ${i}`, status: 'ready', createdAt: i }).run();
+      for (let i = 0; i < count; i++)
+        t.db
+          .insert(superCelebrations)
+          .values({ id: randomUUID(), roomId: t.roomId, playerId: who.id, cast: [who.id], prompt: `Video ${i}`, status: 'ready', createdAt: i })
+          .run();
     };
     made(ana, SUPER_CELEBRATIONS_PER_PLAYER_MAX);
     expect((await request(ana)).body.code).toBe('celebrationsYoursFull');
@@ -329,7 +336,10 @@ describe('super celebrations', { timeout: 20_000 }, () => {
     // The room fills up from everyone else's: Ben, with none of his own, still has to wait for deletes.
     const others = Array.from({ length: Math.ceil(SUPER_CELEBRATIONS_MAX / SUPER_CELEBRATIONS_PER_PLAYER_MAX) }, (_, i) => {
       const id = randomUUID();
-      t.db.insert(players).values({ id, roomId: t.roomId, name: `Fan ${i}`, username: `fan${i}`, pinHash: 'x', role: 'player' }).run();
+      t.db
+        .insert(players)
+        .values({ id, roomId: t.roomId, name: `Fan ${i}`, username: `fan${i}`, pinHash: 'x', role: 'player' })
+        .run();
       return { id };
     });
     let left = SUPER_CELEBRATIONS_MAX - SUPER_CELEBRATIONS_PER_PLAYER_MAX;

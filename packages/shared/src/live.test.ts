@@ -13,7 +13,16 @@ const env = (now: number, pick = 0): LiveEnv => ({
     id === pie
       ? { type: 'countdown', playMode: 'together', durationMs: 60_000, teamIds: [red, blue, gold], words: [], decoys: [], rosters: [], hasMusic: false }
       : id === words
-        ? { type: 'guess', playMode: 'turns', durationMs: 30_000, teamIds: [red, blue, gold], words: ['turkey', 'gravy', 'pie', 'stuffing'], decoys: [], rosters: [], hasMusic: false }
+        ? {
+            type: 'guess',
+            playMode: 'turns',
+            durationMs: 30_000,
+            teamIds: [red, blue, gold],
+            words: ['turkey', 'gravy', 'pie', 'stuffing'],
+            decoys: [],
+            rosters: [],
+            hasMusic: false,
+          }
         : id === robin
           ? { type: 'roundrobin', playMode: 'together', durationMs: 60_000, teamIds: [red, blue, gold], words: [], decoys: [], rosters: [], hasMusic: false }
           : null,
@@ -31,7 +40,17 @@ function run(state: LiveState, ...steps: Array<[Parameters<typeof applyLiveComma
 describe('applyLiveCommand', () => {
   it('starts a selected game after the countdown and ends it one duration later', () => {
     const state = run({ phase: 'lobby' }, [{ type: 'overview', gameId: pie }, 0], [{ type: 'start' }, 1000]);
-    expect(state).toEqual({ phase: 'playing', gameId: pie, tiebreak: null, goAt: 1000 + COUNTDOWN_MS, endsAt: 1000 + COUNTDOWN_MS + 60_000, durationMs: 60_000, checkpoints: [], word: null, used: [] });
+    expect(state).toEqual({
+      phase: 'playing',
+      gameId: pie,
+      tiebreak: null,
+      goAt: 1000 + COUNTDOWN_MS,
+      endsAt: 1000 + COUNTDOWN_MS + 60_000,
+      durationMs: 60_000,
+      checkpoints: [],
+      word: null,
+      used: [],
+    });
   });
 
   it('refuses to start without a game', () => {
@@ -57,7 +76,17 @@ describe('applyLiveCommand', () => {
     expect(paused).toEqual({ phase: 'paused', gameId: pie, tiebreak: null, remainingMs: 40_000, durationMs: 60_000, checkpoints: [], word: null, used: [] });
 
     const resumed = run(paused, [{ type: 'resume' }, 500_000]);
-    expect(resumed).toEqual({ phase: 'playing', gameId: pie, tiebreak: null, goAt: 500_000 + COUNTDOWN_MS, endsAt: 500_000 + COUNTDOWN_MS + 40_000, durationMs: 60_000, checkpoints: [], word: null, used: [] });
+    expect(resumed).toEqual({
+      phase: 'playing',
+      gameId: pie,
+      tiebreak: null,
+      goAt: 500_000 + COUNTDOWN_MS,
+      endsAt: 500_000 + COUNTDOWN_MS + 40_000,
+      durationMs: 60_000,
+      checkpoints: [],
+      word: null,
+      used: [],
+    });
   });
 
   it('pausing during the countdown keeps the full duration', () => {
@@ -88,8 +117,20 @@ describe('checkpoints', () => {
   const go = COUNTDOWN_MS;
 
   it('stamps each team with game time, not counting pauses', () => {
-    const state = run(started(), [{ type: 'checkpoint', teamId: blue }, go + 12_000], [{ type: 'pause' }, go + 20_000], [{ type: 'resume' }, 100_000], [{ type: 'checkpoint', teamId: red }, 100_000 + go + 5000]);
-    expect(state).toMatchObject({ phase: 'playing', checkpoints: [{ teamId: blue, atMs: 12_000 }, { teamId: red, atMs: 25_000 }] });
+    const state = run(
+      started(),
+      [{ type: 'checkpoint', teamId: blue }, go + 12_000],
+      [{ type: 'pause' }, go + 20_000],
+      [{ type: 'resume' }, 100_000],
+      [{ type: 'checkpoint', teamId: red }, 100_000 + go + 5000],
+    );
+    expect(state).toMatchObject({
+      phase: 'playing',
+      checkpoints: [
+        { teamId: blue, atMs: 12_000 },
+        { teamId: red, atMs: 25_000 },
+      ],
+    });
   });
 
   it('refuses checkpoints before GO and for teams not in the game, and ignores a second tap', () => {
@@ -109,7 +150,12 @@ describe('checkpoints', () => {
   });
 
   it('moves to results with the checkpoints once every team has finished', () => {
-    const state = run(started(), [{ type: 'checkpoint', teamId: gold }, go + 1000], [{ type: 'checkpoint', teamId: red }, go + 2000], [{ type: 'checkpoint', teamId: blue }, go + 3000]);
+    const state = run(
+      started(),
+      [{ type: 'checkpoint', teamId: gold }, go + 1000],
+      [{ type: 'checkpoint', teamId: red }, go + 2000],
+      [{ type: 'checkpoint', teamId: blue }, go + 3000],
+    );
     expect(state).toEqual({
       phase: 'results',
       gameId: pie,
@@ -132,7 +178,18 @@ describe('Guess the word turns', () => {
   const begin = () => run({ phase: 'overview', gameId: words, tiebreak: null, video: INITIAL_VIDEO_CONTROL }, [{ type: 'start' }, 0]);
 
   it('starts with the first team waiting for a word', () => {
-    expect(begin()).toEqual({ phase: 'turn', gameId: words, tiebreak: null, rounds: [[red], [blue], [gold]], index: 0, word: null, used: [], timer: { state: 'idle' }, durationMs: 30_000, checkpoints: [] });
+    expect(begin()).toEqual({
+      phase: 'turn',
+      gameId: words,
+      tiebreak: null,
+      rounds: [[red], [blue], [gold]],
+      index: 0,
+      word: null,
+      used: [],
+      timer: { state: 'idle' },
+      durationMs: 30_000,
+      checkpoints: [],
+    });
   });
 
   it("draws a word and starts the team's stopwatch, then a guess stamps the time and passes the turn", () => {
@@ -164,8 +221,14 @@ describe('Guess the word turns', () => {
   it('refuses to draw twice for one team, and to start without words', () => {
     const drawn = run(begin(), [{ type: 'draw' }, 0]);
     expect(applyLiveCommand(drawn, { type: 'draw' }, env(1000)).ok).toBe(false);
-    const empty: LiveEnv = { ...env(0), game: () => ({ type: 'guess', playMode: 'turns', durationMs: 30_000, teamIds: [red], words: [], decoys: [], rosters: [], hasMusic: false }) };
-    expect(applyLiveCommand({ phase: 'overview', gameId: words, tiebreak: null, video: INITIAL_VIDEO_CONTROL }, { type: 'start' }, empty)).toEqual({ ok: false, error: { key: 'addWordsFirst' } });
+    const empty: LiveEnv = {
+      ...env(0),
+      game: () => ({ type: 'guess', playMode: 'turns', durationMs: 30_000, teamIds: [red], words: [], decoys: [], rosters: [], hasMusic: false }),
+    };
+    expect(applyLiveCommand({ phase: 'overview', gameId: words, tiebreak: null, video: INITIAL_VIDEO_CONTROL }, { type: 'start' }, empty)).toEqual({
+      ok: false,
+      error: { key: 'addWordsFirst' },
+    });
   });
 
   it('goes to results after the last team, with the fastest guess placed 1st', () => {
@@ -178,7 +241,15 @@ describe('Guess the word turns', () => {
       [{ type: 'draw' }, 80_000],
       [{ type: 'guessed' }, 88_000],
     );
-    expect(state).toEqual({ phase: 'results', gameId: words, tiebreak: null, checkpoints: [{ teamId: red, atMs: 20_000 }, { teamId: gold, atMs: 8000 }] });
+    expect(state).toEqual({
+      phase: 'results',
+      gameId: words,
+      tiebreak: null,
+      checkpoints: [
+        { teamId: red, atMs: 20_000 },
+        { teamId: gold, atMs: 8000 },
+      ],
+    });
     if (state.phase !== 'results') throw new Error('expected results');
     expect(ranksFromCheckpoints(state.checkpoints, [red, blue, gold], 'first-wins')).toEqual([
       { teamId: gold, rank: 1 },
@@ -189,17 +260,32 @@ describe('Guess the word turns', () => {
 });
 
 describe('play modes', () => {
-  const custom = (game: Partial<ReturnType<LiveEnv['game']> & object>) => (now: number, pick = 0): LiveEnv => ({
-    now,
-    random: () => pick,
-    game: () => ({ type: 'countdown', playMode: 'together', durationMs: 60_000, teamIds: [red, blue, gold], words: [], decoys: [], rosters: [], hasMusic: false, ...game }),
-  });
+  const custom =
+    (game: Partial<ReturnType<LiveEnv['game']> & object>) =>
+    (now: number, pick = 0): LiveEnv => ({
+      now,
+      random: () => pick,
+      game: () => ({
+        type: 'countdown',
+        playMode: 'together',
+        durationMs: 60_000,
+        teamIds: [red, blue, gold],
+        words: [],
+        decoys: [],
+        rosters: [],
+        hasMusic: false,
+        ...game,
+      }),
+    });
   const play = (makeEnv: (now: number) => LiveEnv, ...steps: Array<[Parameters<typeof applyLiveCommand>[1], number]>) =>
-    steps.reduce<LiveState>((state, [command, now]) => {
-      const result = applyLiveCommand(state, command, makeEnv(now));
-      if (!result.ok) throw new Error(result.error.key);
-      return result.state;
-    }, { phase: 'overview', gameId: pie, tiebreak: null, video: INITIAL_VIDEO_CONTROL });
+    steps.reduce<LiveState>(
+      (state, [command, now]) => {
+        const result = applyLiveCommand(state, command, makeEnv(now));
+        if (!result.ok) throw new Error(result.error.key);
+        return result.state;
+      },
+      { phase: 'overview', gameId: pie, tiebreak: null, video: INITIAL_VIDEO_CONTROL },
+    );
 
   it('gives each team its own turn and clock in a countdown played one at a time', () => {
     const turns = custom({ playMode: 'turns' });
@@ -240,11 +326,14 @@ describe('hot potato', () => {
     game: () => ({ type: 'hotpotato', playMode: 'together', durationMs: 30_000, teamIds: [red, blue, gold], words: [], decoys: [], rosters, hasMusic }),
   });
   const run = (...steps: Array<[Parameters<typeof applyLiveCommand>[1], number]>) =>
-    steps.reduce<LiveState>((state, [command, now]) => {
-      const result = applyLiveCommand(state, command, potato(now));
-      if (!result.ok) throw new Error(result.error.key);
-      return result.state;
-    }, { phase: 'overview', gameId: pie, tiebreak: null, video: INITIAL_VIDEO_CONTROL });
+    steps.reduce<LiveState>(
+      (state, [command, now]) => {
+        const result = applyLiveCommand(state, command, potato(now));
+        if (!result.ok) throw new Error(result.error.key);
+        return result.state;
+      },
+      { phase: 'overview', gameId: pie, tiebreak: null, video: INITIAL_VIDEO_CONTROL },
+    );
 
   it('needs a song', () => {
     expect(applyLiveCommand({ phase: 'overview', gameId: pie, tiebreak: null, video: INITIAL_VIDEO_CONTROL }, { type: 'start' }, potato(0, false))).toEqual({
@@ -277,7 +366,13 @@ describe('hot potato', () => {
       [{ type: 'out', playerId: ben }, 30_000],
       [{ type: 'out', playerId: cat }, 30_000],
     );
-    expect(state).toMatchObject({ round: 1, checkpoints: [{ teamId: red, atMs: 20_000, round: 1 }, { teamId: blue, atMs: 20_000, round: 1 }] });
+    expect(state).toMatchObject({
+      round: 1,
+      checkpoints: [
+        { teamId: red, atMs: 20_000, round: 1 },
+        { teamId: blue, atMs: 20_000, round: 1 },
+      ],
+    });
     expect(applyLiveCommand(state, { type: 'backIn', playerId: ana }, potato(31_000))).toEqual({ ok: false, error: { key: 'wentOutEarlier' } });
     const undone = applyLiveCommand(state, { type: 'backIn', playerId: ben }, potato(31_000));
     expect(undone.ok && undone.state).toMatchObject({ checkpoints: [{ teamId: blue }] });
@@ -317,11 +412,14 @@ describe('random action', () => {
     game: () => ({ type: 'randomaction', playMode: 'together', durationMs: 60_000, teamIds: [red, blue, gold], words, decoys, rosters, hasMusic: false }),
   });
   const run = (...steps: Array<[Parameters<typeof applyLiveCommand>[1], number]>) =>
-    steps.reduce<LiveState>((state, [command, now]) => {
-      const result = applyLiveCommand(state, command, actions(now));
-      if (!result.ok) throw new Error(result.error.key);
-      return result.state;
-    }, { phase: 'overview', gameId: pie, tiebreak: null, video: INITIAL_VIDEO_CONTROL });
+    steps.reduce<LiveState>(
+      (state, [command, now]) => {
+        const result = applyLiveCommand(state, command, actions(now));
+        if (!result.ok) throw new Error(result.error.key);
+        return result.state;
+      },
+      { phase: 'overview', gameId: pie, tiebreak: null, video: INITIAL_VIDEO_CONTROL },
+    );
 
   it('needs actions', () => {
     expect(applyLiveCommand({ phase: 'overview', gameId: pie, tiebreak: null, video: INITIAL_VIDEO_CONTROL }, { type: 'start' }, actions(0, 0, []))).toEqual({
@@ -363,7 +461,12 @@ describe('random action', () => {
       [{ type: 'out', playerId: ana }, 9000],
       [{ type: 'out', playerId: ben }, 12_000],
     );
-    expect(state).toMatchObject({ checkpoints: [{ teamId: blue, atMs: 5000, round: 1 }, { teamId: red, atMs: 11_000, round: 2 }] });
+    expect(state).toMatchObject({
+      checkpoints: [
+        { teamId: blue, atMs: 5000, round: 1 },
+        { teamId: red, atMs: 11_000, round: 2 },
+      ],
+    });
     expect(applyLiveCommand(state, { type: 'showAction' }, actions(13_000))).toEqual({ ok: false, error: { key: 'oneTeamLeft' } });
     expect(applyLiveCommand(state, { type: 'backIn', playerId: cat }, actions(13_000))).toEqual({ ok: false, error: { key: 'wentOutEarlier' } });
     if (state.phase !== 'action') throw new Error();
@@ -414,7 +517,16 @@ describe('round robin', () => {
 
   it('runs matches in order: start the clock, tap the winner, and a match that times out has no winner', () => {
     const begun = run({ phase: 'overview', gameId: robin, tiebreak: null, video: INITIAL_VIDEO_CONTROL }, [{ type: 'start' }, 0]);
-    expect(begun).toMatchObject({ phase: 'turn', rounds: [[red, blue], [blue, gold], [red, gold]], index: 0, timer: { state: 'idle' } });
+    expect(begun).toMatchObject({
+      phase: 'turn',
+      rounds: [
+        [red, blue],
+        [blue, gold],
+        [red, gold],
+      ],
+      index: 0,
+      timer: { state: 'idle' },
+    });
     expect(applyLiveCommand(begun, { type: 'won', teamId: red }, env(1000))).toEqual({ ok: false, error: { key: 'startRoundFirst' } });
     expect(applyLiveCommand(begun, { type: 'draw' }, env(1000)).ok).toBe(false);
     const started = run(begun, [{ type: 'startRound' }, 1000]);
@@ -427,11 +539,22 @@ describe('round robin', () => {
       [{ type: 'startRound' }, 100_000],
       [{ type: 'won', teamId: gold }, 105_000],
     );
-    expect(state).toEqual({ phase: 'results', gameId: robin, tiebreak: null, checkpoints: [{ teamId: blue, atMs: 12_000, round: 0 }, { teamId: gold, atMs: 5000, round: 2 }] });
+    expect(state).toEqual({
+      phase: 'results',
+      gameId: robin,
+      tiebreak: null,
+      checkpoints: [
+        { teamId: blue, atMs: 12_000, round: 0 },
+        { teamId: gold, atMs: 5000, round: 2 },
+      ],
+    });
   });
 
   it('needs two teams', () => {
-    const lonely: LiveEnv = { ...env(0), game: () => ({ type: 'roundrobin', playMode: 'together', durationMs: 60_000, teamIds: [red], words: [], decoys: [], rosters: [], hasMusic: false }) };
+    const lonely: LiveEnv = {
+      ...env(0),
+      game: () => ({ type: 'roundrobin', playMode: 'together', durationMs: 60_000, teamIds: [red], words: [], decoys: [], rosters: [], hasMusic: false }),
+    };
     expect(applyLiveCommand({ phase: 'overview', gameId: robin, tiebreak: null, video: INITIAL_VIDEO_CONTROL }, { type: 'start' }, lonely)).toEqual({
       ok: false,
       error: { key: 'roundRobinNeedsTeams' },
@@ -448,7 +571,17 @@ describe('ranksFromCheckpoints', () => {
       { teamId: red, rank: 2 },
       { teamId: gold, rank: 2 },
     ]);
-    expect(ranksFromCheckpoints([{ teamId: gold, atMs: 9000 }, { teamId: red, atMs: 4000 }, { teamId: blue, atMs: 7000 }], teams, 'first-wins')).toEqual([
+    expect(
+      ranksFromCheckpoints(
+        [
+          { teamId: gold, atMs: 9000 },
+          { teamId: red, atMs: 4000 },
+          { teamId: blue, atMs: 7000 },
+        ],
+        teams,
+        'first-wins',
+      ),
+    ).toEqual([
       { teamId: red, rank: 1 },
       { teamId: blue, rank: 2 },
       { teamId: gold, rank: 3 },
@@ -456,7 +589,16 @@ describe('ranksFromCheckpoints', () => {
   });
 
   it('ranks the first to finish last when finishing first is losing, and the survivors 1st', () => {
-    expect(ranksFromCheckpoints([{ teamId: red, atMs: 3000 }, { teamId: gold, atMs: 8000 }], teams, 'first-loses')).toEqual([
+    expect(
+      ranksFromCheckpoints(
+        [
+          { teamId: red, atMs: 3000 },
+          { teamId: gold, atMs: 8000 },
+        ],
+        teams,
+        'first-loses',
+      ),
+    ).toEqual([
       { teamId: blue, rank: 1 },
       { teamId: gold, rank: 2 },
       { teamId: red, rank: 3 },
@@ -464,7 +606,17 @@ describe('ranksFromCheckpoints', () => {
   });
 
   it('shares a place when teams finish at the same moment, and returns null when nobody finished', () => {
-    expect(ranksFromCheckpoints([{ teamId: red, atMs: 1000 }, { teamId: blue, atMs: 1000 }, { teamId: gold, atMs: 2000 }], teams, 'first-wins')).toEqual([
+    expect(
+      ranksFromCheckpoints(
+        [
+          { teamId: red, atMs: 1000 },
+          { teamId: blue, atMs: 1000 },
+          { teamId: gold, atMs: 2000 },
+        ],
+        teams,
+        'first-wins',
+      ),
+    ).toEqual([
       { teamId: red, rank: 1 },
       { teamId: blue, rank: 1 },
       { teamId: gold, rank: 3 },
@@ -496,7 +648,17 @@ describe('video control', () => {
 });
 
 describe('liveClock', () => {
-  const playing: LiveState & { phase: 'playing' } = { phase: 'playing', gameId: pie, tiebreak: null, goAt: 3000, endsAt: 63_000, durationMs: 60_000, checkpoints: [], word: null, used: [] };
+  const playing: LiveState & { phase: 'playing' } = {
+    phase: 'playing',
+    gameId: pie,
+    tiebreak: null,
+    goAt: 3000,
+    endsAt: 63_000,
+    durationMs: 60_000,
+    checkpoints: [],
+    word: null,
+    used: [],
+  };
 
   it('counts 3, 2, 1 before go', () => {
     expect(liveClock(playing, 0)).toMatchObject({ stage: 'countdown', count: 3 });
@@ -510,7 +672,9 @@ describe('liveClock', () => {
   });
 
   it('reports progress while paused', () => {
-    expect(liveClock({ phase: 'paused', gameId: pie, tiebreak: null, remainingMs: 15_000, durationMs: 60_000, checkpoints: [], word: null, used: [] }, 0)).toMatchObject({ stage: 'paused', progress: 0.75 });
+    expect(
+      liveClock({ phase: 'paused', gameId: pie, tiebreak: null, remainingMs: 15_000, durationMs: 60_000, checkpoints: [], word: null, used: [] }, 0),
+    ).toMatchObject({ stage: 'paused', progress: 0.75 });
   });
 });
 
@@ -546,7 +710,10 @@ describe('tiebreakers', () => {
     const paused = step(playing, { type: 'pause' }, COUNTDOWN_MS + 1000);
     const resumed = step(paused, { type: 'resume' }, COUNTDOWN_MS + 2000);
     expect([playing, paused, resumed].map((s) => 'tiebreak' in s && s.tiebreak)).toEqual([tie, tie, tie]);
-    expect(applyLiveCommand(resumed, { type: 'checkpoint', teamId: gold }, tiebreakEnv(2 * COUNTDOWN_MS + 3000))).toEqual({ ok: false, error: { key: 'teamNotInGame' } });
+    expect(applyLiveCommand(resumed, { type: 'checkpoint', teamId: gold }, tiebreakEnv(2 * COUNTDOWN_MS + 3000))).toEqual({
+      ok: false,
+      error: { key: 'teamNotInGame' },
+    });
     const red1 = step(resumed, { type: 'checkpoint', teamId: red }, 2 * COUNTDOWN_MS + 3000);
     expect(step(red1, { type: 'checkpoint', teamId: blue }, 2 * COUNTDOWN_MS + 4000)).toMatchObject({ phase: 'results', tiebreak: tie });
   });
@@ -559,7 +726,10 @@ describe('tiebreakers', () => {
   });
 
   it('refuses a tiebreaker that no longer exists, and a plain overview clears it', () => {
-    expect(applyLiveCommand({ phase: 'lobby' }, { type: 'overview', gameId: pie, tiebreak: TiebreakId.parse('gone') }, tiebreakEnv(0))).toEqual({ ok: false, error: { key: 'gameGone' } });
+    expect(applyLiveCommand({ phase: 'lobby' }, { type: 'overview', gameId: pie, tiebreak: TiebreakId.parse('gone') }, tiebreakEnv(0))).toEqual({
+      ok: false,
+      error: { key: 'gameGone' },
+    });
     const overview = step({ phase: 'lobby' }, { type: 'overview', gameId: pie, tiebreak: tie }, 0);
     expect(step(overview, { type: 'overview', gameId: pie }, 0)).toMatchObject({ phase: 'overview', tiebreak: null });
   });

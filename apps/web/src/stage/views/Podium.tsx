@@ -17,7 +17,11 @@ import type { StateOf, ViewProps } from '../Stage.tsx';
 import { SongPlayer } from '../SongPlayer.tsx';
 
 /** Step height as a share of the tallest, and when it rises, by place. Third rises first so first lands last. */
-const STEP_BY_PLACE: Record<number, { height: number; delay: number }> = { 1: { height: 1, delay: 1.7 }, 2: { height: 0.79, delay: 0.9 }, 3: { height: 0.62, delay: 0.2 } };
+const STEP_BY_PLACE: Record<number, { height: number; delay: number }> = {
+  1: { height: 1, delay: 1.7 },
+  2: { height: 0.79, delay: 0.9 },
+  3: { height: 0.62, delay: 0.2 },
+};
 const MAX_STEPS = { tv: 5, phone: 3 };
 
 /**
@@ -146,7 +150,13 @@ function Step({
         <TeamBadge
           team={team}
           size={tv ? 'lg' : 'sm'}
-          className={tv ? (champion ? 'border-[0.5vmin] px-[2.6vmin] py-[1.1vmin] text-[4.6vmin]' : 'border-[0.45vmin] px-[2.2vmin] py-[0.9vmin] text-[3.4vmin]') : undefined}
+          className={
+            tv
+              ? champion
+                ? 'border-[0.5vmin] px-[2.6vmin] py-[1.1vmin] text-[4.6vmin]'
+                : 'border-[0.45vmin] px-[2.2vmin] py-[0.9vmin] text-[3.4vmin]'
+              : undefined
+          }
         />
       </motion.div>
       <motion.div
@@ -171,7 +181,11 @@ function Step({
             {t.common.points(points)}
           </span>
         </div>
-        {standing.decidedBy && <span className={cn('font-sans font-semibold', tv ? 'mt-[0.8vmin] text-[2.2vmin]' : 'mt-1 text-xs')}>⚖️ {tieSplitText(t, standing.decidedBy).short}</span>}
+        {standing.decidedBy && (
+          <span className={cn('font-sans font-semibold', tv ? 'mt-[0.8vmin] text-[2.2vmin]' : 'mt-1 text-xs')}>
+            ⚖️ {tieSplitText(t, standing.decidedBy).short}
+          </span>
+        )}
         {tickers && wins.length > 0 && <WinsTicker wins={wins} delay={delay} />}
       </motion.div>
     </div>
@@ -195,7 +209,9 @@ export function PodiumView({ show, tv }: ViewProps<StateOf<'podium'>>) {
     <div
       className={cn(
         'flex flex-col items-center',
-        tv ? 'absolute inset-0 gap-[1.6vmin] px-[5vmin] pt-[3vmin]' : 'relative gap-3 overflow-hidden rounded-[1.75rem] border-[3px] border-ink bg-sky px-3 pt-4 shadow-hard',
+        tv
+          ? 'absolute inset-0 gap-[1.6vmin] px-[5vmin] pt-[3vmin]'
+          : 'relative gap-3 overflow-hidden rounded-[1.75rem] border-[3px] border-ink bg-sky px-3 pt-4 shadow-hard',
       )}
     >
       {tv && settings.podiumMusic && <SongPlayer song={settings.podiumMusic} state="playing" />}

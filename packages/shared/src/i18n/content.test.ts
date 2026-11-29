@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { contentFingerprint, libraryGameText, localized, staleLanguages, translatedLanguages, GAME_TRANSLATED_FIELDS, type GameTranslations } from './content.ts';
+import {
+  contentFingerprint,
+  libraryGameText,
+  localized,
+  staleLanguages,
+  translatedLanguages,
+  GAME_TRANSLATED_FIELDS,
+  type GameTranslations,
+} from './content.ts';
 
 const text = { name: 'Pie Toss', instructions: 'Toss the pie.' };
 const english = contentFingerprint('en', Object.values(text));
@@ -33,7 +41,11 @@ describe('libraryGameText', () => {
 describe('translations the host edited', () => {
   it('outlast changes to the original: shown to readers, and never handed back to the AI', () => {
     const old = contentFingerprint('en', ['Pie Toss', 'Toss the pie.']);
-    const game = { name: 'Pie Toss', instructions: 'Toss the pie far.', translations: { es: { name: 'Pastelazo', instructions: 'Lanza.', source: old, edited: true }, fr: { name: 'Tarte', instructions: '', source: old } } };
+    const game = {
+      name: 'Pie Toss',
+      instructions: 'Toss the pie far.',
+      translations: { es: { name: 'Pastelazo', instructions: 'Lanza.', source: old, edited: true }, fr: { name: 'Tarte', instructions: '', source: old } },
+    };
     expect(localized(game, GAME_TRANSLATED_FIELDS, 'es', 'en').name).toBe('Pastelazo');
     expect(localized(game, GAME_TRANSLATED_FIELDS, 'fr', 'en').name).toBe('Pie Toss');
     expect(staleLanguages(game, GAME_TRANSLATED_FIELDS, ['es', 'fr'], 'en')).toEqual(['fr']);

@@ -14,7 +14,10 @@ export const adminGames: Catalog['adminGames'] = {
   gamesFull: (max: number) => `Una sala admite hasta ${max} juegos. Elimina uno para agregar otro.`,
   materialsReady: 'Materiales listos',
   materialsWarning: (count: number) =>
-    plural(count, { one: '# juego aún necesita materiales. Márcalos cuando estén listos.', other: '# juegos aún necesitan materiales. Márcalos cuando estén listos.' }),
+    plural(count, {
+      one: '# juego aún necesita materiales. Márcalos cuando estén listos.',
+      other: '# juegos aún necesitan materiales. Márcalos cuando estén listos.',
+    }),
   materialsCount: (ready: number, total: number) => `Materiales ${ready}/${total}`,
   whatYouNeed: 'Lo que necesitas',
   perTeam: (count: number) => `${count} por equipo`,

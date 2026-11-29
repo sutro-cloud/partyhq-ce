@@ -16,7 +16,11 @@ export const MOVES: Record<ReactionMove, TargetAndTransition> = {
   hop: { y: ['0vmin', '-7vmin', '0vmin', '-7vmin', '0vmin', '-4vmin', '0vmin'], transition: { duration: 1.6, delay: 0.35 } },
   spin: { rotateY: [0, 360, 720], transition: { duration: 1.4, delay: 0.35, ease: 'easeInOut' } },
   shake: { rotate: [0, -14, 14, -14, 14, -8, 8, 0], transition: { duration: 1.2, delay: 0.35 } },
-  dance: { rotate: [-12, 12, -12, 12, -12, 12, 0], y: ['0vmin', '-2.5vmin', '0vmin', '-2.5vmin', '0vmin', '-2.5vmin', '0vmin'], transition: { duration: 2, delay: 0.35 } },
+  dance: {
+    rotate: [-12, 12, -12, 12, -12, 12, 0],
+    y: ['0vmin', '-2.5vmin', '0vmin', '-2.5vmin', '0vmin', '-2.5vmin', '0vmin'],
+    transition: { duration: 2, delay: 0.35 },
+  },
   droop: { y: ['0vmin', '2vmin', '1.6vmin', '2vmin', '1.6vmin', '2vmin', '0vmin'], rotate: [0, 8, 6, 8, 6, 8, 0], transition: { duration: 2.4, delay: 0.35 } },
 };
 

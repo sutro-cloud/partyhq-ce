@@ -1,4 +1,11 @@
-import { SUPER_CELEBRATION_PROMPT_MAX, SUPER_CELEBRATIONS_PER_PLAYER_MAX, type Player, type PlayerId, type SuperCelebration, type SuperCelebrationState } from '@playgiving/shared';
+import {
+  SUPER_CELEBRATION_PROMPT_MAX,
+  SUPER_CELEBRATIONS_PER_PLAYER_MAX,
+  type Player,
+  type PlayerId,
+  type SuperCelebration,
+  type SuperCelebrationState,
+} from '@playgiving/shared';
 import { ChevronLeft, Clapperboard, Hourglass, Pencil, Play, RotateCcw, Trash2, Tv, X } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router';
@@ -58,7 +65,8 @@ function MissingFromCast({ prompt, cast, show }: { prompt: string; cast: PlayerI
   const pickable = missing.some((p) => p.avatarUrl) && cast.length < MAX_CAST;
   return (
     <p className="rounded-2xl border-2 border-ink bg-gold px-3 py-2 text-sm font-semibold">
-      {t.celebrate.missingFromCast(names, missing.length)} {pickable ? t.celebrate.pickThemBelow : cast.length >= MAX_CAST ? t.celebrate.onlyTwoStar : t.celebrate.noCharacterYet}
+      {t.celebrate.missingFromCast(names, missing.length)}{' '}
+      {pickable ? t.celebrate.pickThemBelow : cast.length >= MAX_CAST ? t.celebrate.onlyTwoStar : t.celebrate.noCharacterYet}
     </p>
   );
 }
@@ -73,7 +81,10 @@ function candidatesOf(self: Player, show: Show): Player[] {
 type Draft = { prompt: string; cast: PlayerId[] };
 
 /** An earlier request as a draft: its description, and whoever in its cast still has a character. */
-const draftOf = (item: SuperCelebration, show: Show): Draft => ({ prompt: item.prompt, cast: item.cast.filter((id) => show.players.some((p) => p.id === id && p.avatarUrl)) });
+const draftOf = (item: SuperCelebration, show: Show): Draft => ({
+  prompt: item.prompt,
+  cast: item.cast.filter((id) => show.players.some((p) => p.id === id && p.avatarUrl)),
+});
 
 function NewCelebration({ self, show, draft }: { self: Player; show: Show; draft: Draft | null }) {
   const t = useT();
@@ -94,18 +105,32 @@ function NewCelebration({ self, show, draft }: { self: Player; show: Show; draft
   return (
     <Panel className="flex flex-col gap-4">
       <Field label={t.celebrate.descriptionLabel} hint={t.celebrate.descriptionHint}>
-        <TextArea value={prompt} onChange={(e) => setPrompt(e.target.value)} rows={3} maxLength={SUPER_CELEBRATION_PROMPT_MAX} placeholder={t.celebrate.ideas[0]} autoFocus={draft !== null} />
+        <TextArea
+          value={prompt}
+          onChange={(e) => setPrompt(e.target.value)}
+          rows={3}
+          maxLength={SUPER_CELEBRATION_PROMPT_MAX}
+          placeholder={t.celebrate.ideas[0]}
+          autoFocus={draft !== null}
+        />
       </Field>
       <MissingFromCast prompt={prompt} cast={cast} show={show} />
       <div className="flex flex-wrap gap-1.5">
         {ideas.map((idea) => (
-          <button key={idea.text} type="button" onClick={() => useIdea(idea)} className="rounded-full border-2 border-ink bg-paper px-3 py-1 text-start text-sm font-semibold">
+          <button
+            key={idea.text}
+            type="button"
+            onClick={() => useIdea(idea)}
+            className="rounded-full border-2 border-ink bg-paper px-3 py-1 text-start text-sm font-semibold"
+          >
             {idea.text}
           </button>
         ))}
       </div>
       <div className="flex flex-col gap-2">
-        <p className="font-display text-xl" data-tour="cast-title">{t.celebrate.whoIsInIt}</p>
+        <p className="font-display text-xl" data-tour="cast-title">
+          {t.celebrate.whoIsInIt}
+        </p>
         <p className="-mt-1.5 text-sm font-semibold text-ink-soft">{t.celebrate.whoIsInItHint}</p>
         <div className="grid grid-cols-4 gap-2">
           {candidates.map((person) => {
@@ -183,14 +208,33 @@ function Status({ item }: { item: SuperCelebration }) {
  * Books a ready video on the TV. "On the TV" only while its booking lasts: once it has played, it can be sent again.
  * A refusal (a game is on) shows above the button.
  */
-function SendToTv({ item, onTv, enabled, paused, onSent, className }: { item: SuperCelebration; onTv: boolean; enabled: boolean; paused: boolean; onSent?: () => void; className?: string }) {
+function SendToTv({
+  item,
+  onTv,
+  enabled,
+  paused,
+  onSent,
+  className,
+}: {
+  item: SuperCelebration;
+  onTv: boolean;
+  enabled: boolean;
+  paused: boolean;
+  onSent?: () => void;
+  className?: string;
+}) {
   const t = useT();
   const send = useApi('showSuperCelebration');
   return (
     <div className={cn('flex flex-col gap-2', className)}>
       <ErrorNote error={send.error} />
       {paused && <p className="text-sm font-semibold text-ink-soft">{t.celebrate.pausedOnTv}</p>}
-      <Button variant="go" block disabled={onTv || send.isPending || !enabled || paused} onClick={() => send.mutate({ params: { id: item.id } }, { onSuccess: onSent })}>
+      <Button
+        variant="go"
+        block
+        disabled={onTv || send.isPending || !enabled || paused}
+        onClick={() => send.mutate({ params: { id: item.id } }, { onSuccess: onSent })}
+      >
         <Tv className="size-5" strokeWidth={2.75} />
         {onTv ? t.celebrate.onTv : t.celebrate.sendToTv}
       </Button>
@@ -219,14 +263,17 @@ function CelebrationCard({
   const [confirmSheet, ask] = useConfirm();
   const params = { id: item.id };
   const busyElsewhere =
-    item.playerId === self.id && state.items.some((other) => other.playerId === self.id && (other.job.status === 'queued' || other.job.status === 'generating'));
+    item.playerId === self.id &&
+    state.items.some((other) => other.playerId === self.id && (other.job.status === 'queued' || other.job.status === 'generating'));
 
   return (
     <Panel className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center gap-2">
         <Status item={item} />
         <span className="text-sm font-semibold text-ink-soft">
-          {item.playerId !== self.id ? t.celebrate.starringAskedBy(castNames(item.cast, show, t), castNames([item.playerId], show, t)) : t.celebrate.starring(castNames(item.cast, show, t))}
+          {item.playerId !== self.id
+            ? t.celebrate.starringAskedBy(castNames(item.cast, show, t), castNames([item.playerId], show, t))
+            : t.celebrate.starring(castNames(item.cast, show, t))}
         </span>
       </div>
       <p className="font-semibold">“{item.prompt}”</p>
@@ -237,7 +284,9 @@ function CelebrationCard({
       {item.job.status === 'failed' && <ErrorNote error={new Error(item.job.error)} />}
       <ErrorNote error={remove.error ?? retry.error} />
       <div className="flex flex-wrap items-end gap-2">
-        {item.job.status === 'ready' && <SendToTv item={item} onTv={onTv} enabled={state.enabled} paused={state.paused} onSent={() => markSeen(item.id)} className="flex-1" />}
+        {item.job.status === 'ready' && (
+          <SendToTv item={item} onTv={onTv} enabled={state.enabled} paused={state.paused} onSent={() => markSeen(item.id)} className="flex-1" />
+        )}
         {item.job.status === 'failed' && item.playerId === self.id && (
           <>
             <Button variant="grape" className="flex-1" disabled={busyElsewhere || !state.enabled} onClick={() => onEdit(item)}>
@@ -271,7 +320,13 @@ function CelebrationCard({
             aria-label={t.common.delete}
             disabled={remove.isPending}
             onClick={() =>
-              ask({ title: t.celebrate.deleteConfirm.title, body: t.celebrate.deleteConfirm.body, confirm: t.common.delete, variant: 'danger', onConfirm: () => remove.mutate({ params }) })
+              ask({
+                title: t.celebrate.deleteConfirm.title,
+                body: t.celebrate.deleteConfirm.body,
+                confirm: t.common.delete,
+                variant: 'danger',
+                onConfirm: () => remove.mutate({ params }),
+              })
             }
           >
             <Trash2 className="size-5" strokeWidth={2.75} />
@@ -371,7 +426,13 @@ function FailedBanner({ item, onEdit }: { item: SuperCelebration; onEdit: (item:
         <Pencil className="size-5" strokeWidth={2.75} />
         {t.celebrate.editAndTryAgain}
       </Button>
-      <Button variant="plain" size="icon" aria-label={t.celebrate.dismiss} onClick={() => (markSeen(item.id), setDismissed(true))} className="absolute top-3 end-3">
+      <Button
+        variant="plain"
+        size="icon"
+        aria-label={t.celebrate.dismiss}
+        onClick={() => (markSeen(item.id), setDismissed(true))}
+        className="absolute top-3 end-3"
+      >
         <X className="size-5" strokeWidth={3} />
       </Button>
     </Panel>
@@ -410,9 +471,7 @@ export function CelebratePage() {
         {t.shell.tabs.home}
       </Link>
       <SectionTitle className="text-4xl">{t.celebrate.title}</SectionTitle>
-      <p className="ink-outline font-display text-lg text-cream">
-        {t.celebrate.intro}
-      </p>
+      <p className="ink-outline font-display text-lg text-cream">{t.celebrate.intro}</p>
 
       {fresh &&
         state.available &&
@@ -435,9 +494,7 @@ export function CelebratePage() {
           {t.celebrate.noCharactersBody}
         </Empty>
       ) : inTheWorks ? (
-        <p className="rounded-2xl border-2 border-dashed border-cream/60 px-3 py-2 font-semibold text-cream">
-          {t.celebrate.inTheWorks}
-        </p>
+        <p className="rounded-2xl border-2 border-dashed border-cream/60 px-3 py-2 font-semibold text-cream">{t.celebrate.inTheWorks}</p>
       ) : state.items.filter((item) => item.playerId === self.id).length >= SUPER_CELEBRATIONS_PER_PLAYER_MAX ? (
         <p className="rounded-2xl border-2 border-dashed border-cream/60 px-3 py-2 font-semibold text-cream">
           {t.celebrate.yoursFull(SUPER_CELEBRATIONS_PER_PLAYER_MAX)}

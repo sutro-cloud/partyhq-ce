@@ -8,7 +8,8 @@ export const editor: Catalog['editor'] = {
     libraryNote: 'ライブラリのアイテムはあなたの言語で表示され、変更できません。削除や自分のアイテムの追加は、リストをカスタマイズしてから行えます。',
     customize: 'カスタマイズ',
     customizeTitle: '準備するものをカスタマイズしますか？',
-    customizeBody: (language: string) => `ライブラリのアイテムが${language}で書かれたあなた自身のアイテムになります。その後は削除や追加ができますが、ホストの言語に合わせて変わらなくなります。チェックはそのまま残ります。`,
+    customizeBody: (language: string) =>
+      `ライブラリのアイテムが${language}で書かれたあなた自身のアイテムになります。その後は削除や追加ができますが、ホストの言語に合わせて変わらなくなります。チェックはそのまま残ります。`,
     title: '準備するもの',
     hint: 'このゲームに必要なものを書き出し、用意できたらチェックしましょう。何もいらないゲームは空のままで大丈夫です。',
     count: (ready: number, total: number) => `${total}個中${ready}個準備OK`,
@@ -63,7 +64,8 @@ export const editor: Catalog['editor'] = {
   listTooLong: (maxLength, maxLines) => `1行は${maxLength}文字以内、リストは${maxLines}行以内にしてください。`,
   wordsHint: (count) => `プールに${count}個。1行に1つ。各ゲームで1回ずつ出て、ターン中に引き直せます。`,
   actionsHint: (count) => `${count}個のアクション。1行に1つ。「アクションを出す」のたびにランダムで選ばれ、同じものがまた出ることもあります。`,
-  throwOffHint: (count) => `${count}個のひっかけワード。「アクションを出す」では選ばれません。リモコンの「ひっかけワード」をタップして出すと、動いた人を引っかけられます。`,
+  throwOffHint: (count) =>
+    `${count}個のひっかけワード。「アクションを出す」では選ばれません。リモコンの「ひっかけワード」をタップして出すと、動いた人を引っかけられます。`,
   wordsPlaceholder: '七面鳥ダッシュ\nパンプキンパイ\nぎこちない家族写真',
   actionsPlaceholder: '七面鳥\nグレイビー\nパンプキンパイ',
   throwOffPlaceholder: 'サル\n紺色\nカブ',
@@ -83,7 +85,8 @@ export const editor: Catalog['editor'] = {
   videoModeFile: 'ファイルをアップロード',
   videoLink: '動画のリンク',
   videoLinkBad: 'YouTubeやInstagramの動画リンクではないようです。',
-  videoLinkInstagram: '保存すると、サーバーがInstagram動画をダウンロードして、リモコンから再生・一時停止・スキップできるようになります。それまではInstagramの投稿として再生されます。',
+  videoLinkInstagram:
+    '保存すると、サーバーがInstagram動画をダウンロードして、リモコンから再生・一時停止・スキップできるようになります。それまではInstagramの投稿として再生されます。',
   videoLinkHint: 'YouTubeのリンク、またはInstagramの投稿かリールを貼り付けて保存してください。アップロードしたファイルは置き換わります。',
   videoLinkPlaceholder: 'https://youtu.be/… または https://www.instagram.com/reel/…',
   videoUpload: '動画をアップロード',

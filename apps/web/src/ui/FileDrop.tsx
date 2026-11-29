@@ -43,7 +43,9 @@ export function FileDrop({
   const take = (list: FileList | null | undefined) => {
     const files = [...(list ?? [])].slice(0, multiple ? undefined : 1);
     const refused = files.filter(problemWith);
-    setProblem(refused.length === 0 ? null : files.length === 1 ? problemWith(refused[0]!) : t.ui.filesSkipped(refused.length, files.length, problemWith(refused[0]!)!));
+    setProblem(
+      refused.length === 0 ? null : files.length === 1 ? problemWith(refused[0]!) : t.ui.filesSkipped(refused.length, files.length, problemWith(refused[0]!)!),
+    );
     files.filter((file) => !problemWith(file)).forEach(onFile);
   };
 

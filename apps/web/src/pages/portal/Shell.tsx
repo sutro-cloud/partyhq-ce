@@ -10,7 +10,10 @@ import { PortalLanguagePicker } from './brand.tsx';
 import { useT } from '../../i18n/index.ts';
 
 const tab = ({ isActive }: { isActive: boolean }) =>
-  cn('inline-flex min-h-11 items-center gap-1.5 rounded-full border-[2.5px] border-ink px-3.5 font-display text-lg shadow-hard-sm', isActive ? 'bg-gold' : 'bg-paper');
+  cn(
+    'inline-flex min-h-11 items-center gap-1.5 rounded-full border-[2.5px] border-ink px-3.5 font-display text-lg shadow-hard-sm',
+    isActive ? 'bg-gold' : 'bg-paper',
+  );
 
 export function Shell({ account, children }: { account: Account; children: ReactNode }) {
   const t = useT();
@@ -19,12 +22,19 @@ export function Shell({ account, children }: { account: Account; children: React
       <header className="flex flex-wrap items-center gap-3">
         <Link to="/admin" className="flex min-w-0 items-center gap-2">
           <BrandMark className="shrink-0 text-2xl sm:text-3xl" />
-          <span className="hidden rounded-full border-[2.5px] border-ink bg-gold px-2.5 py-1 font-display text-sm leading-none sm:inline">{t.portal.common.hostHq}</span>
+          <span className="hidden rounded-full border-[2.5px] border-ink bg-gold px-2.5 py-1 font-display text-sm leading-none sm:inline">
+            {t.portal.common.hostHq}
+          </span>
         </Link>
         <div className="ms-auto flex items-center gap-2">
           <PortalLanguagePicker />
-          <span className="hidden items-center gap-2 rounded-full border-[2.5px] border-ink bg-paper py-1 pe-3 ps-1 text-sm font-semibold sm:flex" title={account.username}>
-            <span className="flex size-8 items-center justify-center rounded-full border-2 border-ink bg-pumpkin font-display">{account.name.slice(0, 1).toUpperCase()}</span>
+          <span
+            className="hidden items-center gap-2 rounded-full border-[2.5px] border-ink bg-paper py-1 pe-3 ps-1 text-sm font-semibold sm:flex"
+            title={account.username}
+          >
+            <span className="flex size-8 items-center justify-center rounded-full border-2 border-ink bg-pumpkin font-display">
+              {account.name.slice(0, 1).toUpperCase()}
+            </span>
             <span className="max-w-40 truncate">{account.name}</span>
           </span>
           <Button variant="plain" size="icon" aria-label={t.portal.shell.signOut} title={t.portal.shell.signOut} onClick={() => void signOut()}>

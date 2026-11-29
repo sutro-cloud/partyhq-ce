@@ -102,7 +102,12 @@ export const dance: SceneFactory = ({ stage, teams, getClock }) => {
     cols = Math.ceil(w / tileW);
     rows = Math.ceil((h - floorTop) / tileH);
 
-    floor.clear().rect(0, 0, w, floorTop).fill(WALL).rect(0, floorTop, w, h - floorTop).fill(FLOOR);
+    floor
+      .clear()
+      .rect(0, 0, w, floorTop)
+      .fill(WALL)
+      .rect(0, floorTop, w, h - floorTop)
+      .fill(FLOOR);
     for (let r = 0; r <= rows; r++) floor.rect(0, floorTop + r * tileH - 1.5, w, 3).fill({ color: INK, alpha: 0.8 });
     for (let c = 0; c <= cols; c++) floor.rect(c * tileW - 1.5, floorTop, 3, h - floorTop).fill({ color: INK, alpha: 0.8 });
     floor.rect(0, floorTop - 2, w, 4).fill(INK);
@@ -117,9 +122,13 @@ export const dance: SceneFactory = ({ stage, teams, getClock }) => {
     ballX = w / 2;
     ballR = Math.min(h * 0.06, 42);
     ballY = ballR * 1.5;
-    ball.clear().rect(ballX - 1.5, 0, 3, ballY).fill(INK);
+    ball
+      .clear()
+      .rect(ballX - 1.5, 0, 3, ballY)
+      .fill(INK);
     ball.circle(ballX, ballY, ballR).fill('#d6dff2').stroke({ color: INK, width: 4 });
-    for (const k of [-0.5, 0, 0.5]) ball.ellipse(ballX + k * ballR * 0.4, ballY, ballR * (1 - Math.abs(k) * 0.8), ballR).stroke({ color: darken('#d6dff2', 0.4), width: 1.5 });
+    for (const k of [-0.5, 0, 0.5])
+      ball.ellipse(ballX + k * ballR * 0.4, ballY, ballR * (1 - Math.abs(k) * 0.8), ballR).stroke({ color: darken('#d6dff2', 0.4), width: 1.5 });
     for (const k of [-0.5, 0, 0.5]) ball.rect(ballX - ballR, ballY + k * ballR - 0.75, ballR * 2, 1.5).fill({ color: darken('#d6dff2', 0.4), alpha: 0.6 });
     ball.circle(ballX - ballR * 0.35, ballY - ballR * 0.35, ballR * 0.2).fill('#ffffff');
 
@@ -139,7 +148,14 @@ export const dance: SceneFactory = ({ stage, teams, getClock }) => {
         dancer.figure.setHeadSize(head);
         dancer.notes.forEach((note, j) => {
           const color = NOTE_COLORS[(i + k + j) % NOTE_COLORS.length]!;
-          note.g.clear().roundRect(-s / 2, -s / 2, s, s, s * 0.12).fill(color).rect(-s / 2, -s / 2, s, s * 0.22).fill(darken(color, 0.15)).roundRect(-s / 2, -s / 2, s, s, s * 0.12).stroke({ color: INK, width: Math.max(1.5, s * 0.14) });
+          note.g
+            .clear()
+            .roundRect(-s / 2, -s / 2, s, s, s * 0.12)
+            .fill(color)
+            .rect(-s / 2, -s / 2, s, s * 0.22)
+            .fill(darken(color, 0.15))
+            .roundRect(-s / 2, -s / 2, s, s, s * 0.12)
+            .stroke({ color: INK, width: Math.max(1.5, s * 0.14) });
         });
       });
     });
@@ -174,7 +190,9 @@ export const dance: SceneFactory = ({ stage, teams, getClock }) => {
         const x0 = ox * width;
         const tx = x0 + Math.sin(t * 0.9 + k * 2.1) * width * 0.38;
         const reach = width * 0.09;
-        beams.poly([x0 - 3, 0, x0 + 3, 0, tx + reach, height * 0.97, tx - reach, height * 0.97]).fill({ color: lighten(NEON[(k * 2) % NEON.length]!, 0.3), alpha: beamAlpha });
+        beams
+          .poly([x0 - 3, 0, x0 + 3, 0, tx + reach, height * 0.97, tx - reach, height * 0.97])
+          .fill({ color: lighten(NEON[(k * 2) % NEON.length]!, 0.3), alpha: beamAlpha });
       });
       sparks.forEach((spark, i) => {
         spark.g.alpha = Math.max(0, Math.sin(t * 3 + i * 2.3)) * glow;

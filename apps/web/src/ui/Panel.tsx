@@ -8,10 +8,7 @@ export function Panel({ className, ...rest }: ComponentProps<'div'>) {
 export function Chip({ className, ...rest }: ComponentProps<'span'>) {
   return (
     <span
-      className={cn(
-        'inline-flex items-center gap-1.5 rounded-full border-2 border-ink bg-paper px-3 py-1 text-sm font-semibold leading-tight',
-        className,
-      )}
+      className={cn('inline-flex items-center gap-1.5 rounded-full border-2 border-ink bg-paper px-3 py-1 text-sm font-semibold leading-tight', className)}
       {...rest}
     />
   );

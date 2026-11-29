@@ -9,7 +9,8 @@ const FADE = '1.1em';
  * The mask an auto-scrolled element should wear: it fades whichever edge hides more text, using
  * the --fade-top and --fade-bottom the hook sets (0px when there is nothing beyond that edge).
  */
-export const AUTO_SCROLL_MASK = 'linear-gradient(to bottom, transparent 0, #000 var(--fade-top, 0px), #000 calc(100% - var(--fade-bottom, 0px)), transparent 100%)';
+export const AUTO_SCROLL_MASK =
+  'linear-gradient(to bottom, transparent 0, #000 var(--fade-top, 0px), #000 calc(100% - var(--fade-bottom, 0px)), transparent 100%)';
 
 /** Reading pace going down, a gentle glide coming back up, and how long to rest at each end, in lines and milliseconds. */
 const PACE = { downLinesPerSec: 0.45, upLinesPerSec: 1.4, holdTopMs: 4000, holdBottomMs: 3000 };

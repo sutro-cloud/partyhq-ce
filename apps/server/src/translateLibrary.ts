@@ -5,7 +5,16 @@
 // Usage: tsx src/translateLibrary.ts [--force]
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { GAME_TRANSLATED_FIELDS, GameTemplateFile, LANGUAGES, LIBRARY_LANGUAGE, contentFingerprint, staleLanguages, libraryMaterialFresh, type GameTranslations } from '@playgiving/shared';
+import {
+  GAME_TRANSLATED_FIELDS,
+  GameTemplateFile,
+  LANGUAGES,
+  LIBRARY_LANGUAGE,
+  contentFingerprint,
+  staleLanguages,
+  libraryMaterialFresh,
+  type GameTranslations,
+} from '@playgiving/shared';
 import { accounts, openDb } from '@playgiving/db';
 import { asc } from 'drizzle-orm';
 import { accountAi } from './ai.ts';
@@ -30,7 +39,8 @@ const targets = LANGUAGES.filter((language) => language !== LIBRARY_LANGUAGE);
 const force = process.argv.includes('--force');
 
 /** Languages in a fixed order, so a rerun changes only the lines that changed. */
-const ordered = <T>(byLanguage: Partial<Record<string, T>>) => Object.fromEntries(targets.filter((language) => byLanguage[language] !== undefined).map((language) => [language, byLanguage[language]]));
+const ordered = <T>(byLanguage: Partial<Record<string, T>>) =>
+  Object.fromEntries(targets.filter((language) => byLanguage[language] !== undefined).map((language) => [language, byLanguage[language]]));
 
 async function translateTemplate(file: string): Promise<'done' | 'fresh' | 'failed'> {
   const full = path.join(TEMPLATES_DIR, file);
@@ -42,7 +52,10 @@ async function translateTemplate(file: string): Promise<'done' | 'fresh' | 'fail
   try {
     const next: Record<string, unknown> = { ...raw };
     if (stale.length > 0) {
-      const fields = Object.fromEntries(GAME_TRANSLATED_FIELDS.map((field) => [field, template[field]])) as Record<(typeof GAME_TRANSLATED_FIELDS)[number], string>;
+      const fields = Object.fromEntries(GAME_TRANSLATED_FIELDS.map((field) => [field, template[field]])) as Record<
+        (typeof GAME_TRANSLATED_FIELDS)[number],
+        string
+      >;
       const source = contentFingerprint(LIBRARY_LANGUAGE, Object.values(fields));
       const translated = await translateFields(translate, LIBRARY_LANGUAGE, stale, fields, [...template.words, ...template.decoys]);
       const merged: GameTranslations = { ...template.translations };
@@ -55,12 +68,18 @@ async function translateTemplate(file: string): Promise<'done' | 'fresh' | 'fail
       const translated = await translateFields(translate, LIBRARY_LANGUAGE, targets, fields);
       next.materials = (raw.materials as Record<string, unknown>[]).map((material, i) =>
         staleMaterials.includes(i)
-          ? { ...material, translations: ordered(Object.fromEntries(targets.map((language) => [language, translated[language]![`m${i}`]]))), source: contentFingerprint(LIBRARY_LANGUAGE, [template.materials[i]!.name]) }
+          ? {
+              ...material,
+              translations: ordered(Object.fromEntries(targets.map((language) => [language, translated[language]![`m${i}`]]))),
+              source: contentFingerprint(LIBRARY_LANGUAGE, [template.materials[i]!.name]),
+            }
           : material,
       );
     }
     writeFileSync(full, `${JSON.stringify(next, null, 2)}\n`);
-    console.log(`${file}: ${[stale.length > 0 && `translated into ${stale.join(', ')}`, staleMaterials.length > 0 && `${staleMaterials.length} materials translated`].filter(Boolean).join('; ')}`);
+    console.log(
+      `${file}: ${[stale.length > 0 && `translated into ${stale.join(', ')}`, staleMaterials.length > 0 && `${staleMaterials.length} materials translated`].filter(Boolean).join('; ')}`,
+    );
     return 'done';
   } catch (error) {
     console.error(`${file}: ${error instanceof Error ? error.message : error}`);

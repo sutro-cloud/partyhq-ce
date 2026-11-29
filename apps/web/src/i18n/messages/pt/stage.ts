@@ -26,7 +26,10 @@ export const stage: Catalog['stage'] = {
   },
   tieSplit: {
     tiebreak: { short: 'desempate', long: 'Empatadas em pontos, separadas por um jogo de desempate.' },
-    countback: { short: 'desempate por colocações', long: 'Empatadas em pontos, separadas pelo desempate por colocações: mais 1º lugares e, depois, mais 2º lugares.' },
+    countback: {
+      short: 'desempate por colocações',
+      long: 'Empatadas em pontos, separadas pelo desempate por colocações: mais 1º lugares e, depois, mais 2º lugares.',
+    },
   },
   lobby: {
     hostPicking: 'O anfitrião está escolhendo o próximo jogo',

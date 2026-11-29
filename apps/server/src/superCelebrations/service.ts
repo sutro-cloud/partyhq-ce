@@ -127,10 +127,17 @@ export class SuperCelebrationService {
 
   state(roomId: string, user: Player): SuperCelebrationState {
     const { db } = this.deps;
-    const mine = user.role === 'admin' ? eq(superCelebrations.roomId, roomId) : and(eq(superCelebrations.roomId, roomId), eq(superCelebrations.playerId, user.id));
+    const mine =
+      user.role === 'admin' ? eq(superCelebrations.roomId, roomId) : and(eq(superCelebrations.roomId, roomId), eq(superCelebrations.playerId, user.id));
     const rows = db.select().from(superCelebrations).where(mine).orderBy(desc(superCelebrations.createdAt)).all();
     const line = this.line();
-    return { enabled: readSettings(db, roomId).superCelebrations, available: this.available(roomId), paused: this.paused(roomId), items: rows.map((row) => this.toApi(row, line)), onAir: this.onAir(roomId) };
+    return {
+      enabled: readSettings(db, roomId).superCelebrations,
+      available: this.available(roomId),
+      paused: this.paused(roomId),
+      items: rows.map((row) => this.toApi(row, line)),
+      onAir: this.onAir(roomId),
+    };
   }
 
   create(roomId: string, user: Player, { prompt, cast }: CreateBody): SuperCelebration {
@@ -153,7 +160,11 @@ export class SuperCelebrationService {
     const { n } = db.select({ n: count() }).from(superCelebrations).where(eq(superCelebrations.roomId, roomId)).get()!;
     if (n >= SUPER_CELEBRATIONS_MAX) throw new HttpError(409, msg('celebrationsFull', { max: SUPER_CELEBRATIONS_MAX }));
 
-    const row = db.insert(superCelebrations).values({ id: randomUUID(), roomId, playerId: user.id, cast, prompt, status: 'queued', createdAt: this.now() }).returning().get();
+    const row = db
+      .insert(superCelebrations)
+      .values({ id: randomUUID(), roomId, playerId: user.id, cast, prompt, status: 'queued', createdAt: this.now() })
+      .returning()
+      .get();
     realtime.changed(roomId, 'superCelebrations');
     this.pump();
     return this.toApi(db.select().from(superCelebrations).where(eq(superCelebrations.id, row.id)).get() ?? row, this.line());
@@ -312,7 +323,15 @@ export class SuperCelebrationService {
     return bookings.flatMap((b) => {
       const row = rows.get(b.id);
       return row?.videoPath
-        ? [{ id: SuperCelebrationId.parse(row.id), cast: row.cast.map((id) => PlayerId.parse(id)), videoUrl: uploadUrl(row.videoPath)!, startsAt: b.startsAt, endsAt: b.endsAt }]
+        ? [
+            {
+              id: SuperCelebrationId.parse(row.id),
+              cast: row.cast.map((id) => PlayerId.parse(id)),
+              videoUrl: uploadUrl(row.videoPath)!,
+              startsAt: b.startsAt,
+              endsAt: b.endsAt,
+            },
+          ]
         : [];
     });
   }

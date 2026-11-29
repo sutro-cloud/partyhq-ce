@@ -12,14 +12,7 @@ const WINDUP = 0.3;
 const SPLAT_LIFE_S = 2.4;
 
 function drawPie(): Graphics {
-  return new Graphics()
-    .circle(0, 0, 21)
-    .fill('#d98a34')
-    .stroke({ color: INK, width: 4 })
-    .circle(0, 0, 14)
-    .fill(CREAM)
-    .circle(-3, -3, 5)
-    .fill('#d81e5b');
+  return new Graphics().circle(0, 0, 21).fill('#d98a34').stroke({ color: INK, width: 4 }).circle(0, 0, 14).fill(CREAM).circle(-3, -3, 5).fill('#d81e5b');
 }
 
 function drawSplat(random: () => number): Graphics {
@@ -112,8 +105,15 @@ export const toss: SceneFactory = ({ stage, teams, getClock }) => {
       ];
       const post = Math.max(6, radius * 0.16);
       squad.target.clear();
-      squad.target.roundRect(-post / 2, 0, post, horizon - cy + 6, post / 2).fill(POST).stroke({ color: INK, width: 3.5 });
-      for (const ring of rings) squad.target.circle(0, 0, radius * ring.r).fill(ring.fill).stroke({ color: INK, width: ring.r === 1 ? 5 : 3 });
+      squad.target
+        .roundRect(-post / 2, 0, post, horizon - cy + 6, post / 2)
+        .fill(POST)
+        .stroke({ color: INK, width: 3.5 });
+      for (const ring of rings)
+        squad.target
+          .circle(0, 0, radius * ring.r)
+          .fill(ring.fill)
+          .stroke({ color: INK, width: ring.r === 1 ? 5 : 3 });
       squad.target.position.set(cx, cy);
 
       packing.zones[i]!.slots.forEach((slot, k) => {

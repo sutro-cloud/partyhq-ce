@@ -15,12 +15,7 @@ const BACK = 0.9;
 const ease = (n: number): number => n * n * (3 - 2 * n);
 
 function drawBall(color: string): Graphics {
-  return new Graphics()
-    .circle(0, 0, 10)
-    .fill(color)
-    .stroke({ color: INK, width: 3 })
-    .circle(-3.5, -3.5, 3)
-    .fill({ color: CREAM, alpha: 0.9 });
+  return new Graphics().circle(0, 0, 10).fill(color).stroke({ color: INK, width: 3 }).circle(-3.5, -3.5, 3).fill({ color: CREAM, alpha: 0.9 });
 }
 
 export const relay: SceneFactory = ({ stage, teams, getClock }) => {
@@ -98,7 +93,10 @@ export const relay: SceneFactory = ({ stage, teams, getClock }) => {
         ball.scale.set(ballPx / 10);
       });
       jars.roundRect(jarX - jarW / 2, floor - jarH, jarW, jarH, jarW * 0.16).stroke({ color: INK, width: 4 });
-      jars.roundRect(jarX - jarW * 0.58, floor - jarH - 5, jarW * 1.16, 10, 5).fill(darken(lane.team.color, 0.1)).stroke({ color: INK, width: 3.5 });
+      jars
+        .roundRect(jarX - jarW * 0.58, floor - jarH - 5, jarW * 1.16, 10, 5)
+        .fill(darken(lane.team.color, 0.1))
+        .stroke({ color: INK, width: 3.5 });
       lane.carried.scale.set(ballPx / 10);
     });
     geo.slots = slots;

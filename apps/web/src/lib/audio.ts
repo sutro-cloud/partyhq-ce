@@ -41,7 +41,11 @@ function play(tones: Tone[]): void {
 }
 
 export const sounds = {
-  tick: () => play([{ freq: 587, at: 0, length: 0.16 }, { freq: 1174, at: 0, length: 0.1, gain: 0.08 }]),
+  tick: () =>
+    play([
+      { freq: 587, at: 0, length: 0.16 },
+      { freq: 1174, at: 0, length: 0.1, gain: 0.08 },
+    ]),
   go: () =>
     play([
       { freq: 784, at: 0, length: 0.5 },

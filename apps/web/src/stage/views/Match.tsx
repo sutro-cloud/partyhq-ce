@@ -74,7 +74,9 @@ function TeamSide({
       <div
         className={cn(
           'max-w-full truncate rounded-full border-ink font-display leading-none',
-          tv ? 'border-[0.55vmin] px-[3vmin] py-[1.2vmin] text-[min(5vmin,8cqw)] shadow-[0_0.9vmin_0_0_var(--color-ink)]' : 'border-[3px] px-3 py-1.5 text-lg shadow-hard-sm',
+          tv
+            ? 'border-[0.55vmin] px-[3vmin] py-[1.2vmin] text-[min(5vmin,8cqw)] shadow-[0_0.9vmin_0_0_var(--color-ink)]'
+            : 'border-[3px] px-3 py-1.5 text-lg shadow-hard-sm',
         )}
         style={{ background: team.color, color: textOn(team.color) }}
       >
@@ -199,7 +201,12 @@ export function MatchView({ state, show, tv, game }: GameViewProps<TurnState>) {
             return (
               <span
                 key={at}
-                className={cn('flex items-center rounded-full border-ink font-display leading-none', chip, current ? 'bg-gold' : 'bg-paper', at > state.index && 'opacity-60')}
+                className={cn(
+                  'flex items-center rounded-full border-ink font-display leading-none',
+                  chip,
+                  current ? 'bg-gold' : 'bg-paper',
+                  at > state.index && 'opacity-60',
+                )}
               >
                 {round.map((id, k) => {
                   const team = show.teamById.get(id);
@@ -210,7 +217,11 @@ export function MatchView({ state, show, tv, game }: GameViewProps<TurnState>) {
                     </span>
                   );
                 })}
-                {win ? <span className="ms-[0.4em]">✓ {formatClock(win.atMs)}</span> : at < state.index ? <span className="ms-[0.4em] text-ink-soft">{t.stage.match.draw}</span> : null}
+                {win ? (
+                  <span className="ms-[0.4em]">✓ {formatClock(win.atMs)}</span>
+                ) : at < state.index ? (
+                  <span className="ms-[0.4em] text-ink-soft">{t.stage.match.draw}</span>
+                ) : null}
               </span>
             );
           })}

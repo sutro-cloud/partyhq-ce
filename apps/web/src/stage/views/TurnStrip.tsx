@@ -39,7 +39,9 @@ export function TurnStrip({ state, game, show, tv }: { state: TurnState; game: G
             {done ? (
               <>
                 <PlaceMark place={done.rank} />
-                <span className={cn('rounded-full bg-paper text-ink tabular-nums', tv ? 'px-[1.2vmin] py-[0.4vmin]' : 'px-1.5 py-0.5')}>{formatClock(done.atMs)}</span>
+                <span className={cn('rounded-full bg-paper text-ink tabular-nums', tv ? 'px-[1.2vmin] py-[0.4vmin]' : 'px-1.5 py-0.5')}>
+                  {formatClock(done.atMs)}
+                </span>
               </>
             ) : i < state.index ? (
               <span aria-label={t.stage.turn.noGuess}>✗</span>

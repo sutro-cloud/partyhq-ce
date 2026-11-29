@@ -50,4 +50,3 @@ export const ja: Catalog = {
   settings,
   portal,
 };
-

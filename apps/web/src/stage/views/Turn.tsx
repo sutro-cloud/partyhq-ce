@@ -116,7 +116,9 @@ function GuessView({ state, show, tv, game }: GameViewProps<TurnState>) {
               className={cn('text-center font-display text-cream ink-outline', tv ? 'text-[7vmin] leading-tight' : 'text-2xl')}
             >
               🙈 {t.stage.turn.guesserTurnAway}
-              <p className={cn('font-sans font-semibold ink-outline-thin', tv ? 'mt-[1.5vmin] text-[3.4vmin]' : 'mt-1 text-base')}>{t.stage.turn.hostDrawingWord}</p>
+              <p className={cn('font-sans font-semibold ink-outline-thin', tv ? 'mt-[1.5vmin] text-[3.4vmin]' : 'mt-1 text-base')}>
+                {t.stage.turn.hostDrawingWord}
+              </p>
             </motion.div>
           ) : (
             <motion.div
@@ -135,7 +137,9 @@ function GuessView({ state, show, tv, game }: GameViewProps<TurnState>) {
             >
               {tv ? (
                 <>
-                  <span className="font-sans text-[3vmin] font-bold tracking-wide text-ink-soft uppercase">{timeup ? t.stage.turn.timeUpWordWas : t.stage.turn.wordIs}</span>
+                  <span className="font-sans text-[3vmin] font-bold tracking-wide text-ink-soft uppercase">
+                    {timeup ? t.stage.turn.timeUpWordWas : t.stage.turn.wordIs}
+                  </span>
                   <span className={cn('leading-[1.05] break-words', state.word.length > 18 ? 'text-[9vmin]' : 'text-[14vmin]')}>{state.word}</span>
                 </>
               ) : (

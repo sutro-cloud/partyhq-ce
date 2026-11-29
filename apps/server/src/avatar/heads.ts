@@ -131,7 +131,9 @@ export function cutSilhouette(data: Uint8ClampedArray): number | null {
   // The off-white halo around a see-through background, and any strip of it along the edge, goes too, but
   // only a few pixels deep, so white or grey hair keeps all but its rim.
   if (keyed) {
-    let ring = [...Array(WORK * WORK).keys()].filter((p) => !cleared[p] && offWhite(data, p * 4) && (neighbours(p).length < 4 || neighbours(p).some((q) => cleared[q])));
+    let ring = [...Array(WORK * WORK).keys()].filter(
+      (p) => !cleared[p] && offWhite(data, p * 4) && (neighbours(p).length < 4 || neighbours(p).some((q) => cleared[q])),
+    );
     for (let depth = 0; depth < HALO && ring.length; depth++) {
       ring.forEach((p) => (cleared[p] = 1));
       ring = [...new Set(ring.flatMap(neighbours))].filter((q) => !cleared[q] && offWhite(data, q * 4));
@@ -221,7 +223,10 @@ async function composeCutout(work: Uint8ClampedArray, centerX: number): Promise<
   }
 
   // The outline is the silhouette pushed out in 16 directions, the same sticker look the screens drew before.
-  const offsets = Array.from({ length: 16 }, (_, k) => [Math.round(Math.cos((k / 16) * Math.PI * 2) * OUTLINE), Math.round(Math.sin((k / 16) * Math.PI * 2) * OUTLINE)] as const);
+  const offsets = Array.from(
+    { length: 16 },
+    (_, k) => [Math.round(Math.cos((k / 16) * Math.PI * 2) * OUTLINE), Math.round(Math.sin((k / 16) * Math.PI * 2) * OUTLINE)] as const,
+  );
   for (let y = 0; y < SIZE; y++) {
     for (let x = 0; x < SIZE; x++) {
       const t = y * SIZE + x;

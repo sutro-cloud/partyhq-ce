@@ -3,9 +3,11 @@ import type { PortalCatalog as Catalog } from '../../en/portal/index.ts';
 /** The account's AI keys and models, used by every room it makes. */
 export const aiKeys: Catalog['aiKeys'] = {
   title: 'Clés IA',
-  intro: 'Chaque salle que tu crées utilise ces clés. Elles sont stockées chiffrées et personne ne les revoit, pas même toi : seulement leurs 4 derniers caractères.',
+  intro:
+    'Chaque salle que tu crées utilise ces clés. Elles sont stockées chiffrées et personne ne les revoit, pas même toi : seulement leurs 4 derniers caractères.',
   openaiTitle: 'OpenAI',
-  openaiBody: 'Dessine les avatars, les visages de réaction et les thèmes personnalisés, lit l’action au hasard à voix haute sur la télé et traduit tes jeux pour les téléphones dans d’autres langues.',
+  openaiBody:
+    'Dessine les avatars, les visages de réaction et les thèmes personnalisés, lit l’action au hasard à voix haute sur la télé et traduit tes jeux pour les téléphones dans d’autres langues.',
   geminiTitle: 'Gemini',
   geminiBody: 'Tourne les super célébrations : de courtes vidéos des personnages des invités. Chaque vidéo est facturée sur cette clé.',
   getKey: 'Obtiens-en une sur {link}.',
@@ -18,7 +20,8 @@ export const aiKeys: Catalog['aiKeys'] = {
   cancel: 'Annuler',
   saving: 'Enregistrement…',
   modelsTitle: 'Modèles',
-  modelsBody: 'Les modèles par défaut sont ceux avec lesquels l’appli a été conçue et testée. Pour essayer un modèle plus récent, saisis son nom exact ; vide le champ pour revenir au modèle par défaut.',
+  modelsBody:
+    'Les modèles par défaut sont ceux avec lesquels l’appli a été conçue et testée. Pour essayer un modèle plus récent, saisis son nom exact ; vide le champ pour revenir au modèle par défaut.',
   models: {
     image: 'Avatars, visages et thèmes (OpenAI)',
     translation: 'Traduction (OpenAI)',

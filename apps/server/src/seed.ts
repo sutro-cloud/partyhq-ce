@@ -5,7 +5,20 @@
 // Usage: tsx src/seed.ts <room> <file.json>
 import { readFileSync } from 'node:fs';
 import { createLaunchToken, openDb, players as playerRows, roomByName } from '@playgiving/db';
-import { buildPath, CreateGameBody, HexColor, Pin, RoomName, routes, TEAM_COLORS, Username, type PathParams, type RouteBody, type RouteDef, type RouteResponse } from '@playgiving/shared';
+import {
+  buildPath,
+  CreateGameBody,
+  HexColor,
+  Pin,
+  RoomName,
+  routes,
+  TEAM_COLORS,
+  Username,
+  type PathParams,
+  type RouteBody,
+  type RouteDef,
+  type RouteResponse,
+} from '@playgiving/shared';
 import { and, asc, desc, eq, isNotNull } from 'drizzle-orm';
 import { z } from 'zod';
 import { loadConfig } from './config.ts';
@@ -23,7 +36,9 @@ const SeedFile = z.object({
   eventTitle: z.string().optional(),
   prizeText: z.string().optional(),
   pin: Pin.default('1234'),
-  teams: z.array(z.object({ name: z.string().trim().min(1), color: HexColor.optional(), emoji: z.string().optional(), players: z.array(SeedPlayer).default([]) })).default([]),
+  teams: z
+    .array(z.object({ name: z.string().trim().min(1), color: HexColor.optional(), emoji: z.string().optional(), players: z.array(SeedPlayer).default([]) }))
+    .default([]),
   games: z
     .array(
       CreateGameBody.extend({
@@ -59,7 +74,8 @@ async function call<R extends RouteDef>(route: R, options: { params?: PathParams
     body: options.body === undefined ? undefined : JSON.stringify(options.body),
   });
   const payload: unknown = await response.json().catch(() => null);
-  if (!response.ok) throw new Error(`${route.method} ${route.path} failed (${response.status}): ${(payload as { error?: string } | null)?.error ?? 'no details'}`);
+  if (!response.ok)
+    throw new Error(`${route.method} ${route.path} failed (${response.status}): ${(payload as { error?: string } | null)?.error ?? 'no details'}`);
   cookie = response.headers.get('set-cookie')?.split(';')[0] ?? cookie;
   return route.response.parse(payload) as RouteResponse<R>;
 }
@@ -154,7 +170,9 @@ for (const { players: lineup, ...entry } of seed.games) {
   const existing = games.find((g) => g.name.toLowerCase() === entry.name.toLowerCase());
   // A rerun keeps the checkmarks on materials the file still lists.
   const materials = entry.materials.map((m) => ({ ...m, ready: existing?.materials.find((had) => had.name === m.name)?.ready ?? false }));
-  const game = existing ? await call(routes.updateGame, { params: { id: existing.id }, body: { ...entry, materials } }) : await call(routes.createGame, { body: entry });
+  const game = existing
+    ? await call(routes.updateGame, { params: { id: existing.id }, body: { ...entry, materials } })
+    : await call(routes.createGame, { body: entry });
   const participants =
     lineup?.map((username) => {
       const player = everyone.find((p) => p.username === username);

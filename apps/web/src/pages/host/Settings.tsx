@@ -46,7 +46,8 @@ function PointsExample({ pointsByRank }: { pointsByRank: number[] }) {
 
 /** The fields this form edits; the songs and the party photos' switch save on their own, right away. */
 type Draft = Omit<Settings, SongSlot | 'podiumPhotos'>;
-const toDraft = ({ defaultMusic: _default, podiumMusic: _podium, lobbyMusic: _lobby, tourMusic: _tour, podiumPhotos: _photos, ...rest }: Settings): Draft => rest;
+const toDraft = ({ defaultMusic: _default, podiumMusic: _podium, lobbyMusic: _lobby, tourMusic: _tour, podiumPhotos: _photos, ...rest }: Settings): Draft =>
+  rest;
 
 /** Where the AI translations of the host's words stand, once there are languages to translate into. */
 function TranslationStatusLine({ translating }: { translating: boolean }) {
@@ -96,7 +97,10 @@ function LanguageSettings({ draft, saved, onChange }: { draft: Draft; saved: Set
                 type="button"
                 aria-pressed={on}
                 onClick={() => toggle(language)}
-                className={cn('min-h-12 rounded-full border-[3px] px-4 font-display text-lg leading-none', on ? 'border-ink bg-gold shadow-hard-sm' : 'border-ink/25 bg-paper text-ink-soft')}
+                className={cn(
+                  'min-h-12 rounded-full border-[3px] px-4 font-display text-lg leading-none',
+                  on ? 'border-ink bg-gold shadow-hard-sm' : 'border-ink/25 bg-paper text-ink-soft',
+                )}
               >
                 {LANGUAGE_INFO[language].name}
               </button>
@@ -130,7 +134,13 @@ function SettingsForm({ settings }: { settings: Settings }) {
           <TextInput value={draft.eventTitle} onChange={(e) => setDraft({ ...draft, eventTitle: e.target.value })} maxLength={60} />
         </Field>
         <Field label={t.settings.prize} hint={t.settings.prizeHint}>
-          <TextArea value={draft.prizeText} onChange={(e) => setDraft({ ...draft, prizeText: e.target.value })} maxLength={200} rows={3} placeholder={t.settings.prizePlaceholder} />
+          <TextArea
+            value={draft.prizeText}
+            onChange={(e) => setDraft({ ...draft, prizeText: e.target.value })}
+            maxLength={200}
+            rows={3}
+            placeholder={t.settings.prizePlaceholder}
+          />
         </Field>
         <Field label={t.settings.reactionCooldown} hint={t.settings.reactionCooldownHint}>
           <div className="flex items-center gap-3">
@@ -155,9 +165,7 @@ function SettingsForm({ settings }: { settings: Settings }) {
           />
           <span className="flex flex-col gap-0.5">
             <span className="font-display text-xl">{t.settings.superCelebrations}</span>
-            <span className="text-sm font-semibold text-ink-soft">
-              {t.settings.superCelebrationsHint}
-            </span>
+            <span className="text-sm font-semibold text-ink-soft">{t.settings.superCelebrationsHint}</span>
             {videosOff && <span className="text-sm font-semibold text-cranberry">{t.settings.superCelebrationsOff}</span>}
           </span>
         </label>
@@ -166,9 +174,7 @@ function SettingsForm({ settings }: { settings: Settings }) {
       <Panel id={sectionId('points')} className={cn('flex flex-col gap-3', SECTION_SCROLL)}>
         <div>
           <h2 className="text-2xl">{t.settings.pointsTitle}</h2>
-          <p className="text-ink-soft">
-            {t.settings.pointsBlurb}
-          </p>
+          <p className="text-ink-soft">{t.settings.pointsBlurb}</p>
         </div>
         <PointsExample pointsByRank={draft.pointsByRank} />
         <ol className="flex flex-col gap-2">
@@ -182,7 +188,9 @@ function SettingsForm({ settings }: { settings: Settings }) {
                 max={MAX_POINTS}
                 value={points}
                 aria-label={t.settings.pointsForPlace(t.common.ordinal(i + 1))}
-                onChange={(e) => setPoints(draft.pointsByRank.map((p, k) => (k === i ? Math.min(MAX_POINTS, Math.max(0, Math.floor(Number(e.target.value) || 0))) : p)))}
+                onChange={(e) =>
+                  setPoints(draft.pointsByRank.map((p, k) => (k === i ? Math.min(MAX_POINTS, Math.max(0, Math.floor(Number(e.target.value) || 0))) : p)))
+                }
                 className="flex-1 text-center font-display text-2xl"
               />
               <span className="font-semibold text-ink-soft">{t.settings.pointsUnit}</span>
@@ -207,7 +215,13 @@ function SettingsForm({ settings }: { settings: Settings }) {
           <p className="text-ink-soft">{t.settings.joiningBlurb}</p>
         </div>
         <Field label={t.settings.wifiName} hint={t.settings.wifiNameHint}>
-          <TextInput value={draft.wifiName} onChange={(e) => setDraft({ ...draft, wifiName: e.target.value })} maxLength={32} autoComplete="off" placeholder={t.settings.wifiNamePlaceholder} />
+          <TextInput
+            value={draft.wifiName}
+            onChange={(e) => setDraft({ ...draft, wifiName: e.target.value })}
+            maxLength={32}
+            autoComplete="off"
+            placeholder={t.settings.wifiNamePlaceholder}
+          />
         </Field>
         <Field label={t.settings.wifiPassword} hint={t.settings.wifiPasswordHint}>
           <TextInput
@@ -239,14 +253,19 @@ function SettingsForm({ settings }: { settings: Settings }) {
           />
           <span className="flex flex-col gap-0.5">
             <span className="font-display text-xl">{t.settings.pickNameAtLogin}</span>
-            <span className="text-sm font-semibold text-ink-soft">
-              {t.settings.pickNameAtLoginHint}
-            </span>
+            <span className="text-sm font-semibold text-ink-soft">{t.settings.pickNameAtLoginHint}</span>
           </span>
         </label>
       </Panel>
 
-      <FloatingSave dirty={dirty} form="settings-form" label={t.settings.saveSettings} pending={update.isPending} disabled={!draft.eventTitle.trim()} error={update.error} />
+      <FloatingSave
+        dirty={dirty}
+        form="settings-form"
+        label={t.settings.saveSettings}
+        pending={update.isPending}
+        disabled={!draft.eventTitle.trim()}
+        error={update.error}
+      />
     </form>
   );
 }

@@ -1,5 +1,18 @@
 import { z } from 'zod';
-import { Game, GameId, GameTranslations, Player, PlayerId, ReactionKind, SceneKey, Team, TeamId, type SongAudio, Material, PlayersPerTeam } from '@playgiving/shared';
+import {
+  Game,
+  GameId,
+  GameTranslations,
+  Player,
+  PlayerId,
+  ReactionKind,
+  SceneKey,
+  Team,
+  TeamId,
+  type SongAudio,
+  Material,
+  PlayersPerTeam,
+} from '@playgiving/shared';
 import type { games, players, teams } from '@playgiving/db';
 import { smallUrl } from '../media/smallImages.ts';
 
@@ -19,7 +32,9 @@ export function toPlayer(row: PlayerRow): Player {
     photoUrl: smallUrl(row.photoPath),
     avatarUrl: smallUrl(row.avatarPath),
     avatarJob: row.avatarJobStatus === 'failed' ? { status: 'failed', error: row.avatarJobError ?? 'avatarGenerationFailed' } : { status: row.avatarJobStatus },
-    reactionFaces: Object.fromEntries(Object.entries(row.reactionFaces).flatMap(([kind, path]) => (ReactionKind.safeParse(kind).success && path ? [[kind, smallUrl(path)!]] : []))),
+    reactionFaces: Object.fromEntries(
+      Object.entries(row.reactionFaces).flatMap(([kind, path]) => (ReactionKind.safeParse(kind).success && path ? [[kind, smallUrl(path)!]] : [])),
+    ),
     language: row.language,
   };
 }
@@ -31,7 +46,8 @@ export function toTeam(row: TeamRow): Team {
 function toVideo(row: GameRow): Game['video'] {
   if (row.videoKind === 'youtube' && row.videoRef) return { kind: 'youtube', youtubeId: row.videoRef };
   if (row.videoKind === 'instagram' && row.videoRef) {
-    const download = row.videoJob === 'downloading' ? ({ status: 'downloading' } as const) : ({ status: 'failed', error: row.videoJobError ?? 'videoNotDownloaded' } as const);
+    const download =
+      row.videoJob === 'downloading' ? ({ status: 'downloading' } as const) : ({ status: 'failed', error: row.videoJobError ?? 'videoNotDownloaded' } as const);
     return { kind: 'instagram', instagramId: row.videoRef, download };
   }
   const url = row.videoKind === 'file' ? uploadUrl(row.videoRef) : null;

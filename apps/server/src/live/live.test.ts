@@ -18,7 +18,12 @@ describe('live show', () => {
 
     expect((await t.call(routes.getLive, { cookie })).body.state).toEqual({ phase: 'lobby' });
     expect((await command({ type: 'video', playing: true })).status).toBe(409);
-    expect((await command({ type: 'overview', gameId: game.id })).body.state).toEqual({ phase: 'overview', gameId: game.id, tiebreak: null, video: INITIAL_VIDEO_CONTROL });
+    expect((await command({ type: 'overview', gameId: game.id })).body.state).toEqual({
+      phase: 'overview',
+      gameId: game.id,
+      tiebreak: null,
+      video: INITIAL_VIDEO_CONTROL,
+    });
     const controlled = (await command({ type: 'video', playing: true, fullscreen: true, seekBySec: -10 })).body.state;
     expect(controlled.video).toEqual({ playing: true, fullscreen: true, seek: { id: 1, bySec: -10 } });
     expect((await command({ type: 'video', seekBySec: 9999 })).status).toBe(400);
@@ -41,7 +46,9 @@ describe('live show', () => {
 
   it("takes checkpoints only for the lineup's teams, and moves to results once they have all finished", async () => {
     const command = (body: Record<string, unknown>) => t.call(routes.liveCommand, { cookie, body });
-    const [red, blue, gold] = await Promise.all(['Red', 'Blue', 'Gold'].map(async (name) => (await t.call(routes.createTeam, { cookie, body: { name, color: '#ff4d4d' } })).body));
+    const [red, blue, gold] = await Promise.all(
+      ['Red', 'Blue', 'Gold'].map(async (name) => (await t.call(routes.createTeam, { cookie, body: { name, color: '#ff4d4d' } })).body),
+    );
     const ana = (await t.call(routes.createPlayer, { cookie, body: { name: 'Ana', username: 'ana', pin: '1234', teamId: red.id } })).body;
     const bo = (await t.call(routes.createPlayer, { cookie, body: { name: 'Bo', username: 'bo', pin: '1234', teamId: blue.id } })).body;
     const game = (await t.call(routes.createGame, { cookie, body: { name: 'Sack Race', type: 'stopwatch', ranking: 'first-loses', durationSec: 120 } })).body;
@@ -68,7 +75,9 @@ describe('live show', () => {
     await command({ type: 'overview', gameId: empty.id });
     expect((await command({ type: 'start' })).body.error).toBe('Add some words to this game first.');
 
-    const game = (await t.call(routes.createGame, { cookie, body: { name: 'Charades', type: 'guess', durationSec: 45, words: [' Turkey trot ', 'Pumpkin pie'] } })).body;
+    const game = (
+      await t.call(routes.createGame, { cookie, body: { name: 'Charades', type: 'guess', durationSec: 45, words: [' Turkey trot ', 'Pumpkin pie'] } })
+    ).body;
     expect(game.words).toEqual(['Turkey trot', 'Pumpkin pie']);
     await command({ type: 'overview', gameId: game.id });
     const turn = (await command({ type: 'start' })).body.state;

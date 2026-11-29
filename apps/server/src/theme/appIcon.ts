@@ -13,9 +13,15 @@ export async function drawAppIcon(art: Buffer, sky: readonly string[], kind: App
     `<svg xmlns="http://www.w3.org/2000/svg" width="${px}" height="${px}"><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sky[1]}"/><stop offset="1" stop-color="${sky[3]}"/></linearGradient><rect width="100%" height="100%" fill="url(#g)"/></svg>`,
   );
   const inner = Math.round(px * ART_SHARE[kind]);
-  const sized = await sharp(art).resize(inner, inner, { fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 } }).png().toBuffer();
+  const sized = await sharp(art)
+    .resize(inner, inner, { fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 } })
+    .png()
+    .toBuffer();
   // Sharp composites last in a pipeline, so the alpha comes off in a second pass.
-  const icon = await sharp(background).composite([{ input: sized, gravity: 'centre' }]).png().toBuffer();
+  const icon = await sharp(background)
+    .composite([{ input: sized, gravity: 'centre' }])
+    .png()
+    .toBuffer();
   return sharp(icon).removeAlpha().png().toBuffer();
 }
 

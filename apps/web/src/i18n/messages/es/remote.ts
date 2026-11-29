@@ -52,7 +52,8 @@ export const remote: Catalog['remote'] = {
     showPodium: 'Mostrar el podio',
   },
   overview: {
-    tiebreakNote: '⚖️ Un desempate: solo juegan los jugadores que elegiste. Sus puestos resuelven el empate y no dan puntos. Para cambiar quién juega, vuelve al lobby y configúralo de nuevo.',
+    tiebreakNote:
+      '⚖️ Un desempate: solo juegan los jugadores que elegiste. Sus puestos resuelven el empate y no dan puntos. Para cambiar quién juega, vuelve al lobby y configúralo de nuevo.',
     whoIsPlaying: (summary: string) => `Quién juega: ${summary}`,
     whoPlays: (game: string) => `Quién juega ${game}`,
     start: 'Empezar el juego',
@@ -210,7 +211,8 @@ export const remote: Catalog['remote'] = {
     emptyTitle: 'Aún no hay juegos',
     emptyBody: 'Agrega algunos en la pestaña Juegos.',
     notCompletedTitle: '¿Marcar como no completado?',
-    notCompletedBody: (game: string) => `"${game}" vuelve a la lista de pendientes. Sus resultados y puntos guardados se conservan; cámbialos con su botón de resultados.`,
+    notCompletedBody: (game: string) =>
+      `"${game}" vuelve a la lista de pendientes. Sus resultados y puntos guardados se conservan; cámbialos con su botón de resultados.`,
     notCompletedConfirm: 'No completado',
     completedTitle: '¿Marcar como completado?',
     completedBody: (game: string) => `"${game}" recibe una marca de verificación. Los puntos siguen saliendo solo de los resultados que registres.`,

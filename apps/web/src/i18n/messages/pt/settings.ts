@@ -7,7 +7,8 @@ export const settings: Catalog['settings'] = {
   themeClear: 'Apagar tema personalizado',
   themeClearTitle: 'Apagar o tema personalizado?',
   themeClearBody: 'A imagem, as cores e a descrição dele são apagadas. Você pode descrever um novo quando quiser.',
-  themeClearBodyActive: 'A imagem, as cores e a descrição dele são apagadas, e todas as telas voltam para Ação de Graças. Você pode descrever um novo quando quiser.',
+  themeClearBodyActive:
+    'A imagem, as cores e a descrição dele são apagadas, e todas as telas voltam para Ação de Graças. Você pode descrever um novo quando quiser.',
   partyTitle: 'A festa',
   songsTitle: 'Músicas',
   title: 'Ajustes',
@@ -21,7 +22,8 @@ export const settings: Catalog['settings'] = {
     voices: 'Leitura em voz alta das ações do Ação aleatória (chave da OpenAI; até lá a TV usa a própria voz)',
     videos: 'Vídeos de supercomemoração (chave do Gemini)',
   },
-  aiOffHowTo: 'Para ligá-los, abra o portal de administração, entre como o administrador que criou esta sala e adicione as chaves em Chaves de IA. Elas funcionam na hora.',
+  aiOffHowTo:
+    'Para ligá-los, abra o portal de administração, entre como o administrador que criou esta sala e adicione as chaves em Chaves de IA. Elas funcionam na hora.',
   openAdminPortal: 'Abrir o portal de administração',
   languageTitle: 'Idioma',
   roomLanguage: 'Idioma da sala',
@@ -31,7 +33,8 @@ export const settings: Catalog['settings'] = {
   translating: (left) => plural(left, { one: 'Traduzindo… falta # trecho.', other: 'Traduzindo… faltam # trechos.' }),
   translationsWaiting: (left) => plural(left, { one: '# trecho está esperando tradução.', other: '# trechos estão esperando tradução.' }),
   translationFailed: (reason) => `A tradução parou: ${reason}`,
-  translationUnavailable: 'A tradução precisa de uma chave da OpenAI no portal de administração. Até lá, os celulares em outros idiomas mostram as suas palavras.',
+  translationUnavailable:
+    'A tradução precisa de uma chave da OpenAI no portal de administração. Até lá, os celulares em outros idiomas mostram as suas palavras.',
   translateNow: 'Traduzir agora',
   translateIntoHint:
     'Os nomes e as instruções dos jogos, e o título, o prêmio e a mensagem de boas-vindas da festa, são traduzidos por IA para estes idiomas nos celulares configurados neles. As palavras e ações dos jogos nunca são traduzidas.',
@@ -45,8 +48,7 @@ export const settings: Catalog['settings'] = {
   reactionCooldownHint: 'Segundos que cada celular espera entre reações na TV. 0 significa sem espera.',
   secondsUnit: 'seg',
   superCelebrations: 'Supercomemorações',
-  superCelebrationsHint:
-    'Os jogadores podem criar um vídeo curto de IA do seu personagem comemorando e mandar para a TV, onde ele toca em tela cheia.',
+  superCelebrationsHint: 'Os jogadores podem criar um vídeo curto de IA do seu personagem comemorando e mandar para a TV, onde ele toca em tela cheia.',
   superCelebrationsOff: 'Esta sala não tem uma chave do Gemini no portal de administração, então ninguém pode criar ainda.',
 
   pointsTitle: 'Pontos por colocação',
@@ -55,7 +57,8 @@ export const settings: Catalog['settings'] = {
   points: (n) => plural(n, { one: '# ponto', other: '# pontos' }),
   exampleOnePlace: 'Em todo jogo, a equipe que fica em {first} lugar ganha {firstPoints}.',
   exampleTwoPlaces: 'Em todo jogo, a equipe que fica em {first} lugar ganha {firstPoints} e a que fica em {second} lugar ganha {secondPoints}.',
-  exampleTies: 'Equipes empatadas dividem a colocação e as duas ganham os pontos dela. A próxima equipe pula uma colocação (duas equipes empatadas em 1º, depois a 3ª).',
+  exampleTies:
+    'Equipes empatadas dividem a colocação e as duas ganham os pontos dela. A próxima equipe pula uma colocação (duas equipes empatadas em 1º, depois a 3ª).',
   exampleBelow: 'Colocações abaixo da última listada ganham 0 ponto.',
   exampleRecalculates: 'Mudar isso atualiza o placar dos jogos que já aconteceram.',
   pointsForPlace: (place) => `Pontos do ${place} lugar`,
@@ -145,7 +148,8 @@ export const settings: Catalog['settings'] = {
   resetScores: 'Zerar a pontuação',
   resetAll: 'Zerar todo o placar',
   resetAllTitle: 'Zerar todo o placar?',
-  resetAllBody: 'Os resultados e os pontos de todos os jogos são apagados, e todos os jogos são marcados como não concluídos. O placar recomeça do zero. Não dá para desfazer.',
+  resetAllBody:
+    'Os resultados e os pontos de todos os jogos são apagados, e todos os jogos são marcados como não concluídos. O placar recomeça do zero. Não dá para desfazer.',
   typeToConfirm: (word) => `Digite ${word} para confirmar`,
   resetEverything: 'Zerar tudo',
 };

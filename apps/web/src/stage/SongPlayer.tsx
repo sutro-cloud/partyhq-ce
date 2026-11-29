@@ -23,7 +23,11 @@ export function SongPlayer({ song, state, volume = 1 }: { song: Song; state: Son
   const level = useTakeover() ? 0 : volume;
   if (song.kind === 'file') return <FileSong url={song.url} state={wanted} volume={level} />;
   // A YouTube song plays from the server once its audio is downloaded; YouTube's player is the fallback.
-  return song.audio.state === 'ready' ? <FileSong url={song.audio.url} state={wanted} volume={level} /> : <YouTubeSong youtubeId={song.youtubeId} state={wanted} volume={level} />;
+  return song.audio.state === 'ready' ? (
+    <FileSong url={song.audio.url} state={wanted} volume={level} />
+  ) : (
+    <YouTubeSong youtubeId={song.youtubeId} state={wanted} volume={level} />
+  );
 }
 
 function FileSong({ url, state, volume }: { url: string; state: SongState; volume: number }) {

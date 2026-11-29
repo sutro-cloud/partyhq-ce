@@ -6,7 +6,10 @@ export const celebrate: Catalog['celebrate'] = {
   title: 'Super célébration',
   intro: 'Une vidéo générée de personnages en pleine célébration. Regarde-la ici, puis envoie-la sur la télé pour tout le monde.',
   entryBlurb: 'Des vidéos de victoire par IA, sur la télé',
-  ideas: ['En train de surfer sur une vague géante de sauce pendant que la foule est en délire', 'Brandit le trophée des gagnants sur un char de parade couvert de tartes'],
+  ideas: [
+    'En train de surfer sur une vague géante de sauce pendant que la foule est en délire',
+    'Brandit le trophée des gagnants sur un char de parade couvert de tartes',
+  ],
   tauntIdea: (self: string, rival: string, team: string) => `${self} nargue ${rival} de l’équipe ${team} après avoir gagné le dernier jeu`,
   you: 'Toi',
   descriptionLabel: 'C’est quoi, la célébration ?',

@@ -30,7 +30,7 @@ export const aiKeys = {
   saveModels: 'Save models',
   savedNote: 'Saved.',
   serverTitle: 'Server settings',
-  serverBody: "Read-only: whoever runs the server sets these in its .env file, and they take effect after a restart.",
+  serverBody: 'Read-only: whoever runs the server sets these in its .env file, and they take effect after a restart.',
   server: {
     customDomain: 'Custom domain (CUSTOM_DOMAIN)',
     trustProxy: 'Trusted proxies (TRUST_PROXY)',

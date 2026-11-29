@@ -15,7 +15,8 @@ export const gameTypes: Record<GameType, { label: string; timeLabel: string; sum
   guess: {
     label: 'Guess the word',
     timeLabel: 'Time per team',
-    summary: 'Teams take turns. Draw a word for each team; it shows on the TV, and their stopwatch runs until they guess it or time runs out. The fastest guess wins.',
+    summary:
+      'Teams take turns. Draw a word for each team; it shows on the TV, and their stopwatch runs until they guess it or time runs out. The fastest guess wins.',
   },
   roundrobin: {
     label: 'Round robin',
@@ -25,7 +26,8 @@ export const gameTypes: Record<GameType, { label: string; timeLabel: string; sum
   hotpotato: {
     label: 'Hot potato',
     timeLabel: 'Music plays up to',
-    summary: 'Everybody plays. The song stops at a random moment, up to this long; tap whoever is out, then resume. A team is out when all its players are, and the last team standing takes 1st.',
+    summary:
+      'Everybody plays. The song stops at a random moment, up to this long; tap whoever is out, then resume. A team is out when all its players are, and the last team standing takes 1st.',
   },
   randomaction: {
     label: 'Random action',

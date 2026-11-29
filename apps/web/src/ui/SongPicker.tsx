@@ -26,7 +26,13 @@ export function SongPreview({ song }: { song: Song }) {
           <MonitorPlay className="size-5" strokeWidth={2.5} />
           {t.ui.song.youtubeVideo}
         </span>
-        <span className={cn('block text-sm', song.audio.state === 'failed' ? 'font-semibold text-cranberry' : 'text-ink-soft')}>{song.audio.state === 'downloading' ? t.ui.song.audioDownloading : song.audio.state === 'ready' ? t.ui.song.audioReady : t.ui.song.audioFailed(getI18n().stored(song.audio.error))}</span>
+        <span className={cn('block text-sm', song.audio.state === 'failed' ? 'font-semibold text-cranberry' : 'text-ink-soft')}>
+          {song.audio.state === 'downloading'
+            ? t.ui.song.audioDownloading
+            : song.audio.state === 'ready'
+              ? t.ui.song.audioReady
+              : t.ui.song.audioFailed(getI18n().stored(song.audio.error))}
+        </span>
       </span>
     </a>
   );

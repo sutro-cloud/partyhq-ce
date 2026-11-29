@@ -46,7 +46,10 @@ function PlayerRow({ player, team, games, number }: { player: Player; team: Team
                 )}
               >
                 <span aria-hidden>{game.emoji}</span>
-                <span className="absolute -end-1.5 -bottom-1.5 flex min-w-4 items-center justify-center rounded-full border-[1.5px] border-ink bg-cream px-0.5 font-sans text-[0.65rem] leading-tight font-bold tabular-nums" aria-hidden>
+                <span
+                  className="absolute -end-1.5 -bottom-1.5 flex min-w-4 items-center justify-center rounded-full border-[1.5px] border-ink bg-cream px-0.5 font-sans text-[0.65rem] leading-tight font-bold tabular-nums"
+                  aria-hidden
+                >
                   {number.get(game.id)}
                 </span>
               </button>
@@ -79,7 +82,9 @@ export function PlayerSummary({ show }: { show: Show }) {
   const byPlayer = gamesByPlayer(show);
   const number = new Map(show.games.map((game, i) => [game.id, i + 1]));
   const unassigned = show.players.filter((player) => !player.teamId || !show.teamById.has(player.teamId));
-  const groups = [...show.rosters.map(({ team, players }) => ({ key: team.id, team, players })), { key: 'none', team: undefined, players: unassigned }].filter((g) => g.players.length > 0);
+  const groups = [...show.rosters.map(({ team, players }) => ({ key: team.id, team, players })), { key: 'none', team: undefined, players: unassigned }].filter(
+    (g) => g.players.length > 0,
+  );
   return (
     <div className="flex flex-col gap-4">
       <p className="text-sm font-semibold text-ink-soft">{t.adminGames.summary.hint}</p>

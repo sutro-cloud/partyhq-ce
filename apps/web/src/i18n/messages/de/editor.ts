@@ -7,10 +7,12 @@ export const editor: Catalog['editor'] = {
   materials: {
     full: (max: number) => `Ein Spiel hat höchstens ${max} Einträge.`,
     fromLibrary: 'Aus der Bibliothek: erscheint in der Sprache jedes Gastgebers',
-    libraryNote: 'Einträge aus der Bibliothek erscheinen in deiner Sprache und lassen sich nicht ändern. Passe die Liste an, um Einträge zu entfernen oder eigene hinzuzufügen.',
+    libraryNote:
+      'Einträge aus der Bibliothek erscheinen in deiner Sprache und lassen sich nicht ändern. Passe die Liste an, um Einträge zu entfernen oder eigene hinzuzufügen.',
     customize: 'Anpassen',
     customizeTitle: 'Material anpassen?',
-    customizeBody: (language: string) => `Die Einträge aus der Bibliothek werden deine eigenen, auf ${language}. Danach kannst du sie entfernen und andere hinzufügen, aber sie wechseln nicht mehr mit der Sprache des Gastgebers. Häkchen bleiben.`,
+    customizeBody: (language: string) =>
+      `Die Einträge aus der Bibliothek werden deine eigenen, auf ${language}. Danach kannst du sie entfernen und andere hinzufügen, aber sie wechseln nicht mehr mit der Sprache des Gastgebers. Häkchen bleiben.`,
     title: 'Material',
     hint: 'Liste auf, was dieses Spiel braucht, und hake alles ab, sobald es bereitliegt. Ein Spiel ohne Material lässt die Liste leer.',
     count: (ready: number, total: number) => `${ready} von ${total} bereit`,
@@ -87,7 +89,8 @@ export const editor: Catalog['editor'] = {
   videoModeFile: 'Datei hochladen',
   videoLink: 'Videolink',
   videoLinkBad: 'Das sieht nicht nach einem YouTube- oder Instagram-Videolink aus.',
-  videoLinkInstagram: 'Speichern, und der Server lädt das Instagram-Video herunter, damit die Fernbedienung es abspielen, pausieren und überspringen kann. Bis dahin läuft es als Instagram-Beitrag.',
+  videoLinkInstagram:
+    'Speichern, und der Server lädt das Instagram-Video herunter, damit die Fernbedienung es abspielen, pausieren und überspringen kann. Bis dahin läuft es als Instagram-Beitrag.',
   videoLinkHint: 'Füge einen YouTube-Link oder einen Instagram-Beitrag oder -Reel ein und speichere. Eine hochgeladene Datei wird ersetzt.',
   videoLinkPlaceholder: 'https://youtu.be/… oder https://www.instagram.com/reel/…',
   videoUpload: 'Video hochladen',

@@ -27,7 +27,11 @@ export const build: SceneFactory = ({ stage, teams, getClock }) => {
   stage.addChild(root);
 
   const builders = teams.map((team) => {
-    const star = new Text({ text: '★', style: { fontFamily: 'Lilita One', fontSize: 64, fill: '#ffc93c', stroke: { color: INK, width: 6, join: 'round' } }, resolution: 2 });
+    const star = new Text({
+      text: '★',
+      style: { fontFamily: 'Lilita One', fontSize: 64, fill: '#ffc93c', stroke: { color: INK, width: 6, join: 'round' } },
+      resolution: 2,
+    });
     star.anchor.set(0.5);
     star.visible = false;
     const cups = SPOTS.map(() => new Graphics());
@@ -59,7 +63,9 @@ export const build: SceneFactory = ({ stage, teams, getClock }) => {
   function drawCup(g: Graphics, fill: string, w: number, h: number): void {
     const top = w * 0.74;
     g.clear();
-    g.poly([-top / 2, -h, top / 2, -h, w / 2, 0, -w / 2, 0]).fill(fill).stroke({ color: INK, width: 4, join: 'round' });
+    g.poly([-top / 2, -h, top / 2, -h, w / 2, 0, -w / 2, 0])
+      .fill(fill)
+      .stroke({ color: INK, width: 4, join: 'round' });
     g.rect(-top / 2 + 5, -h + 4, top - 10, h * 0.16).fill({ color: lighten(fill, 0.55), alpha: 0.8 });
     g.rect(-w / 2 + 2, -h * 0.2, w - 4, h * 0.2 - 2).fill(darken(fill, 0.25));
   }
@@ -77,7 +83,12 @@ export const build: SceneFactory = ({ stage, teams, getClock }) => {
     const cupW = Math.min((zoneW * 0.8) / ROWS[0]!, (tableTop - h * 0.05) / (ROWS.length * 0.8), headPx * 0.6);
     cup = { w: cupW, h: cupW * 0.8 };
 
-    floor.clear().rect(0, tableTop, w, h - tableTop).fill(FLOOR).rect(0, tableTop - 2, w, 0).fill(INK);
+    floor
+      .clear()
+      .rect(0, tableTop, w, h - tableTop)
+      .fill(FLOOR)
+      .rect(0, tableTop - 2, w, 0)
+      .fill(INK);
     tables.clear();
     ghosts.clear();
     packing.zones.forEach((zone, i) => {
@@ -87,14 +98,24 @@ export const build: SceneFactory = ({ stage, teams, getClock }) => {
       unit.baseY = tableTop;
       const tw = Math.min(zone.w * 0.92, cup.w * ROWS[0]! + headPx * 1.2);
       const leg = headPx * 0.2;
-      for (const side of [-1, 1]) tables.rect(cx + side * (tw / 2 - leg * 1.6) - leg / 2, tableTop, leg, backFeet - tableTop + headPx * 0.3).fill(darken(TABLE, 0.3)).stroke({ color: INK, width: 3 });
-      tables.roundRect(cx - tw / 2, tableTop - 2, tw, headPx * 0.3, headPx * 0.08).fill(TABLE).stroke({ color: INK, width: 4 });
+      for (const side of [-1, 1])
+        tables
+          .rect(cx + side * (tw / 2 - leg * 1.6) - leg / 2, tableTop, leg, backFeet - tableTop + headPx * 0.3)
+          .fill(darken(TABLE, 0.3))
+          .stroke({ color: INK, width: 3 });
+      tables
+        .roundRect(cx - tw / 2, tableTop - 2, tw, headPx * 0.3, headPx * 0.08)
+        .fill(TABLE)
+        .stroke({ color: INK, width: 4 });
       tables.rect(cx - tw / 2 + 4, tableTop + 2, tw - 8, headPx * 0.07).fill({ color: lighten(TABLE, 0.4), alpha: 0.7 });
 
       SPOTS.forEach(({ row, col, count }, k) => {
         const x = cx + (col - (count - 1) / 2) * cup.w;
         const y = tableTop - row * cup.h;
-        ghosts.poly([x - cup.w * 0.37, y - cup.h, x + cup.w * 0.37, y - cup.h, x + cup.w / 2, y, x - cup.w / 2, y]).fill({ color: unit.team.color, alpha: 0.12 }).stroke({ color: unit.team.color, width: 2.5, alpha: 0.5 });
+        ghosts
+          .poly([x - cup.w * 0.37, y - cup.h, x + cup.w * 0.37, y - cup.h, x + cup.w / 2, y, x - cup.w / 2, y])
+          .fill({ color: unit.team.color, alpha: 0.12 })
+          .stroke({ color: unit.team.color, width: 2.5, alpha: 0.5 });
         drawCup(unit.cups[k]!, k % 3 === 2 ? ACCENTS[(k + i) % 3]! : unit.team.color, cup.w, cup.h);
       });
       unit.star.scale.set(Math.max(0.3, (cup.w * 0.9) / 64));
@@ -146,7 +167,7 @@ export const build: SceneFactory = ({ stage, teams, getClock }) => {
             oy = u * u * row * cup.h;
             rot = unit.slipDir * u * 3.2;
           } else if (running && k === unit.slip && x < unit.slip + 1 + SLIP_LEN + 0.4) {
-            oy = -(((1 - (x - unit.slip - 1 - SLIP_LEN) / 0.4) ** 2) * cup.h * 1.2);
+            oy = -((1 - (x - unit.slip - 1 - SLIP_LEN) / 0.4) ** 2 * cup.h * 1.2);
           }
           const sway = (inSlip && k === unit.slip ? 0 : wobble) * row * cup.h;
           g.position.set(unit.cx + (col - (count - 1) / 2) * cup.w + ox + sway, unit.baseY - row * cup.h + oy);

@@ -17,7 +17,13 @@ const POSES: Record<Mood, Pose> = {
   happy: { body: { y: [0, -0.06, 0] }, arm: [18, 32, 18], forearm: [0, 10, 0], duration: 1.6 },
   cheer: { body: { y: [0, -0.32, 0, -0.18, 0] }, arm: [150, 172, 150, 168, 150], forearm: [0, 15, 0, 10, 0], head: { rotate: [-4, 4, -4] }, duration: 1.1 },
   flex: { body: { y: [0, -0.04, 0], rotate: [-3, 3, -3] }, arm: [92, 96, 92], forearm: [85, 120, 85], head: { rotate: [0, -6, 0] }, duration: 1.3 },
-  sad: { body: { y: [0.04, 0.07, 0.04], rotate: [-4, 4, -4], scaleY: [0.96, 0.93, 0.96] }, arm: [6, 2, 6], forearm: [0, 4, 0], head: { rotate: [10, 6, 10] }, duration: 3 },
+  sad: {
+    body: { y: [0.04, 0.07, 0.04], rotate: [-4, 4, -4], scaleY: [0.96, 0.93, 0.96] },
+    arm: [6, 2, 6],
+    forearm: [0, 4, 0],
+    head: { rotate: [10, 6, 10] },
+    duration: 3,
+  },
 };
 
 /** How far (share of head width) and how slowly each mood wanders side to side. */
@@ -28,7 +34,21 @@ const WANDER: Record<Mood, { x: number[]; duration: number }> = {
   sad: { x: [0, 0.05, 0, -0.05, 0], duration: 5 },
 };
 
-export function Character({ player, color, mood, size, unit, delay = 0 }: { player: Player; color: string; mood: Mood; size: number; unit: 'vmin' | 'rem'; delay?: number }) {
+export function Character({
+  player,
+  color,
+  mood,
+  size,
+  unit,
+  delay = 0,
+}: {
+  player: Player;
+  color: string;
+  mood: Mood;
+  size: number;
+  unit: 'vmin' | 'rem';
+  delay?: number;
+}) {
   const [cutout, setCutout] = useState(true);
   const u = (share: number) => `${share * size}${unit}`;
   const pose = POSES[mood];
@@ -69,7 +89,12 @@ export function Character({ player, color, mood, size, unit, delay = 0 }: { play
         animate={{ ...pose.body, y: scale(pose.body.y) } as TargetAndTransition}
         transition={loop}
       >
-        <motion.div className="relative z-20" style={{ marginBottom: u(cutout ? -0.13 : -0.12), transformOrigin: '50% 90%' }} animate={pose.head} transition={loop}>
+        <motion.div
+          className="relative z-20"
+          style={{ marginBottom: u(cutout ? -0.13 : -0.12), transformOrigin: '50% 90%' }}
+          animate={pose.head}
+          transition={loop}
+        >
           <HeadCanvas
             url={faceFor(player, mood)}
             name={player.name}

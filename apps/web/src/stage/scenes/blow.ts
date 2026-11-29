@@ -27,7 +27,10 @@ function drawGust(): Graphics {
     { y: 4, len: 90, curl: -8 },
     { y: 20, len: 64, curl: 9 },
   ];
-  for (const pass of [{ color: INK, width: 9 }, { color: '#ffffff', width: 4.5 }]) {
+  for (const pass of [
+    { color: INK, width: 9 },
+    { color: '#ffffff', width: 4.5 },
+  ]) {
     for (const s of streaks) {
       gust.moveTo(8, s.y).bezierCurveTo(s.len * 0.35, s.y + s.curl, s.len * 0.65, s.y - s.curl, s.len, s.y + s.curl * 0.4);
       gust.stroke({ color: pass.color, width: pass.width, cap: 'round' });
@@ -80,9 +83,17 @@ export const blow: SceneFactory = ({ stage, teams, getClock }) => {
   function layout(w: number, h: number): void {
     backdrop.clear();
     backdrop.rect(0, 0, w, h).fill(SKY);
-    for (const [cx, cy, r] of [[0.14, 0.12, 0.06], [0.5, 0.07, 0.05], [0.84, 0.15, 0.065]] as const) {
+    for (const [cx, cy, r] of [
+      [0.14, 0.12, 0.06],
+      [0.5, 0.07, 0.05],
+      [0.84, 0.15, 0.065],
+    ] as const) {
       const rr = h * r;
-      for (const [dx, dy, k] of [[-1.1, 0.3, 0.8], [0, 0, 1.1], [1.2, 0.25, 0.85]] as const) {
+      for (const [dx, dy, k] of [
+        [-1.1, 0.3, 0.8],
+        [0, 0, 1.1],
+        [1.2, 0.25, 0.85],
+      ] as const) {
         backdrop.circle(w * cx + dx * rr, h * cy + dy * rr, rr * k).fill({ color: 0xffffff, alpha: 0.75 });
       }
     }
@@ -95,7 +106,10 @@ export const blow: SceneFactory = ({ stage, teams, getClock }) => {
     );
     headPx = packing.headPx;
     const backFeet = Math.min(...packing.zones.flatMap((zone) => zone.slots.map((slot) => slot.y)), h * 0.8);
-    backdrop.rect(-10, backFeet - headPx * 0.45, w + 20, h).fill(FLOOR).stroke({ color: INK, width: 4 });
+    backdrop
+      .rect(-10, backFeet - headPx * 0.45, w + 20, h)
+      .fill(FLOOR)
+      .stroke({ color: INK, width: 4 });
     packing.zones.forEach((zone, i) => {
       const squad = squads[i]!;
       zone.slots.forEach((slot, k) => {

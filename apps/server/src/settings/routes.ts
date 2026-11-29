@@ -30,7 +30,9 @@ export function registerSettingsRoutes({ db, secrets, handle, realtime, uploads,
     return current(roomId);
   };
 
-  handle(routes.uploadDefaultMusic, ({ body, roomId }) => replaceSong(roomId, 'defaultMusic', { kind: 'file', relPath: body.relPath, name: body.originalName }));
+  handle(routes.uploadDefaultMusic, ({ body, roomId }) =>
+    replaceSong(roomId, 'defaultMusic', { kind: 'file', relPath: body.relPath, name: body.originalName }),
+  );
   handle(routes.setDefaultMusicLink, ({ body, roomId }) => replaceSong(roomId, 'defaultMusic', { kind: 'youtube', youtubeId: songYoutubeId(body.url) }));
   handle(routes.deleteDefaultMusic, ({ roomId }) => replaceSong(roomId, 'defaultMusic', null));
 

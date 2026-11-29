@@ -46,7 +46,10 @@ export function SetupPage() {
           <>
             <p className="font-semibold">{t.portal.setup.youBody}</p>
             <AccountFields value={account} onChange={setAccount} usernameHint={t.portal.setup.usernameHint} />
-            <Field label={t.portal.setup.confirmPassword} hint={mismatch ? <span className="text-cranberry">{t.portal.setup.passwordsDiffer}</span> : undefined}>
+            <Field
+              label={t.portal.setup.confirmPassword}
+              hint={mismatch ? <span className="text-cranberry">{t.portal.setup.passwordsDiffer}</span> : undefined}
+            >
               <TextInput type="password" value={again} onChange={(e) => setAgain(e.target.value)} autoComplete="new-password" />
             </Field>
             <Button type="submit" variant="go" size="lg" block disabled={!accountDone}>

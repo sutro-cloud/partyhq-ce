@@ -93,14 +93,19 @@ export function ResultsEntry({
                 role="radio"
                 aria-checked={on}
                 onClick={() => pick(team.id, place)}
-                className={cn('min-h-10 min-w-12 rounded-full border-[2.5px] px-3 font-display text-base leading-none', on ? 'border-ink bg-gold shadow-hard-sm' : 'border-ink/25 bg-paper text-ink-soft')}
+                className={cn(
+                  'min-h-10 min-w-12 rounded-full border-[2.5px] px-3 font-display text-base leading-none',
+                  on ? 'border-ink bg-gold shadow-hard-sm' : 'border-ink/25 bg-paper text-ink-soft',
+                )}
               >
                 {t.common.ordinal(place)}
               </button>
             );
           })}
         </div>
-        {chosen !== undefined && rank !== undefined && chosen !== rank && <p className="ps-[1.5em] text-sm font-semibold text-ink-soft">{t.remote.results.countsAs(t.common.ordinal(rank))}</p>}
+        {chosen !== undefined && rank !== undefined && chosen !== rank && (
+          <p className="ps-[1.5em] text-sm font-semibold text-ink-soft">{t.remote.results.countsAs(t.common.ordinal(rank))}</p>
+        )}
       </motion.li>
     );
   };
@@ -111,17 +116,17 @@ export function ResultsEntry({
       {/* No exit animations: a row moving into or out of a tie must never show twice. */}
       <ol className="flex flex-col gap-3">
         {groups.map((group) =>
-            group.rank !== null && group.teams.length > 1 ? (
-              <motion.li layout key={`tie-${group.rank}`} className="flex flex-col gap-3 rounded-3xl border-[3px] border-grape bg-grape/10 p-3">
-                <p className="flex items-center gap-1.5 font-display text-lg leading-none text-grape">
-                  <Equal className="size-5" strokeWidth={3.5} aria-hidden />
-                  {t.remote.results.tiedFor(t.common.ordinal(group.rank), group.teams.length)}
-                </p>
-                <ol className="flex flex-col gap-3">{group.teams.map(row)}</ol>
-              </motion.li>
-            ) : (
-              group.teams.map(row)
-            ),
+          group.rank !== null && group.teams.length > 1 ? (
+            <motion.li layout key={`tie-${group.rank}`} className="flex flex-col gap-3 rounded-3xl border-[3px] border-grape bg-grape/10 p-3">
+              <p className="flex items-center gap-1.5 font-display text-lg leading-none text-grape">
+                <Equal className="size-5" strokeWidth={3.5} aria-hidden />
+                {t.remote.results.tiedFor(t.common.ordinal(group.rank), group.teams.length)}
+              </p>
+              <ol className="flex flex-col gap-3">{group.teams.map(row)}</ol>
+            </motion.li>
+          ) : (
+            group.teams.map(row)
+          ),
         )}
       </ol>
       <div className="flex flex-wrap gap-2.5">
@@ -144,7 +149,13 @@ export function ResultsEntry({
         )}
       </div>
       {unplaced.length > 0 && <p className="text-sm font-semibold text-ink-soft">{t.remote.results.everyTeamNeedsPlace}</p>}
-      <Button variant="go" size="lg" block disabled={busy || unplaced.length > 0} onClick={() => onSave([...ranks].map(([teamId, rank]) => ({ teamId, rank })))}>
+      <Button
+        variant="go"
+        size="lg"
+        block
+        disabled={busy || unplaced.length > 0}
+        onClick={() => onSave([...ranks].map(([teamId, rank]) => ({ teamId, rank })))}
+      >
         <Check className="size-6" strokeWidth={3.5} />
         {t.remote.results.save}
       </Button>

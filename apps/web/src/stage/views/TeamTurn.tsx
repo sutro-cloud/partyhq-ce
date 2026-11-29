@@ -34,7 +34,17 @@ export function TeamTurnView({ state, show, tv, game }: GameViewProps<TurnState>
   const cast = useMemo(() => castFromRosters(rosters), [rosters]);
   const counting = game.type === 'countdown';
   const shownMs =
-    clock.stage === 'draw' ? (counting ? clock.durationMs : 0) : clock.stage === 'timeup' ? (counting ? 0 : clock.durationMs) : counting ? clock.remainingMs : clock.elapsedMs;
+    clock.stage === 'draw'
+      ? counting
+        ? clock.durationMs
+        : 0
+      : clock.stage === 'timeup'
+        ? counting
+          ? 0
+          : clock.durationMs
+        : counting
+          ? clock.remainingMs
+          : clock.elapsedMs;
   const hot = clock.stage === 'timeup' || (counting && clock.stage === 'running' && clock.remainingMs <= 10_000);
   if (!team) return null;
 

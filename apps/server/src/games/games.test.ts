@@ -139,7 +139,11 @@ describe('games', () => {
     expect(uploaded.body.video).toEqual({ kind: 'file', url: expect.stringMatching(/^\/uploads\/video\//), source: null });
     expect(onDisk(uploaded.body.video.url)).toBe(true);
 
-    const backToYoutube = await t.call(routes.updateGame, { cookie, params: { id: game.id }, body: { videoUrl: 'https://www.youtube.com/watch?v=aqz-KE-bpKQ' } });
+    const backToYoutube = await t.call(routes.updateGame, {
+      cookie,
+      params: { id: game.id },
+      body: { videoUrl: 'https://www.youtube.com/watch?v=aqz-KE-bpKQ' },
+    });
     expect(backToYoutube.body.video).toEqual({ kind: 'youtube', youtubeId: 'aqz-KE-bpKQ' });
     expect(onDisk(uploaded.body.video.url)).toBe(false);
 
@@ -148,7 +152,10 @@ describe('games', () => {
   });
 
   it('reorders games', async () => {
-    const [a, b] = [(await t.call(routes.createGame, { cookie, body: { name: 'Order A' } })).body, (await t.call(routes.createGame, { cookie, body: { name: 'Order B' } })).body];
+    const [a, b] = [
+      (await t.call(routes.createGame, { cookie, body: { name: 'Order A' } })).body,
+      (await t.call(routes.createGame, { cookie, body: { name: 'Order B' } })).body,
+    ];
     const reordered = await t.call(routes.reorderGames, { cookie, body: { ids: [b.id, a.id] } });
     const names = reordered.body.map((g: any) => g.name);
     expect(names.indexOf('Order B')).toBeLessThan(names.indexOf('Order A'));
@@ -168,7 +175,9 @@ describe('games', () => {
 
   it("deleting a game clears that game's scores and leaves the others", async () => {
     const team = (await t.call(routes.createTeam, { cookie, body: { name: 'Scorers', color: '#ff4d4d' } })).body;
-    const [doomed, kept] = await Promise.all(['Scored and gone', 'Scored and kept'].map(async (name) => (await t.call(routes.createGame, { cookie, body: { name } })).body));
+    const [doomed, kept] = await Promise.all(
+      ['Scored and gone', 'Scored and kept'].map(async (name) => (await t.call(routes.createGame, { cookie, body: { name } })).body),
+    );
     for (const game of [doomed, kept]) await t.call(routes.submitResults, { cookie, params: { id: game.id }, body: { ranks: [{ teamId: team.id, rank: 1 }] } });
 
     await t.call(routes.deleteGame, { cookie, params: { id: doomed.id } });
@@ -231,7 +240,10 @@ describe('YouTube song audio', () => {
       const cookie = app.hostCookie();
       await app.call(routes.setPodiumMusicLink, { cookie, body: { url: 'https://youtu.be/04854XqcfCY' } });
       await new Promise((resolve) => setTimeout(resolve, 50));
-      expect((await app.call(routes.getSettings, { cookie })).body.podiumMusic.audio).toEqual({ state: 'failed', error: 'YouTube says this video is unavailable.' });
+      expect((await app.call(routes.getSettings, { cookie })).body.podiumMusic.audio).toEqual({
+        state: 'failed',
+        error: 'YouTube says this video is unavailable.',
+      });
     } finally {
       app.stop();
     }
@@ -283,7 +295,12 @@ describe('random action voice clips', () => {
       expect(edited).toMatchObject({ words: ['TURKEY!', 'GRAVY!'], decoys: ['MONKEY!', 'NAVY!'] });
       await new Promise((resolve) => setTimeout(resolve, 50));
       expect(spoken.sort()).toEqual(['GRAVY!', 'MONKEY!', 'NAVY!', 'TURKEY!']);
-      expect(Object.keys((await app.call(routes.getGame, { cookie, params: { id: game.id } })).body.speech).sort()).toEqual(['GRAVY!', 'MONKEY!', 'NAVY!', 'TURKEY!']);
+      expect(Object.keys((await app.call(routes.getGame, { cookie, params: { id: game.id } })).body.speech).sort()).toEqual([
+        'GRAVY!',
+        'MONKEY!',
+        'NAVY!',
+        'TURKEY!',
+      ]);
       expect((await app.call(routes.createGame, { cookie, body: { name: 'Plain', type: 'randomaction', words: ['PIE!'] } })).body.decoys).toEqual([]);
     } finally {
       app.stop();

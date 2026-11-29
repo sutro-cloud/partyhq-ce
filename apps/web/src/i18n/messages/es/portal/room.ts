@@ -4,9 +4,11 @@ import type { PortalCatalog as Catalog } from '../../en/portal/index.ts';
 export const room: Catalog['room'] = {
   startParty: 'Empezar la fiesta',
   /** Bold `{host}`, `{url}`, `{room}`, `{username}`. */
-  openWithHost: 'Cada botón abre una pestaña nueva con la sesión de {host}. En otro dispositivo, abre {url} e inicia sesión con la sala {room}, el usuario {username} y tu PIN.',
+  openWithHost:
+    'Cada botón abre una pestaña nueva con la sesión de {host}. En otro dispositivo, abre {url} e inicia sesión con la sala {room}, el usuario {username} y tu PIN.',
   /** Bold `{url}` and `{room}`. */
-  openWithoutHost: 'Cada botón abre una pestaña nueva con la sesión del anfitrión. En otro dispositivo, abre {url} e inicia sesión con la sala {room} y tu PIN.',
+  openWithoutHost:
+    'Cada botón abre una pestaña nueva con la sesión del anfitrión. En otro dispositivo, abre {url} e inicia sesión con la sala {room} y tu PIN.',
   /** Bold `{url}` and `{room}`. */
   guestsOpen: 'Los invitados abren {url} y escriben la sala {room}.',
   copyInvite: 'Copiar invitación',

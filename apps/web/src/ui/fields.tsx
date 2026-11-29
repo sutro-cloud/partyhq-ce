@@ -4,8 +4,7 @@ import { useT } from '../i18n/index.ts';
 import { errorMessage } from '../api/client.ts';
 import { cn } from './cn.ts';
 
-const control =
-  'w-full rounded-2xl border-[3px] border-ink bg-paper px-4 text-lg font-semibold text-ink placeholder:font-medium placeholder:text-ink-soft/60';
+const control = 'w-full rounded-2xl border-[3px] border-ink bg-paper px-4 text-lg font-semibold text-ink placeholder:font-medium placeholder:text-ink-soft/60';
 
 export function Field({ label, hint, children, className }: { label: string; hint?: ReactNode; children: ReactNode; className?: string }) {
   return (

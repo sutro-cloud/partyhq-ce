@@ -42,8 +42,12 @@ export function TvPage() {
             {t.shell.tv.start}
           </Button>
         </motion.div>
-        <span className="relative rounded-full bg-ink/80 px-[1.2em] py-[0.4em] text-[min(2.4vmin,1.6vw)] font-semibold text-cream portrait:text-[2.4vw]">{t.shell.tv.startHint}</span>
-        {settings && <JoinCard address={joinAddress()} settings={settings} stackInPortrait className="relative text-[min(2.5vmin,1.4vw)] portrait:text-[2.9vw]" />}
+        <span className="relative rounded-full bg-ink/80 px-[1.2em] py-[0.4em] text-[min(2.4vmin,1.6vw)] font-semibold text-cream portrait:text-[2.4vw]">
+          {t.shell.tv.startHint}
+        </span>
+        {settings && (
+          <JoinCard address={joinAddress()} settings={settings} stackInPortrait className="relative text-[min(2.5vmin,1.4vw)] portrait:text-[2.9vw]" />
+        )}
         <Button
           variant="plain"
           size="sm"

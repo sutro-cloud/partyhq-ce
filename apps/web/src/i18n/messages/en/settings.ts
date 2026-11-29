@@ -34,7 +34,7 @@ export const settings = {
   translationUnavailable: 'Translation needs an OpenAI key in the admin portal. Until then, phones in other languages show your own words.',
   translateNow: 'Translate now',
   translateIntoHint:
-    'Game names and instructions, and the party\'s title, prize, and join message, are translated by AI into these languages for phones set to them. Game words and actions are never translated.',
+    "Game names and instructions, and the party's title, prize, and join message, are translated by AI into these languages for phones set to them. Game words and actions are never translated.",
 
   eventTitle: 'Event title',
   eventTitleHint: 'The big wobbly title on the TV.',
@@ -46,8 +46,7 @@ export const settings = {
   /** After a number of seconds, in an input. */
   secondsUnit: 'sec',
   superCelebrations: 'Super celebrations',
-  superCelebrationsHint:
-    "Players can make a short AI video of their character celebrating, and send it to the TV, where it plays full screen.",
+  superCelebrationsHint: 'Players can make a short AI video of their character celebrating, and send it to the TV, where it plays full screen.',
   superCelebrationsOff: 'This room has no Gemini key in the admin portal, so nobody can make one yet.',
 
   pointsTitle: 'Points by place',
@@ -96,7 +95,7 @@ export const settings = {
     },
     lobbyMusic: {
       title: 'Lobby song',
-      blurb: 'Plays on the TV in the lobby and on to a game\'s details, pausing while the game\'s video plays. With no song here, the lobby is quiet.',
+      blurb: "Plays on the TV in the lobby and on to a game's details, pausing while the game's video plays. With no song here, the lobby is quiet.",
       remove: 'Remove the lobby song',
     },
     tourMusic: {
@@ -153,7 +152,8 @@ export const settings = {
   resetScores: 'Reset scores',
   resetAll: 'Reset all scores',
   resetAllTitle: 'Reset all scores?',
-  resetAllBody: "Every game's results and points are erased, and every game is marked not completed. The leaderboard starts over at zero. This can't be undone.",
+  resetAllBody:
+    "Every game's results and points are erased, and every game is marked not completed. The leaderboard starts over at zero. This can't be undone.",
   /** The word to type is shown in capitals and stays the same in every language. */
   typeToConfirm: (word: string) => `Type ${word} to confirm`,
   resetEverything: 'Reset everything',

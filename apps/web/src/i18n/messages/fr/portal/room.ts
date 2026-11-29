@@ -2,8 +2,10 @@ import type { PortalCatalog as Catalog } from '../../en/portal/index.ts';
 
 export const room: Catalog['room'] = {
   startParty: 'Lancer la fête',
-  openWithHost: 'Chaque bouton ouvre un nouvel onglet connecté en tant que {host}. Sur un autre appareil, ouvre {url} et connecte-toi avec la salle {room}, le nom d’utilisateur {username} et ton PIN.',
-  openWithoutHost: 'Chaque bouton ouvre un nouvel onglet connecté en tant qu’hôte. Sur un autre appareil, ouvre {url} et connecte-toi avec la salle {room} et ton PIN.',
+  openWithHost:
+    'Chaque bouton ouvre un nouvel onglet connecté en tant que {host}. Sur un autre appareil, ouvre {url} et connecte-toi avec la salle {room}, le nom d’utilisateur {username} et ton PIN.',
+  openWithoutHost:
+    'Chaque bouton ouvre un nouvel onglet connecté en tant qu’hôte. Sur un autre appareil, ouvre {url} et connecte-toi avec la salle {room} et ton PIN.',
   guestsOpen: 'Les invités ouvrent {url} et tapent la salle {room}.',
   copyInvite: 'Copier l’invitation',
   copied: 'Copié !',

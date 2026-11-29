@@ -18,7 +18,17 @@ const MAX_FRAME_MS = 100;
 const DESIGN_W = 1920;
 const DESIGN_H = 1080;
 
-export default function SceneCanvas({ scene, cast, getClock, className }: { scene: SceneKey; cast: CastTeam[]; getClock: () => LiveClock; className?: string }) {
+export default function SceneCanvas({
+  scene,
+  cast,
+  getClock,
+  className,
+}: {
+  scene: SceneKey;
+  cast: CastTeam[];
+  getClock: () => LiveClock;
+  className?: string;
+}) {
   const hostRef = useRef<HTMLDivElement>(null);
   const clockRef = useRef(getClock);
   const castRef = useRef(cast);
