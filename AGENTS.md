@@ -1,6 +1,6 @@
 # Working in this repository
 
-PartyHQ is a party game show: guests play on their phones, the host runs it from a phone, a TV shows the big screen, and admins make rooms in the admin portal at `/admin`. One server and one web app serve all of it. `docs/public-launch-plan.md` has where it is headed and every decision made so far.
+PartyHQ is a party game show: guests play on their phones, the host runs it from a phone, a TV shows the big screen, and admins make rooms in the admin portal at `/admin`. One server and one web app serve all of it.
 
 ## Read before you change anything
 
@@ -9,7 +9,6 @@ PartyHQ is a party game show: guests play on their phones, the host runs it from
 | Write or change any code | `docs/coding-standards.md` (skill: **coding-standards**) |
 | Build or change any UI | `docs/design-system.md` and `docs/design-guidelines.md` (skill: **design-system**) |
 | Change how a subsystem works | `docs/architecture.md`, the section for that subsystem |
-| Touch hosting, auth, the database, AI keys, or background jobs | `docs/public-launch-plan.md` |
 | Add or change user-facing text | `docs/i18n.md` |
 
 ## Layout
@@ -39,7 +38,7 @@ PartyHQ is a party game show: guests play on their phones, the host runs it from
 2. **Pass the gate.** Run `just check` before you say you are done, and quote its result. A failing gate is never "unrelated"; say exactly which step failed and why.
 3. **Never weaken a check to get through it.** Don't edit `eslint-suppressions.json`, don't add `eslint-disable`, `@ts-ignore`, or `@ts-expect-error`, and don't loosen `eslint.config.js`, `knip.json`, `.prettierrc.json`, or a `tsconfig` without asking the user.
 4. **Prove it.** For a user-visible change, run the app (`just dev`) and use the change on the screen it affects: TV, phone, host remote, or admin portal. Tests alone don't prove UI.
-5. **Keep docs true.** A change that makes a doc wrong fixes the doc in the same change. A change that moves an item in `docs/public-launch-plan.md` updates the plan too.
+5. **Keep docs true.** A change that makes a doc wrong fixes the doc in the same change.
 6. **Ask before** adding a dependency, changing the database schema, changing a route in `packages/shared`, or changing how secrets are sealed (`apps/server/src/secrets.ts`).
 7. **Secrets** never go in code, tests, logs, or commits. Never read `.env`, `.env.production`, or `DATA_DIR/secret.key` into a transcript.
 

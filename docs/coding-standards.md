@@ -67,7 +67,7 @@ Every shape that crosses the network is a zod schema in `packages/shared`, and i
 - A room's AI comes from its owner's keys: `roomAi` in `apps/server/src/ai.ts` opens them on every use, and each client is null without its key. Never read an AI key from the environment, and never cache an opened key.
 - Anything slow or external (OpenAI, Gemini, yt-dlp, ffmpeg) sits behind a function in `Deps` or a `buildApp` option, so tests pass a fake. Tests never reach the network.
 - Values the database must not hold readable (the AI keys, a room's Wi-Fi) go through `seal` and `open` in `apps/server/src/secrets.ts`. Never store or log them in the clear.
-- Background work must survive a restart. Until durable jobs exist (`docs/public-launch-plan.md`, phase 3), a job's state lives in a database row, and boot resumes or fails it.
+- Background work must survive a restart. A job's state lives in a database row, and boot resumes or fails it.
 
 ## The web app
 
@@ -104,4 +104,4 @@ Every shape that crosses the network is a zod schema in `packages/shared`, and i
 
 ## Docs move with the code
 
-A change that makes a doc untrue fixes the doc in the same change: `docs/architecture.md` for how things work, the README for commands and settings, `docs/i18n.md` for text, and `docs/design-system.md` and `docs/design-guidelines.md` for UI. A change that moves an item in `docs/public-launch-plan.md` (a status row, a decision, a phase) updates the plan in the same change.
+A change that makes a doc untrue fixes the doc in the same change: `docs/architecture.md` for how things work, the README for commands and settings, `docs/i18n.md` for text, and `docs/design-system.md` and `docs/design-guidelines.md` for UI.

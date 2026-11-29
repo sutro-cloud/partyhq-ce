@@ -36,5 +36,5 @@ Run `just check` before you say a task is done, and report its result. It runs P
 
 - `just check` passes, and you say so with the output's summary line.
 - You exercised the change on the real surface when it is user-visible (`just dev`, then the TV, a phone, the host remote, or `/admin`), not only through tests.
-- The docs are still true. If the change makes `docs/architecture.md`, the README, `docs/i18n.md`, or the design docs untrue, fix them in the same change. If it moves an item in `docs/public-launch-plan.md` (a status row, a decision, a phase), update the plan.
+- The docs are still true. If the change makes `docs/architecture.md`, the README, `docs/i18n.md`, or the design docs untrue, fix them in the same change.
 - The change stays inside the task. Anything else you noticed goes in your report, not your diff.

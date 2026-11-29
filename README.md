@@ -171,13 +171,13 @@ Each room is built and tested for a known party size, and the server refuses any
 | `just dev` | A terminal dashboard ([mprocs](https://github.com/pvolok/mprocs)) running the server and Vite, with logs in `logs/`. `j`/`k` select, `r` restarts, `Ctrl+c` then `e` quits. |
 | `just test` | Runs every test suite. |
 | `just typecheck` | Type-checks every package. |
-| `just release v0.1` | Builds the Docker image from the current commit, pushes it to `ghcr.io/sutro-cloud/partyhq-ce` as `v0.1` and `latest`, and tags the commit. Needs a clean tree that is pushed, and `docker login ghcr.io` with a token that has `write:packages`. `PLATFORMS=linux/amd64,linux/arm64` builds for both. |
+| `just release v1.2` | Builds the Docker image from the current commit, pushes it to `ghcr.io/sutro-cloud/partyhq-ce` as `v1.2` and `latest`, and tags the commit. Needs a clean tree that is pushed, and `docker login ghcr.io` with a token that has `write:packages`. `PLATFORMS=linux/amd64,linux/arm64` builds for both. |
 | `pnpm db:generate` | Makes a migration after you change `packages/db/src/schema.ts`. |
 | `just translate-library` | Translates new or edited library games (uses the first admin's OpenAI key). |
 
 **Library games** are JSON files in `apps/server/game-templates/`, one per game. Copy one, rename it (the file name is the game's id), edit it in English, and run `just translate-library`. `pnpm test` checks every file and fails while a translation is out of date.
 
-Read [docs/architecture.md](docs/architecture.md) for how the pieces fit together, and [docs/public-launch-plan.md](docs/public-launch-plan.md) for where the app is headed.
+Read [docs/architecture.md](docs/architecture.md) for how the pieces fit together.
 
 ## Working on the code
 
