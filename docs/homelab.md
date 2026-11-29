@@ -5,9 +5,10 @@ This runs PartyHQ on an always-on machine with Docker Compose. One container ser
 | File | Use it to |
 | --- | --- |
 | `compose.yaml` | Run a released image from `ghcr.io/sutro-cloud/partyhq-oss`. `PARTYHQ_VERSION` in `.env` picks it: `latest`, or a version such as `v0.3`. |
-| `compose.local.yaml` | Build the image from your checkout, to try changes before a release, or on an arm64 machine (releases are built for x86_64 only unless made with `PLATFORMS=linux/amd64,linux/arm64`). |
+| `compose.tunnel.yaml` | The same, plus a [Cloudflare Tunnel](#choose-your-address) for public HTTPS without opening ports. |
+| `compose.local.yaml` | Build the image from your checkout, with the tunnel behind `--profile tunnel`. Use it to try changes before a release, or on an arm64 machine (releases are built for x86_64 only unless made with `PLATFORMS=linux/amd64,linux/arm64`). |
 
-Both are the same Compose project with the same volume, so switching between them keeps your data.
+All three are the same Compose project with the same volume, so switching between them keeps your data.
 
 | Container | What it is |
 | --- | --- |
@@ -68,13 +69,13 @@ TRUST_PROXY=192.168.1.10     # the proxy's address
 1. In Cloudflare, open **Zero Trust → Networks → Tunnels → Create a tunnel**, choose **Cloudflared**, and copy the token from the install command.
 2. In `.env`, set `CLOUDFLARE_TUNNEL_TOKEN`, `CUSTOM_DOMAIN=party.example.com`, and `SECURE_COOKIES=true`.
 3. In the tunnel's **Public hostnames**, point `party.example.com` at `http://game:3000`.
-4. Start with `docker compose --profile tunnel up -d`.
+4. Start with `docker compose -f compose.tunnel.yaml up -d` (or `docker compose -f compose.local.yaml --profile tunnel up -d --build` from your checkout).
 
 Cloudflare's free plan caps uploads at 100 MB, so upload bigger videos from the LAN address. Behind the tunnel, all guests share one login limit (10 tries a minute), which is fine for a family party.
 
 ## Day to day
 
-Run these from `deploy/homelab/`. With `compose.local.yaml`, add `-f compose.local.yaml` after `docker compose`.
+Run these from `deploy/homelab/`. With another file, add `-f compose.tunnel.yaml` or `-f compose.local.yaml` after `docker compose`.
 
 | Task | Command |
 | --- | --- |

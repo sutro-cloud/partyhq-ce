@@ -1,6 +1,8 @@
-# PartyHQ built from this checkout, for trying changes before a release. From this folder:
-#   docker compose -f compose.local.yaml up -d --build
-# It is the same project and volume as compose.yaml, so switching between the two keeps the data.
+# PartyHQ built from this checkout, for trying changes before a release, with the optional Cloudflare Tunnel.
+# From this folder:
+#   docker compose -f compose.local.yaml up -d --build                     # the app
+#   docker compose -f compose.local.yaml --profile tunnel up -d --build    # the app and the tunnel
+# It is the same project and volume as compose.yaml, so switching between them keeps the data.
 name: partyhq
 
 services:
