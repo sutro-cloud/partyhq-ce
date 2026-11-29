@@ -9,7 +9,7 @@ const repoRoot = fileURLToPath(new URL('../..', import.meta.url));
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, repoRoot, '');
-  const server = env.PLAYGIVING_SERVER || `http://localhost:${env.PORT || 3000}`;
+  const server = env.PLAYGIVING_SERVER || `http://localhost:${env.PORT || 8022}`;
   return {
     plugins: [react(), tailwindcss(), precompress()],
     server: {

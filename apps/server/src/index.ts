@@ -5,6 +5,7 @@ import { buildApp } from './app.ts';
 import { findYtDlp, ytDlpDownloader } from './games/downloads.ts';
 import { ytDlpAudioDownloader } from './media/songAudio.ts';
 import { loadConfig, REPO_ROOT, type Config } from './config.ts';
+import { dataDirProblem } from './dataDir.ts';
 import { openDb } from '@playgiving/db';
 import { accountCount } from './portal/accounts.ts';
 
@@ -46,6 +47,11 @@ function printBanner(config: Config, web: WebMode): void {
 
 const production = process.env.NODE_ENV === 'production';
 const config = loadConfig();
+const dataProblem = dataDirProblem(config.dataDir);
+if (dataProblem) {
+  console.error(dataProblem);
+  process.exit(1);
+}
 const { db, close } = await openDb(config.dataDir);
 const ytDlp = findYtDlp();
 // In dev, Vite serves the web app, so a stale apps/web/dist must not shadow it on the API port.

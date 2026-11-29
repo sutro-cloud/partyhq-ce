@@ -9,8 +9,10 @@ services:
     image: ghcr.io/sutro-cloud/partyhq-oss:${PARTYHQ_VERSION:-latest}
     env_file: .env
     restart: unless-stopped
+    # The user the app runs as. Set PUID and PGID in .env to the owner of a data folder you mount from this machine.
+    user: '${PUID:-1000}:${PGID:-1000}'
     ports:
-      - '${GAME_PORT:-3000}:3000'
+      - '${GAME_PORT:-8022}:3000'
     # The database, the secret key that seals the AI keys and Wi-Fi in it, and every upload. Keep it on a local disk:
     # SQLite's locks do not work over NFS or SMB.
     volumes:

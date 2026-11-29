@@ -34,7 +34,8 @@ RUN apt-get update \
 COPY --from=server --chown=node:node /app /app
 COPY --from=build --chown=node:node /app/apps/web/dist /app/apps/web/dist
 USER node
-ENV NODE_ENV=production DATA_DIR=/data HOST=0.0.0.0
+# The port inside the container stays 3000 whatever the app's own default; compose maps it to GAME_PORT on the host.
+ENV NODE_ENV=production DATA_DIR=/data HOST=0.0.0.0 PORT=3000
 VOLUME /data
 WORKDIR /app/apps/server
 EXPOSE 3000

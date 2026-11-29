@@ -4,12 +4,12 @@ import { parseConfig } from './config.ts';
 describe('parseConfig', () => {
   it('applies defaults and treats blank values as unset', () => {
     const config = parseConfig({ PORT: '', DATA_DIR: '', CUSTOM_DOMAIN: '' });
-    expect(config).toMatchObject({ port: 3000, host: '0.0.0.0', customDomain: null, allowMultipleAdmins: false, secretKey: null });
+    expect(config).toMatchObject({ port: 8022, host: '0.0.0.0', customDomain: null, allowMultipleAdmins: false, secretKey: null });
     expect(config.dataDir).toMatch(/\/data$/);
   });
 
   it('needs nothing set to start', () => {
-    expect(parseConfig({})).toMatchObject({ port: 3000, secureCookies: false });
+    expect(parseConfig({})).toMatchObject({ port: 8022, secureCookies: false });
   });
 
   it('turns on Secure cookies only when SECURE_COOKIES says so', () => {

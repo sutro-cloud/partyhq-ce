@@ -72,7 +72,7 @@ const askAll = firstRun || flags.has('--reconfigure');
 
 stdout.write(`\n${bold(firstRun ? 'Creating your .env' : 'Checking your .env')}\n`);
 
-let port = Number(value('PORT')) || 3000;
+let port = Number(value('PORT')) || 8022;
 if (!(await portIsFree(port)) && !(await isPartyHq(port))) {
   const free = await freePortFrom(port + 1);
   stdout.write(yellow(`Port ${port} is already used by another program.\n`));

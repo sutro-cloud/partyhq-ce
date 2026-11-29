@@ -12,7 +12,7 @@ All three are the same Compose project with the same volume, so switching betwee
 
 | Container | What it is |
 | --- | --- |
-| `game` | The PartyHQ server, on port 3000 (`GAME_PORT`). |
+| `game` | The PartyHQ server, on port 8022 of this machine (`GAME_PORT`); inside Docker it listens on 3000. |
 | `tunnel` | Optional. A Cloudflare Tunnel for public HTTPS without opening ports. |
 
 The `partyhq_data` volume holds the database, its secret key, and every upload. The image includes ffmpeg and yt-dlp, for Instagram videos and YouTube songs.
@@ -31,13 +31,14 @@ docker compose ps           # "healthy" within a minute
 
 While the repository is private, pulling the release needs `docker login ghcr.io` first, with a GitHub token that has `read:packages`.
 
-Then open `http://<server address>:3000`. A fresh install opens the setup wizard: make your admin account and, optionally, add your OpenAI and Gemini keys. Whoever opens a fresh install first becomes its admin, so do this before you share the address. Then click **New room**.
+Then open `http://<server address>:8022`. A fresh install opens the setup wizard: make your admin account and, optionally, add your OpenAI and Gemini keys. Whoever opens a fresh install first becomes its admin, so do this before you share the address. Then click **New room**.
 
 `.env` settings for this setup:
 
 | Setting | When to set it |
 | --- | --- |
-| `PARTYHQ_VERSION` | You want to stay on a release, such as `v0.3`, instead of `latest`. |
+| `PARTYHQ_VERSION` | You want to stay on a release, such as `v0.4`, instead of `latest`. |
+| `PUID`, `PGID` | You keep the data in a folder of this machine owned by another user (see [Keep the data in a folder](#keep-the-data-in-a-folder-a-nas-share)). |
 | `CUSTOM_DOMAIN` | People open the app on a domain, such as `party.example.com`. |
 | `SECURE_COOKIES=true` | Everyone opens it at an `https://` address. |
 | `TRUST_PROXY` | It runs behind your own reverse proxy (set the proxy's address). |
@@ -46,14 +47,14 @@ Then open `http://<server address>:3000`. A fresh install opens the setup wizard
 
 ## Choose your address
 
-**LAN only.** Leave `CUSTOM_DOMAIN` empty. Everyone opens `http://192.168.1.20:3000` (your server's address), and you open `/admin` there. Plain http is fine on a network you trust.
+**LAN only.** Leave `CUSTOM_DOMAIN` empty. Everyone opens `http://192.168.1.20:8022` (your server's address), and you open `/admin` there. Plain http is fine on a network you trust.
 
-**Your own reverse proxy** (Caddy, Traefik, Nginx Proxy Manager). Point a hostname at port 3000 with WebSockets passed through (on by default in Caddy and Traefik; turn on **Websockets Support** in Nginx Proxy Manager). Raise any upload limit: videos can be up to 800 MB.
+**Your own reverse proxy** (Caddy, Traefik, Nginx Proxy Manager). Point a hostname at port 8022 with WebSockets passed through (on by default in Caddy and Traefik; turn on **Websockets Support** in Nginx Proxy Manager). Raise any upload limit: videos can be up to 800 MB.
 
 ```
 # Caddyfile
 party.example.com {
-	reverse_proxy 192.168.1.20:3000
+	reverse_proxy 192.168.1.20:8022
 }
 ```
 
@@ -116,4 +117,11 @@ docker compose start
 docker run --rm -v playgiving_data:/from -v partyhq_data:/data busybox sh -c 'cp -a /from/. /data/'
 ```
 
-The container runs as user `1000`. To use a visible folder instead of a volume, replace `data:/data` in the compose file with `./data:/data` and run `sudo chown -R 1000:1000 ./data`.
+## Keep the data in a folder (a NAS share)
+
+The app runs as user `1000` (`PUID` and `PGID` in `.env`), and it must be able to write to its data folder. To keep the data in a folder of this machine instead of the `partyhq_data` volume, replace `data:/data` in the compose file with the folder, such as `/volume2/docker/partyhq/data:/data`, and then do one of these:
+
+- Run the app as the folder's owner: run `id` as that user, and set `PUID` and `PGID` in `.env` to what it prints. On Synology this is often `1026` and `100`.
+- Or give the folder to user 1000: `sudo chown -R 1000:1000 /volume2/docker/partyhq/data`.
+
+If the app can't write there, it stops at start with a message that names the folder and the user it runs as (`docker compose logs game`). The restore commands above end with `chown -R 1000:1000`: use your `PUID:PGID` there if you changed them.

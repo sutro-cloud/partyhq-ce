@@ -17,10 +17,10 @@ You need Node.js 22.12 or later. The bootstrap script installs the rest (pnpm an
 
 ```sh
 ./scripts/bootstrap.sh   # installs packages and writes .env; safe to run again
-just start               # builds the app and serves it on one port (3000)
+just start               # builds the app and serves it on one port (8022)
 ```
 
-Open `http://localhost:3000`. A fresh install sends you to the setup wizard, which makes your admin account and asks for your AI keys (optional). Then make a room and start playing. Phones and the device that shows the TV screen open the address that `just start` prints, such as `http://192.168.1.23:3000`, on the same Wi-Fi.
+Open `http://localhost:8022`. A fresh install sends you to the setup wizard, which makes your admin account and asks for your AI keys (optional). Then make a room and start playing. Phones and the device that shows the TV screen open the address that `just start` prints, such as `http://192.168.1.23:8022`, on the same Wi-Fi.
 
 For development, `just dev` starts the server and Vite with hot reload (open `http://localhost:5173`). Run `just` to list every recipe. To run it on an always-on home server with Docker, see [docs/homelab.md](docs/homelab.md).
 
@@ -100,7 +100,7 @@ Settings live in `.env` at the repository root. All are optional. Values in `.en
 
 | Variable | Default | Purpose |
 | --- | --- | --- |
-| `PORT` | `3000` | The port for the game, the admin portal, and the API. |
+| `PORT` | `8022` | The port for the game, the admin portal, and the API. |
 | `HOST` | `0.0.0.0` | The interface to listen on. `0.0.0.0` lets phones and the TV connect. |
 | `CUSTOM_DOMAIN` | empty | The address people open on a domain, such as `party.example.com` (https is assumed). Leave it empty on the Wi-Fi. |
 | `SECURE_COOKIES` | `false` | Sends login cookies only over https. Turn it on only when everyone uses an `https://` address. |

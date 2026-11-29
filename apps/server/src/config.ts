@@ -41,7 +41,7 @@ const Domain = z
   .transform((url) => url.replace(/\/+$/, ''));
 
 const Env = z.object({
-  PORT: z.coerce.number().int().min(1).max(65535).default(3000),
+  PORT: z.coerce.number().int().min(1).max(65535).default(8022),
   HOST: z.string().default('0.0.0.0'),
   SECURE_COOKIES: Switch.default(false),
   TRUST_PROXY: z
