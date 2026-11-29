@@ -1,6 +1,13 @@
 # Run PartyHQ on a home server
 
-This runs PartyHQ on an always-on machine with Docker Compose. One container serves everything: the game for phones and the TV, and the admin portal at `/admin`. The files are in `deploy/homelab/`.
+This runs PartyHQ on an always-on machine with Docker Compose. One container serves everything: the game for phones and the TV, and the admin portal at `/admin`. The files are in `deploy/homelab/`:
+
+| File | Use it to |
+| --- | --- |
+| `compose.yaml` | Run a released image from `ghcr.io/sutro-cloud/partyhq-oss`. `PARTYHQ_VERSION` in `.env` picks it: `latest`, or a version such as `v0.3`. |
+| `compose.local.yaml` | Build the image from your checkout, to try changes before a release, or on an arm64 machine (releases are built for x86_64 only unless made with `PLATFORMS=linux/amd64,linux/arm64`). |
+
+Both are the same Compose project with the same volume, so switching between them keeps your data.
 
 | Container | What it is |
 | --- | --- |
@@ -17,9 +24,11 @@ The `partyhq_data` volume holds the database, its secret key, and every upload. 
 git clone <your repository URL> partyhq
 cd partyhq/deploy/homelab
 cp .env.example .env        # every setting is optional; see below
-docker compose up -d --build
+docker compose up -d        # or: docker compose -f compose.local.yaml up -d --build
 docker compose ps           # "healthy" within a minute
 ```
+
+While the repository is private, pulling the release needs `docker login ghcr.io` first, with a GitHub token that has `read:packages`.
 
 Then open `http://<server address>:3000`. A fresh install opens the setup wizard: make your admin account and, optionally, add your OpenAI and Gemini keys. Whoever opens a fresh install first becomes its admin, so do this before you share the address. Then click **New room**.
 
@@ -27,6 +36,7 @@ Then open `http://<server address>:3000`. A fresh install opens the setup wizard
 
 | Setting | When to set it |
 | --- | --- |
+| `PARTYHQ_VERSION` | You want to stay on a release, such as `v0.3`, instead of `latest`. |
 | `CUSTOM_DOMAIN` | People open the app on a domain, such as `party.example.com`. |
 | `SECURE_COOKIES=true` | Everyone opens it at an `https://` address. |
 | `TRUST_PROXY` | It runs behind your own reverse proxy (set the proxy's address). |
@@ -64,12 +74,11 @@ Cloudflare's free plan caps uploads at 100 MB, so upload bigger videos from the 
 
 ## Day to day
 
-Run these from `deploy/homelab/`.
+Run these from `deploy/homelab/`. With `compose.local.yaml`, add `-f compose.local.yaml` after `docker compose`.
 
 | Task | Command |
 | --- | --- |
-| Update | `git pull && docker compose up -d --build` |
-| Run a release instead of building | Set `image: ghcr.io/sutro-cloud/partyhq-oss:v0.1` in `compose.yaml`, remove `build:`, then `docker compose pull && docker compose up -d` (needs `docker login ghcr.io` while the repository is private) |
+| Update | `docker compose pull && docker compose up -d` (a release), or `git pull && docker compose -f compose.local.yaml up -d --build` (your checkout) |
 | Restart or stop | `docker compose restart` / `docker compose stop` (the data stays) |
 | Logs | `docker compose logs -f game` |
 | Load a party file | `docker compose cp ../../seed/party.json game:/tmp/party.json && docker compose exec game ./node_modules/.bin/tsx src/seed.ts <room> /tmp/party.json` |
@@ -106,4 +115,4 @@ docker compose start
 docker run --rm -v playgiving_data:/from -v partyhq_data:/data busybox sh -c 'cp -a /from/. /data/'
 ```
 
-The container runs as user `1000`. To use a visible folder instead of a volume, replace `data:/data` in `compose.yaml` with `./data:/data` and run `sudo chown -R 1000:1000 ./data`.
+The container runs as user `1000`. To use a visible folder instead of a volume, replace `data:/data` in the compose file with `./data:/data` and run `sudo chown -R 1000:1000 ./data`.
