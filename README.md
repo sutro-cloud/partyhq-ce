@@ -152,3 +152,9 @@ Each room is built and tested for a known party size, and the server refuses any
 **Library games** are JSON files in `apps/server/game-templates/`, one per game. Copy one, rename it (the file name is the game's id), edit it in English, and run `just translate-library`. `pnpm test` checks every file and fails while a translation is out of date.
 
 Read [docs/architecture.md](docs/architecture.md) for how the pieces fit together, and [docs/public-launch-plan.md](docs/public-launch-plan.md) for where the app is headed.
+
+## License
+
+Party HQ is open source under the [MIT License](LICENSE): use it, change it, and share it freely, as long as you keep the copyright and license notice.
+
+It bundles a few third-party pieces under their own licenses: the Fredoka and Lilita One fonts ([SIL Open Font License 1.1](https://openfontlicense.org)), the emoji data from [Emojibase](https://emojibase.dev) (MIT, `apps/web/public/emojibase/LICENSE`), and, through `sharp`, the libvips image library (LGPL-3.0). The npm dependencies are under MIT, ISC, BSD, Apache-2.0, BlueOak, and MPL-2.0 licenses.
