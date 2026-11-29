@@ -30,7 +30,6 @@ export const teams = {
   /** Screen readers: one color swatch, named by its hex value. */
   colorSwatch: (hex: string) => `Color ${hex}`,
   mascot: 'Mascot',
-  customMascot: 'Custom mascot emoji',
   saveTeam: 'Save team',
   createTeam: 'Create team',
   deleteTeam: 'Delete team',

@@ -29,7 +29,6 @@ export const teams: Catalog['teams'] = {
   color: 'اللون',
   colorSwatch: (hex: string) => `اللون ${hex}`,
   mascot: 'التميمة',
-  customMascot: 'رمز تعبيري مخصص للتميمة',
   saveTeam: 'حفظ الفريق',
   createTeam: 'إنشاء الفريق',
   deleteTeam: 'حذف الفريق',

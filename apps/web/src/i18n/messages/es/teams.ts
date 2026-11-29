@@ -33,7 +33,6 @@ export const teams: Catalog['teams'] = {
   /** Screen readers: one color swatch, named by its hex value. */
   colorSwatch: (hex: string) => `Color ${hex}`,
   mascot: 'Mascota',
-  customMascot: 'Emoji de mascota personalizado',
   saveTeam: 'Guardar equipo',
   createTeam: 'Crear equipo',
   deleteTeam: 'Eliminar equipo',

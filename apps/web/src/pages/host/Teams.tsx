@@ -24,6 +24,7 @@ import { Button } from '../../ui/Button.tsx';
 import { useConfirm } from '../../ui/Confirm.tsx';
 import { cn } from '../../ui/cn.ts';
 import { ErrorNote, Field, TextInput } from '../../ui/fields.tsx';
+import { EmojiField } from '../../ui/EmojiField.tsx';
 import { Empty, Loading } from '../../ui/misc.tsx';
 import { SectionTitle } from '../../ui/Panel.tsx';
 import { Sheet } from '../../ui/Sheet.tsx';
@@ -95,26 +96,7 @@ function TeamForm({ team, taken, onDone }: { team?: Team; taken: string[]; onDon
           ))}
         </div>
       </fieldset>
-      <fieldset className="flex flex-col gap-1.5">
-        <legend className="mb-1.5 ps-1 font-display text-lg leading-none">{t.teams.mascot}</legend>
-        <div className="grid grid-cols-6 gap-2">
-          {EMOJI_IDEAS.map((idea) => (
-            <button
-              key={idea}
-              type="button"
-              aria-pressed={idea === emoji}
-              onClick={() => setEmoji(idea)}
-              className={cn(
-                'flex aspect-square min-h-12 items-center justify-center rounded-2xl border-[3px] text-2xl',
-                idea === emoji ? 'border-ink bg-gold shadow-hard-sm' : 'border-ink/25 bg-paper',
-              )}
-            >
-              {idea}
-            </button>
-          ))}
-        </div>
-        <TextInput value={emoji} onChange={(e) => setEmoji(e.target.value)} aria-label={t.teams.customMascot} maxLength={16} className="mt-1" />
-      </fieldset>
+      <EmojiField label={t.teams.mascot} value={emoji} ideas={EMOJI_IDEAS} onChange={setEmoji} />
       <ErrorNote error={create.error ?? update.error ?? remove.error} />
       <Button type="submit" variant="go" size="lg" block disabled={busy || !name.trim()}>
         {team ? t.teams.saveTeam : t.teams.createTeam}

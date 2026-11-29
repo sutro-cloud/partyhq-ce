@@ -29,7 +29,6 @@ export const teams: Catalog['teams'] = {
   color: '颜色',
   colorSwatch: (hex: string) => `颜色 ${hex}`,
   mascot: '吉祥物',
-  customMascot: '自定义吉祥物表情',
   saveTeam: '保存队伍',
   createTeam: '创建队伍',
   deleteTeam: '删除队伍',

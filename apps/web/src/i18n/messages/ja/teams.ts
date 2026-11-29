@@ -30,7 +30,6 @@ export const teams: Catalog['teams'] = {
   color: '色',
   colorSwatch: (hex) => `色 ${hex}`,
   mascot: 'マスコット',
-  customMascot: 'マスコットの絵文字を自分で選ぶ',
   saveTeam: 'チームを保存',
   createTeam: 'チームを作成',
   deleteTeam: 'チームを削除',

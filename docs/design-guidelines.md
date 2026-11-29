@@ -174,7 +174,7 @@ These are the places where the code breaks its own rules, measured on 2026-11-28
 
 | Where | Code | Instead |
 | --- | --- | --- |
-| `apps/web/src/pages/host/Teams.tsx:315` | `tint="#fff5e1"` | `CREAM` from `lib/color.ts` |
+| `apps/web/src/pages/host/Teams.tsx:297` | `tint="#fff5e1"` | `CREAM` from `lib/color.ts` |
 | `apps/web/src/pages/host/ThemePicker.tsx:31` | `repeating-linear-gradient(45deg, #f3e2c3 0 12px, #fff5e1 12px 24px)` | `var(--color-oat)` and `var(--color-cream)` |
 | `apps/web/src/pages/host/ThemePicker.tsx:34` | `drop-shadow-[0_3px_0_#2a1438]` | `var(--color-ink)` |
 | `apps/web/src/ui/WordmarkLook.tsx:47` | `drop-shadow-[0_0.06em_0_#2a1438]` | `var(--color-ink)` |
@@ -206,10 +206,9 @@ These are the places where the code breaks its own rules, measured on 2026-11-28
 
 | Where | What | Instead |
 | --- | --- | --- |
-| `apps/web/src/pages/host/Teams.tsx:98` to `:117` | The mascot picker grid copies `EmojiField`'s ideas grid class for class, and drops its per-emoji `aria-label` | `EmojiField` |
 | `apps/web/src/stage/views/Elimination.tsx:63`, `Match.tsx:136`, `Turn.tsx:68` | The same phone card frame (`rounded-[1.75rem] border-[3px] border-ink bg-cream p-3 shadow-hard`) and the same gold game-name pill (`'truncate rounded-full border-ink bg-gold font-display leading-none'`, at `Elimination.tsx:69`, `Match.tsx:142`, `Turn.tsx:74`) | one shared header and frame for game views |
 | `apps/web/src/stage/views/Overview.tsx:176`, `:197`, `apps/web/src/stage/views/Results.tsx:142` | The TV card `rounded-[3.5vmin] border-[0.55vmin] border-ink ... shadow-[0_1.1vmin_0_0_var(--color-ink)]` | a TV card in the kit |
-| `apps/web/src/pages/Leaderboard.tsx:45`, `apps/web/src/pages/host/Teams.tsx:210`, `apps/web/src/stage/views/Playing.tsx:224`, `Podium.tsx:214`, `TeamTurn.tsx:52` | `rounded-[1.75rem] border-[3px] border-ink ... shadow-hard` copied from `Panel` | `Panel` with a `className` |
+| `apps/web/src/pages/Leaderboard.tsx:45`, `apps/web/src/pages/host/Teams.tsx:192`, `apps/web/src/stage/views/Playing.tsx:224`, `Podium.tsx:214`, `TeamTurn.tsx:52` | `rounded-[1.75rem] border-[3px] border-ink ... shadow-hard` copied from `Panel` | `Panel` with a `className` |
 | `apps/web/src/pages/host/Remote.tsx:326`, `:808`, `apps/web/src/pages/host/TurnControls.tsx:235`, `apps/web/src/pages/host/EliminationControls.tsx:195`, `apps/web/src/stage/views/Turn.tsx:140`, `apps/web/src/stage/views/Tour.tsx:432` | `font-bold tracking-wide text-ink-soft uppercase`, a small label written six times | one component |
 | `apps/web/src/pages/Celebrate.tsx:470`, `apps/web/src/pages/Games.tsx:184`, `apps/web/src/pages/host/GameEditor.tsx:574`, `apps/web/src/pages/host/GameLibrary.tsx:234` | The back link `inline-flex min-h-12 items-center gap-1 self-start font-display text-xl text-cream ink-outline` with a `ChevronLeft`, written four times | one component, which also flips the chevron |
 | `apps/web/src/pages/host/Settings.tsx:159`, `:247`, `apps/web/src/pages/host/PartyPhotos.tsx:75` | A raw checkbox inside `label.flex.rounded-2xl.border-[3px].bg-paper` | a checkbox card in the kit |
