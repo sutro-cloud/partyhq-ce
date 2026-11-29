@@ -27,7 +27,7 @@ For development, `just dev` starts the server and Vite with hot reload (open `ht
 ## Your first party
 
 1. **Set up.** Open `/admin`. The setup wizard asks for a display name, a username, and a password, then your OpenAI and Gemini keys. Whoever opens a fresh install first becomes its admin, so do this before you share the address.
-2. **Make a room.** Click **New room** and pick a room name and a host PIN. You are the host in every room you make.
+2. **Make a room.** Click **New room** and pick a room name and a host PIN. You are the host in every room you make. To look around first, click **Try a demo room**: it makes a room named `demo` with three teams of made-up players and ten games from the library, lineups already picked, and every PIN set to `1234`.
 3. **Open the host remote.** Click **Host remote** on the room's page, or log in on your phone with the room name, your username, and the PIN. The **Host** tab has the **Remote**, **Players**, **Teams**, **Games**, and **Settings**.
 4. **Set up the party.** Add players, put them on teams, and add games (or pick them from the **Library**). Set the title, the prize, and the points in **Settings**.
 5. **Put it on the TV.** Pick the device that will show the TV screen:

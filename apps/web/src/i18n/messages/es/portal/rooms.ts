@@ -8,6 +8,9 @@ export const rooms: Catalog['rooms'] = {
   emptyTitle: 'Aún no hay salas',
   emptyBody: 'Una sala es una fiesta: sus jugadores, equipos, juegos y puntajes. Crea una y luego envía su nombre a todos.',
   makeFirst: 'Crea tu primera sala',
+  demoRoom: 'Prueba una sala de demostración',
+  makingDemo: 'Preparando la demostración…',
+  demoHint: 'O prueba una sala de demostración: tres equipos de jugadores inventados y diez juegos listos para jugar. Todos los PIN son 1234.',
   /** `date` is already formatted. */
   madeOn: (date: string) => `Creada el ${date}`,
   manage: 'Administrar',

@@ -109,6 +109,8 @@ export const adminRoutes = {
   listRooms: route({ method: 'GET', path: '/api/admin/rooms', auth: 'user', response: z.array(RoomSummary) }),
   checkRoomName: route({ method: 'POST', path: '/api/admin/rooms/check', auth: 'user', body: RoomNameCheckBody, response: RoomNameCheck }),
   createRoom: route({ method: 'POST', path: '/api/admin/rooms', auth: 'user', body: CreateRoomBody, response: RoomSummary }),
+  /** Makes a room named demo (demo-2, … when taken) with three teams of four, ten library games, and lineups dealt. Every PIN is 1234. */
+  createDemoRoom: route({ method: 'POST', path: '/api/admin/demo-room', auth: 'user', response: RoomSummary }),
   getRoom: route({ method: 'GET', path: '/api/admin/rooms/:id', auth: 'user', response: RoomSummary }),
   renameRoom: route({ method: 'PATCH', path: '/api/admin/rooms/:id', auth: 'user', body: RenameRoomBody, response: RoomSummary }),
   setHostPin: route({ method: 'PUT', path: '/api/admin/rooms/:id/host-pin', auth: 'user', body: HostPinBody, response: Ok }),

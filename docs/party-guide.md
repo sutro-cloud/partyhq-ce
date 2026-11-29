@@ -13,6 +13,8 @@ Everything a host can do in PartyHQ, from setting up a room to the podium. For i
 
 ### Load a party from a file
 
+To try the app before your own party, click **Try a demo room** in the admin portal. It makes a room named `demo` (`demo-2` and so on when that name is taken), titled "Demo", with three teams of four: you and eleven made-up players. It adds ten random games from the library and deals the lineups so everyone plays about as often. Every PIN is `1234`, yours included, so you can sign in on a few phones as different players. Delete it from its **Manage** page when you are done.
+
 To skip typing everyone in by hand, list your teams, players, and games in `seed/party.json` and run `just seed <room>` while the app is running, for a room you made in the admin portal. It signs in as that room's host and fills it. Each player can be a name, which becomes a username such as `aunt.jo` with the file's default `pin`, or an object with its own `username` and `pin`. To put yourself on a team, list an object with your username as its `username`, and the seed renames your host player to that name. A game can list its lineup as `players`, by username; without it, everyone plays. The games end up in the file's order. The command creates what is missing and updates the rest, so it is safe to run again: it finds games by name, players by username, and teams by name or, after you rename a team in the file, by the players on it. A rerun keeps existing PINs unless the file gives that player one, so nobody gets logged out.
 
 ## Languages

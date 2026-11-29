@@ -1,11 +1,13 @@
-import type { RoomSummary } from '@playgiving/shared';
-import { useQuery } from '@tanstack/react-query';
-import { LinkButton } from '../../ui/Button.tsx';
+import { adminRoutes, type RoomSummary } from '@playgiving/shared';
+import { useMutation, useQuery } from '@tanstack/react-query';
+import { useNavigate } from 'react-router';
+import { call } from '../../api/client.ts';
+import { Button, LinkButton } from '../../ui/Button.tsx';
 import { ErrorNote } from '../../ui/fields.tsx';
 import { Panel, SectionTitle } from '../../ui/Panel.tsx';
 import { motion } from 'motion/react';
-import { KeyRound, Plus, Settings2 } from 'lucide-react';
-import { aiQuery, PLAY_URL, roomsQuery } from './api.ts';
+import { KeyRound, PartyPopper, Plus, Settings2 } from 'lucide-react';
+import { aiQuery, PLAY_URL, roomsQuery, storeRoom } from './api.ts';
 import { Loading } from './brand.tsx';
 import { Interpolate, useI18n, useT } from '../../i18n/index.ts';
 import { OpenButtons, RoomCounts, shortUrl } from './parts.tsx';
@@ -62,18 +64,45 @@ function NoKeysBanner() {
   );
 }
 
+/** Makes a room named demo with made-up teams and players and ten library games, then opens its page. */
+function useDemoRoom() {
+  const navigate = useNavigate();
+  return useMutation({
+    mutationFn: () => call(adminRoutes.createDemoRoom),
+    onSuccess: (room) => {
+      storeRoom(room);
+      void navigate(`/admin/rooms/${room.id}`);
+    },
+  });
+}
+
+function DemoRoomButton({ demo, size }: { demo: ReturnType<typeof useDemoRoom>; size?: 'lg' }) {
+  const t = useT();
+  return (
+    <Button variant="plain" size={size} disabled={demo.isPending} onClick={() => demo.mutate()}>
+      <PartyPopper className={size === 'lg' ? 'size-6' : 'size-5'} strokeWidth={2.75} />
+      {demo.isPending ? t.portal.rooms.makingDemo : t.portal.rooms.demoRoom}
+    </Button>
+  );
+}
+
 export function RoomsPage() {
   const t = useT();
   const rooms = useQuery(roomsQuery);
+  const demo = useDemoRoom();
   const playUrl = PLAY_URL;
   return (
     <>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <SectionTitle className="text-4xl">{t.portal.rooms.title}</SectionTitle>
-        <LinkButton to="/admin/rooms/new" variant="go">
-          <Plus className="size-5" /> {t.portal.rooms.newRoom}
-        </LinkButton>
+        <div className="flex flex-wrap gap-2">
+          {rooms.data && rooms.data.length > 0 && <DemoRoomButton demo={demo} />}
+          <LinkButton to="/admin/rooms/new" variant="go">
+            <Plus className="size-5" /> {t.portal.rooms.newRoom}
+          </LinkButton>
+        </div>
       </div>
+      {demo.error && <ErrorNote error={demo.error} />}
       <NoKeysBanner />
       {rooms.isPending && <Loading label={t.portal.rooms.finding} />}
       {rooms.error && <ErrorNote error={rooms.error} />}
@@ -87,6 +116,8 @@ export function RoomsPage() {
           <LinkButton to="/admin/rooms/new" variant="go" size="lg">
             <Plus className="size-6" /> {t.portal.rooms.makeFirst}
           </LinkButton>
+          <p className="mt-2 max-w-sm text-ink-soft">{t.portal.rooms.demoHint}</p>
+          <DemoRoomButton demo={demo} size="lg" />
         </Panel>
       )}
       {rooms.data && rooms.data.length > 0 && (

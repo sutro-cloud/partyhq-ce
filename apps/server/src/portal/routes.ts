@@ -21,6 +21,7 @@ import {
   type AccountRow,
 } from './accounts.ts';
 import { createPortalHandle } from './http.ts';
+import { DEMO_PIN, demoRoomName, fillDemoRoom } from './demo.ts';
 import { createRoom, deleteRoom, hostOf, listRooms, nameProblem, renameRoom, roomSummary, setHostPin } from './rooms.ts';
 
 // Checked when the username is unknown, so a miss takes as long as a wrong password.
@@ -103,6 +104,19 @@ export function registerPortalRoutes(
     return { available: problem === null, reason: problem && renderFor(req, problem) };
   });
   handle(adminRoutes.createRoom, async ({ account, body }) => roomSummary(db, await createRoom(db, account, body), account.id));
+  handle(adminRoutes.createDemoRoom, async ({ account }) => {
+    const roomId = await createRoom(db, account, { name: demoRoomName(db), hostPin: DEMO_PIN });
+    const host = hostOf(db, roomId, account.id);
+    try {
+      if (!host) throw new Error('The new demo room has no host.');
+      await fillDemoRoom(app, createLaunchToken(db, host.id));
+    } catch (error) {
+      // Half a demo is no use: take the room away again, and report what failed.
+      deleteRoom(db, roomId);
+      throw error;
+    }
+    return roomSummary(db, roomId, account.id);
+  });
   handle(adminRoutes.getRoom, ({ account, roomId }) => roomSummary(db, roomId, account.id));
   handle(adminRoutes.renameRoom, ({ account, roomId, body }) => {
     renameRoom(db, roomId, body.name);

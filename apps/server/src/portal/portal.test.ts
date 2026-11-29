@@ -1,4 +1,4 @@
-import { accounts, consumeLaunchToken, kv, players, rooms, verifyPin } from '@playgiving/db';
+import { accounts, consumeLaunchToken, games, kv, players, rooms, verifyPin } from '@playgiving/db';
 import { adminRoutes, AI_MODEL_DEFAULTS, routes } from '@playgiving/shared';
 import { and, eq } from 'drizzle-orm';
 import { existsSync } from 'node:fs';
@@ -180,6 +180,30 @@ describe('rooms, with ALLOW_MULTIPLE_ADMINS', () => {
     const launched = await t.call(routes.launch, { body: { token: url.split('#')[1] } });
     expect(launched.body.player).toMatchObject({ username: 'boss', role: 'admin' });
     expect(consumeLaunchToken(t.db, url.split('#')[1])).toBeNull();
+  });
+
+  it('makes a demo room: three teams of four, ten library games, lineups dealt evenly, and PIN 1234 for everyone', async () => {
+    const made = await t.call(adminRoutes.createDemoRoom, { cookie: mine });
+    expect(made.status).toBe(200);
+    expect(made.body).toMatchObject({ name: 'demo', host: { username: 'boss' }, counts: { players: 12, teams: 3, games: 10 } });
+    const roomId: string = made.body.id;
+    expect(kvGet(t.db, roomId, 'settings')).toMatchObject({ eventTitle: 'Demo' });
+
+    const people = t.db.select().from(players).where(eq(players.roomId, roomId)).all();
+    for (const person of people) expect(await verifyPin('1234', person.pinHash)).toBe(true);
+    const sizes = new Map<string | null, number>();
+    for (const person of people) sizes.set(person.teamId, (sizes.get(person.teamId) ?? 0) + 1);
+    expect([...sizes.values()]).toEqual([4, 4, 4]);
+
+    // A game without a lineup is everyone's; the rest are dealt so nobody plays two games more than anyone else.
+    const turns = new Map(people.map((person) => [person.id, 0]));
+    for (const game of t.db.select().from(games).where(eq(games.roomId, roomId)).all()) {
+      for (const id of game.participants ?? people.map((person) => person.id)) turns.set(id, (turns.get(id) ?? 0) + 1);
+    }
+    expect(Math.max(...turns.values()) - Math.min(...turns.values())).toBeLessThanOrEqual(1);
+
+    expect((await t.call(adminRoutes.createDemoRoom, { cookie: mine })).body.name).toBe('demo-2');
+    expect((await t.call(adminRoutes.createDemoRoom)).status).toBe(401);
   });
 
   it('deletes by marking the room, and hides it at once', async () => {
