@@ -1,0 +1,13 @@
+pnpm-lock.yaml
+**/dist/
+packages/db/drizzle/
+data/
+logs/
+.audit/
+.tools/
+eslint-suppressions.json
+# Written by `just translate-library` with JSON.stringify, and vendored emoji data.
+apps/server/game-templates/
+apps/web/public/
+# Prose is reviewed by people, not reflowed by a formatter.
+*.md

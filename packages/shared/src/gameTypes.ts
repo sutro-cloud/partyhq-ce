@@ -93,7 +93,10 @@ export const WORD_MAX = 80;
 export const GUESS_WORDS_MAX = 100;
 /** The most actions a Random action game holds, and the most throw-off words. */
 export const ACTIONS_MAX = 20;
-/** The longest list any game holds; each game type has its own, smaller or equal (`wordLimits`). */
+/**
+ * The longest list any game holds; each game type has its own, smaller or equal (`wordLimits`).
+ * @alias
+ */
 export const WORD_POOL_MAX = GUESS_WORDS_MAX;
 export const WordPool = z.array(z.string().trim().min(1).max(WORD_MAX)).max(WORD_POOL_MAX);
 
@@ -110,7 +113,6 @@ export const PLAY_MODES = ['together', 'turns'] as const;
 export const PlayMode = z.enum(PLAY_MODES);
 export type PlayMode = z.infer<typeof PlayMode>;
 
-
 /** Guess the word started out one team at a time; the others all at once. */
 export const defaultPlayMode = (type: GameType): PlayMode => (type === 'guess' ? 'turns' : 'together');
 
@@ -125,9 +127,6 @@ export const hasAnimation = (type: GameType, playMode: PlayMode): boolean =>
 export const CHECKPOINT_RANKINGS = ['first-wins', 'first-loses'] as const;
 export const CheckpointRanking = z.enum(CHECKPOINT_RANKINGS);
 export type CheckpointRanking = z.infer<typeof CheckpointRanking>;
-
-
-
 
 /**
  * Places from checkpoints. Finishing order decides them; teams that finish at the same moment

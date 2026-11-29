@@ -50,6 +50,31 @@ test:
 typecheck:
     pnpm typecheck
 
+# The gate before calling any work done: format, lint, types, unused code, tests
+check:
+    pnpm check
+
+# Apply every safe lint fix, then format every file
+fix:
+    pnpm lint:fix
+    pnpm format
+
+# Format every file
+fmt:
+    pnpm format
+
+# Lint the workspace (type-aware; cached per lockfile)
+lint:
+    pnpm lint
+
+# Drop suppressions for violations that no longer exist, after fixing old code (the file only shrinks)
+lint-prune:
+    pnpm lint:prune
+
+# Find unused files, exports, and dependencies
+knip:
+    pnpm knip
+
 # Build the Docker image, push it to ghcr.io as <version> and latest, and tag the commit (e.g. just release v0.1)
 release version:
     ./scripts/release.sh {{version}}

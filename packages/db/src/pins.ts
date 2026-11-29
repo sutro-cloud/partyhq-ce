@@ -22,6 +22,10 @@ export async function verifyPin(pin: string, stored: string): Promise<boolean> {
   return expected.length === actual.length && timingSafeEqual(expected, actual);
 }
 
-/** Admin-site passwords use the same salted scrypt as PINs. */
+/**
+ * Admin-site passwords use the same salted scrypt as PINs.
+ * @alias
+ */
 export const hashPassword = hashPin;
+/** @alias */
 export const verifyPassword = verifyPin;

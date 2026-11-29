@@ -163,7 +163,6 @@ export const useHealth = () => useQuery(healthQuery(useMe().data?.id ?? null));
 export const usePlayers = () => useQuery(entityQueries.players);
 export const useTeams = () => useQuery(entityQueries.teams);
 export const useGames = () => useQuery(entityQueries.games);
-export const useResults = () => useQuery(entityQueries.results);
 export const useSettings = () => useQuery(entityQueries.settings);
 export const useGallery = () => useQuery(entityQueries.gallery);
 export const useAvatarStyle = () => useQuery(entityQueries.avatarStyle);
@@ -197,9 +196,19 @@ export type Show = {
   winsByTeam: Map<TeamId, Game[]>;
 };
 
-function buildShow(players: Player[], teams: Team[], games: Game[], results: GameResult[], tiebreaks: Tiebreak[], roomSettings: Settings, language: Language): Show {
+function buildShow(
+  players: Player[],
+  teams: Team[],
+  games: Game[],
+  results: GameResult[],
+  tiebreaks: Tiebreak[],
+  roomSettings: Settings,
+  language: Language,
+): Show {
   const sortedTeams = [...teams].sort((a, b) => a.sortOrder - b.sortOrder);
-  const sortedGames = [...games].sort((a, b) => a.sortOrder - b.sortOrder).map((game) => localized(game, GAME_TRANSLATED_FIELDS, language, roomSettings.language));
+  const sortedGames = [...games]
+    .sort((a, b) => a.sortOrder - b.sortOrder)
+    .map((game) => localized(game, GAME_TRANSLATED_FIELDS, language, roomSettings.language));
   const settings = localized(roomSettings, SETTINGS_TRANSLATED_FIELDS, language, roomSettings.language);
   return {
     players,
@@ -215,7 +224,9 @@ function buildShow(players: Player[], teams: Team[], games: Game[], results: Gam
     teamById: new Map(sortedTeams.map((t) => [t.id, t])),
     completedGameIds: new Set(sortedGames.filter((g) => g.completed).map((g) => g.id)),
     scoredGameIds: new Set(results.map((r) => r.gameId)),
-    winsByTeam: new Map(sortedTeams.map((team) => [team.id, sortedGames.filter((game) => results.some((r) => r.gameId === game.id && r.teamId === team.id && r.rank === 1))])),
+    winsByTeam: new Map(
+      sortedTeams.map((team) => [team.id, sortedGames.filter((game) => results.some((r) => r.gameId === game.id && r.teamId === team.id && r.rank === 1))]),
+    ),
   };
 }
 

@@ -154,6 +154,17 @@ Each room is built and tested for a known party size, and the server refuses any
 
 Read [docs/architecture.md](docs/architecture.md) for how the pieces fit together, and [docs/public-launch-plan.md](docs/public-launch-plan.md) for where the app is headed.
 
+## Working on the code
+
+[AGENTS.md](AGENTS.md) has the rules every change follows, for people and AI agents alike. Work is done when `just check` passes: it checks the format, lint, types, unused code, and tests. `just fix` formats everything and applies the safe lint fixes.
+
+| Doc | What it covers |
+| --- | --- |
+| [docs/coding-standards.md](docs/coding-standards.md) | The gate, package boundaries, the route contract, types, errors, the server, and tests. |
+| [docs/design-system.md](docs/design-system.md) | Every UI token, component, surface, and look, as the code has them. |
+| [docs/design-guidelines.md](docs/design-guidelines.md) | The rules for building a screen, the ship checklist, and where the code breaks them today. |
+| [docs/i18n.md](docs/i18n.md) | Languages, catalogs, and translated content. |
+
 ## License
 
 PartyHQ is open source under the [MIT License](LICENSE): use it, change it, and share it freely, as long as you keep the copyright and license notice.
