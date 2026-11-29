@@ -16,6 +16,8 @@ PartyHQ CE runs a game night for family and friends. Teams play real mini-games 
   <img src="docs/screenshots/tv-race.webp" alt="A game running on the TV, with the timer and each team's players" width="49%">
 </p>
 
+> **Don't want to run a server?** [partyhq.tv](https://partyhq.tv) is the hosted version, run by the team behind PartyHQ CE. Sign up, make a room, and start playing, with nothing to install or keep updated. It's a paid service; this Community Edition stays free and open source.
+
 ## Run it with Docker (recommended)
 
 You need Docker with the Compose plugin (v2.24 or later). The image has everything PartyHQ CE uses, including ffmpeg and yt-dlp for videos and songs, and keeps the database and uploads in a Docker volume.
