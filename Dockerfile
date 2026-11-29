@@ -8,12 +8,18 @@ FROM node:${NODE_VERSION}-bookworm-slim AS base
 RUN corepack enable
 WORKDIR /app
 
+# Builds the web app. Its packages (React, pixi.js, Vite, and the rest) are only needed for this, so none of them ship.
 FROM base AS build
 COPY . .
 RUN --mount=type=cache,id=pnpm-store,target=/root/.local/share/pnpm/store \
     pnpm install --frozen-lockfile \
- && pnpm build \
- && CI=true pnpm install --frozen-lockfile --prod
+ && pnpm build
+
+# Only what the server runs on: its production packages and those of the workspace packages it imports.
+FROM base AS server
+COPY . .
+RUN --mount=type=cache,id=pnpm-store,target=/root/.local/share/pnpm/store \
+    CI=true pnpm install --frozen-lockfile --prod --filter '@playgiving/server...'
 
 FROM base AS runtime
 ARG TARGETARCH
@@ -25,7 +31,8 @@ RUN apt-get update \
  && curl -fsSL -o /usr/local/bin/yt-dlp "https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp_linux$([ "$TARGETARCH" = arm64 ] && echo _aarch64)" \
  && chmod 755 /usr/local/bin/yt-dlp \
  && mkdir -p /data && chown node:node /data
-COPY --from=build --chown=node:node /app /app
+COPY --from=server --chown=node:node /app /app
+COPY --from=build --chown=node:node /app/apps/web/dist /app/apps/web/dist
 USER node
 ENV NODE_ENV=production DATA_DIR=/data HOST=0.0.0.0
 VOLUME /data
