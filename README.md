@@ -18,7 +18,7 @@ PartyHQ CE runs a game night for family and friends. Teams play real mini-games 
 
 ## Run it with Docker (recommended)
 
-You need Docker with the Compose plugin. The image has everything PartyHQ CE uses, including ffmpeg and yt-dlp for videos and songs, and keeps the database and uploads in a Docker volume.
+You need Docker with the Compose plugin (v2.24 or later). The image has everything PartyHQ CE uses, including ffmpeg and yt-dlp for videos and songs, and keeps the database and uploads in a Docker volume.
 
 ```sh
 git clone https://github.com/sutro-cloud/partyhq-ce.git partyhq-ce

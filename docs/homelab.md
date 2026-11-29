@@ -17,7 +17,7 @@ All three are the same Compose project with the same volume, so switching betwee
 
 The `partyhq_data` volume holds the database, its secret key, and every upload. The image includes ffmpeg and yt-dlp, for Instagram videos and YouTube songs.
 
-**You need** Docker with the Compose plugin (v2), about 2 GB of free memory, and a few GB of local disk (x86_64 or arm64, such as a Raspberry Pi 4 or 5). Keep the volume on a local disk: SQLite doesn't work over NFS or SMB.
+**You need** Docker with the Compose plugin (v2.24 or later), about 2 GB of free memory, and a few GB of local disk (x86_64 or arm64, such as a Raspberry Pi 4 or 5). Keep the volume on a local disk: SQLite doesn't work over NFS or SMB.
 
 ## Set it up
 

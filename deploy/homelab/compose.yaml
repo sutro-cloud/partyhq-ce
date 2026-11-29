@@ -7,7 +7,10 @@ name: partyhq
 services:
   game:
     image: ghcr.io/sutro-cloud/partyhq-ce:${PARTYHQ_VERSION:-latest}
-    env_file: .env
+    # Every setting is optional, so .env may be missing.
+    env_file:
+      - path: .env
+        required: false
     restart: unless-stopped
     # The user the app runs as; the container gives the data folder to it on start.
     environment:
