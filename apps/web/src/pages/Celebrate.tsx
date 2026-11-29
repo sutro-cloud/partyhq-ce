@@ -97,7 +97,7 @@ function NewCelebration({ self, show, draft }: { self: Player; show: Show; draft
   const toggle = (id: PlayerId) => setCast((now) => (now.includes(id) ? now.filter((other) => other !== id) : now.length < MAX_CAST ? [...now, id] : now));
   // Picked once, so the taunt doesn't change target while the page is open.
   const [ideas] = useState<Idea[]>(() => [tauntIdea(self, show, t), ...t.celebrate.ideas.map((text) => ({ text }))].filter((idea) => idea !== null));
-  const useIdea = (idea: Idea) => {
+  const pickIdea = (idea: Idea) => {
     setPrompt(idea.text);
     if (idea.cast?.length) setCast(idea.cast);
   };
@@ -120,7 +120,7 @@ function NewCelebration({ self, show, draft }: { self: Player; show: Show; draft
           <button
             key={idea.text}
             type="button"
-            onClick={() => useIdea(idea)}
+            onClick={() => pickIdea(idea)}
             className="rounded-full border-2 border-ink bg-paper px-3 py-1 text-start text-sm font-semibold"
           >
             {idea.text}

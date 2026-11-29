@@ -75,6 +75,7 @@ function asGame(template: GameTemplate): Game {
 
 function AddButton({ template, add }: { template: GameTemplate; add: ReturnType<typeof useApi<'createGameFromTemplate'>> }) {
   const t = useT();
+  const full = (useGames().data?.length ?? 0) >= MAX_GAMES;
   if (add.data) {
     return (
       <div className="flex flex-wrap items-center gap-2">
@@ -87,7 +88,6 @@ function AddButton({ template, add }: { template: GameTemplate; add: ReturnType<
       </div>
     );
   }
-  const full = (useGames().data?.length ?? 0) >= MAX_GAMES;
   return (
     <>
       {full && <p className="text-sm font-semibold text-ink-soft">{t.adminGames.gamesFull(MAX_GAMES)}</p>}
